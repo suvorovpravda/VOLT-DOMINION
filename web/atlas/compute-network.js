@@ -139,6 +139,15 @@ function mineChiaOfferCards(model){
  <div class=group>${model.sites.map(s=>button("chia-order","Devis · "+s.name+(s.linked?"":" · non raccordé"),'data-k="'+q.key+'" data-z="'+s.z+'"',"primary")).join("")}</div>
  </section>`).join("")}</div>`;
 }
+function mineNetworkDeficitMarkup(mw,game={}){
+ if(!Number.isFinite(mw)||mw<=1e-8)return "";
+ const power=mw>=.1?mineCalcFmt(mw,"MW",1):mw>=.001?mineCalcFmt(mw*1000,"kW",2):mineCalcFmt(mw*1e6,"W",2);
+ const c=game.clock, measured=c&&Number.isFinite(c.day)&&Number.isFinite(c.hourInt)&&Number.isFinite(c.minute)?
+  " · J"+c.day+" · "+String(c.hourInt).padStart(2,"0")+":"+String(c.minute).padStart(2,"0"):"";
+ return '<div class="warn" role="status">Déficit après arbitrage : '+e(power+measured)+
+  '. Il manque du courant pour les clients : un abonnement de minage ne peut pas créer cette puissance.</div>'+
+  button("view","Voir l’équilibre du réseau",'data-v="ops" type="button"',"ghost");
+}
 function minePowerPanel(sites){
  if(!sites?.length)return "";
  const kw=n=>mineCalcFmt(n,"kW",3);
@@ -194,6 +203,7 @@ function mineChiaScreen(model,workshop,game={}){
  <div class=group>${button("view","Vérifier l’alimentation",'data-v="ops" type="button"',"ghost")}${button("mine-tab","Revenir à Nouveau lot",'data-k="configure" type="button"',"ghost")}${button("mine-tab","Marché du matériel",'data-k="market" type="button"',"ghost")}${button("mine-tab","Voir le portefeuille",'data-k="wallet" type="button"',"ghost")}</div>
  <p>Un plot k32 non compressé occupe environ 101,4 Gio. Tu peux consulter les offres sans rien engager. Chaque ferme installée partage le réseau et la trésorerie du groupe, que cette page soit ouverte ou non. Sans raccordement ou sans puissance disponible, ses plots et son farming se mettent en attente.</p>
  <p class=meta>Prix, difficulté et rendement calibrés pour le jeu. Quand le groupe achète de l’électricité au comptant, cette charge apparaît une seule fois dans le relevé. La production sur place utilise le surplus du groupe avant son export. Les clients et les usages déjà servis restent prioritaires.</p>
+ ${mineNetworkDeficitMarkup(game.shortage??workshop?.powerContracts?.[0]?.priorityShortageMW,game)}
  ${minePowerPanel(workshop?.powerContracts)}
  <div class=mine-work-grid>${model.farms.map(render).join("")}</div>
  ${mineChiaOfferCards(model)}</section>`;

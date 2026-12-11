@@ -79,7 +79,7 @@ function gasMarketPanel(q,settlement=null,settlementUnknown=false,delivery=null)
  modal('<div class=label>INSTALLATIONS / '+(sale?"VENTE":stock?"TRANSFERT":"ACHAT")+' · '+e(gasFuels[fuel]?.name??"Combustible")+'</div><h2>'+e(heading)+'</h2>'+
   row("Référence",e(q.id))+row("Dépôt",e(q.model)+" · nº "+e(q.assetId))+row("Quantité",gasAmount(q.quantity,q.unit))+moneyRows+
   (delivery?.state==="received"&&Number.isSafeInteger(delivery.at)?row("Réception enregistrée",e(caseMoment(delivery.at))):
-   row(settlement?"Encaissement enregistré":finished?(delivery?"Arrivage prévu au reçu":"Arrivage prévu"):"Délai après confirmation",settlement?e(caseMoment(settlement.at)):finished?e(caseMoment(q.at)):unit(q.hours,"h simulées",1)))+
+   row(settlement?"Encaissement enregistré":finished?(sale?"Livraison prévue au reçu":delivery?"Arrivage prévu au reçu":"Arrivage prévu"):"Délai après confirmation",settlement?e(caseMoment(settlement.at)):finished?e(caseMoment(q.at)):unit(q.hours,"h simulées",1)))+
   (delivery?.state==="pending"?'<p class=meta>Livraison en attente de réception.</p>':delivery?.state==="unknown"?'<p class=meta>Réception non confirmée dans l’historique visible.</p>':"")+
   (issued?row("Devis valable jusqu’à",e(caseMoment(q.expires)))+(sale?"<p>Le stock quitte le dépôt à l’expédition. Le fret est débité maintenant, le produit de la vente sera versé à la livraison.</p>":"<p>Le stock ne sera utilisable qu’à réception.</p>"):delivery?row("Date du débit",e(caseMoment(q.chargedAt))):"<p>"+e(q.message??"")+"</p>")+
   (settlementUnknown?"<p>Encaissement non confirmé dans le relevé visible.</p>":"")+
@@ -94,7 +94,14 @@ async function gasResolveReceipt(id,confirm=false){
   if(q?.id!==id||!["issued","completed","refused","expired"].includes(q.status))throw Error("statut inconnu");
   if(q.status!=="issued"&&gasPending()===id)gasRemember(null);
   if(q.status==="completed"){try{await read(true);}catch{}}
-  gasMarketPanel(q);
+  const f=x.fulfillment, state=f?.state;
+  if(q.status==="completed"&&q.family==="gas-sale"){
+   const paid=state==="settled"&&Number.isSafeInteger(f.at)&&f.amountCents===q.proceedsCents;
+   gasMarketPanel(q,paid?{at:f.at,amountCents:f.amountCents}:null,!paid&&state!=="pending");
+  }else if(q.status==="completed"&&["gas-market","gas-stock"].includes(q.family)){
+   const received=state==="received"&&Number.isSafeInteger(f.at);
+   gasMarketPanel(q,null,false,{state:received?"received":state==="pending"?"pending":"unknown",at:received?f.at:null});
+  }else gasMarketPanel(q);
  }catch{
   toast("Statut indisponible : vérifie la même référence, sans repasser commande.");
   if(gasPending()===id){

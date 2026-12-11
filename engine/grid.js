@@ -2833,6 +2833,26 @@ function cashRunway(s,p,includeAgenda=false){
  return {asOf:t,reserved,daily,stressDaily,hours:history?seen.size:0,basis:history?"ledger":"instant",horizons,count:events.length,events:events.slice(0,includeAgenda?160:18),nextCharge:events.find(e=>e.amount>0)??null,
   projectTotal:projects.reduce((n,q)=>n+q.remaining,0),projects:projects.sort((a,b)=>(a.due??Infinity)-(b.due??Infinity)||a.seq-b.seq).slice(0,6)};
 }
+// A completed order records the charge, not the physical delivery or sale proceeds.
+function gasOrderFulfillment(s,q){
+ if(q?.status!=="completed"||!["gas-market","gas-stock","gas-sale"].includes(q.family))return {};
+ const key=fuelDepotKey[q.fuel], exact=(r,op)=>r.ref===q.id&&r.op===op&&r.key===key&&r.id===q.assetId&&
+  r.z===q.z&&r.value===q.quantity&&Number.isSafeInteger(r.at)&&Number.isSafeInteger(q.at)&&r.at>=q.at;
+ const result=(state,fields={})=>({fulfillment:{state,...fields}});
+ if(q.family==="gas-sale"){
+  const paid=(s.bankLedger?.rows??[]).find(r=>r.ref===q.id&&r.amount>0&&Number.isSafeInteger(r.at)&&
+   Number.isSafeInteger(q.at)&&r.at>=q.at&&toMoneyCents(r.amount)===q.proceedsCents);
+  if(paid)return result("settled",{at:paid.at,amountCents:q.proceedsCents});
+  const pending=(s.fuelDispatches??[]).some(r=>r.ref===q.id&&r.depotId===q.assetId&&r.depotKey===key&&
+   r.z===q.z&&r.key===q.fuel&&r.amount===q.quantity&&r.at===q.at&&toMoneyCents(r.proceeds)===q.proceedsCents);
+  return result(pending?"pending":"unknown");
+ }
+ const received=(s.fuelAgendaDone??[]).find(r=>exact(r,"delivery"));
+ if(received)return result("received",{at:received.at});
+ const pending=(s.fuelInfrastructure??[]).find(r=>r.key===key&&r.id===q.assetId&&r.z===q.z)?.incoming?.some(r=>
+  r.ref===q.id&&r.at===q.at&&r.amount===q.quantity);
+ return result(pending?"pending":"unknown");
+}
 function bankAccountView(s){
  const j=s.bankLedger??{start:s.t,opening:s.cash,rows:[],clipped:false};
  const sales=new Map((s.gasMarketOrders??[]).filter(d=>d.family==="gas-sale"&&d.status==="completed").map(d=>[d.id,d]));
@@ -5053,4 +5073,4 @@ const label=String(msg||"Mouvement de trésorerie").slice(0,210);
 for(const row of payments)row.label=label;
 const lastPosted=account.rows.at(-1), recorded=lastPosted===beforeRow?prior:lastPosted.balance;
 bankNote(n,n.cash-recorded,label);
-add(n,msg);return[n,msg];}return {zones,types,catalogue,territoryView,atlasDealAccess,atlasCreditAccess,europeanDealView,europeanCompanyOptions,prospectView,campaignAgenda:agendaView,heatNetworkDay:s=>heatNetworkDay(s,bankPost),hrTaxView,energyCashTrace,constructionMaterialMarket,publicAidKeys,concessionDesk,publicNuclearCampaign,minePowerQuote,minePowerDesk,chiaPlotServiceQuote,madridCustomQuote:(s,q)=>madridCustomQuote(s,q),madridView:(s,p)=>madridView(s,p,madridSolarOutput(s,weather,solarFactor)),fuelChainDepot,fuelChainGroup,fuelChainReady,fuelChainForLot,gasExtensionQuote,gasRenewQuote,fuelOrderQuantity,fuelOrderQuote,gasMarketPrice,gasSalePrice,gasInfraView,bridgeChoices,mineBridgeState,mineMayBridge,assetSpec,validModel,needsHighLine,publicStaff,storageSupplier,publicFuelFeed,plantDisposal,plantMaintenance,inspectionView,publicInspections,weather,marketWeather,preview,cashRunway,turnkeyQuote,lineQuoteSector,publicLineRoutes,wirePlantQuote,rackRoom,ROOM_SLOTS,tick,act,fresh,migrate,goals,bids,linkCost,localLimit,windCurve,round,STEP,enrich,creditDecision,creditQuote,refinanceDesk,multiCreditView,publicRestructuring,capitalRecoveryView,formatArchive,scenarioDefs,forScenario,miningUnit,rivalDefs,rivalAnnouncement,publicRivalReport,INTERVENTION,FLEX_MAX_TICKS,FLEX_RATE,fixedOffer,supplyOffers,zoneList,zoneAt,levelOf,loanUnit,publicHubs,publicLevels,publicWarehouseMarkets,warehouseContractSpec,campaign,configure,tutorialState,equity,quote,playerListing,groupValue,depot,publicTenders,publicProjects,publicThreat,wired,wireCost,lineCapacity,defenseCost,attackRiskCost,cryptoDesk,cryptoVenueBook,cryptoExecution,cryptoTradeQuote,cryptoFiscalProfile,cryptoCollateralQuote,cryptoCollateralView,cryptoPledged,cryptoBankReserved,cryptoSweepOn,buildQuote,bankingView,guideCatalog:()=>lessons.map((l,i)=>({id:i+1,key:l.key,title:l.title,text:l.text})),startBanks:bankList,startCapital:START_CAPITAL,startWeather:START_WEATHER,consultingPrice,integrityView,consultingView,fleetComparison,miningReadiness,fleetOrderMaximum,fleetResizeQuote,mineServiceQuotes,projectAidOffer};})();
+add(n,msg);return[n,msg];}return {zones,types,catalogue,territoryView,atlasDealAccess,atlasCreditAccess,europeanDealView,europeanCompanyOptions,prospectView,campaignAgenda:agendaView,heatNetworkDay:s=>heatNetworkDay(s,bankPost),hrTaxView,energyCashTrace,constructionMaterialMarket,publicAidKeys,concessionDesk,publicNuclearCampaign,minePowerQuote,minePowerDesk,chiaPlotServiceQuote,madridCustomQuote:(s,q)=>madridCustomQuote(s,q),madridView:(s,p)=>madridView(s,p,madridSolarOutput(s,weather,solarFactor)),fuelChainDepot,fuelChainGroup,fuelChainReady,fuelChainForLot,gasExtensionQuote,gasRenewQuote,fuelOrderQuantity,fuelOrderQuote,gasMarketPrice,gasSalePrice,gasInfraView,gasOrderFulfillment,bridgeChoices,mineBridgeState,mineMayBridge,assetSpec,validModel,needsHighLine,publicStaff,storageSupplier,publicFuelFeed,plantDisposal,plantMaintenance,inspectionView,publicInspections,weather,marketWeather,preview,cashRunway,turnkeyQuote,lineQuoteSector,publicLineRoutes,wirePlantQuote,rackRoom,ROOM_SLOTS,tick,act,fresh,migrate,goals,bids,linkCost,localLimit,windCurve,round,STEP,enrich,creditDecision,creditQuote,refinanceDesk,multiCreditView,publicRestructuring,capitalRecoveryView,formatArchive,scenarioDefs,forScenario,miningUnit,rivalDefs,rivalAnnouncement,publicRivalReport,INTERVENTION,FLEX_MAX_TICKS,FLEX_RATE,fixedOffer,supplyOffers,zoneList,zoneAt,levelOf,loanUnit,publicHubs,publicLevels,publicWarehouseMarkets,warehouseContractSpec,campaign,configure,tutorialState,equity,quote,playerListing,groupValue,depot,publicTenders,publicProjects,publicThreat,wired,wireCost,lineCapacity,defenseCost,attackRiskCost,cryptoDesk,cryptoVenueBook,cryptoExecution,cryptoTradeQuote,cryptoFiscalProfile,cryptoCollateralQuote,cryptoCollateralView,cryptoPledged,cryptoBankReserved,cryptoSweepOn,buildQuote,bankingView,guideCatalog:()=>lessons.map((l,i)=>({id:i+1,key:l.key,title:l.title,text:l.text})),startBanks:bankList,startCapital:START_CAPITAL,startWeather:START_WEATHER,consultingPrice,integrityView,consultingView,fleetComparison,miningReadiness,fleetOrderMaximum,fleetResizeQuote,mineServiceQuotes,projectAidOffer};})();

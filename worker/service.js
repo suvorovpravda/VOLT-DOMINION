@@ -1019,7 +1019,7 @@ async function readPricedOrder(db,id,isLine=false){
    s.hedge?.ref===order.id&&s.hedge.at===order.at&&s.hedge.mw===order.mw&&s.hedge.rate===order.rate?"active":"unknown";
   return json({ok:true,order,coverage:{status,asOf}});
  }
- return json({ok:true,order,...(supply&&order.family==="supply"&&order.status==="completed"?{settlement:supplySettlement(s,order)}:{})});
+ return json({ok:true,order,...(gas?GRID.gasOrderFulfillment(s,order):{}),...(supply&&order.family==="supply"&&order.status==="completed"?{settlement:supplySettlement(s,order)}:{})});
 }
 async function play(db,input,now){
  const v=VIEW.has(input.view)?input.view:"map";
@@ -1153,7 +1153,7 @@ async function play(db,input,now){
   if(lineOrderOp)return json({ok:true,order:lineOrder});
   if(supplyOp)return json({ok:true,order:supplyOrder});
  if(hedgeOp)return json({ok:true,order:hedgeOrder});
-  if(gasOp)return json({ok:true,order:gasOrder});
+  if(gasOp)return json({ok:true,order:gasOrder,...GRID.gasOrderFulfillment(c.s,gasOrder)});
   if(op==="presence")return json({ok:true,speed:c.speed,pending:c.pending,shift:!!c.s.shift,safety:!!c.s.safeFlag});
   const projection=GRID.preview(c.s);
   if(readiness)return json({ok:true,plan:GRID.miningReadiness(c.s,projection,readiness),at:c.s.t});

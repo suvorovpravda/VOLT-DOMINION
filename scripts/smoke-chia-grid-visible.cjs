@@ -1,0 +1,15 @@
+const A=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
+const ctx={e:String,unit:(n,u)=>n+" "+u,row:(a,b)=>a+":"+b,button:(a,b,props)=>b+" "+props,caseMoment:t=>"J "+t,hardwareOrderPanel:()=>""};
+const ui=vm.runInNewContext(fs.readFileSync("web/atlas/compute-network.js","utf8")+"\n({screen:mineChiaScreen,panel:minePowerPanel})",ctx);
+const farm={id:1,site:0,kw:0,requestedKW:.18,why:"network-first",plotHours:1,progress:.25,plots:2,target:146};
+const meta={clock:{day:509,hourInt:21,minute:0},shortage:18,speed:16};
+const panel=ui.screen({farms:[farm],offers:[]},{powerContracts:[{z:0,label:"Pays d’Aix",limits:{},priorityShortageMW:18,suppliedKW:0}]},meta);
+A.match(panel,/Déficit après arbitrage[^<]*18 MW/);
+A.match(panel,/J509 · 21:00/);
+A.match(panel,/Voir l’équilibre du réseau.*data-v="ops"/);
+A.match(panel,/15 min sur 60 min de calcul/);
+const noCut=ui.screen({farms:[],offers:[]},{},{...meta,shortage:0});
+A.doesNotMatch(noCut,/Déficit après arbitrage/);
+const src=fs.readFileSync("web/client.js","utf8");
+A.match(src,/mineNetworkDeficitMarkup\(shortage,r.game\)/);
+console.log("PASS : déficit daté visible dans Farming Chia et dans le devis, lien Conduite, seuil de coupure et plot conservé.");

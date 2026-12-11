@@ -1730,11 +1730,11 @@ document.addEventListener("click",async ev=>{
   try{
    const r=await command({op:"minePowerQuote",quote}),q=r?.ui?.minePowerQuote;
    if(!q){if(r?.ok&&!r.rejected)toast("Capacité indisponible, aucun débit.");return;}
-   const shortage=r.ui?.workshop?.powerContracts?.find(x=>x.z===q.z)?.priorityShortageMW>1e-8;
+   const shortage=r.ui?.workshop?.powerContracts?.find(x=>x.z===q.z)?.priorityShortageMW??0;
    modal('<section class="tile"><h2>Devis de puissance · '+(q.authority==="region"?"Région":"Commune")+'</h2>'+
     row("Plafond d’import",unit(q.kw,"kW",0))+row("À la signature puis tous les 30 jours simulés",unit(q.monthly*1000,"€",2))+
     '<p>Électricité consommée en supplément. Le réseau alimente d’abord les clients. '+(q.spotCeiling!==null?'En Auto, l’import des fermes est coupé au-dessus de '+q.spotCeiling+' €/MWh.':'En manuel, aucun plafond de prix pour l’électricité importée.')+'</p>'+
-    (shortage?'<p class="warn">Signature indisponible : les clients prioritaires manquent de courant.</p>':button("mine-power-commit","Signer et payer le premier mois",'type="button" data-z="'+q.z+'" data-authority="'+q.authority+'" data-mode="'+q.mode+'" data-kw="'+q.kw+'" data-ref="'+e(q.token)+'"',"primary"))+" "+button("close","Annuler",'type="button"',"ghost")+'</section>');
+    (shortage>1e-8?'<p class="warn">Signature indisponible.</p>'+mineNetworkDeficitMarkup(shortage,r.game):button("mine-power-commit","Signer et payer le premier mois",'type="button" data-z="'+q.z+'" data-authority="'+q.authority+'" data-mode="'+q.mode+'" data-kw="'+q.kw+'" data-ref="'+e(q.token)+'"',"primary"))+" "+button("close","Annuler",'type="button"',"ghost")+'</section>');
   }finally{if(b.isConnected)b.disabled=false;}return;
  }
  if(type==="mine-power-commit"){
