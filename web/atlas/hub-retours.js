@@ -32,6 +32,9 @@ function hubPause(g){
 }
 const vdRoadmap=[
  ["Disponible dans cette version web","online",[
+  ["Valorisation de DMW et décision bancaire","Bourse et Banque montrent la valeur de départ, les dates et l’écart en euros. Les nouveaux relevés quotidiens permettent de ventiler la variation et de retrouver le poste concerné. Les anciens relevés restent utilisables sans ventilation inventée. La règle du prêt ne change pas. Vérifié sur copie."],
+  ["Crédit garanti par les cryptos","Plusieurs contrats possibles avec les jetons libres. Le montant dépend aussi de la valeur nette de l’entreprise et du plafond bancaire global de 2 M€. Une baisse de valeur d’au moins 10 % sur 7 jours bloque les nouveaux crédits, pas le remboursement. Émission et refus testés sur copie."],
+  ["Bourse des sociétés","Accès depuis Applications et Marchés. Une cotation en cours de chargement ne s’affiche plus comme un marché sans sociétés. La valorisation de DMW reste interne : ce n’est pas un cours auquel acheter ou vendre une action."],
   ["Portefeuille et matériel Chia","Les XCH versés entrent dans la valorisation. Les XCH en attente restent à part. Marché du matériel : choisir un kit et un site, ouvrir le devis, puis suivre la ferme. Nouveau lot → Blockchain / crypto : le choix Chia (XCH) garde ce formulaire et permet de choisir disques, processeur, RAM, refroidissement et traitement des XCH avant le devis. L’atelier prépare des plots pour des clients et est payé à la livraison. Testé sur copie."],
   ["Suivi des plots Chia","Chaque ferme distingue l’heure de livraison, le travail déjà effectué sur le plot en cours, le manque de courant et la saturation de sa ligne."],
   ["Puissance des fermes","Dans Chia, un contrat Commune ou Région règle par site le plafond d’import en kW. Mode manuel ou Auto plafonné en prix, relevé et échéance mensuelle. Les clients restent prioritaires. Aucun contrat n’ajoute de capacité physique. Testé sur copie."],

@@ -69,7 +69,7 @@ assert.equal((await txn("block",0)).j.rejected,true);
 const overview=(await play({op:"read"},"overview")).j;
 assert.equal(overview.ui.rivals,undefined);
 const readSrc=(path)=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
-const code=readSrc("web/atlas/market-retours.js").split("function vdCryptoTicket")[0];
+const code=readSrc("web/atlas/project-dossier.js")+"\n"+readSrc("web/atlas/market-retours.js").split("function vdCryptoTicket")[0];
 const render=vm.runInNewContext(code+"equityRetours",{e:String,f:(n,p)=>n.toFixed(p),button:(a,name,attrs)=>`<button ${attrs}>${name}</button>`, money:n=>n+" k€", unit:(n,u)=>n+" "+u,marketOperatorNav:()=>"",card:(h,b)=>`<article><h3>${h}</h3>${b}</article>`,remain:()=>"",row:()=>""});
 assert.match(render(r0.game,r0.ui),/Rivage Solaire/);
 assert.match(render(poor.game,poor.ui),/Il manque/);

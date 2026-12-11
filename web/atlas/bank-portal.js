@@ -256,9 +256,7 @@ const collateralUnits=(n,ticker)=>unit(n,ticker,8);
 function vdCryptoCollateral(g,u){
  const desk=u.cryptoCollateral;if(!desk)return "";
  const issuer=desk.issuer;
- const riskLine=issuer?'<p class="meta"><strong>Valeur nette de DMW :</strong> '+collateralK(issuer.value)+' · '+
-  (issuer.change7===null?"historique de 7 jours en cours":unit(issuer.change7,"%",2)+" sur 7 jours")+
-  '. Indicateur interne : ce n’est pas un cours de Bourse.</p>'+
+ const riskLine=issuer?vdIssuerExplanation(issuer)+
   row("Plafond lié à l’entreprise",collateralK(issuer.lendingCeiling)+" · "+unit(issuer.ratio*100,"%",0)+" de sa valeur nette")+
   row("Marge restante sur ce plafond",collateralK(issuer.lendingRoom)):"";
 

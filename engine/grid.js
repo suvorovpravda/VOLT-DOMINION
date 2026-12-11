@@ -1872,14 +1872,25 @@ function cryptoBankReduce(s,k,spent,held=s.mining.sideWallet[k]??0){
 function cryptoBankRestore(s,q){
  if(q?.fromCustody>0)(s.mining.bankCustody??={})[q.key]=cryptoBankReserved(s,q.key)+q.fromCustody;
 }
-function cryptoIssuerHealth(s,value=groupValue(s)){
+function cryptoIssuerHealth(s,value){
+ const current=groupValueDetail(s);
+ value??=current.value;
  const start=(s.companyValueTape??[]).findLast(row=>Number.isFinite(row.value)&&row.value>0&&
   row.at<=s.t-7*288&&row.at>=s.t-8*288);
  const change7=start?Math.round((value/start.value-1)*10000)/100:null;
  const signal=value<=0?"négative":change7===null?"historique":change7<=-10?"baisse":change7>=5?"hausse":"stable";
  const ratio=signal==="hausse"?.18:signal==="baisse"||signal==="négative"?0:.12;
  const lendingCeiling=Math.max(0,Math.floor(value*ratio+1e-10));
- return {value,change7,signal,window:7,limit:-10,ratio,lendingCeiling,lendingRoom:Math.max(0,lendingCeiling-usedCryptoCredit(s))};
+ const reference=start?{at:start.at,value:start.value}:null;
+ const delta=start?round(value-start.value):null;
+ const keys=Object.keys(current.parts);
+ const changes=start?.parts&&keys.every(k=>Number.isFinite(start.parts[k]))
+  ?Object.fromEntries(keys.map(k=>[k,round(current.parts[k]-start.parts[k])])):null;
+ if(changes){
+  const adjustment=round(delta-Object.values(changes).reduce((sum,n)=>sum+n,0));
+  if(adjustment)changes.rounding=adjustment;
+ }
+ return {value,at:s.t,parts:current.parts,reference,delta,changes,change7,signal,window:7,limit:-10,ratio,lendingCeiling,lendingRoom:Math.max(0,lendingCeiling-usedCryptoCredit(s))};
 }
 function cryptoCollateralBlock(s,issuer){
 
@@ -2091,7 +2102,7 @@ function cryptoTradeQuote(s,k,w,side,selection){
  return {side,selection,units,cash,fee:execution.fee,reference:price,execution:buy?execution.buy:execution.sell,token,blocker,
   place:desk.name,freeAfter:buy?free+units:Math.max(0,free-units),cashAfter:s.cash+cash,capLimited:!buy&&unitsToSell<free*selection/100-1e-12,roundTrip:buy?selection-unwind:null};
 }
-function groupValue(s){
+function groupValueDetail(s){
  const assets=s.plants.reduce((n,p)=>n+assetSpec(p).cost*(1-(p.wear??0)*.004)*(p.readyAt>s.t?.57:.76),0);
  const mines=s.mining.racks.length*miningUnit.capex*.72+(s.mining.buildings??[]).filter(b=>b.deal==="buy"&&b.stage!=="refused").reduce((v,b)=>v+warehouseContractSpec(b).buy*.7,0)+(s.mining.fleet??[]).filter(l=>l.deal==="buy").reduce((v,l)=>v+mineResale(l,s.t),0);
  const w=weather(s.t,s.archiveOffset,s.hq);
@@ -2101,8 +2112,12 @@ function groupValue(s){
  const escrow=s.concessionBook?.transfer?.amount??0;
  const finance=(s.concessionBook?.funds??[]).reduce((total,f)=>total+(f.status==="active"?Math.min(f.amount*f.floor/100,s.rivals[f.i]?.cash??0):0),0);
  const subsidiaries=(s.subsidiaries??[]).reduce((v,d)=>v+(d.kind==="euroControl"?(d.worthAtClose??0)*(d.share??0)/100:0),0);
- return round(s.cash-s.debt-(s.hqBill?.total??0)+assets+mines+stakes+crypto+buildingValue+escrow+finance+subsidiaries);
+ const bills=s.hqBill?.total??0;
+ const value=round(s.cash-s.debt-bills+assets+mines+stakes+crypto+buildingValue+escrow+finance+subsidiaries);
+ const parts={cash:s.cash,debt:-s.debt-bills,installations:assets+mines+buildingValue,crypto,shares:stakes+subsidiaries,other:escrow+finance};
+ return {value,parts};
 }
+function groupValue(s){return groupValueDetail(s).value;}
 const lessons=[
  {key:"clock",title:"Prends la main sur l’horloge",text:"Essaie ×1, puis mets en pause. L’horloge continue même quand tu ne prends aucune décision.",nav:"map",action:"Voir le poste de contrôle",check:s=>s.t>0},
  {key:"grid",title:"Repère la demande et tes voisins",text:"Lis les secteurs sur le fond IGN, repère les concurrents et compare demande, météo et production ; une concession ne fournit rien tant qu’elle n’est pas raccordée.",nav:"map",action:"Voir l’atlas",check:s=>s.learned?.grid||s.linked.length>=2},
@@ -3794,7 +3809,7 @@ if(n.contract){const c=n.contract;c.need+=p.demand*STEP;c.served+=p.sold;if(n.t>
 for(const [title,ok,_,reward] of goals){if(!n.done.includes(title)&&ok(n)){n.done.push(title);bankPost(n,reward,"Prime · "+title);add(n,title+" · prime de "+reward+" k€.");}}
 stockPrints(n,p);
 if(n.t%288===0){
- const record={at:n.t,value:groupValue(n)};
+ const record={at:n.t,...groupValueDetail(n)};
  n.companyValueTape=[...(n.companyValueTape??[]).filter(x=>x.at!==record.at),record].slice(-32);
 }
 if(!n.financeWarn&&n.cash<0){n.financeWarn=true;add(n,"Trésorerie négative : attention aux dépenses. La simulation continue.");}if(n.cash>=0)n.financeWarn=false;

@@ -19,15 +19,54 @@ function vdMarketPlot(points,currency,format=f){
 function vdMarketHeader(k,label,title,caption,chip,amount){
  return `<header class="mkt-head mkt-head--${k}"><span class=mkt-banner-id aria-hidden=true>${({equity:"01",crypto:"02",energy:"03",contracts:"04",reference:"05"})[k]??"VD"}</span><div><div class=label>${label}</div><h2>${title}</h2><p>${caption}</p></div><div class=mkt-board-chip><small>${chip}</small><strong>${amount}</strong></div></header>`;
 }
+const vdValuationParts={
+ cash:["Trésorerie","Ouvrir le relevé bancaire",'data-v="market" data-k="statement"'],
+ debt:["Dettes et factures dues","Examiner les financements",'data-v="market" data-k="credit"'],
+ installations:["Installations et immobilier","Examiner les installations",'data-v="plant"'],
+ crypto:["Cryptos détenues","Ouvrir le portefeuille crypto",'data-v="mining" data-k="wallet"'],
+ shares:["Participations et filiales","Ouvrir la Bourse des sociétés",'data-v="rivals"'],
+ other:["Autres actifs financiers","Ouvrir le relevé bancaire",'data-v="market" data-k="statement"'],
+ rounding:["Écart d’arrondi"]
+};
+function vdIssuerExplanation(issuer){
+ if(!issuer)return "";
+ const amount=n=>new Intl.NumberFormat("fr-FR",{maximumFractionDigits:1}).format(n)+" k€";
+ const stamp=t=>Number.isSafeInteger(t)?caseMoment(t):"date non consignée";
+ const ref=issuer.reference, compared=Number.isFinite(ref?.value)&&Number.isFinite(issuer.delta);
+ let explanation=issuer.signal==="négative"?"Nouveau prêt bloqué : la valeur nette est nulle ou négative.":
+  issuer.signal==="baisse"?"Nouveau prêt bloqué : la baisse atteint ou dépasse 10 %.":
+  issuer.signal==="historique"?"Pas encore de relevé de référence. La variation ne peut pas être calculée.":
+  issuer.signal==="hausse"?"Plafond entreprise relevé à 18 %. Le montant dépend aussi des cryptos libres et des autres conditions bancaires.":
+  "Plafond entreprise normal (12 %). Le montant dépend aussi des cryptos libres et des autres conditions bancaires.";
+ const current=row("Valeur nette actuelle · "+stamp(issuer.at),amount(issuer.value));
+ const comparison=compared?row("Valeur au relevé de référence · "+stamp(ref.at),amount(ref.value))+
+  row("Écart de valeur · environ 7 jours",vdSigned(issuer.delta,amount)+" · "+vdSigned(issuer.change7,n=>unit(n,"%",2))):"";
+ const entries=Object.entries(issuer.changes??{}).filter(([k,n])=>Object.hasOwn(vdValuationParts,k)&&Number.isFinite(n)).sort((a,b)=>a[1]-b[1]);
+ const low=entries.find(([k,n])=>k!=="rounding"&&n<0);
+ const high=entries.findLast(([k,n])=>k!=="rounding"&&n>0);
+ const why=(pair,title)=>{
+  if(!pair)return "";
+  const [key,n]=pair,[label,action,route]=vdValuationParts[key];
+  return '<p><strong>'+title+' : '+e(label)+' ('+e(vdSigned(n,amount))+').</strong> '+
+   button("workspace-target",action,route,"ghost")+'</p>';
+ };
+ const guide=why(low,"Plus forte baisse")+why(high,"Plus forte hausse");
+ const changes=entries.length?'<h4>Variation par poste</h4>'+entries.map(([k,n])=>row(vdValuationParts[k][0],vdSigned(n,amount))).join("")+guide:
+  compared?'<p class=meta>Cet ancien relevé ne contient que le total. Impossible de dire quels postes ont causé cet écart.</p>':"";
+ const totals=Object.entries(issuer.parts??{}).filter(([k,n])=>Object.hasOwn(vdValuationParts,k)&&Number.isFinite(n));
+ return current+comparison+'<p><strong>'+e(explanation)+'</strong></p>'+
+  (compared?'<p class=meta>L’écart de valeur n’est pas un débit bancaire.'+(issuer.value<0?" La valeur nette est passée sous zéro.":"")+'</p>':"")+
+  changes+(totals.length?'<details><summary>Voir de quoi se compose la valeur actuelle</summary>'+
+   totals.map(([k,n])=>row(vdValuationParts[k][0],amount(n))).join("")+'</details>':"");
+}
 function equityRetours(g,u){
  if(!Array.isArray(u.rivals))return marketOperatorNav("rivals")+card("Bourse des sociétés",'<p role="status">Chargement des cotations…</p>');
  const book=u.rivals,r=book.find(a=>a.i===vdEquityFocus)??book[0];
- if(!r)return card("Marché des valeurs","<p>Pas de valeur négociable pour le moment.</p>");
  const issuer=u.issuer;
- const group=issuer?card("DMW · ton entreprise",row("Valeur nette",money(issuer.value))+
-   row("Évolution sur 7 jours",issuer.change7==null?"Historique en cours":vdSigned(issuer.change7,n=>unit(n,"%",2)))+
-   "<p class=meta>Valorisation interne utilisée par la banque. DMW n’est pas un titre négociable dans cette version.</p>"+
+ const group=issuer?card("DMW · valeur de ton entreprise",vdIssuerExplanation(issuer)+
+   "<p class=meta>Valeur interne utilisée par la banque. DMW n’a pas de cours d’action.</p>"+
    button("pc-part","Voir les garanties crypto",'type="button" data-v="market" data-k="collateral"',"ghost")):"";
+ if(!r)return group+card("Marché des valeurs","<p>Pas de valeur négociable pour le moment.</p>");
  const table=book.map(q=>`<tr class="${q.i===r.i?"mkt-selected":""}"><th scope=row>${button("mkt-stock-focus",e(q.ticker),`data-k="${q.i}" aria-pressed="${q.i===r.i}"`,"ghost")} <span>${e(q.name)}</span></th><td>${q.acquired?"Retiré":unit(q.stock,"€",2)}</td><td class="${vdMoveTone(q.change)}">${q.acquired?"—":vdSigned(q.change,n=>unit(n,"%",2))}</td><td>${q.acquired?unit(q.subsidiary?.share??100,"%",0):unit(q.owned,"%",0)}</td></tr>`).join("");
  const points=r.prices??[], interval=points.length>1?`${vdStockHour(points[0].t)} → ${vdStockHour(points.at(-1).t)}`:"Dernier cours de référence";
  const note=r.acquired?(r.subsidiary?.kind==="euroControl"?"Filiale de "+r.subsidiary.share+" % · "+r.subsidiary.country+". Le parc reste sur place.":"Valeur retirée après intégration au groupe.") :r.units&&!Number.isFinite(r.avg)?"Prix d’achat historique incomplet : on ne peut pas calculer la plus-value. Cela n’empêche pas de céder tes blocs.":"Le gain latent ne déduit pas le courtage de vente. Le gain réalisé correspond aux cessions dont le coût est enregistré.";
