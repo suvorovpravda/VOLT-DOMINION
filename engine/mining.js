@@ -347,12 +347,29 @@ function chiaRate(s){
  return .0028*(.92+.16*(x-Math.floor(x)));
 }
 const chiaActiveJob=f=>f.plotJob?.status==="active"?f.plotJob:null;
-function chiaPlotServiceQuote(s,id){
- const index=chiaFarms(s).findIndex((f,i)=>chiaFarmId(f,i)===id), f=chiaFarms(s)[index];
- if(!f||f.readyAt>s.t||!s.linked.includes(f.site??0)||chiaActiveJob(f))return null;
- const cycle=Math.floor(s.t/(7*288));
- if(f.lastPlotJobCycle===cycle)return null;
- const kit=chiaFarmKit(f), plots=Math.min(chiaCapacity(kit),[12,18,24][((s.geoSeed??491)+cycle+id)%3]);
+// The local client base is shared by all farms. Reservation lasts for this
+// week even if the client order misses its deadline; accepted contracts stand.
+const CHIA_CLIENT_WEEK=7*288;
+function chiaClientMarket(s,farms=chiaFarms(s)){
+ const cycle=Math.floor(s.t/CHIA_CLIENT_WEEK),catalog={};
+ for(const z of s.owned){
+  if(!s.linked.includes(z))continue;
+  const roll=Math.sin((s.geoSeed??491)*.73+z*47.21+cycle*19.13)*43758.5453;
+  const demand=[36,48,60,72][Math.floor((roll-Math.floor(roll))*4)];
+  catalog[z]={z,cycle,demand,reserved:0,remaining:demand,refreshAt:(cycle+1)*CHIA_CLIENT_WEEK};
+ }
+ for(const f of farms){
+  const market=catalog[f.site??0];
+  if(market&&f.lastPlotJobCycle===cycle&&Number.isSafeInteger(f.plotJob?.plots)&&f.plotJob.plots>0)market.reserved+=f.plotJob.plots;
+ }
+ for(const market of Object.values(catalog))market.remaining=Math.max(0,market.demand-market.reserved);
+ return catalog;
+}
+function chiaPlotServiceQuote(s,id,farms=chiaFarms(s),catalog=chiaClientMarket(s,farms)){
+ const f=farms.find((f,i)=>chiaFarmId(f,i)===id),market=catalog[f?.site??0];
+ if(!f||f.readyAt>s.t||!market?.remaining||chiaActiveJob(f)||f.lastPlotJobCycle===market.cycle)return null;
+ const {cycle,remaining}=market;
+ const kit=chiaFarmKit(f), plots=Math.min(chiaCapacity(kit),remaining,[12,18,24][((s.geoSeed??491)+cycle+id)%3]);
  const productEUR=[6,7,8][(cycle+id)%3],hours=plots*kit.plotHours,windowHours=48+Math.ceil(hours*1.3);
  return {id,cycle,plots,payEUR:plots*productEUR,hours,windowHours,
   token:["xp",id,cycle,plots,productEUR,windowHours].join(":")};
@@ -376,13 +393,13 @@ function chiaDispatch(s,{spare,importRoom,siteRoom,siteImportRoom,siteTemp,serve
  return {rows,own,buy,kw:(own+buy)*1000};
 }
 function chiaView(s,spot,power,names){
- const rate=chiaRate(s);
- const farms=chiaFarms(s).map((farm,i)=>{
+ const rate=chiaRate(s),stock=chiaFarms(s),market=chiaClientMarket(s,stock);
+ const farms=stock.map((farm,i)=>{
   const id=chiaFarmId(farm,i),site=farm.site??0,x=chiaFarmKit(farm),supply=power?.rows.find(r=>r.id===id);
   return {...farm,id,site,siteName:names?.(site),tb:x.tb,target:chiaCapacity(x),plotHours:x.plotHours,kw:supply?.kw??0,
-   why:supply?.reason??null,bottleneck:supply?.bottleneck??null,clientOffer:chiaPlotServiceQuote(s,id),requestedKW:farm.paused?0:chiaRequested(farm),projectedDaily:supply?.kw>0?farm.plots*CHIA_PLOT_BYTES/1e12*rate*(1-CHIA_POOL_FEE):0};
+   why:supply?.reason??null,bottleneck:supply?.bottleneck??null,clientOffer:chiaPlotServiceQuote(s,id,stock,market),requestedKW:farm.paused?0:chiaRequested(farm),projectedDaily:supply?.kw>0?farm.plots*CHIA_PLOT_BYTES/1e12*rate*(1-CHIA_POOL_FEE):0};
  });
- return {offers:Object.keys(CHIA_EQUIPMENT).map(k=>chiaOffer(s,k)).filter(Boolean),sites:s.owned.map(z=>({z,name:names?.(z),linked:s.linked.includes(z)})),price:CHIA_PRICE,poolFee:CHIA_POOL_FEE,hardwareBook:chiaHardwareBook(),farms,farm:farms[0]??null};
+ return {offers:Object.keys(CHIA_EQUIPMENT).map(k=>chiaOffer(s,k)).filter(Boolean),sites:s.owned.map(z=>({z,name:names?.(z),linked:s.linked.includes(z)})),price:CHIA_PRICE,poolFee:CHIA_POOL_FEE,hardwareBook:chiaHardwareBook(),clientMarkets:Object.values(market),farms,farm:farms[0]??null};
 }
 function chiaTick(s,dt,post,power,spot){
  for(const [i,f] of chiaFarms(s).entries()){

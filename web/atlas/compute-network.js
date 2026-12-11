@@ -158,7 +158,12 @@ function mineChiaScreen(model,workshop,game={}){
  if(!model)return "<p>Farming indisponible pour le moment.</p>";
  const fmt=(n,u,p=2)=>mineCalcFmt(n,u,p);
  const reason={paused:"En pause",disconnected:"Site non raccordé",capacity:"Pas assez de courant disponible pour cette ferme",delivery:"Disques préparés en livraison","network-first":"Coupure réseau : clients prioritaires"};
+ const clientMarkets=new Map((model.clientMarkets??[]).map(m=>[m.z,m]));
  const render=f=>{
+  const localMarket=clientMarkets.get(f.site);
+  const cashReceived=(f.receiptsEUR??0)+(f.serviceCashEUR??0);
+  const margin=cashReceived-(f.gridImportEUR??0)-(f.electricityEUR??0);
+  const afterEquipment=Number.isFinite(f.costEUR)?margin-f.costEUR:null;
   const stopped=game.speed===0&&!game.shift;
   const title=f.bottleneck==="line"?"Ligne du site saturée":reason[f.why]??"Alimentée";
   const demand=f.plotJob?.status==="active"?f.plotJob.progress:f.progress;
@@ -173,7 +178,11 @@ function mineChiaScreen(model,workshop,game={}){
  ${row("Part des achats d’électricité déjà incluse au relevé",fmt(f.gridImportEUR??0,"€"))}${f.electricityEUR?row("Anciennes factures hors réseau",fmt(f.electricityEUR,"€")):""}${row("Acquisitions TTC",fmt(f.costEUR,"€"))}
  ${row("Solde versé",fmt(f.xch,"XCH",8))}${row("En attente du versement",fmt(f.pendingXCH,"XCH",8))}
  ${row("Production estimée",fmt(f.projectedDaily,"XCH/j",8))}${row("Ventes encaissées",fmt(f.receiptsEUR,"€"))}
+ <div class=mine-contract><h4>Résultat de la ferme</h4>
+ ${row("Marge encaissée après électricité",fmt(margin,"€"))}${row("Solde après le matériel",afterEquipment===null?"Non disponible":fmt(afterEquipment,"€"))}
+ <p class=meta>Hors XCH conservés ou en attente, électricité produite sur place et abonnements mutualisés.</p></div>
  <div class=mine-contract><h4>Atelier de plotting</h4>
+ ${localMarket?row("Demande du site, partagée entre tes fermes",localMarket.remaining+" / "+localMarket.demand+" plots encore ouverts · renouvellement "+e(caseMoment(localMarket.refreshAt))):""}
  ${f.plotJob?.status==="active"?row("Travail client",f.plotJob.done+" / "+f.plotJob.plots+" plots · échéance "+e(caseMoment(f.plotJob.due))):f.plotJob?.status==="delivered"?row("Dernière mission","Livrée et réglée"):f.plotJob?.status==="expired"?row("Dernière mission","Délai dépassé, aucun règlement"):""}
  ${row("Prestations encaissées",fmt(f.serviceCashEUR??0,"€"))}
  ${f.clientOffer?row("Prochaine mission",f.clientOffer.plots+" plots · "+fmt(f.clientOffer.payEUR,"€")+" à la livraison")+" "+button("chia-service-review","Examiner l’offre client",'type="button" data-id="'+f.id+'"',"primary"):""}</div>
