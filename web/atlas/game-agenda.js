@@ -51,7 +51,7 @@ function vdAgendaDetail(q,now){
  compute:"Ouvre le calcul GPU pour vérifier le volume restant à livrer.",
  powerdesk:"Ouvre le registre des contrats et vérifie les engagements avant l’échéance.",
  ops:"Ouvre la conduite pour examiner le risque et décider si tu réponds à l’offensive.",
- plant:"Ouvre le parc pour examiner le contrôle ou l’installation concernée.",
+ plant:q.target.id?"Ouvre la fiche de l’installation concernée dans le parc. Aucun paiement ni arrêt n’est déclenché ici.":"Ouvre le parc pour examiner le contrôle ou l’installation concernée.",
  rescue:"Ouvre Redressement : vérifie la réserve, les droits de gestion et les conditions de rachat.",
  credit:"Ouvre les financements pour lire l’offre ou l’avancement. Rien n’est accepté depuis l’Agenda.",
  statement:"Vérifie l’échéance et la caisse dans le relevé. Marquer le rappel comme lu ne règle pas la dette.",

@@ -40,14 +40,14 @@ function workspaceCurrent(view){
  return workspaceRouteFor(view,typeof pcPart==="function"?pcPart(view):null,typeof pcDirectory==="undefined"?null:pcDirectory);
 }
 const workspaceAssetKey=/^(?:[1-9]\d{0,14}|active|public|supply|bill)$/;
-function workspaceGoto(view,part=null,kind=null,id=null){
+function workspaceGoto(view,part=null,kind=null,id=null,options={}){
  if(typeof views==="undefined"||!Object.hasOwn(views,view))return;
  const canInspect=kind&&kind!=="route"&&workspaceAssetKey.test(String(id??""));
- workspaceTarget=canInspect?{kind,id:String(id),view}:null;
+ workspaceTarget=canInspect?{kind,id:String(id),view,inspection:options.inspection===true}:null;
  if(view!==tab&&!canInspect&&typeof window!=="undefined")window.scrollTo?.({top:0,behavior:"instant"});
  if(!canInspect&&typeof workspaceCloseInspector==="function")workspaceCloseInspector();
  if(canInspect&&typeof workspaceInspect==="function")workspaceInspect(kind,id);
- if(kind==="asset"&&Number(id)>0&&view==="plant"&&typeof opsAssetId!=="undefined"){opsAssetId=Number(id);opsAssetJump=true;}
+ if(kind==="asset"&&Number(id)>0&&view==="plant"&&typeof opsAssetId!=="undefined"){opsAssetId=Number(id);opsAssetJump=!options.inspection;}
  if(view==="mining"&&part==="room"&&Number(id)>0&&typeof mineTab!=="undefined"){
   mineRoomId=mineSelected=Number(id);mineTab="room";mineJump=true;
   if(tab===view&&snapshot?.view===view&&hubScreen==="game"&&!pcDirectory)show(snapshot,true);else pcGo(view);
@@ -73,6 +73,15 @@ function workspaceMoveTarget(view){
   const archive=item.closest('details[data-live-details="energy-project-archive"],details[data-live-details="project-cancelled-archive"]');
   if(archive){archive.open=true;if(typeof liveDisclosures!=="undefined")liveDisclosures.add(archive.dataset.liveDetails);}
   item.closest("article,section,tr")?.scrollIntoView?.({block:"nearest"});
+ }
+ if(t.inspection){
+  const row=$("inspection-asset-"+t.id);
+  if(row){
+   const folded=row.closest("details");
+   if(folded){folded.open=true;if(folded.dataset.liveDetails&&typeof liveDisclosures!=="undefined")liveDisclosures.add(folded.dataset.liveDetails);}
+   row.scrollIntoView({block:"nearest"});
+   const title=row.querySelector("h4");if(title){title.tabIndex=-1;title.focus({preventScroll:true});}
+  }else $("vd-inspector-title")?.focus({preventScroll:true});
  }
  workspaceTarget=null;
 }

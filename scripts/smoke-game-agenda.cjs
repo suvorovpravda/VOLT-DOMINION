@@ -21,3 +21,8 @@ a.equal(bank.priority,"late");a.equal(bank.at,due-20);
 s.projects.push({seq:45,k:"solar",z:0,stage:"build",at:due-1});
 a.equal(G.campaignAgenda(s,[]).find(x=>x.target.id===45).priority,"late");
 console.log("PASS : préavis, rapport prêt, lu persistant sans débit, chantier et échéance financière en retard.");
+const entries=[{part:"check",id:1,at:s.t+1,label:"Contrôle · Installation A",amount:240},{part:"check",id:3,at:s.t+2,label:"Contrôle · Installation B",amount:25}];
+const before=JSON.stringify(s);
+const inspections=G.campaignAgenda(s,entries).filter(x=>x.title.startsWith("Contrôle"));
+a.deepEqual(Array.from(inspections,x=>[x.target.kind,x.target.id]),[["plant",1],["plant",3]]);
+a.equal(JSON.stringify(s),before);
