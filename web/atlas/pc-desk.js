@@ -91,7 +91,7 @@ const pcParts={
  market:[["overview","Synthèse"],["statement","Relevé du compte"],["credit","Financements"],["rescue","Redressement"],["collateral","Garanties crypto"],["property","Foncier et locaux"],["inbox","Messagerie"],["compliance","Conformité"],["providers","Autres banques"],["people","RH & TVA"]],
  projects:[["files","Dossiers énergétiques"],["opportunities","Opportunités"],["mining","Projets de minage"],["municipal","Collectivités"]]
 };
-const pcAnchors={mining:{sites:".wm-market"},market:{collateral:"#crypto-collateral",rescue:"#vd-rescue-panel"},fuels:{spot:".mkt-energy .layout > .stack > .card",depot:"#physical-fuels",h2:"#gas-electrolysers"},projects:{files:"#energy-project-files",opportunities:"#project-opportunities",mining:"#mining-project-files",municipal:".layout > aside.stack > .card:last-child"}};
+const pcAnchors={mining:{sites:".wm-market",chia:"#chia-farming-main"},market:{collateral:"#crypto-collateral",rescue:"#vd-rescue-panel"},fuels:{spot:".mkt-energy .layout > .stack > .card",depot:"#physical-fuels",h2:"#gas-electrolysers"},projects:{files:"#energy-project-files",opportunities:"#project-opportunities",mining:"#mining-project-files",municipal:".layout > aside.stack > .card:last-child"}};
 const pcAuxParts={fuels:"spot",projects:"files",archive:"records"};
 let pcMiningGuide=null;
 let pcRoute=null,pcTrail=0,pcAlertFocus=null,pcOpenGroup=null,pcSectionJump=null,pcRoutingView=null,pcDirectory=null,pcDirectoryFocus=false;

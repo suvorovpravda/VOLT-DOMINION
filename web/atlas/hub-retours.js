@@ -31,28 +31,29 @@ function hubPause(g){
  return `<section class=hub-pause><div class=hub-pause-head><p class=label>VOLT DOMINION / SESSION</p><h2>Menu de campagne</h2><p>${e(state)} · ${e(time(g.clock))}</p></div><div class=hub-pause-buttons>${button("close","Continuer sans changer l’horloge","","primary")}${button("display-settings","Apparence et thème")}${button("fullscreen",typeof fullDisplayLabel==="function"?fullDisplayLabel():"Plein écran",'aria-pressed="'+String(typeof fullDisplay==="function"&&fullDisplay())+'"',"ghost")}${button("hub-speed",g.speed||g.shift?"Mettre la campagne en pause":"Reprendre l’horloge",`data-k="${g.speed||g.shift?0:lastSpeed}"`)}${button("hub-save","Sauvegarder maintenant")}${button("hub-load","Charger la dernière sauvegarde")}${button("operator-open","Console opérateur")}${button("hub-home","Quitter vers l’accueil")}${button("hub-guide","Tutoriel")}${button("hub-wiki","Wiki")}${button("hub-roadmap","Feuille de route")}${button("logout","Se déconnecter")}</div><p class=meta>${g.checkpointAt?"Dernière sauvegarde manuelle : "+when(g.checkpointAt)+". ":""}Le serveur conserve automatiquement tes décisions. Charger ne remonte pas le temps et ne remplace pas ta campagne ; il récupère l’état enregistré.</p></section>`;
 }
 const vdRoadmap=[
- ["En ligne · socle V169","online",[
-  ["Campagne et redressement","Le retour à la gestion courante a été vérifié dans la campagne réelle. La majorité reste un objectif distinct : l’État conserve ses parts et son veto stratégique."],
-  ["Raccordements et Agenda","La liaison haute tension d’Étang de Berre est bien en service. Le rappel du contrôle VD-N24 indique le coût et l’arrêt, mais son bouton ouvre le parc général au lieu de la fiche exacte."],
-  ["Prospection","Vérifié sur la V169 exacte : en Autriche, la fiche gratuite est seulement locale (Atlas → Mes études) ; la négociation chaleur suédoise conserve l’étude payée et sa date de rapport dans la campagne. Livraison du rapport non encore testée."]
+ ["Disponible dans cette version web","online",[
+  ["Portefeuille et matériel Chia","Les XCH versés entrent dans la valorisation. Les XCH en attente restent à part. Marché du matériel : choisir un kit et un site, ouvrir le devis, puis suivre la ferme. Nouveau lot → Blockchain / crypto : le choix Chia (XCH) garde ce formulaire et permet de choisir le kit, le site et le devenir du XCH avant le devis. Testé sur copie."],
+  ["Farming Chia","Plusieurs kits et sites, courant prélevé sur le réseau commun, pause locale quand le courant manque. Coupure, reprise et récupération du reçu testées sur une copie."],
+  ["Calcul GPU","Le premier devis est visible sans baie. Création d’une baie témoin et délai de livraison vérifiés sur copie."],
+  ["Agenda et contrôles","Chaque rappel réglementaire sélectionne la fiche de l’ouvrage concerné, dont le VD-N24. Deux ouvrages distincts vérifiés sur une copie, sans débit ni avance du temps."],
+  ["Banque et raccordements","Le reçu d’une vraie liaison ouvre son chantier précis. Deux reçus de même montant et retour au filtre Dépenses vérifiés sur copie."],
+  ["Campagne et redressement","La gestion courante peut être restituée sans récupérer la majorité du capital. Le coût et le veto de l’État restent affichés."]
  ]],
  ["Testé sur copie · non publié","preview",[
-  ["Farming Chia","Plusieurs fermes possibles ; elles partagent le réseau et s’arrêtent si la puissance manque. Deux kits de 1 To installés dans Chrome, avec pause indépendante et maintien des reçus après coupure."],
-  ["Calcul GPU","Premier devis visible même sans baie. Création d’une baie témoin et délai de livraison vérifiés dans Chrome."],
-  ["Banque → chantier","Deux liaisons de même montant ouvrent chacune le bon dossier. Le retour conserve le filtre Dépenses et la page."]
+  ["Client PC/Mac","Le secteur Aix sous Godot reste un prototype distinct. Aucun client final ni dispositif de mise à jour native n’est livré dans ce paquet."]
  ]],
  ["À faire · ordre de reprise","next",[
-  ["1 · Corriger les parcours qui perdent le contexte","Depuis l’Agenda, ouvrir l’ouvrage exact ; depuis l’Atlas, séparer fiche personnelle, dossier de campagne et projet autorisé. Tester la livraison du rapport et le retour au bon dossier."],
-  ["2 · Relier les décisions d’exploitation","Simplifier raccordements et dépôts ; montrer dans la Banque et le minage les coûts, revenus et délais réellement liés au réseau et à la trésorerie."],
-  ["3 · Refaire les interfaces qui restent difficiles à lire","Agenda façon calendrier, banques distinctes, carte utile à la décision et nouveaux modèles 3D. Vérifier en jeu ce que les Fury et les concurrents IA changent réellement."],
-  ["4 · Consolider le client natif","Godot 4 au premier plan pour Windows, puis macOS. Installation unique, mises à jour intégrées et récupération de partie à valider. Pas de client natif final ni de multijoueur public annoncé."]
+  ["1 · Prospection, terrain et financement","Distinguer une fiche locale d’un dossier de campagne. Vérifier la réception des rapports et relier étude, financement, permis, chantier et raccordement."],
+  ["2 · Raccordements et exploitation multi-sites","Simplifier les interfaces de l’énergie et des dépôts. Mesurer les coûts, revenus et délais réels et vérifier l’arbitrage entre les usages."],
+  ["3 · Campagne longue et interfaces","Refaire l’Agenda en calendrier, distinguer les banques, montrer les conséquences des décisions des concurrents et des Fury. Refaire les modèles 3D et le rendu d’Aix."],
+  ["4 · Client natif et autres modes","Godot 4 Windows puis macOS, installation unique et mises à jour à valider. Multijoueur séparé, seulement après validation de la simulation et des sauvegardes."]
  ]]
 ];
 function hubRoadmap(){
  const build=typeof VOLT_CLIENT_VERSION==="string"?VOLT_CLIENT_VERSION.slice(0,8):"non identifiée";
  return `<section id=vd-roadmap class="hub-pause vd-roadmap" aria-labelledby="vd-roadmap-title">
   <header class=hub-pause-head><p class=label>VOLT DOMINION / SUIVI DU PROJET</p><h2 id=vd-roadmap-title tabindex="-1">Feuille de route</h2>
-  <p>Version chargée : <code>${e(build)}</code> · Bilan vérifié le 11 décembre 2026.</p><p>Les tests sur copie ne sont pas des mises à jour du jeu en ligne.</p></header>
+  <p>Version chargée : <code>${e(build)}</code> · Bilan vérifié le 11 décembre 2026.</p><p>Une recette sur copie ne garantit pas chaque parcours de ta campagne. Feuille de route détaillée : <a href="https://github.com/suvorovpravda/VOLT-DOMINION/blob/main/ROADMAP.md" target="_blank" rel="noopener">GitHub · feuille de route publique</a>.</p></header>
   ${vdRoadmap.map(([title,status,items])=>`<section class="vd-roadmap-lane" data-status="${status}"><h3>${e(title)}</h3><ul>${items.map(([name,detail])=>`<li><strong>${e(name)}</strong><p>${e(detail)}</p></li>`).join("")}</ul></section>`).join("")}
   <footer>${button("hub-roadmap-back","← Retour au menu Échap","","primary")}</footer>
  </section>`;
