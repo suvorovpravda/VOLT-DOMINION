@@ -116,9 +116,17 @@ function mineChiaInlineForm(model,draft){
  const kit=model.offers.find(q=>q.key===draft.kit)??model.offers[0],site=model.sites.find(x=>String(x.z)===draft.site)??model.sites[0];
  if(!kit||!site)return "<p>Aucun kit ou site Chia disponible.</p>";
  const select=(k,label,options,value)=>`<label>${e(label)}<select data-chia-draft="${k}">${options.map(([id,title])=>`<option value="${e(String(id))}" ${String(id)===String(value)?"selected":""}>${e(title)}</option>`).join("")}</select></label>`;
+ const book=model.hardwareBook;
+ const setup=book?`<fieldset><legend>Serveur et préparation des disques</legend><div class=mine-selects>
+ ${select("cpu","Processeur",book.cpus.map(x=>[x.id,x.label+" · jusqu’à "+x.lanes+" plots en parallèle"]),draft.cpu)}
+ ${select("ram","Mémoire RAM",book.ram.map(n=>[n,n+" Go"]),draft.ram)}
+ ${select("cooling","Refroidissement",book.cooling.map(x=>[x.id,x.label]),draft.cooling)}
+ ${select("media","État des disques", [["blank","Vierges · créer les plots sur place"],["ready","Préparés · surcoût et 36 h de livraison"]],draft.media)}
+ </div><p class=meta>Matériel fictif. La RAM borne le nombre de plots préparés en parallèle ; le processeur fixe la cadence et la chaleur, le refroidissement évite le ralentissement aux températures élevées. Le devis calcule le coût et la puissance du choix.</p></fieldset>`:"";
  return `<section id="chia-inline-form" aria-label="Configuration Chia"><p>Le Chia se cultive sur disque. Choisis ton kit, le site et le traitement des récompenses avant d’ouvrir le devis.</p>
  <div class=mine-selects>${select("kit","Kit de stockage",model.offers.map(q=>[q.key,q.tb+" To · "+q.plots+" plots"]),kit.key)}${select("site","Site de la ferme",model.sites.map(x=>[x.z,x.name+(x.linked?"":" · non raccordé")]),site.z)}${select("settle","Récompenses", [["store","Garder les XCH en portefeuille"],["sell","Vendre automatiquement chaque jour"]],draft.settle)}</div>
- <div class=mine-estimate>${row("Kit TTC",unit(kit.ttc,"€",2))}${row("Investissement","Achat du kit, garde en propriété")}${row("Alimentation",site.linked?"Réseau du site, selon la capacité disponible":"Site non raccordé : la ferme ne tourne pas avant raccordement")}</div>
+ <div class=mine-estimate>${row(book?"Base stockage TTC · hors serveur": "Kit TTC",unit(kit.ttc,"€",2))}${row("Investissement","Achat du kit, garde en propriété")}${row("Alimentation",site.linked?"Réseau du site, selon la capacité disponible":"Site non raccordé : la ferme ne tourne pas avant raccordement")}</div>
+ ${setup}
  ${button("chia-inline-quote","Calculer le devis Chia",'type="button"',"primary")}</section>`;
 }
 function mineChiaOfferCards(model){
@@ -134,15 +142,19 @@ function mineChiaOfferCards(model){
 function mineChiaScreen(model,workshop){
  if(!model)return "<p>Farming indisponible pour le moment.</p>";
  const fmt=(n,u,p=2)=>mineCalcFmt(n,u,p);
- const reason={paused:"En pause",disconnected:"Site non raccordé",capacity:"Puissance disponible insuffisante","network-first":"Réseau et clients prioritaires"};
+ const reason={paused:"En pause",disconnected:"Site non raccordé",capacity:"Puissance disponible insuffisante",delivery:"Disques préparés en livraison","network-first":"Réseau et clients prioritaires"};
  const render=f=>{
   const ctl=(k,label)=>button("chia-control",label,'data-k="'+k+'" data-id="'+f.id+'"',"ghost");
   return `<section class=mine-contract><h3>Ferme nº ${f.id} · ${e(f.siteName??"Siège")}</h3>
- ${row("État",e(reason[f.why]??"Alimentée"))}${row("Capacité installée",fmt(f.tb,"To",0))}${row("Plots terminés",f.plots+" / "+f.target)}
+ ${row("État",e(reason[f.why]??"Alimentée"))}${f.hardware?row("Serveur et mémoire",e(f.hardware.cpuName)+" · "+f.hardware.ram+" Go")+row("Refroidissement",e(f.hardware.coolingName)):""}${row("Capacité installée",fmt(f.tb,"To",0))}${row("Plots terminés",f.plots+" / "+f.target)}
  ${row("Puissance réellement fournie",fmt(f.kw*1000,"W",0)+" / "+fmt(f.requestedKW*1000,"W",0))}${row("Énergie consommée depuis le début",fmt(f.energyKWh,"kWh",3))}
  ${row("Part des achats d’électricité déjà incluse au relevé",fmt(f.gridImportEUR??0,"€"))}${f.electricityEUR?row("Anciennes factures hors réseau",fmt(f.electricityEUR,"€")):""}${row("Acquisitions TTC",fmt(f.costEUR,"€"))}
  ${row("Solde versé",fmt(f.xch,"XCH",8))}${row("En attente du versement",fmt(f.pendingXCH,"XCH",8))}
  ${row("Production estimée",fmt(f.projectedDaily,"XCH/j",8))}${row("Ventes encaissées",fmt(f.receiptsEUR,"€"))}
+ <div class=mine-contract><h4>Atelier de plotting</h4>
+ ${f.plotJob?.status==="active"?row("Travail client",f.plotJob.done+" / "+f.plotJob.plots+" plots · échéance "+e(caseMoment(f.plotJob.due))):f.plotJob?.status==="delivered"?row("Dernière mission","Livrée et réglée"):f.plotJob?.status==="expired"?row("Dernière mission","Délai dépassé, aucun règlement"):""}
+ ${row("Prestations encaissées",fmt(f.serviceCashEUR??0,"€"))}
+ ${f.clientOffer?row("Prochaine mission",f.clientOffer.plots+" plots · "+fmt(f.clientOffer.payEUR,"€")+" à la livraison")+" "+button("chia-service-review","Examiner l’offre client",'type="button" data-id="'+f.id+'"',"primary"):""}</div>
  <div class=group>${f.paused?ctl("resume","Reprendre"):ctl("pause","Mettre en pause")}${ctl("auto",f.autoSell?"Conserver les XCH":"Vendre automatiquement")}${f.xch>0?ctl("sell","Vendre le solde XCH"):""}</div></section>`;
  };
  return `<section id="chia-farming-main" class=mine-contract><h2>Chia (XCH) · Farming sur disque</h2>

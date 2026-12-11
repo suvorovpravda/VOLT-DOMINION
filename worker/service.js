@@ -586,7 +586,11 @@ function allowedAction(input){
   case "fleetHostedAuto":
   case "fleetAuto":return id>=1&&["on","off"].includes(k)?{type:input.type,id,k}:null;
   case "fleetBridge":return id>=1&&["short","mid","day","off"].includes(k)?{type:input.type,id,k}:null;
-  case "chiaOrder":return Object.hasOwn(CHIA_EQUIPMENT,k)&&(input.site===undefined||Number.isSafeInteger(input.site)&&input.site>=0&&input.site<=3)&&(input.settle===undefined||["sell","store"].includes(input.settle))?{type:input.type,k,site:input.site??0,...(input.settle==="store"?{settle:"store"}:{})}:null;
+  case "chiaOrder":{
+   const hardware=input.hardware===undefined?undefined:chiaHardware(input.hardware);
+   return Object.hasOwn(CHIA_EQUIPMENT,k)&&(input.site===undefined||Number.isSafeInteger(input.site)&&input.site>=0&&input.site<=3)&&(input.settle===undefined||["sell","store"].includes(input.settle))&&hardware!==null?{type:input.type,k,site:input.site??0,...(input.settle==="store"?{settle:"store"}:{}),...(hardware?{hardware}:{})}:null;
+  }
+  case "chiaPlotService":return id>0&&typeof input.quote==="string"&&/^xp:\d+:\d+:\d+:\d+:\d+$/.test(input.quote)&&input.quote.length<80?{type:input.type,id,quote:input.quote}:null;
   case "chiaControl":return ["pause","resume","sell","auto"].includes(k)&&(input.id===undefined||id>0)?{type:input.type,k,id:input.id??1}:null;
   case "fleetSoloCadence":return id>=1&&["classic","adapted"].includes(k)?{type:input.type,id,k}:null;
   case "fleetPool":return id>=1&&Object.hasOwn(MINE_POOL_TERMS,k)?{type:input.type,id,k}:null;
@@ -822,11 +826,12 @@ function pricedOrderTerms(s,a){
  }
 
  if(a.type==="chiaOrder"){
-  const q=chiaOffer(s,a.k,a.site??0);
+  const q=chiaOffer(s,a.k,a.site??0,a.hardware);
   if(!q)return null;
   const tax={ht:q.ht,vat:q.vat,ttc:q.ttc,country:q.country,rate:q.vatRate};
-  return {family:"chia",cost:q.ttc/1000,hours:q.plots*q.plotHours,quantity:1,deal:"buy",model:q.tb+" To · Farming Chia",supply:GRID.zoneAt(s,q.site).name,site:q.site,capacityTB:q.tb,tax,settle:a.settle==="store"?"store":"sell",
-   key:JSON.stringify(["chia",q.key,q.site,q.tb,tax,...(a.settle==="store"?["store"]:[])])};
+  return {family:"chia",cost:q.ttc/1000,hours:q.readyHours||q.plots*q.plotHours,quantity:1,deal:"buy",model:q.tb+" To · Farming Chia",supply:GRID.zoneAt(s,q.site).name,site:q.site,capacityTB:q.tb,tax,settle:a.settle==="store"?"store":"sell",
+   ...(q.hardware?{hardware:q.hardware,plotKW:q.plotKW,farmKW:q.kw}:{}),
+   key:JSON.stringify(["chia",q.key,q.site,q.tb,tax,...(a.settle==="store"?["store"]:[]),...(a.hardware?[a.hardware]:[])])};
  }
  const gpu=a.type==="gpuRack",q=gpu?gpuRackQuote(a.k,a.count,a.deal):mineOrderQuote(s,a);
  if(!q||!Number.isFinite(q.cost)||q.cost<=0)return null;
@@ -838,7 +843,7 @@ function pricedOrderTerms(s,a){
 function publicPricedOrder(d,t){
  const status=d.status==="issued"&&d.expires<=t?"expired":d.status;
  const {id,family,cost,hours,quantity,deal,model,supply,expires,assetId,at,message,capacityTB,tax,site}=d;
- return {id,family,cost,hours,quantity,deal,model,supply,expires,...(tax?{tax,capacityTB,...(Number.isSafeInteger(site)?{site}:{}),...(family==="chia"?{settle:d.settle??"sell"}:{})}:{}),...(["gpu","asic","chia"].includes(family)&&Number.isSafeInteger(d.chargedAt)?{chargedAt:d.chargedAt}:{}),...(family==="supply"?{target:d.target,reward:d.reward,ticks:d.ticks}:{}),...(family==="hedge"?{mw:d.mw,rate:d.rate,ticks:d.ticks,...(Number.isSafeInteger(d.chargedAt)?{chargedAt:d.chargedAt}:{})}:{}),...(family==="gas-extend"?{z:d.z,fuel:d.fuel,unit:d.unit,totalCents:d.totalCents,current:d.current,target:d.target,tier:d.tier,renewCost:d.renewCost,...(Number.isSafeInteger(d.chargedAt)?{chargedAt:d.chargedAt}:{})}:{}),...(family==="gas-renew"?{z:d.z,fuel:d.fuel,unit:d.unit,totalCents:d.totalCents,previousEnd:d.previousEnd,tier:d.tier,...(Number.isSafeInteger(d.chargedAt)?{chargedAt:d.chargedAt}:{})}:{}),...(family==="gas-sale"?{z:d.z,fuel:d.fuel??"gas",unit:d.unit,totalCents:d.totalCents,freightCents:d.freightCents,proceedsCents:d.proceedsCents,netCents:d.netCents}:{}),...(["gas-market","gas-stock"].includes(family)?{z:d.z,fuel:d.fuel??"gas",unit:d.unit,totalCents:d.totalCents,freightCents:d.freightCents,commodityCents:d.commodityCents,...(Number.isSafeInteger(d.chargedAt)?{chargedAt:d.chargedAt}:{})}:{}),...(family==="turnkey"?{z:d.z,manual:d.manual,needsSector:d.needsSector,sectorAt:d.sectorAt??d.scheduledAt??null}:{}),...(family==="cable"?{z:d.z,ticks:d.ticks}:{}),...(family==="line"?{z:d.z,voltage:d.voltage,lineCost:d.lineCost,stationCost:d.stationCost,upgrade:d.upgrade,capacityMW:d.capacityMW,distanceKm:d.distanceKm,ticks:d.ticks}:{}),assetId:assetId??null,at:at??null,status,message:status==="expired"?"Devis expiré. Aucun achat ni location enregistré.":message??null};
+ return {id,family,cost,hours,quantity,deal,model,supply,expires,...(tax?{tax,capacityTB,...(Number.isSafeInteger(site)?{site}:{}),...(family==="chia"?{settle:d.settle??"sell",...(d.hardware?{hardware:d.hardware,plotKW:d.plotKW,farmKW:d.farmKW}:{})}:{})}:{}),...(["gpu","asic","chia"].includes(family)&&Number.isSafeInteger(d.chargedAt)?{chargedAt:d.chargedAt}:{}),...(family==="supply"?{target:d.target,reward:d.reward,ticks:d.ticks}:{}),...(family==="hedge"?{mw:d.mw,rate:d.rate,ticks:d.ticks,...(Number.isSafeInteger(d.chargedAt)?{chargedAt:d.chargedAt}:{})}:{}),...(family==="gas-extend"?{z:d.z,fuel:d.fuel,unit:d.unit,totalCents:d.totalCents,current:d.current,target:d.target,tier:d.tier,renewCost:d.renewCost,...(Number.isSafeInteger(d.chargedAt)?{chargedAt:d.chargedAt}:{})}:{}),...(family==="gas-renew"?{z:d.z,fuel:d.fuel,unit:d.unit,totalCents:d.totalCents,previousEnd:d.previousEnd,tier:d.tier,...(Number.isSafeInteger(d.chargedAt)?{chargedAt:d.chargedAt}:{})}:{}),...(family==="gas-sale"?{z:d.z,fuel:d.fuel??"gas",unit:d.unit,totalCents:d.totalCents,freightCents:d.freightCents,proceedsCents:d.proceedsCents,netCents:d.netCents}:{}),...(["gas-market","gas-stock"].includes(family)?{z:d.z,fuel:d.fuel??"gas",unit:d.unit,totalCents:d.totalCents,freightCents:d.freightCents,commodityCents:d.commodityCents,...(Number.isSafeInteger(d.chargedAt)?{chargedAt:d.chargedAt}:{})}:{}),...(family==="turnkey"?{z:d.z,manual:d.manual,needsSector:d.needsSector,sectorAt:d.sectorAt??d.scheduledAt??null}:{}),...(family==="cable"?{z:d.z,ticks:d.ticks}:{}),...(family==="line"?{z:d.z,voltage:d.voltage,lineCost:d.lineCost,stationCost:d.stationCost,upgrade:d.upgrade,capacityMW:d.capacityMW,distanceKm:d.distanceKm,ticks:d.ticks}:{}),assetId:assetId??null,at:at??null,status,message:status==="expired"?"Devis expiré. Aucun achat ni location enregistré.":message??null};
 }
 function recordPricedOrder(c,input,purchase,isLine=false){
  const gas=isLine==="gas-market",hedge=isLine==="hedge",supply=isLine==="supply",store=supply?"supplyOrders":hedge?"hedgeOrders":gas?"gasMarketOrders":isLine?"lineOrders":"hardwareOrders",s=c.s,rows=s[store]??[];

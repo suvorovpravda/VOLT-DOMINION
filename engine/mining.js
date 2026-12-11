@@ -305,12 +305,37 @@ const CHIA_EQUIPMENT=Object.freeze({
  sixteen:{tb:16,ht:1100,kw:.055,plotKW:.180,plotHours:1,cpu:"CPU · 12 cœurs (configuration du jeu)",ram:"32 Go de RAM",temp:"SSD temporaire 1 To"}
 });
 const chiaCapacity=x=>Math.floor(x.tb*1e12/CHIA_PLOT_BYTES);
+const CHIA_CPU=Object.freeze({compact:{label:"Cèdre C4 · 4 cœurs",ht:85,lanes:1,hours:5.2,kw:.064},
+ atelier:{label:"Roche R8 · 8 cœurs",ht:210,lanes:2,hours:3.2,kw:.116},rack:{label:"Alizé A16 · 16 cœurs",ht:470,lanes:4,hours:2.65,kw:.205}});
+const CHIA_RAM=Object.freeze({8:24,16:53,32:106,64:195});
+const CHIA_COOLING=Object.freeze({air:{label:"Air ventilé",ht:35,kw:.012,ceiling:29},duct:{label:"Air canalisé",ht:100,kw:.024,ceiling:35},liquid:{label:"Boucle liquide",ht:255,kw:.047,ceiling:43}});
+const chiaHardwareBook=()=>({cpus:Object.entries(CHIA_CPU).map(([id,o])=>({id,label:o.label,lanes:o.lanes,ht:o.ht})),
+ ram:Object.keys(CHIA_RAM).map(Number),cooling:Object.entries(CHIA_COOLING).map(([id,o])=>({id,label:o.label,ht:o.ht,ceiling:o.ceiling}))});
+function chiaHardware(raw){
+ if(!raw||!Object.hasOwn(CHIA_CPU,raw.cpu)||!Number.isSafeInteger(raw.ram)||!Object.hasOwn(CHIA_RAM,raw.ram)||
+  !Object.hasOwn(CHIA_COOLING,raw.cooling)||!["blank","ready"].includes(raw.media))return null;
+ return {cpu:raw.cpu,ram:raw.ram,cooling:raw.cooling,media:raw.media};
+}
+function chiaSizedKit(kit,raw){
+ const cfg=chiaHardware(raw);if(!cfg)return null;
+ const cpu=CHIA_CPU[cfg.cpu],cool=CHIA_COOLING[cfg.cooling], lanes=Math.min(cpu.lanes,Math.max(1,Math.floor((cfg.ram-4)/4)));
+ const prepared=cfg.media==="ready",prepareFee=prepared?Math.ceil(chiaCapacity(kit)*3.2):0;
+ const plotHours=cpu.hours/lanes,kw=kit.kw+.011+cool.kw*.24,plotKW=kw+cpu.kw*(.68+.08*lanes)+cool.kw;
+ return {...kit,hardware:{...cfg,cpuName:cpu.label,coolingName:cool.label,lanes,ceiling:cool.ceiling},
+  plotHours,plotKW,kw,readyHours:prepared?36:0,
+  ht:kit.ht+cpu.ht+CHIA_RAM[cfg.ram]+cool.ht+prepareFee};
+}
+function chiaFarmKit(f){
+ const kit=CHIA_EQUIPMENT[f.key];
+ return f.hardware?chiaSizedKit(kit,f.hardware)??kit:kit;
+}
+
 const chiaCountry=s=>({France:"FR",Espagne:"ES",Allemagne:"DE",Belgique:"BE",Suisse:"CH"})[regionBook[s.hq]?.country]??null;
 const chiaVAT={FR:2000,ES:2100,DE:1900,BE:2100,CH:810};
 const chiaFarms=s=>s.mining.chia?[s.mining.chia,...(s.mining.chiaAdditional??[])]:[];
 const chiaFarmId=(f,i)=>f.id??i+1;
-function chiaOffer(s,key,site=0){
- const x=CHIA_EQUIPMENT[key],country=chiaCountry(s);
+function chiaOffer(s,key,site=0,hardware){
+ const base=CHIA_EQUIPMENT[key],x=base&&hardware!==undefined?chiaSizedKit(base,hardware):base,country=chiaCountry(s);
  if(!x||!country||!Number.isSafeInteger(site)||site<0||!s.owned.includes(site))return null;
  const {net,tax,total}=quoteVatCents(x.ht*100,chiaVAT[country]);
  return {key,...x,site,plots:chiaCapacity(x),ht:net/100,vat:tax/100,ttc:total/100,country,vatRate:chiaVAT[country]/100};
@@ -321,18 +346,30 @@ function chiaRate(s){
  const x=Math.sin((s.geoSeed??491)*3.17+day*9.39)*43758.5453;
  return .0028*(.92+.16*(x-Math.floor(x)));
 }
-const chiaRequested=f=>f.plots<chiaCapacity(CHIA_EQUIPMENT[f.key])?CHIA_EQUIPMENT[f.key].plotKW:CHIA_EQUIPMENT[f.key].kw;
-function chiaDispatch(s,{spare,importRoom,siteRoom,served}){
+const chiaActiveJob=f=>f.plotJob?.status==="active"?f.plotJob:null;
+function chiaPlotServiceQuote(s,id){
+ const index=chiaFarms(s).findIndex((f,i)=>chiaFarmId(f,i)===id), f=chiaFarms(s)[index];
+ if(!f||f.readyAt>s.t||!s.linked.includes(f.site??0)||chiaActiveJob(f))return null;
+ const cycle=Math.floor(s.t/(7*288));
+ if(f.lastPlotJobCycle===cycle)return null;
+ const kit=chiaFarmKit(f), plots=Math.min(chiaCapacity(kit),[12,18,24][((s.geoSeed??491)+cycle+id)%3]);
+ const productEUR=[6,7,8][(cycle+id)%3],hours=plots*kit.plotHours,windowHours=48+Math.ceil(hours*1.3);
+ return {id,cycle,plots,payEUR:plots*productEUR,hours,windowHours,
+  token:["xp",id,cycle,plots,productEUR,windowHours].join(":")};
+}
+const chiaRequested=f=>{const x=chiaFarmKit(f);return f.readyAt!=null||!chiaActiveJob(f)&&f.plots>=chiaCapacity(x)?x.kw:x.plotKW;};
+function chiaDispatch(s,{spare,importRoom,siteRoom,siteTemp,served}){
  const rows=[],used={};let own=0,buy=0;
  for(const [i,f] of chiaFarms(s).entries()){
   const id=chiaFarmId(f,i),site=f.site??0,kw=chiaRequested(f),need=kw/1000;
-  let reason=f.paused?"paused":!s.linked.includes(site)?"disconnected":!served?"network-first":"capacity";
+  const kit=chiaFarmKit(f), temperature=siteTemp?.(site)??20,pace=kit.hardware?Math.max(.35,1-Math.max(0,temperature-kit.hardware.ceiling)*.04):1;
+  let reason=f.readyAt>s.t?"delivery":f.paused?"paused":!s.linked.includes(site)?"disconnected":!served?"network-first":"capacity";
   const available=Math.max(0,siteRoom(site)-(used[site]??0));
   if(reason==="capacity"&&available+1e-12>=need&&spare+importRoom+1e-12>=need){
    const local=Math.min(need,Math.max(0,spare)),market=need-local;
    spare=Math.max(0,spare-local);importRoom=Math.max(0,importRoom-market);own+=local;buy+=market;
    used[site]=(used[site]??0)+need;reason=null;
-   rows.push({id,site,kw,reason,boughtKW:market*1000});
+   rows.push({id,site,kw,reason,boughtKW:market*1000,pace});
   }else rows.push({id,site,kw:0,reason,boughtKW:0});
  }
  return {rows,own,buy,kw:(own+buy)*1000};
@@ -340,21 +377,33 @@ function chiaDispatch(s,{spare,importRoom,siteRoom,served}){
 function chiaView(s,spot,power,names){
  const rate=chiaRate(s);
  const farms=chiaFarms(s).map((farm,i)=>{
-  const id=chiaFarmId(farm,i),site=farm.site??0,x=CHIA_EQUIPMENT[farm.key],supply=power?.rows.find(r=>r.id===id);
+  const id=chiaFarmId(farm,i),site=farm.site??0,x=chiaFarmKit(farm),supply=power?.rows.find(r=>r.id===id);
   return {...farm,id,site,siteName:names?.(site),tb:x.tb,target:chiaCapacity(x),plotHours:x.plotHours,kw:supply?.kw??0,
-   why:supply?.reason??null,requestedKW:farm.paused?0:chiaRequested(farm),projectedDaily:supply?.kw>0?farm.plots*CHIA_PLOT_BYTES/1e12*rate*(1-CHIA_POOL_FEE):0};
+   why:supply?.reason??null,clientOffer:chiaPlotServiceQuote(s,id),requestedKW:farm.paused?0:chiaRequested(farm),projectedDaily:supply?.kw>0?farm.plots*CHIA_PLOT_BYTES/1e12*rate*(1-CHIA_POOL_FEE):0};
  });
- return {offers:Object.keys(CHIA_EQUIPMENT).map(k=>chiaOffer(s,k)).filter(Boolean),sites:s.owned.map(z=>({z,name:names?.(z),linked:s.linked.includes(z)})),price:CHIA_PRICE,poolFee:CHIA_POOL_FEE,farms,farm:farms[0]??null};
+ return {offers:Object.keys(CHIA_EQUIPMENT).map(k=>chiaOffer(s,k)).filter(Boolean),sites:s.owned.map(z=>({z,name:names?.(z),linked:s.linked.includes(z)})),price:CHIA_PRICE,poolFee:CHIA_POOL_FEE,hardwareBook:chiaHardwareBook(),farms,farm:farms[0]??null};
 }
 function chiaTick(s,dt,post,power,spot){
  for(const [i,f] of chiaFarms(s).entries()){
-  const x=CHIA_EQUIPMENT[f.key],target=chiaCapacity(x),supply=power.rows[i];
+  const x=chiaFarmKit(f),target=chiaCapacity(x),supply=power.rows[i];
+  if(Number.isFinite(f.readyAt)&&f.readyAt!==null&&s.t>=f.readyAt){f.plots=target;delete f.readyAt;}
+  const current=chiaActiveJob(f);if(current&&s.t>=current.due){current.status="expired";current.expiredAt=s.t;}
+  const job=chiaActiveJob(f);
   if(supply?.kw>0){
    const kWh=supply.kw*dt;
    f.energyKWh+=kWh;f.pendingKWh+=kWh;
    // Actual imported energy is charged by the shared grid, never debited twice.
    f.gridImportEUR=(f.gridImportEUR??0)+supply.boughtKW*dt*spot/1000;
-   if(f.plots<target){f.progress+=dt;if(f.progress+1e-8>=x.plotHours){f.plots++;f.progress=0;}}
+   if(job){
+    job.progress+=dt*(supply.pace??1);
+    if(job.progress+1e-8>=x.plotHours){
+     job.done++;job.progress=Math.max(0,job.progress-x.plotHours);
+     if(job.done>=job.plots){
+      job.status="delivered";job.paid=true;job.deliveredAt=s.t;
+      post(s,job.payEUR/1000,"Plotting Chia · livraison client");f.serviceCashEUR=(f.serviceCashEUR??0)+job.payEUR;
+     }
+    }
+   }else if(f.plots<target){f.progress+=dt*(supply.pace??1);if(f.progress+1e-8>=x.plotHours){f.plots++;f.progress=f.hardware?Math.max(0,f.progress-x.plotHours):0;}}
    f.pendingXCH+=f.plots*CHIA_PLOT_BYTES/1e12*chiaRate(s)*dt/24*(1-CHIA_POOL_FEE);
   }
   if((s.t+1)%288!==0)continue;

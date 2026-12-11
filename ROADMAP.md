@@ -12,7 +12,7 @@ Volt Dominion est un jeu de gestion d'entreprise énergétique. Le joueur commen
 | **À faire** | Pas de résultat de recette suffisant pour le déclarer jouable. |
 | **Bloqué** | Prérequis absent, test rouge ou décision nécessaire. |
 
-**Référence publiée :** build web privé `b9d897b8` (V174). Mise en ligne manuelle à partir du code fusionné, après contrôle du paquet et d’une sauvegarde témoin ; feuille de route Échap mise à jour. [Détail des moteurs et décisions de reprise](docs/ETAT-TECHNIQUE.md) · [Dossier produit daté](docs/dossier-produit-2026-12-11.md).
+**Référence publiée :** build web privé `ea5bf38a` (V175). Mise en ligne manuelle à partir du code fusionné, après contrôle du paquet et d’une sauvegarde témoin ; feuille de route Échap mise à jour. [Détail des moteurs et décisions de reprise](docs/ETAT-TECHNIQUE.md) · [Dossier produit daté](docs/dossier-produit-2026-12-11.md).
 
 ## Tableau de bord · prochains jalons vérifiables
 
@@ -39,6 +39,7 @@ Volt Dominion est un jeu de gestion d'entreprise énergétique. Le joueur commen
 ### Journal de publication
 | Build web | Livraison | Preuve et limite |
 |---|---|---|
+| `ea5bf38a` (V175) | Chia : CPU, mémoire, refroidissement, disques vierges ou préparés, et missions de plotting pour des clients | Devis 16 To configuré et offre client sélectionnée dans le jeu privé, sans achat ni engagement. Recette de livraison et débit sur copie. |
 | `b9d897b8` (V174) | Nouveau lot : Chia configuré dans le formulaire existant, avec choix du kit, du site et du traitement des XCH | Devis 4 To à 396 € observé dans le jeu privé sans achat ; les deux modes ont été testés sur copie. |
 | `3913d3f6` (V172) | Marché du matériel et portefeuille Chia | Rubrique matériel et ligne XCH constatées dans le jeu privé ; aucun changement de sauvegarde. |
 | `d9ab2296` (V171) | Publication manuelle : Banque, Agenda, Chia et devis GPU | Version et contrôle exact de la centrale hydraulique nº 7 constatés dans le jeu privé. Banque et minage recettés sur copie ; recette hébergée des coupures et de tous les paiements non établie. [Contrôles GitHub du code fusionné](https://github.com/suvorovpravda/VOLT-DOMINION/actions/runs/48836459290). |
@@ -74,7 +75,7 @@ La CI GitHub vérifie le code. Le dépôt privé ne protège pas encore `main` :
 - **Sortie de livraison :** scénario de réseau saturé avec deux sites, une batterie et une activité numérique ; une coupure arrête le bon site, le débit ne dépasse pas la liaison et la reprise ne fait double payer ni l’achat ni le courant.
 
 ### Chantier Chia : assembler une ferme
-**À faire :** processeur, RAM, refroidissement et stockage séparés. Distinguer les disques vierges (plots créés en jeu) et les disques préparés (surcoût et délai annoncés). Le choix doit changer le devis, le temps de création et/ou la puissance du site, pas seulement le texte d’une fiche. Les contrats mensuels de puissance et la construction de capacité ne sont pas livrés.
+**En ligne :** CPU, RAM, refroidissement et choix disques vierges ou préparés, ainsi que missions de plotting facturées à la livraison. **À faire :** pool/solo, simulation économique comparative, demande client non illimitée et contrats de puissance. Consulter le [dossier de l’écosystème Chia](docs/ECOSYSTEME-CHIA.md).
 
 ## C · Carte, territoires, dossiers et concurrence locale
 **Partiel :** relief et carte web existent. La pré-étude autrichienne est une fiche locale, pas un dossier de campagne ; la négociation chaleur suédoise enregistre l’étude payée, dont la livraison n’a pas encore été jouée.
