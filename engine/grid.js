@@ -3427,7 +3427,7 @@ const BUSINESS_THREATS={
  discount:{title:"Guerre des prix",move:"Des contrats de fourniture arrivent à renouvellement. Le concurrent propose un prix inférieur sur le secteur.",response:"Garantir les tarifs clients",closed:"Offre de fidélisation déposée",base:740,ratio:.34,rep:7,gain:2,hours:15},
  tender:{title:"Contestation d’un appel d’offres",move:"Le concurrent conteste la solidité de ton offre. Un dossier technique indépendant peut rétablir sa recevabilité.",response:"Faire vérifier l’offre",closed:"Vérification mandatée",base:1160,ratio:.25,rep:5,gain:1,hours:24},
  supply:{title:"Pression sur l’approvisionnement",move:"Le concurrent réserve des volumes auprès du fournisseur local. Tes prochains achats passent sur un tarif de remplacement.",response:"Sécuriser un second fournisseur",closed:"Fournisseur de réserve mandaté",base:1270,ratio:.47,rep:2,gain:0,hours:12},
- capacity:{title:"Bataille pour la capacité réseau",move:"Le concurrent fait une offre prioritaire sur un créneau de transit déjà convoité. Sans alternative, tu paieras le surcoût d’acheminement.",response:"Réserver un trajet de repli",closed:"Capacité de repli réservée",base:930,ratio:.43,rep:3,gain:0,hours:14},
+ capacity:{title:"Bataille pour la capacité réseau",move:"Le concurrent fait une offre prioritaire sur un créneau de transit déjà convoité. Sans alternative, tu paieras le surcoût d’acheminement.",response:"Réserver un trajet de repli",closed:"Capacité de repli réservée",base:930,ratio:.25,rep:3,gain:0,hours:14},
  financing:{title:"Pression sur les créanciers",move:"Le concurrent tente de capter les financements disponibles du secteur. Tes renouvellements seraient renégociés avec un surcoût.",response:"Fournir les garanties",closed:"Garanties complémentaires déposées",base:580,ratio:.32,rep:4,gain:1,hours:30}
 };
 function publicThreat(s){
@@ -3437,11 +3437,17 @@ function publicThreat(s){
  return {name:r.name,at:h.at,defended:!!h.defended,title:spec.title,move:spec.move,response:spec.response,closed:spec.closed,
   cost:h.cost??defenseCost,risk:h.risk??attackRiskCost,rep:h.rep??8,place:Number.isInteger(h.z)?zoneAt(s,h.z).name:null};
 }
+const RIVAL_GRACE_DAYS=10, RIVAL_REPEAT_DAYS=28;
 function scheduleRivalThreat(s,day,p,rivals){
- if(s.hostile||day<3||day<(s.hostileNextDay??3)||!rivals.length||hash(day*32+s.rep)>=.48)return;
+ const lastSettled=Number.isSafeInteger(s.hostileResult?.at)?Math.floor(s.hostileResult.at/288):null;
+ const next=Math.max(s.hostileNextDay??3,lastSettled===null?3:lastSettled+RIVAL_GRACE_DAYS);
+ if(s.hostile||day<next||!rivals.length||hash(day*32+s.rep)>=.48)return;
  const w=p.w,r=rivals[Math.floor(hash(day*53+s.rep*17)*rivals.length)]??rivals[0];
  const focus=rivalDefs[r.i]?.focus??0, z=s.owned.includes(focus)?focus:s.owned[Math.floor(hash(day*43+r.i)*s.owned.length)]??0;
- const eligible=Object.keys(BUSINESS_THREATS).filter(k=>k!=="legacy"&&k!==s.hostileLast&&(k!=="discount"||s.supplyHome)&&(k!=="financing"||s.debt>0||s.funding)&&(k!=="capacity"||s.linked.length>1||p.imported>0));
+ const contested=p.exchange>0&&p.imported>=p.exchange*.85;
+ const seenAt=k=>s.hostileHistory?.[k+":"+z]??-Infinity;
+ const eligible=Object.keys(BUSINESS_THREATS).filter(k=>k!=="legacy"&&k!==s.hostileLast&&day-seenAt(k)>=RIVAL_REPEAT_DAYS&&
+  (k!=="discount"||s.supplyHome)&&(k!=="financing"||s.debt>0||s.funding)&&(k!=="capacity"||contested));
  if(!eligible.length)return;
  const context={discount:r.gen==="solar"?1.8:1,tender:r.gen==="hydro"||s.missionActive?2:1,supply:r.gen==="gas"||p.imported>15?2:1,capacity:s.linked.length>1?1.8:1,financing:s.debt>5000?1.7:1};
  let point=hash(day*67+r.i*19)*eligible.reduce((v,k)=>v+context[k],0);
@@ -3450,8 +3456,10 @@ function scheduleRivalThreat(s,day,p,rivals){
  const multiplier=kind==="supply"?pressure*rival:kind==="capacity"?pressure*weight:kind==="financing"?clamp((s.debt+3200)/9000,.62,1.9):weight*rival;
  const risk=Math.round(spec.base*multiplier*(.86+hash(day*89+r.i)*.35)/10)*10;
  const severity=Math.max(1,Math.min(12,spec.rep+(s.difficulty==="realistic"?1:0)+(z===focus?1:0)));
- s.hostile={i:r.i,z,kind,at:s.t+(spec.hours+Math.floor(hash(day*31+r.i)*5))*12,defended:false,cost:Math.max(100,Math.round(risk*spec.ratio/5)*5),risk,rep:severity};
- s.hostileLast=kind;s.hostileNextDay=day+4+Math.floor(hash(day*59+r.i)*4);
+ const cost=Math.max(kind==="capacity"?25:100,Math.round(risk*spec.ratio/5)*5);
+ s.hostile={i:r.i,z,kind,at:s.t+(spec.hours+Math.floor(hash(day*31+r.i)*5))*12,defended:false,cost,risk,rep:severity};
+ (s.hostileHistory??={})[kind+":"+z]=day;
+ s.hostileLast=kind;s.hostileNextDay=day+RIVAL_GRACE_DAYS+Math.floor(hash(day*59+r.i)*9);
  rivalPublicNote(r,s.t,"concurrence",spec.title+" · "+zoneAt(s,z).name+".",z);
  add(s,r.name+" : "+r.last+" Voir la décision à prendre dans Incidents.");
  if(!s.safeFlag){

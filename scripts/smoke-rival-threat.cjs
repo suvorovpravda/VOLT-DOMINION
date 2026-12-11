@@ -1,6 +1,6 @@
 const assert=require("node:assert/strict"),vm=require("node:vm"),fs=require("node:fs");
-const files=["history-2025","hubs","region-archive","climate-2025","campaign-setup","mining-history","mining","consulting","grid"];
-const G=vm.runInNewContext(files.map(n=>fs.readFileSync("engine/"+n+".js","utf8")).join("\n").replace("publicProjects,publicThreat,wired","publicProjects,publicThreat,scheduleRivalThreat,wired")+"\n;GRID");
+const files=[...fs.readFileSync("scripts/build.py","utf8").match(/^inputs=\[(.*)\]$/m)[1].matchAll(/root\/'([^']+)'/g)].map(x=>x[1]);
+const G=vm.runInNewContext(files.map(n=>fs.readFileSync(n,"utf8")).join("\n").replace("publicProjects,publicThreat,wired","publicProjects,publicThreat,scheduleRivalThreat,wired")+"\n;GRID");
 const base=G.configure(G.campaign(),"aix","medium");base.linked.push(1);base.owned.push(1);base.clockPolicy="notify";
 const s=structuredClone(base),kinds=new Set(),prices=new Set(),rivals=new Set();
 let previous;
