@@ -1,0 +1,15 @@
+.eum-stage.eum-ign #euro-base>g{visibility:hidden}
+.eum-stage .eu-pin:not(.eu-dot-mode)>span{transition:none}
+.eum-stage .eu-pin[data-label-side=west]>span,.eum-stage .eu-pin[data-label-side=north]>span,.eum-stage .eu-pin[data-label-side=south]>span{position:absolute;top:50%;right:100%;transform:translate(-1px,-50%);width:max-content;max-width:155px;pointer-events:none}
+.eum-stage .eu-pin[data-label-side=north]>span{top:auto;bottom:100%;left:0;right:auto;transform:translate(-40%,-2px)}
+.eum-stage .eu-pin[data-label-side=south]>span{top:100%;left:0;right:auto;transform:translate(-40%,2px)}
+.eum-stage .eu-pin[data-label-side=compact]:not(:focus-visible):not(:hover)>span{display:none}
+.eum-stage .eu-pin[data-label-side=compact]:hover,.eum-stage .eu-pin:focus-visible{z-index:12}
+.eu-asset-group{transform:translate(-50%,29px);width:max-content;background:#0a20347a;border-radius:8px}
+.atlas-inspect-head{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;justify-content:space-between;margin-bottom:.65rem}.atlas-inspect-head small{color:#a6c4d8;font-size:.73rem;font-variant-numeric:tabular-nums}
+.eum-inspector-rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.42rem;margin:.55rem 0 .8rem}
+.atlas-kpi{display:grid;gap:.35rem;border:1px solid #456d826d;border-radius:9px;background:radial-gradient(ellipse at top right,#539cc12a,transparent 70%),#102837;padding:.58rem;min-height:62px}
+.atlas-kpi span{color:#abc5d2;font-size:.78rem}.atlas-kpi strong{font-size:1.02rem;color:#ecfcf9}
+.atlas-inspect-actions{border-block:1px solid #4f798741;padding:.5rem 0}
+.atlas-comparison-scroll{overflow:auto}.atlas-comparison{border-collapse:collapse;width:100%;min-width:320px;text-align:left}.atlas-comparison th,.atlas-comparison td{border-bottom:1px solid #49657863;padding:.55rem .65rem;font-size:.85rem;vertical-align:top}.atlas-comparison th small{display:block;font-size:.72rem;font-weight:650;color:#9ee1d0}.atlas-comparison thead{background:#1b3447}.atlas-comparison td:nth-child(2){background:#1b413b54;color:#e1fcf1;font-weight:650}
+.eu-built-route{fill:none}.eu-line-post{fill:#c3ffdd;stroke:#203942;stroke-width:.35}

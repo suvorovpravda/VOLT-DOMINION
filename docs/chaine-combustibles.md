@@ -1,0 +1,15 @@
+# Stockage et approvisionnement en combustibles
+
+Les coûts, capacités, emplacements et délais sont des règles de campagne. Ce module n’est pas un guide d’installation ni de sécurité d’un réseau de gaz réel.
+
+Dans **Énergie → Dépôts et livraisons**, le joueur choisit un secteur concédé et, pour le gaz naturel, le fioul ou l’hydrogène, un dépôt en propre ou un contrat de location de 30 jours simulés. Un dépôt en propre se construit puis se met en service manuellement. Un terminal loué est exploité par le partenaire dès la réservation ; le renouvellement est explicite, et le stock n’est ni effacé ni consommable après échéance.
+
+Pour le gaz et le fioul, un lot est acheté à un terminal donné, pas injecté directement au générateur. Le devis sépare la marchandise et les frais de transport (forfait + volume × tarif du trajet), avec un délai simulé et un plafond à confirmer. L’espace libre tient compte des arrivages déjà payés. Un dépôt indisponible retient les livraisons en attente ; aucun achat supplémentaire n’est nécessaire pour les recevoir après remise en service. Pour l’hydrogène, pas d’achat direct : la production va vers un dépôt relié à l’électrolyseur. La vente se charge sur le stock physique et le prix est encaissé après livraison.
+
+Le groupe autonome est une installation distincte : construction, conduite reliant le dépôt du même secteur, essais, démarrage, câble vers le lot, puis démarrage du lot. La puissance est partagée par les lots de ce secteur. Une nouvelle centrale thermique autonome exige sa connexion au dépôt correspondant ; les anciennes installations peuvent adopter la chaîne explicitement. Le stock historique reste en garde et peut être transporté au dépôt sans racheter le combustible. Les anciens lots et centrales déjà en service ne sont pas coupés ni migrés d’office. Les marchés publics existants peuvent retirer l’ancien stock chez le dépositaire ; ils ne déposent pas de combustible neuf sans terminal dans l’inventaire du joueur.
+
+Les liaisons de cette édition sont internes à un même secteur. Pas de gazoduc intersectoriel généralisé, pas de transfert de stock physique d’un terminal à l’autre. Aucun réseau ou compte externe utilisé en recette.
+
+**Ordres libres** : le joueur saisit une quantité entière dans l’unité du combustible. Le comptoir calcule les bornes selon le dépôt, les réservations, le stock en garde, la trésorerie et le fret. Il distingue la saisie, le devis et la confirmation. L’API contrôle de nouveau la capacité restante et le prix maximum au moment de l’ordre.
+
+**Production et coûts** : la puissance du groupe autonome correspond aux seuls lots locaux utilisant réellement sa chaîne, pas à sa puissance maximale ni à la consommation des turbines du secteur. Les petites puissances sont affichées en kW. Le relevé donne l’état de chaque lot, ses débits et une estimation directe en €/h (combustible au cours courant, CO₂, entretien variable), distincte des frais déjà facturés et du fret. La consommation du dépôt réunit tous ses usages ; les lots historiques restent identifiables tant que le joueur ne bascule pas leur alimentation.

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Volt Dominion · Mission nucléaire</title>
+<style>
+:root{color-scheme:dark;font:16px/1.5 system-ui,sans-serif;background:#101815;color:#f1f5ec}
+*{box-sizing:border-box}body{margin:0}main{width:min(100% - 32px,960px);margin:28px auto 60px}
+header{margin-bottom:20px}a{color:#def481}.eyebrow,small{color:#b4c5b8}.eyebrow{letter-spacing:.11em;font-size:.73rem;font-weight:800}
+h1{font-size:clamp(2rem,4vw,3.2rem);line-height:1.04;margin:16px 0 8px}h2,h3{margin:6px 0 10px}
+p{margin:8px 0 16px}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px}
+.metrics div,.panel{background:#19251e;border:1px solid #3b4e40;border-radius:12px;padding:14px}.metrics strong{display:block;font-variant-numeric:tabular-nums}.panel{margin-top:12px;padding:18px}
+.actions{display:flex;flex-wrap:wrap;gap:12px}.actions small{display:block}button{background:#def481;color:#182213;font:inherit;font-weight:750;border:1px solid transparent;border-radius:6px;padding:9px 13px;cursor:pointer}
+button.secondary[aria-pressed=true]{border-color:#def481;color:#def481} .clock{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:12px}.clock p{margin:0}.actions small{max-width:31ch;margin-top:3px} #trial-detail:not(:empty){margin-bottom:14px}button:disabled,button.secondary{color:#e4eedf;background:#24332a;border-color:#53675a}button:disabled{opacity:.7;cursor:not-allowed}
+:focus-visible{outline:2px solid #e8faff;outline-offset:3px}ol{padding-left:22px}li{margin:5px 0}li strong{margin-left:10px}
+</style>
+<script type="module" src="/assets/nuclear-trial.mjs"></script>
+</head>
+<body><main>
+<header>
+ <a href="/#poste-tenders">← Retour aux appels d’offres</a>
+ <h1>Mission nucléaire · Continuité Pays d’Aix</h1>
+ <div class="eyebrow">VOLT DOMINION · BANC D’ESSAI</div>
+ <p><strong>Banc d’essai indépendant.</strong> Après le retrait de deux turbines à gaz dans le scénario, il manque 22 MW fermes. L’État ouvre un programme pilote de 24 MW et une enveloppe fictive de 8,4 M€, versée par étapes.</p>
+ <p>Cette simulation ne lit pas ta partie et ne modifie ni ta caisse, ni tes installations, ni ton horloge. Les jours et les montants sont propres au scénario. Tes démarches prennent du temps : l’horloge peut être mise en pause et « Recommencer l’essai » remet ce banc à zéro.</p>
+</header>
+<noscript>Active JavaScript pour jouer au scénario.</noscript>
+<div id="nuclear-trial"></div>
+</main></body></html>

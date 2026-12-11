@@ -1,0 +1,13 @@
+"use strict";
+const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
+const c={ e:String,money:x=>x+" k€",remain:(t,n)=>t-n+" ticks",button:(k,l,a="")=>`<button data-a="${k}" ${a}>${l}</button>`};
+vm.runInNewContext(fs.readFileSync("web/atlas/connections.js","utf8"),c);
+const sectors=[{z:0,linked:true,owned:true,name:"Siège"},{z:1,owned:false,name:"Saint-Chamas",fee:80},{z:2,owned:true,name:"Étang de Berre",geo:[5,43],directPrice:240},{z:3,owned:true,name:"Luberon",at:175}];
+const h=c.acquisitionGridOptions({t:100,cash:180},sectors,"Nordhavn Énergie");
+for(const x of ["Nordhavn Énergie","1 / 2","Saint-Chamas","80 k€","Étang de Berre","240 k€","Luberon","Chantier en cours","Voir la concession","Planifier la ligne","Trésorerie insuffisante"])assert.ok(h.includes(x),x);
+assert.match(h,/data-a="line-open" data-z="2"/);
+assert.match(h,/data-a="acquisition-concession" data-z="1"/);
+assert.doesNotMatch(h,/data-a="line-open" data-z="3"/);
+assert.match(c.acquisitionGridOptions({t:100},sectors.map((x,i)=>i===2?{...x,linked:true}:x),"Danube Hydro"),/2 \/ 2.*Seuil atteint/s);
+assert.equal(c.acquisitionGridOptions({t:100},sectors.map((x,i)=>i===2?{...x,linked:true}:x),null),"");
+console.log("PASS : chaque état conduit à la bonne action ou à son échéance.");

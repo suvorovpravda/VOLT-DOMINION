@@ -1,0 +1,17 @@
+import assert from "node:assert/strict";
+import worker from "../dist/server/index.js";
+let touched=false;
+const env={get DB(){touched=true;throw Error("Le banc ne doit pas lire la sauvegarde");}};
+const req=(path,method="GET")=>worker.fetch(new Request("https://volt.invalid"+path,{method}),env);
+const page=await req("/banc/relief");
+assert.equal(page.status,200);
+assert.match(page.headers.get("content-security-policy"),/connect-src 'none'/);
+const html=await page.text();
+assert.match(html,/3840|4K/);assert.match(html,/1440p/);assert.match(html,/banc-relief.mjs/);
+const js=await req("/assets/banc-relief.mjs");assert.equal(js.status,200);
+const code=await js.text();
+assert.match(code,/webgl2/);assert.match(code,/frame_ms_p95/);assert.match(code,/120/);assert.match(code,/480/);
+assert.doesNotMatch(code,/fetch\(|\/api\/|localStorage|indexedDB/);
+assert.equal((await req("/banc/relief","POST")).status,405);
+assert.equal(touched,false);
+console.log("PASS : route WebGL isolée, quatre passes et sauvegarde inaccessible.");

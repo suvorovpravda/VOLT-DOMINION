@@ -1,0 +1,359 @@
+/* VOLT DOMINION · Graphite
+   Layered, tinted materials; no backdrop filter, artificial window buttons, or layout locks. */
+:root {
+  --vd-graphite-ink: #eef2fa;
+  --vd-graphite-note: #bfc9d9;
+  --vd-graphite-base: #11141b;
+  --vd-graphite-well: #171b24;
+  --vd-graphite-surface: #212631;
+  --vd-graphite-edge: #475160;
+  --vd-graphite-highlight: #fff1;
+  --vd-graphite-accent: #a6c6ff;
+  --vd-graphite-panel: linear-gradient(150deg, #272c37 0%, #1c202a 78%);
+  --vd-graphite-depth: inset 0 1px var(--vd-graphite-highlight), 0 12px 28px -19px #000d;
+  --vd-graphite-round: 1rem;
+}
+body {
+  color: var(--vd-graphite-ink);
+  background:
+    radial-gradient(ellipse at 12% -12%, #42517060, transparent 47%),
+    radial-gradient(ellipse at 92% 7%, #51446a38, transparent 43%),
+    linear-gradient(152deg, #191c25, #11141b 65%, #1b1c25);
+}
+:root:fullscreen { background: var(--vd-graphite-base); }
+#main > .mast {
+  background: linear-gradient(90deg, #a3b5d410, transparent 55%);
+  border-bottom-color: #48515d;
+  box-shadow: none;
+}
+#main .brand > .badge, #access-shell .vd-access-mark {
+  color: #dbe9ff;
+  background: linear-gradient(153deg, #546690, #334263 65%, #28354c);
+  border-color: #96aedc;
+  box-shadow: inset 0 1px #eff5ff55, 0 .32rem .85rem #101522a8;
+}
+#main > #nav:has(.pc-nav-line, .nav-band) {
+  background: linear-gradient(160deg, #292d38, #1b2029);
+  border-color: #485260;
+  box-shadow: var(--vd-graphite-depth);
+}
+#main .mast .btn:not(.primary,.danger), #main #nav .btn:not(.primary,.danger) {
+  border-radius: .68rem;
+}
+#main .mast .btn:not(.primary,.danger, [aria-pressed=true]) {
+  border-color: #46505e;
+  background: linear-gradient(#ffffff0d, #ffffff05);
+  color: #e4eaf5;
+}
+#main .mast .btn:hover:not(:disabled, .primary, .danger) {
+  background-color: #8a9dc426;
+  border-color: #8395b0;
+}
+#main .footer { color: #b9c3d2; border-color: #414956; }
+#game[data-view] > .intro {
+  --vd-graphite-accent: var(--vd-signal, #a6c6ff);
+  border-color: #505968;
+  border-inline-start-color: var(--vd-graphite-accent);
+  background:
+    radial-gradient(ellipse at 76% 0%, color-mix(in srgb, var(--vd-graphite-accent) 15%, transparent), transparent 59%),
+    linear-gradient(133deg, #333845, #21252f 61%, #1a1d25);
+  box-shadow: var(--vd-graphite-depth);
+}
+#game[data-view] > .intro::before { opacity: .23; }
+#game[data-view] > .intro #subtitle { color: var(--vd-graphite-note); }
+#game[data-view] > .intro .controls.hub-clock {
+  background: linear-gradient(#242a34, #1b202a);
+  border-color: var(--vd-graphite-edge);
+}
+#game[data-view] > .statgrid > .stat {
+  background: linear-gradient(150deg, color-mix(in srgb, var(--vd-meter) 10%, #292d38), #1d2029);
+  border-color: color-mix(in srgb, var(--vd-meter) 17%, var(--vd-graphite-edge));
+  box-shadow: var(--vd-graphite-depth);
+}
+#game[data-view] > .statgrid > .stat .label { color: #cbd5e2; }
+#game[data-view] > #briefpanel .brief:not(.safety-alert) {
+  background: linear-gradient(130deg, #303844, #252934 75%);
+  border-color: #576579;
+}
+#game[data-view] :is(.pc-desk-brand,.pc-ops-readout,.catalogue-desk,.connection-hero,.live-desk,.storage-desk,.plant-readout,.intel-title,.hub-library-hero) {
+  background:
+    radial-gradient(ellipse at 82% 3%, color-mix(in srgb, var(--vd-signal) 12%, transparent), transparent 62%),
+    var(--vd-graphite-panel);
+  border-color: color-mix(in srgb, var(--vd-signal) 22%, var(--vd-graphite-edge));
+  box-shadow: var(--vd-graphite-depth);
+}
+#game[data-view="overview"] #viewpanel .pc-desk-brand {
+  background:
+    radial-gradient(ellipse at 17% 0%, #80dcd228, transparent 56%),
+    var(--vd-graphite-panel);
+}
+#game #viewpanel :is(.pc-kpi,.pc-desk-actions article,.dossier-sheet,.catalogue-model:not(.unavailable),.gas-card,.gas-live-panel,.bench-card,.intel-dossier,.live-battery,.line-leg,.project-aid-card:not(.aid-open,.aid-instruction)),
+#game #viewpanel .stack > .card:not(.eum-card,.station,.carbon-sheet) {
+  background: var(--vd-graphite-panel);
+  border-color: var(--vd-graphite-edge);
+  box-shadow: var(--vd-graphite-depth);
+}
+#game #viewpanel :is(.station,.project-aid-board,.gas-hub,.market-reference,.tenders-portal),
+#game :is(.hub-home-card,.hub-pause,.hub-library) {
+  box-shadow: var(--vd-graphite-depth);
+}
+#game #viewpanel :is(.station,.project-aid-board,.gas-hub) {
+  background-color: var(--vd-graphite-base);
+}
+#game #viewpanel :is(.dossier-steps,.mine-tabs,.eo-toolbar,.vd-bank-nav,.mkt-venues) .btn {
+  border-radius: .6rem;
+}
+
+/* Private access, popovers and confirmation windows. */
+#access-shell {
+  --access-ink: var(--vd-graphite-ink);
+  --access-muted: var(--vd-graphite-note);
+  --access-line: var(--vd-graphite-edge);
+  --access-accent: #bed5ff;
+  background:
+    radial-gradient(ellipse at 26% 15%, #657aa34f, transparent 57%),
+    radial-gradient(ellipse at 96% 24%, #6a527d39, transparent 52%), #151821;
+}
+#access-shell .vd-access-hero {
+  background: linear-gradient(140deg, #323b4f, #1a202e 78%);
+  border-color: #586581;
+  box-shadow: var(--vd-graphite-depth);
+}
+#access-shell .vd-access-art {
+  background-color: #222a3d;
+}
+#access-shell #auth {
+  background: var(--vd-graphite-panel);
+  border-color: #646f84;
+  border-radius: calc(var(--vd-graphite-round) + .2rem);
+  box-shadow: inset 0 1px #fff2, 0 1.3rem 3rem -1.25rem #080a11;
+}
+#access-shell #auth input:not([type="checkbox"],[type="radio"]),
+#modal input:not([type="checkbox"],[type="radio"]), #modal select {
+  color: #f1f5fc;
+  background: #181c25;
+  border-color: #616d7e;
+}
+#access-shell #auth .btn.primary:not(:disabled) {
+  background: linear-gradient(#c5d9ff, #9fbcf2);
+  color: #151f34;
+  border-color: #c6d9ff;
+}
+#modal, #main .volt-reading-options {
+  color: var(--vd-graphite-ink);
+  border-color: #69758a;
+  background: linear-gradient(151deg, #313744, #222631 80%);
+  box-shadow: inset 0 1px #fff2, 0 1.6rem 4rem -1rem #07090dd9;
+}
+#modal { border-radius: calc(var(--vd-graphite-round) + .15rem); }
+#modal::backdrop { background: #0b0e16ba; }
+#modal > h2, #modal > section > h2 { color: #f3f6fd; }
+#modal .row { border-bottom-color: #555f70; }
+#modal .tile:not(.warn,.danger,.inspection-note) {
+  background: #1d222b;
+  border-color: #4b596b;
+}
+
+/* Portal identities: bronze at Méridienne, mineral sage at CO₂, blue at Arena,
+   with the same material for what sits below each portal masthead. */
+#viewpanel .vd-bank {
+  --bp-bg: #242631;
+  --bp-panel: #272a34;
+  --bp-edge: #53505d;
+  --bp-button: #31303a;
+}
+#viewpanel .vd-bank--neon { --bp-edge: #535f7d; --bp-button: #2c3447; }
+#viewpanel .vd-bank--sillon { --bp-edge: #55645a; --bp-button: #293b36; }
+#viewpanel .vd-bank .vd-bank-head {
+  background:
+    radial-gradient(ellipse at 92% 0%, color-mix(in srgb, var(--bp-accent) 31%, #222630), transparent 65%),
+    linear-gradient(135deg, #34313c, #24262f);
+  border-color: color-mix(in srgb, var(--bp-accent) 25%, #566073);
+  border-radius: var(--vd-graphite-round);
+  box-shadow: var(--vd-graphite-depth);
+}
+#viewpanel :is(.mkt-terminal,.mine-page,.arena-portal) { --vd-portal-key: var(--mk-key, var(--vd-signal)); }
+#viewpanel :is(.mkt-terminal .mkt-head, .mine-page .mine-hero, .arena-portal .arena-banner) {
+  background:
+    radial-gradient(ellipse at 90% 0%, color-mix(in srgb, var(--vd-portal-key, #a7c8ff) 28%, #2c3140), transparent 66%),
+    linear-gradient(127deg, #303643, #20242d 80%);
+  border-color: color-mix(in srgb, var(--vd-portal-key, #a7c8ff) 32%, #475363);
+  border-radius: var(--vd-graphite-round);
+  box-shadow: var(--vd-graphite-depth);
+}
+#viewpanel :is(.mkt-board-chip,.mkt-operator-note,.mkt-venue:not(.mkt-selected),.arena-tag,.mine-fleet-hero,.mine-route) {
+  background: var(--vd-graphite-panel);
+  border-color: color-mix(in srgb, var(--vd-portal-key, #a7c8ff) 16%, var(--vd-graphite-edge));
+}
+#viewpanel .carbon-portal {
+  color: #e8f3ec;
+  background: #1e2627;
+  border-color: #5a776d;
+  box-shadow: var(--vd-graphite-depth);
+}
+#viewpanel .carbon-portal .carbon-head {
+  background: radial-gradient(ellipse at 89% 0%, #60857564, transparent 71%), linear-gradient(135deg,#2e433d,#222d2c);
+  border-bottom: 1px solid #5a786c;
+}
+#viewpanel .carbon-portal :is(.carbon-head h2,.carbon-sheet h3,.carbon-sheet .row b,.carbon-metrics b) { color: #edf9f0; }
+#viewpanel .carbon-portal :is(.carbon-head p,.carbon-sheet p,.carbon-sheet .row span,.carbon-metrics span) { color: #c2d7cc; }
+#viewpanel .carbon-portal :is(.carbon-head .label,.carbon-account span) { color: #acd9be; }
+#viewpanel .carbon-portal .carbon-account { border-left-color: #739486; }
+#viewpanel .carbon-portal .carbon-nav { background: #222e2d; }
+#viewpanel .carbon-portal :is(.carbon-metrics div,.carbon-sheet) {
+  background: linear-gradient(140deg,#2c3b39,#273232);
+  border-color: #5c786f;
+}
+#viewpanel .carbon-portal .carbon-sheet .row { border-color: #58776c; }
+#viewpanel .carbon-portal .btn:not(.primary) { color: #e0f4e8; background: #2c403b; border-color: #688a7f; }
+#viewpanel .carbon-portal .btn.primary { color: #152822; background: #b9e1cc; border-color: #ceeada; }
+#viewpanel .carbon-portal .btn:hover:not(:disabled) { border-color: #ceeada; }
+
+/* Atlas controls use the material, not the map tiles, routes or asset pins. */
+#viewpanel .eum-card { background: var(--vd-graphite-panel); border-color: #536274; }
+#viewpanel .eum { border-color: #566578; background: #1b212c; }
+#viewpanel .eum :is(.eum-toolbar,.eum-caption,.eu-owner-legend) {
+  background: linear-gradient(#292e38, #232833);
+  border-color: #536174;
+  color: #d1dce7;
+}
+#viewpanel .eum .eum-map-buttons > .btn {
+  background: linear-gradient(#333c4c, #232b38);
+  border-color: #8796ae;
+}
+#viewpanel .eum .eum-toolbar .btn[aria-pressed="true"] {
+  color: #132338;
+  border-color: #abc9f7;
+  background: #c0d8fc;
+}
+
+@media (max-width: 560px) {
+  #game[data-view] > .intro, #access-shell #auth { border-radius: .8rem; }
+  #game #viewpanel .mkt-board-chip { min-inline-size: 0; }
+}
+@media (prefers-contrast: more) {
+  #game[data-view] > .intro, #game[data-view] > .statgrid > .stat,
+  #viewpanel :is(.mkt-head,.vd-bank-head,.eum,.carbon-portal), #access-shell #auth, #modal {
+    border-color: #b9c6d6;
+  }
+}
+
+/* Alternative desktop skin: aubergine, warmer tactile layers, burnt orange
+   controls. Layout and reading scale are independent from the skin. */
+:root[data-theme="ubuntu"] {
+  --vd-graphite-ink: #fbf1f8;
+  --vd-graphite-note: #dac9d7;
+  --vd-graphite-base: #21171f;
+  --vd-graphite-well: #2c202b;
+  --vd-graphite-surface: #362733;
+  --vd-graphite-edge: #6b5367;
+  --vd-graphite-highlight: #ffd7ee16;
+  --vd-graphite-accent: #ffad88;
+  --vd-graphite-panel: linear-gradient(150deg,#3b2d3a,#2a202b 80%);
+  --vd-graphite-round: .8rem;
+}
+:root[data-theme="ubuntu"] body {
+  background:
+    radial-gradient(ellipse at 10% 0%, #69416680, transparent 54%),
+    radial-gradient(ellipse at 91% 7%, #914d323a, transparent 43%),
+    linear-gradient(149deg,#38283b,#251c2a 60%,#21181f);
+}
+:root[data-theme="ubuntu"] #main > .mast {
+  background: linear-gradient(90deg,#d478541c,transparent 65%);
+  border-bottom-color: #765664;
+}
+:root[data-theme="ubuntu"] #main .brand > .badge,
+:root[data-theme="ubuntu"] #access-shell .vd-access-mark {
+  background: linear-gradient(150deg,#9d4934,#733729);
+  color: #fff4ed;
+  border-color: #e5a38c;
+}
+:root[data-theme="ubuntu"] #main > #nav:has(.pc-nav-line,.nav-band) {
+  background: linear-gradient(153deg,#402e41,#302334);
+  border-color: #71546e;
+}
+:root[data-theme="ubuntu"] #main .mast .btn:not(.primary,.danger,[aria-pressed=true]) {
+  border-color: #755a71;
+  color: #f5e8f3;
+}
+:root[data-theme="ubuntu"] #main > #nav :is(.btn[aria-pressed=true],button[aria-current=page]):not(.danger) {
+  background: #59362e;
+  border-color: #dd906e;
+  color: #ffe8da;
+  box-shadow: inset 0 -2px #ffaf87;
+}
+:root[data-theme="ubuntu"] #game[data-view] > .intro {
+  --vd-graphite-accent: color-mix(in srgb, #ffad88 62%, var(--vd-signal));
+  border-color: #765b73;
+  border-inline-start-color: var(--vd-graphite-accent);
+  background:
+    radial-gradient(ellipse at 78% 0%,#a6643d39,transparent 62%),
+    linear-gradient(133deg,#483548,#352739 63%,#2c2331);
+}
+:root[data-theme="ubuntu"] #game[data-view] > .intro #archive-head { color: var(--vd-graphite-accent); }
+:root[data-theme="ubuntu"] #game[data-view] > .intro .controls.hub-clock {
+  background: #302534;
+  border-color: #745a70;
+}
+:root[data-theme="ubuntu"] #game[data-view] > .statgrid > .stat {
+  background: linear-gradient(151deg,color-mix(in srgb,var(--vd-meter) 8%,#422f43),#302531);
+}
+:root[data-theme="ubuntu"] #main .volt-reading-options,
+:root[data-theme="ubuntu"] #modal {
+  background: linear-gradient(153deg,#4e3a4d,#322735 84%);
+  border-color: #8b7186;
+}
+:root[data-theme="ubuntu"] #modal .tile:not(.warn,.danger,.inspection-note),
+:root[data-theme="ubuntu"] #modal :is(input:not([type="checkbox"],[type="radio"]),select),
+:root[data-theme="ubuntu"] #auth input:not([type="checkbox"],[type="radio"]) {
+  background: #2b202d;
+  border-color: #806b7c;
+}
+:root[data-theme="ubuntu"] #access-shell {
+  --access-accent: #ffc2a3;
+  background: radial-gradient(ellipse at 22% 0%,#7a496e74,transparent 60%),linear-gradient(149deg,#472d45,#271d2b);
+}
+:root[data-theme="ubuntu"] #access-shell .vd-access-hero {
+  background: linear-gradient(144deg,#56394f,#2e2234 83%);
+  border-color: #836680;
+}
+:root[data-theme="ubuntu"] #access-shell .vd-access-art { background-color: #352534; }
+:root[data-theme="ubuntu"] #access-shell #auth { border-color: #8b7186; }
+:root[data-theme="ubuntu"] :is(#modal,#auth) .btn.primary:not(:disabled) {
+  background: linear-gradient(#ffc5a6,#f5a17a);
+  color: #2a1c20;
+  border-color: #ffd2ba;
+}
+:root[data-theme="ubuntu"] #viewpanel :is(.mkt-terminal .mkt-head,.mine-page .mine-hero,.arena-portal .arena-banner,.vd-bank .vd-bank-head) {
+  background:
+    radial-gradient(ellipse at 89% 0%,color-mix(in srgb,var(--bp-accent,var(--vd-portal-key,#ffad88)) 25%,#472e44),transparent 65%),
+    linear-gradient(139deg,#583f50,#342638 83%);
+  border-color: color-mix(in srgb,var(--bp-accent,var(--vd-portal-key,#ffad88)) 26%,#795b74);
+}
+:root[data-theme="ubuntu"] #viewpanel .vd-bank {
+  --bp-bg: #362737;
+  --bp-panel: #3a2c3c;
+  --bp-edge: #795b70;
+  --bp-button: #473347;
+}
+:root[data-theme="ubuntu"] #viewpanel .eum { border-color: #8d7087; }
+:root[data-theme="ubuntu"] #viewpanel .eum :is(.eum-toolbar,.eum-caption,.eu-owner-legend) {
+  background: linear-gradient(#473447,#382b3d);
+  border-color: #795b75;
+}
+:root[data-theme="ubuntu"] #viewpanel .eum .eum-toolbar .btn[aria-pressed=true] {
+  background: #ffc2a3;
+  color: #301e24;
+  border-color: #ffcfb5;
+}
+:root[data-theme="ubuntu"] #viewpanel .carbon-portal {
+  border-color: #8c7784;
+  background: #2b272f;
+}
+:root[data-theme="ubuntu"] #viewpanel .carbon-portal .carbon-head {
+  background: radial-gradient(ellipse at 89% 0%,#65867864,transparent 71%),linear-gradient(135deg,#41354a,#2c2835);
+}
+:root[data-theme="ubuntu"] #viewpanel .carbon-portal .carbon-nav { background: #322935; }
+:root[data-theme="ubuntu"] #viewpanel .carbon-portal :is(.carbon-sheet,.carbon-metrics div) {
+  background: linear-gradient(140deg,#3a3542,#2d2b35);
+}

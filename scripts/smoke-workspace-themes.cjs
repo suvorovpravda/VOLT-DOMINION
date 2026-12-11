@@ -1,0 +1,11 @@
+"use strict";
+const a=require("node:assert/strict"),fs=require("node:fs");
+const css=fs.existsSync("web/atlas/workspace-themes.css")?fs.readFileSync("web/atlas/workspace-themes.css","utf8"):"";
+a.match(css,/data-theme=mac[\s\S]{0,1400}\.os-dock/,"Le Dock doit exister pendant le jeu en macOS, pas uniquement derrière le bureau.");
+a.match(css,/data-theme=mac[^\n]*\.os-window-bar/);
+a.match(css,/data-theme=ubuntu[\s\S]*\.volt-post-room/);
+a.match(css,/prefers-reduced-transparency/);
+const os=fs.readFileSync("web/atlas/os-desktop.js","utf8"),display=fs.readFileSync("web/atlas/display.js","utf8");
+for(const n of ["agenda","operator","sources"])a.match(os,new RegExp('\\"'+n+'\\"'));
+a.match(display,/Jeu de couleurs|panneaux aubergine|Ambiance aubergine/);
+console.log("PASS : Dock, fenêtre macOS, variante Ubuntu interne et réduction de transparence.");

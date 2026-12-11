@@ -1,0 +1,22 @@
+const a=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+const G=vm.runInNewContext(["hubs.js","mining.js","campaign-setup.js","grid.js"].map(n=>fs.readFileSync("engine/"+n,"utf8")).join("\n")+"\n;GRID");
+let s=G.fresh();s.t=16*12;let p=G.preview(s);
+a.equal(p.plantNotes[3].key,"no-light");a.equal(p.plantNotes[3].output,0);
+a.equal(p.plantNotes[2].key,"cheaper-import");a.ok(p.plantNotes[2].readings.length>=2);
+s.plants[2].on=false;a.equal(G.preview(s).plantNotes[3].key,"off");
+s.plants[2].on=true;s.plants[2].wireAt=null;a.equal(G.preview(s).plantNotes[3].key,"no-wire");
+s.plants[2].wireAt=0;s.plants[2].repairUntil=s.t+50;a.equal(G.preview(s).plantNotes[3].key,"repair");
+let z=G.fresh();z.plantEvent={id:3,kind:"inverter",until:24,at:0};p=G.preview(z);
+a.equal(p.plantNotes[3].key,"incident");a.equal(p.plantNotes[3].output,0);
+a.ok(G.preview(G.fresh()).plantNotes[3].output>0);
+for(let i=0;i<24;i++)G.tick(z);
+a.equal(z.plantEvent,null);a.ok(z.log.some(k=>/Incident.*terminé/.test(k.msg)));
+let spawned=0;
+for(let day=3;day<35;day++){const n=G.fresh();n.t=day*288-1;G.tick(n);if(n.plantEvent){spawned++;a.ok(n.plantEvent.until>n.t);a.equal(G.preview(n).plantNotes[n.plantEvent.id].key,"incident");}}
+a.ok(spawned>0&&spawned<30);
+console.log("PASS : solaire de nuit, import moins cher, arrêt, liaison, travaux, panne, retour et tirage");
+const f=G.fresh();f.owned.push(1);f.plants.push({id:4,k:"hydro",z:1,readyAt:0,wireAt:null,on:false,wear:0,repairUntil:0});const quote=G.turnkeyQuote(f,f.plants[3]);
+a.equal(quote.total,quote.manual*3+350);a.equal(quote.at,360);
+let [paid]=G.act(f,{type:"turnkey",id:4});a.equal(paid.cash,f.cash-quote.total);a.equal(paid.links.length,1);a.equal(paid.plants[3].wireAt,360);a.equal(paid.plants[3].on,false);
+a.equal(G.act(paid,{type:"turnkey",id:4})[0],paid);a.equal(G.act({...f,cash:0},{type:"turnkey",id:4})[0].cash,0);
+console.log("PASS : devis clé en main, surcharge, garde-fous et attente essais");

@@ -1,0 +1,87 @@
+/* Readable UI on desktop without replacing the identity of each terminal. */
+:root{--read-secondary:#c2d1df;--read-line:#496276;--read-focus:#bdf8e9;--read-body:.96rem;--read-note:.9rem;--read-label:.77rem}
+:root[data-reading="comfort"]{font-size:112.5%}
+:root[data-reading="large"]{font-size:125%}
+body{font-size:1rem;line-height:1.53}
+:where(#viewpanel,.hub-home,.hub-library,#modal) :is(p,ul,ol){line-height:1.57}
+:where(#viewpanel,#modal) :is(.mkt-head,.intel-title,.gas-hub>header,.project-aid-overview,.brief,.bank-hero) p{max-inline-size:76ch}
+#viewpanel :is(.meta,.muted,.group-note,.mkt-wait,.bench-note,.intel-limit,.intel-empty,.gas-order>p,.gas-ticket>small,.station-role,.station-brief),
+#modal :is(.meta,.muted,.group-note){font-size:var(--read-note);color:var(--read-secondary);line-height:1.46}
+#viewpanel .warn.meta{color:var(--gold)}#viewpanel .bad.meta{color:var(--red)}#viewpanel .good.meta{color:var(--green)}
+#viewpanel :is(.card>.label,.tile>.label,.mkt-head .label,.intel-title .label,.gas-hub>header .label),
+.intro .label,.statgrid .stat .label,#modal .label{font-size:var(--read-label);line-height:1.45;letter-spacing:.06em}
+#viewpanel :is(.card,.tile) h2{margin-block:0 .65rem;line-height:1.21;text-wrap:balance}
+#viewpanel h3,#viewpanel h4,#modal h2{line-height:1.23}
+#viewpanel .row,#modal .row{font-size:var(--read-body);gap:.8rem;padding-block:.64rem;border-bottom-color:var(--read-line)}
+#viewpanel .row span:first-child,#modal .row span:first-child{min-width:0;overflow-wrap:anywhere}
+#viewpanel .row b,#modal .row b{text-align:end;font-variant-numeric:tabular-nums;white-space:normal}
+#viewpanel .group,#modal .group{gap:.55rem .5rem}
+#viewpanel :is(.mkt-desk,.ct-follow,.project-finance-brief,.gas-site-grid) .btn,#modal .btn{min-height:2.4rem;font-size:var(--read-note)}
+#viewpanel :is(.project-aid-card,.intel-dossier,.gas-card,.mkt-operator-note,.pc-kpi,.pc-desk-actions article){min-inline-size:0;padding:clamp(.64rem,1.4vw,1.15rem)}
+#viewpanel .dossier-stages button,#viewpanel .chip{line-height:1.35}
+#viewpanel .mkt-scroll,#viewpanel .bench-scroll{border-radius:.48rem;overflow:auto;scrollbar-color:#8ab4b7 #132330;overscroll-behavior-inline:contain}
+#viewpanel :is(.mkt-table,.bench-table){font-size:var(--read-note);line-height:1.4;font-variant-numeric:tabular-nums}
+#viewpanel :is(.mkt-table,.bench-table) :is(th,td){padding:.55rem .7rem;vertical-align:middle}
+#viewpanel :is(.mkt-table,.bench-table) thead th{font-size:var(--read-label);line-height:1.35;color:#d9eaf3}
+#viewpanel .mkt-table tbody tr:nth-child(2n):not(.mkt-selected){background:#ffffff09}
+#viewpanel .mkt-table tbody tr:is(:hover,:focus-within):not(.mkt-selected){background:#ffffff13}
+#viewpanel .mkt-table th[scope="row"]{font-weight:680;text-align:start}
+#viewpanel :is(.gas-live-kpis,.intel-kpis,.ct-summary,.project-finance-brief dl) strong{font-variant-numeric:tabular-nums}
+#viewpanel :is(.gas-live-kpis,.intel-kpis,.ct-summary) :is(small,span){font-size:var(--read-note);line-height:1.36}
+#viewpanel :is(.mkt-head p,.market-hero p,.vd-access-copy p),#modal p{font-size:var(--read-body)}
+#viewpanel :is(.btn,summary,input,select,[tabindex="0"]):focus-visible,
+#modal :is(.btn,summary,input,select):focus-visible,.nav button:focus-visible,.mast :is(button,summary):focus-visible{
+ outline:2px solid var(--read-focus);outline-offset:3px;box-shadow:0 0 0 2px #0b141d;
+}
+.volt-reading{position:relative;flex:none}
+.volt-reading>summary{display:flex;align-items:center;gap:.42rem;list-style:none;font-weight:680;cursor:pointer}
+.volt-reading>summary::-webkit-details-marker{display:none}
+.volt-reading>summary::after{content:"▾";font-size:.85em}
+.volt-reading[open]>summary{color:#a4f4df;border-color:#76b5ae}
+.volt-reading-options{position:absolute;z-index:70;inset:.35rem 0 auto auto;transform:translateY(2.55rem);inline-size:min(13rem,70vw);padding:.7rem;background:#16293a;border:1px solid #669089;border-radius:.65rem;box-shadow:0 12px 24px #050e19ca}
+.volt-reading-options fieldset{border:none;padding:0;margin:0;display:grid;gap:.24rem}
+.volt-reading-options legend{font-size:.86rem;font-weight:740;margin-bottom:.34rem}
+.volt-reading-options label{display:flex;align-items:center;gap:.47rem;padding:.32rem .38rem;border:1px solid transparent;border-radius:.35rem;cursor:pointer;font-size:.91rem;min-height:2.1rem}
+.volt-reading-options label:has(input:checked){background:#254650;border-color:#679c95}
+.volt-reading-options label:focus-within{outline:2px solid var(--read-focus);outline-offset:1px}
+.volt-reading-options input{inline-size:auto;accent-color:#91e6d5;margin:0}
+.volt-reading-options small{display:block;font-size:.76rem;color:var(--read-secondary);margin-top:.48rem}
+@media(max-width:750px){
+ #viewpanel .row,#modal .row{gap:.6rem}
+ #viewpanel :is(.mkt-table,.bench-table) :is(th,td){padding:.45rem .52rem}
+ .volt-reading-options{inset-inline:auto 0}
+}
+@media(max-width:490px){
+ .volt-reading-options{inset-inline:0 auto}
+ #viewpanel .row b,#modal .row b{overflow-wrap:anywhere}
+}
+
+/* Show the working screen before secondary guidance, with a shortcut back to the adviser. */
+#volt-adviser-jump{display:none}
+#main:has(#agency-panel .station) #volt-adviser-jump{display:inline-flex;align-items:center}
+#game[data-view]:not([data-view="map"])>#viewpanel{order:0}
+#game[data-view]:not([data-view="map"])>#agency-panel{order:0}
+#game[data-view]>.intro .hub-clock .speedgroup{margin-top:.35rem}
+#game[data-view]>.intro .hub-clock .speedgroup .btn{font-size:.85rem;min-height:2rem;padding:.35rem .48rem}
+#viewpanel .hub-tax :is(.meta,.muted,.group-note){color:#3f596d}
+#viewpanel .hub-tax .row{border-bottom-color:#d7cbb6}
+@media(min-width:900px){
+ #game[data-view]>.intro .hub-clock .speedgroup{flex-wrap:nowrap}
+ #game[data-view]>.intro .hub-clock .speedgroup .btn{white-space:nowrap}
+ #game[data-view]>.intro{padding-block:.78rem}
+}
+
+.volt-field-max{display:flex;align-items:center;gap:.5rem;min-width:0}
+.volt-field-max>input{min-inline-size:0;flex:1 1 8rem}
+.volt-field-max>.btn{flex:0 0 auto;margin:0;border-color:#639990;color:#c3f4e9;font-weight:700;min-height:2.25rem}
+.volt-field-max>.btn:hover:not(:disabled){background:#26494c}
+.appearance-options{display:grid;gap:.55rem;padding:.75rem;border:1px solid var(--edge);border-radius:.6rem}
+.appearance-options legend{padding-inline:.3rem;color:var(--txt);font-weight:680}
+.appearance-card{display:flex;align-items:center;gap:.65rem;padding:.6rem;border-radius:.55rem;border:1px solid var(--edge);cursor:pointer}
+.appearance-card:has(input:checked){border-color:var(--green)}
+.appearance-card:focus-within{outline:2px solid var(--read-focus);outline-offset:2px}
+.appearance-card input{width:auto;margin:0;accent-color:var(--green)}
+.appearance-card :is(strong,small){display:block}
+.appearance-card small{font-size:var(--read-note);color:var(--read-secondary)}
+.appearance-swatch{width:2.2rem;height:1.55rem;flex:none;border:1px solid #b8bbc366;border-radius:.37rem;background:linear-gradient(140deg,#292e37 20%,#505b70)}
+.appearance-ubuntu .appearance-swatch{background:linear-gradient(136deg,#41213e 20%,#974a55 74%,#ed753c)}

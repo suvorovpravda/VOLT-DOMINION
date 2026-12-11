@@ -1,0 +1,62 @@
+const assert=require("node:assert/strict"),vm=require("node:vm"),fs=require("node:fs");
+const X=vm.runInNewContext(["mining","mining-rd"].map(k=>fs.readFileSync("engine/"+k+".js","utf8")).join("\n")+"\n;({mineResearchView,mineResearchAction,mineResearchTick,mineRig,mineResearchCommission:typeof mineResearchCommission==='function'?mineResearchCommission:null})");
+const stock=(id,extras={})=>({id,machine:"pro",deal:"buy",host:"local",at:0,end:null,rigs:35,cooling:"air",paused:true,...extras});
+const world=(id)=>({t:48,cash:20000,geoSeed:1657,mining:{fleet:[stock(id),stock(id+200),stock(id+400,{deal:"lease"}),stock(id+600,{host:"sla"}),stock(id+800,{at:60000})]}});
+const lot=(s,i=0)=>X.mineResearchView(s).lots[i], action=(s,type,id,k,quote)=>X.mineResearchAction(s,{type,id,k,quote});
+function launch(s,id,mode="efficiency",test="stress"){
+ let a=lot(s).offers.find(x=>x.key===mode), start=s.cash;
+ assert.equal(action(s,"fleetRdStart",id,mode,"bad").ok,false);assert.equal(s.cash,start);
+ assert.equal(action(s,"fleetRdStart",id,mode,a.token).ok,true);
+ assert.equal(s.cash,start-a.cost);assert.equal(lot(s,1).offers.length,0);assert.equal(lot(s).project.stage,"prototype");
+ assert.equal(X.mineResearchTick(s),null);
+ s.t=lot(s).project.at;assert.match(X.mineResearchTick(s),/Prototype livré/);assert.equal(X.mineResearchTick(s),null);
+ const q=lot(s).project.tests.find(x=>x.key===test);
+ assert.equal(action(s,"fleetRdTest",id,test,q.token).ok,true);
+ assert.equal(s.cash,start-a.cost-q.cost);
+ assert.equal(lot(s).project.stage,"testing");
+ assert.equal(action(s,"fleetRdInstall",id).ok,false);
+ s.t=lot(s).project.at;
+ const ended=lot(s).project;assert.ok(["failed","passed"].includes(ended.stage));
+ assert.equal(ended.spent,a.cost+q.cost);
+ assert.match(X.mineResearchTick(s),/R&D/);assert.equal(X.mineResearchTick(s),null);
+ return ended;
+}
+let good,bad;
+for(let i=1;i<120&&(!good||!bad);i++){
+ const s=world(i),ended=launch(s,i);
+ if(ended.stage==="passed")good??=s;else bad??=s;
+}
+assert.ok(good&&bad);
+assert.equal(lot(good,2).offers.length,0);assert.match(lot(good,2).reason,/loué/);
+assert.deepEqual(Array.from(lot(good,3).offers,x=>x.key),[]); // dossier de groupe déjà en cours
+const gl=good.mining.fleet[0], id=gl.id, vetted=lot(good).project, old=good.cash;
+gl.paused=false;assert.equal(action(good,"fleetRdInstall",id,null,vetted.installToken).ok,false);assert.equal(good.cash,old);
+gl.paused=true;assert.equal(action(good,"fleetRdInstall",id,null,vetted.installToken).ok,true);
+assert.equal(good.cash,old-vetted.installCost);assert.equal(lot(good).project.stage,"installed");assert.ok(gl.rdTune.powerFactor<1&&gl.rdTune.hashFactor<=1);
+assert.ok(vetted.result.powerFactor<=.82,"le prototype rendement validé doit réduire la puissance d’au moins 18 %");
+assert.equal(vetted.advantage.days,60);
+assert.equal(lot(good).advantage.state,"pending");
+assert.ok(!gl.rdTune.exclusiveUntil);
+const stockRig=X.mineRig({...gl,rdTune:null},30);
+const permanent=X.mineRig(gl,30,undefined,good.t);
+assert.ok(permanent.watts<=stockRig.watts*.82);
+const commissionAt=good.t+48;
+gl.paused=false;X.mineResearchCommission(gl,commissionAt);
+assert.equal(gl.rdTune.exclusiveUntil,commissionAt+60*288);
+X.mineResearchCommission(gl,commissionAt+100);
+assert.equal(gl.rdTune.exclusiveUntil,commissionAt+60*288,"redémarrer ne renouvelle pas l’exclusivité");
+const premium=X.mineRig(gl,30,undefined,commissionAt), expired=X.mineRig(gl,30,undefined,gl.rdTune.exclusiveUntil);
+assert.ok(premium.watts<permanent.watts&&premium.hash>stockRig.hash*1.09);
+assert.equal(expired.watts,permanent.watts);assert.equal(expired.hash,permanent.hash);
+assert.equal(lot({...good,t:commissionAt}).advantage.state,"active");
+assert.equal(lot({...good,t:gl.rdTune.exclusiveUntil}).advantage.state,"expired");
+assert.equal(action(good,"fleetRdInstall",id,null,vetted.installToken).ok,false);assert.ok(lot(good,1).offers.length);
+assert.deepEqual(Array.from(lot(good,3).offers,x=>x.key),["efficiency"]);assert.match(lot(good,4).reason,/livré/);
+const bl=bad.mining.fleet[0], loss=lot(bad).project, fee=loss.retry.cost, cash=bad.cash;
+assert.equal(action(bad,"fleetRdRetry",bl.id,null,loss.retry.token).ok,true);assert.equal(bad.cash,cash-fee);
+bad.t=lot(bad).project.at;assert.equal(lot(bad).project.retry,null);
+assert.equal(lot(bad).project.spent,loss.spent+fee);assert.equal(action(bad,"fleetRdRetry",bl.id).ok,false);
+assert.equal(action(bad,"fleetRdClose",bl.id).ok,true);assert.equal(bad.cash,cash-fee);
+assert.deepEqual(Array.from(lot(bad).offers,o=>o.key),["cooling"]);
+assert.equal(lot(bad).last.spent,loss.spent+fee);
+console.log("R&D : frais et devis, essai déterministe, perte et reprise unique, installation manuelle, limites et anciennes sauvegardes vérifiés.");

@@ -1,0 +1,17 @@
+/dist/
+
+# État local ou secrets : jamais versionnés
+.env
+.env.*
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.pem
+*.key
+*.p12
+*.pfx
+*campaign-copy*.json
+*campaign-export*.json
+**/.godot/
+**/node_modules/

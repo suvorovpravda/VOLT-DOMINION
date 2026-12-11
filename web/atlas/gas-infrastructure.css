@@ -1,0 +1,27 @@
+.gas-hub{padding:clamp(.65rem,1.75vw,1.35rem);margin:.8rem 0 1.05rem;border:1px solid #466d76;border-radius:.85rem;background:linear-gradient(125deg,#183a3e,#122634 59%)}
+.gas-hub>header h3{margin:.2rem 0 0;color:#eaf8ef;font-size:clamp(1.25rem,2vw,1.65rem)}.gas-hub>header p,.gas-hub .meta{color:#bfd8d9;margin:.35rem 0 .75rem}
+.gas-select{margin:.5rem 0;gap:.35rem}.gas-select button{font-size:.82rem;white-space:normal}.gas-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:.44rem;margin:.65rem 0}.gas-summary>div{display:grid;gap:.25rem;padding:.68rem;border:1px solid #4b6f77;border-radius:.65rem;background:#102831}.gas-summary small{color:#b5cddb;font-size:.75rem}.gas-summary strong{color:#c7f4e2;font-size:1.1rem}
+.gas-site{border-top:1px solid #426670;padding-top:.75rem}.gas-site-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.3rem}.gas-site-head h4{margin:.1rem 0;color:#ecfbf2;font-size:1.15rem}.gas-chain{font-size:.72rem;color:#aed5d9}.gas-next{margin:.48rem 0 .6rem;color:#d0e6e8;border-left:3px solid #7dcda8;padding-left:.58rem}.gas-site-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,275px),1fr));gap:.62rem}
+.gas-card{background:#132b34;border:1px solid #4d6c74;border-radius:.63rem;min-width:0;padding:.68rem}.gas-step{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.32rem;border-bottom:1px solid #466970;margin:0 0 .5rem;padding:0 0 .42rem;color:#9bbcc7}.gas-step strong{color:#cfdfdf}.gas-step.on strong{color:#a2ebc5}.gas-step.pending strong{color:#ffcf91}.gas-step small{flex-basis:100%;font-size:.76rem}
+.gas-store{display:flex;flex-wrap:wrap;align-items:center;gap:.23rem .38rem;color:#b6d8d8;font-size:.84rem}.gas-store strong{color:#aeefc7;font-size:1.07rem}.gas-store meter{width:100%;height:.8rem}.gas-incoming{padding-left:1.05rem;color:#bcd1db;font-size:.79rem}.gas-order{padding:.55rem 0;border-top:1px solid #3b5b63}.gas-order h5,.gas-order p{margin:.12rem 0 .32rem}.gas-order p{color:#b5cbd1;font-size:.76rem}.gas-order button{font-size:.75rem}
+.gas-ticket{display:grid;gap:.32rem;max-width:100%}.gas-ticket>label{color:#def1ed;font-size:.81rem;font-weight:650}.gas-ticket>small{color:#bbd6d6;font-size:.75rem}
+.gas-ticket-controls{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem}
+.gas-ticket-controls input{flex:0 1 8rem;min-width:7rem;padding:.55rem;color:inherit;background:#102730;border:1px solid #57838a;border-radius:.38rem;font:inherit;font-variant-numeric:tabular-nums}
+.gas-order-reason{font-size:.78rem;font-weight:500;color:#e4be9a}
+.gas-site-grid{align-items:start}
+.gas-live-panel{margin-top:.75rem;padding:.75rem;border:1px solid #537b7d;border-radius:.6rem;background:#102932}
+.gas-live-panel>header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.45rem}
+.gas-live-panel h5{margin:.65rem 0 .35rem}.gas-live-panel>p{margin:.5rem 0}
+.gas-live-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,105px),1fr));gap:.4rem}
+.gas-live-kpis>div{padding:.55rem;border:1px solid #45666d;border-radius:.45rem}.gas-live-kpis small,.gas-live-kpis strong{display:block}.gas-live-kpis small,.gas-live-lots small{color:#bfd4d6}.gas-live-kpis strong{margin-top:.26rem;color:#b1f1dd;font-variant-numeric:tabular-nums}
+.gas-live-lots{list-style:none;padding:0;margin:.25rem 0}.gas-live-lots li{display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:.4rem 0;border-top:1px solid #3b5b63}.gas-live-lots small{display:block}
+
+.gas-surplus{margin-top:.8rem;padding:.75rem .9rem;border:1px solid #578f98a0;border-radius:.7rem;background:#1f54502c}
+.gas-surplus h5{margin:.3rem 0 .55rem}
+.gas-surplus .btn,.gas-surplus-method{margin-top:.6rem}
+.gas-surplus-method summary{cursor:pointer}
+
+.gas-surplus-field{display:grid;gap:.3rem;margin:.65rem 0;min-width:0}
+.gas-surplus-field select,.gas-surplus-field input{width:100%;min-width:0}
+.gas-surplus-floor{margin:.6rem 0}
+.gas-surplus-floor summary{cursor:pointer}

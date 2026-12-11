@@ -1,0 +1,135 @@
+const vdPoolPartners=[
+ ["NordGrid","Finlande",26],["Atelier Lanterne","France",22],["Rhéna Calcul","Allemagne",16],
+ ["Meseta Hash","Espagne",14],["Basalte Data","Islande",12],["Arc Alpin","Suisse",7],["Coopérative des petites fermes","Multi-région",3]
+];
+const mineCalcFmt=(n,u,p=2)=>Number.isFinite(n)?unit(n,u,p):"Non disponible";
+function mineCalcHash(n,algo){
+ if(!Number.isFinite(n))return "Non disponible";
+ if(algo==="RandomX")return n>=1e9?unit(n/1e9,"GH/s",2):n>=1e6?unit(n/1e6,"MH/s",2):unit(n/1e3,"kH/s",2);
+ return n>=1e6?unit(n/1e6,"EH/s",3):n>=1e3?unit(n/1e3,"PH/s",3):
+  algo==="Scrypt"?unit(n*1e3,"GH/s",3):unit(n,"TH/s",2);
+}
+function mineCalcShare(n){
+ if(!Number.isFinite(n))return "Non disponible";
+ return n>0&&n<1e-8?"< 0,000001 %":unit(n*100,"%",6);
+}
+function minePoolModel(network,fleet,day=0){
+ if(!(network?.network>0))return null;
+ const n=network.network;
+ const lots=fleet.filter(l=>l.groupAssets?.pool===network.ticker&&l.hashGroups?.pool?.rate>0);
+ const player=lots.reduce((a,l)=>a+l.hashGroups.pool.rate,0),unitsHour=lots.reduce((a,l)=>a+(l.poolUnitsPerHour??0),0);
+ const other=Math.min(n*.045,Math.max(0,n-player));
+ const weights=vdPoolPartners.map(([, ,weight],i)=>weight*(.81+.38*((Math.imul(Math.floor(day)+193,15485863+i*293)^(i*32452843))>>>0)%97/97));
+ const sumWeights=weights.reduce((a,b)=>a+b,0);
+ const members=vdPoolPartners.map(([name,region],i)=>{
+  const rate=other*weights[i]/sumWeights;
+  return {name,region,rate,unitsDay:network.daily==null?null:rate/n*network.daily*.98};
+ });
+ const total=player+other;
+ return {player,unitsHour,total,share:total>0?player/total:0,shareNetwork:player/n,members,
+  blocksDay:network.blocksDay==null?null:total/n*network.blocksDay,lots};
+}
+function mineHoldScenario(asset,pledged){
+ if(!Number.isFinite(asset?.balance)||!Number.isFinite(asset?.price)||asset.price<=0)return null;
+ const locked=Math.min(asset.balance,Math.max(0,Number.isFinite(pledged)?pledged:0));
+ const free=Math.max(0,asset.balance-locked),now=free*asset.price;
+ return {free,locked,now,down:now*.5,up:now*2};
+}
+function mineHoldPanel(w){
+ const assets=(w.portfolio?.assets??[]).filter(a=>a.balance>0);
+ return `<section class="mine-contract mine-profit-panel" aria-label="Scénarios de valeur des jetons">
+ <h3>Garder ou vendre · sensibilité au cours</h3>
+ <p>Les jetons conservés peuvent prendre de la valeur. Ils ne paient pas les charges avant la vente, et peuvent aussi perdre la moitié de leur valeur. Le nantissement est exclu des jetons disponibles.</p>
+ <div class=mine-work-grid>${assets.map(a=>{
+  const t=mineHoldScenario(a,w.pledged?.[a.id]);
+  return `<section><h4>${e(a.label)} · ${e(a.id)}</h4>${t?
+    row("Jetons disponibles",mineCalcFmt(t.free,e(a.id),6))+row("Jetons nantis",mineCalcFmt(t.locked,e(a.id),6))+
+    row("Si le cours baisse de 50 %",mineCalcFmt(t.down,"€",2))+row("Au cours affiché",mineCalcFmt(t.now,"€",2))+
+    row("Si le cours double",mineCalcFmt(t.up,"€",2)): "<p>Cours indisponible : pas de valorisation.</p>"} </section>`;
+ }).join("")||"<p>Aucun jeton en portefeuille.</p>"}</div><p class=meta>Valeur brute au cours du scénario, hors frais et écart de prix de la place. Pas une promesse de cours, ni un ROI réalisé. Test sans ordre de vente. <a href="#poste-market/collateral">Comparer avec la base de crédit retenue par la banque</a>.</p></section>`;
+}
+function mineLotNetworkPanel(x,w,g){
+ if(!x.hashGroups)return "";
+ const m=w.machines?.find(z=>z.id===x.machine),groups=x.groupAssets??{};
+ const unitHash=n=>mineCalcHash(n,m?.algo);
+ const contract=x.poolContract, points=x.telemetry??[], last=points.at(-1), power=points.map(p=>p.powerKW);
+ const controls=x.poolEligible&&contract&&x.at<=g.t&&(x.end==null||x.end>g.t)?`<section class=mine-contract><h5>Contrat de pool SHA-256</h5>
+ ${row("Contrat actif",e(contract.label))}
+ ${row("Frais de pool",mineCalcFmt(contract.fee*100,"%",2))}
+ ${row("Parts rejetées au pas courant",mineCalcFmt(contract.rejected*100,"%",2))}
+ ${row("Hashrate accepté par le pool",unitHash(contract.acceptedHash))}
+ <div class=group>${[["standard","FPPS standard · 1 %"],["priority","FPPS redondant · 1,8 %"],["legacy","Contrat historique · 2 %"]].filter(([k])=>k!==contract.id).map(([k,txt])=>button("fleet-pool",txt,'data-id="'+x.id+'" data-k="'+k+'"',"ghost")).join("")}</div>
+ <p class=meta>Offres simulées. Les parts rejetées ne sont pas payées. Changer de contrat ne modifie ni le réglage de la machine, ni ses kW. FPPS : rémunération par part valide, frais de transactions inclus dans la récompense réseau modélisée.</p>
+ ${last?row("Énergie consommée au dernier pas de 5 min",mineCalcFmt(last.energyKWh,"kWh",2))+row("Puissance minimale / maximale sur le relevé",mineCalcFmt(Math.min(...power),"kW",1)+" / "+mineCalcFmt(Math.max(...power),"kW",1)):""}
+ </section>`:"";
+ return `<section class="mine-contract mine-profit-panel" aria-label="Calcul du lot par réseau">
+ <h4>Du matériel au réseau · lot nº ${x.id}</h4>
+ ${row("Débit constructeur par machine",e(m?.spec?.split(" · ")[0]??"Non disponible"))}
+ <div class=mine-work-grid>${["pool","solo"].filter(k=>(x.rewardAllocation?.[k]??0)>0).map(k=>{
+  const h=x.hashGroups[k],ticker=groups[k],n=w.networks?.find(r=>r.ticker===ticker),p=k==="pool"?minePoolModel(n,w.fleet??[],Math.floor(g.t/288)):null;
+  return `<section><h5>${k==="pool"?"Pool":"Solo"} · ${e(n?.label??ticker??"Réseau")}</h5>
+  ${row("Débit au profil et aux conditions du lot · par machine",unitHash(h.profileRate))}
+  ${row("Débit effectif · par machine alimentée",unitHash(h.perMachine))}
+  ${row("Débit effectif du groupe",unitHash(h.rate))}
+  ${row("Machines actives / affectées",h.running+" / "+x.rewardAllocation[k])}
+  ${row("Débit total du réseau",unitHash(n?.network))}
+  ${row("Part du réseau",e(mineCalcShare(n?.network>0?h.rate/n.network:null)))}
+  ${row("Difficulté équivalente du réseau",n?.difficulty?mineCalcFmt(n.difficulty/1e12,"× 10¹²",2):"Non publiée pour ce réseau")}
+  ${p?row("Part du lot dans la pool illustrative",e(mineCalcShare(p.total>0?h.rate/p.total:null))):""}
+  ${row(k==="pool"?"Récompense estimée payée par la pool":"Espérance statistique solo",mineCalcFmt(k==="pool"?x.poolUnitsPerHour:x.soloUnitsPerHour,e(ticker??"jetons")+"/h",8))}
+  </section>`;
+ }).join("")||"<p>Aucune machine affectée au minage.</p>"}</div>
+ <p class=meta>Le débit constructeur ne tient pas compte du profil, de l’usure ni de la puissance réellement fournie. La difficulté affichée sur Bitcon est déduite du débit réseau et de son intervalle cible ; ce n’est pas un flux direct d’une chaîne réelle.</p>
+ ${controls}<a href="#poste-mining/networks">Ouvrir Pools &amp; calcul</a></section>`;
+}
+function mineComputeRoom(g,w){
+ const gpu=w.compute, racks=gpu?.racks??[],running=(gpu?.jobs??[]).filter(j=>j.status==="running");
+ const gpuNow=racks.reduce((a,r)=>a+(r.stepGPUh??0),0),asic=(w.fleet??[]).reduce((a,r)=>a+(r.mw??0),0);
+ return `<section class="mine-portfolio" aria-label="Pools et calcul"><header class=mine-portfolio-hero><div><p class=label>RÉSEAUX / PUISSANCE / REVENUS</p><h2>Pools &amp; calcul</h2><p>Une même vue de la consommation du groupe, deux métiers : les ASIC gagnent des jetons ; les GPU livrent du calcul et sont payés en euros.</p></div></header>
+ <section class="mine-contract mine-profit-panel"><h3>ASIC et GPU · bilan commun du courant</h3><div class=mine-work-grid>
+ <section><h4>Minage ASIC et CPU</h4>${row("Puissance appelée par les lots",mineCalcFmt(asic*1000,"kW",1))}
+ ${row("Puissance importée pour le minage",mineCalcFmt(Number.isFinite(w.imports)?w.imports*1000:null,"kW",1))}<a href="#poste-mining">Voir les lots et leur ROI</a></section>
+ <section><h4>Calcul vendu à des clients</h4>${row("Puissance appelée par les baies",mineCalcFmt(Number.isFinite(gpu?.power)?gpu.power*1000:null,"kW",1))}
+ ${row("Calcul livré au pas courant",mineCalcFmt(gpuNow,"GPU·h",2))}${row("Baies installées / contrats actifs",racks.length+" / "+running.length)}
+ ${row("Règlements GPU enregistrés",mineCalcFmt(Number.isFinite(gpu?.totals?.receipts)?gpu.totals.receipts*1000:null,"€",2))}
+ <a href="#poste-mining/compute">Voir les commandes et règlements GPU</a></section>
+ <section><h4>Électricité au pas courant</h4>${row("ASIC, CPU et GPU : puissance appelée cumulée",mineCalcFmt((asic+(gpu?.power??0))*1000,"kW",1))}
+ <p class=meta>Périmètre : lots et baies de cet atelier, tous sites confondus. On additionne les kW, jamais les TH/s et les GPU·h. Les clients électriques restent prioritaires.</p></section>
+ </div>${running.length?`<ul>${running.map(j=>`<li>${e(j.client)} · baie nº ${j.rack} · ${mineCalcFmt(j.progress,"GPU·h",1)} livrées sur ${mineCalcFmt(j.volume,"GPU·h",0)} · ${mineCalcFmt((j.total??0)*1000,"€",2)} au règlement complet</li>`).join("")}</ul>`:"<p>Aucun contrat GPU en cours.</p>"}</section>
+ <section class="mine-contract mine-profit-panel"><h3>Registre des pools</h3><p>Les membres fictifs illustrent une pool partagée. Leur part et leur production sont des estimations : ils ne modifient ni la difficulté ni tes paiements. La production de tes lots vient du moteur au pas affiché. Le débit solo n’entre pas dans la pool.</p>
+ ${(w.networks??[]).map((n,i)=>{
+  const p=minePoolModel(n,w.fleet??[],Math.floor(g.t/288));
+  return `<details data-live-details="vd-pool-${e(n.ticker)}"${typeof liveDisclosures!=="undefined"&&liveDisclosures.has("vd-pool-"+n.ticker)?" open":i===0&&(typeof mineFirstPoolClosed==="undefined"||!mineFirstPoolClosed)?" open":""}><summary>${e(n.label)} · ${e(n.algo)}</summary>
+  ${p?row("Réseau entier",mineCalcHash(n.network,n.algo))+row("Difficulté équivalente",n.difficulty?mineCalcFmt(n.difficulty/1e12,"× 10¹²",2):"Non publiée")+
+    row("Débit de cette pool et blocs attendus par jour",mineCalcHash(p.total,n.algo)+" · "+mineCalcFmt(p.blocksDay,"blocs/j",2))+
+    row("Tes lots · débit / part de la pool",mineCalcHash(p.player,n.algo)+" · "+e(mineCalcShare(p.share)))+
+    row("Tes estimations de récompense en pool",mineCalcFmt(p.unitsHour,e(n.ticker)+"/h",8))+
+    `<ul>${p.members.map(o=>`<li><b>${e(o.name)}</b> · ${e(o.region)} · ${mineCalcHash(o.rate,n.algo)} · ${mineCalcFmt(o.unitsDay,e(n.ticker)+"/j",6)} estimés</li>`).join("")}</ul>`:"<p>Archives de ce réseau indisponibles pour ce relevé.</p>"} </details>`;
+ }).join("")}</section>${mineHoldPanel(w)}</section>`;
+}
+let mineFirstPoolClosed=false;
+if(typeof document!=="undefined")document.addEventListener("toggle",ev=>{
+ if(ev.target?.isConnected&&ev.target.dataset?.liveDetails==="vd-pool-ORV")mineFirstPoolClosed=!ev.target.open;
+},true);
+
+function mineChiaScreen(model,workshop){
+ if(!model)return "<p>Farming indisponible pour le moment.</p>";
+ const f=model.farm,fmt=(n,u,p=2)=>mineCalcFmt(n,u,p);
+ const ctl=(k,label)=>button("chia-control",label,'data-k="'+k+'"',"ghost");
+ return `<section class=mine-contract><h2>Chia (XCH) · Farming sur disque</h2>
+ ${hardwareOrderPanel({...workshop,hardwareOrders:workshop?.hardwareOrders?.filter(q=>q.family==="chia")??[]})}
+ <p>Un plot k32 non compressé occupe environ 101,4 Gio. Le matériel crée les plots, puis les exploite sans ASIC. L’offre de jeu est facultative : elle n’affecte pas les autres activités tant que tu ne l’ouvres pas.</p>
+ <p class=meta>Prix, difficulté et rendement calibrés pour le jeu, pas des données de marché. Service électrique facturé à ${fmt(model.tariff,"€/kWh")} hors réseau de tes centrales. Au tarif indexé, prix spot du jeu + 35 €/MWh, avec plancher à 35 €/MWh. Versement du pool quotidien, frais de ${fmt(model.poolFee*100,"%",0)}. Vente optionnelle au cours de jeu de ${fmt(model.price,"€/XCH")}, moins 1 % de frais.</p>
+ ${f?`<section class=mine-contract><h3>Ta ferme</h3>
+ ${row("Capacité installée",fmt(f.tb,"To",0))}${row("Plots terminés",f.plots+" / "+f.target)}
+ ${row("Puissance appelée",fmt(f.kw*1000,"W",0))}${row("Énergie consommée depuis le début",fmt(f.energyKWh,"kWh",3))}
+ ${row("Électricité déjà facturée",fmt(f.electricityEUR,"€"))}${row("Acquisitions TTC",fmt(f.costEUR,"€"))}
+ ${row("Solde versé",fmt(f.xch,"XCH",8))}${row("En attente du versement",fmt(f.pendingXCH,"XCH",8))}
+ ${row("Production estimée",fmt(f.projectedDaily,"XCH/j",8))}${row("Ventes encaissées",fmt(f.receiptsEUR,"€"))}
+ ${row("Flux cumulé après achats et électricité",fmt(f.receiptsEUR-f.electricityEUR-f.costEUR,"€"))}
+ <div class=group>${f.paused?ctl("resume","Reprendre"):ctl("pause","Mettre en pause")}${f.indexed?ctl("fixed","Passer au tarif fixe"):ctl("energy","Indexer sur le prix spot")}${ctl("auto",f.autoSell?"Conserver les XCH":"Vendre automatiquement")}${f.xch>0?ctl("sell","Vendre le solde XCH"):""}</div></section>`:""}
+ <div class=mine-work-grid>${model.offers.map(q=>`<section class=mine-contract><h3>${fmt(q.tb,"To",0)} · ${q.plots} plots</h3>
+ <p>${e(q.cpu)} · ${e(q.ram)} · ${e(q.temp)}. ${fmt(q.plotHours,"h/plot",0)} simulées.</p>
+ ${row("Prix HT",fmt(q.ht,"€"))}${row("TVA · "+q.country+" · "+fmt(q.vatRate,"%",1),fmt(q.vat,"€"))}
+ ${row("Total TTC débité",fmt(q.ttc,"€"))}${button("chia-order",f?"Étendre à "+q.tb+" To":"Installer "+q.tb+" To",'data-k="'+q.key+'"',"primary")}</section>`).join("")}</div></section>`;
+}

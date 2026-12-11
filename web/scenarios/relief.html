@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Banc relief Web · Volt Dominion</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101818;color:#f1faf6;font:16px/1.5 system-ui}main{max-width:1100px;margin:auto;padding:clamp(16px,4vw,48px)}h1{font-size:clamp(2rem,4vw,3rem);margin:.1em 0;letter-spacing:-.03em}p{max-width:75ch}a{color:#94f0ca}label{display:inline-grid;gap:.3em}canvas{display:block;width:100%;aspect-ratio:16/9;height:auto;background:#18282c;border:1px solid #50746d;border-radius:12px}fieldset{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0;padding:16px;border:1px solid #50746d;border-radius:12px}button,select{font:inherit;padding:.5em .9em;color:inherit;background:#203b34;border:1px solid #72988c;border-radius:8px}button:enabled{cursor:pointer}button:disabled,select:disabled{opacity:.55}button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #b1fce1;outline-offset:3px}#run{background:#a2e8c9;color:#09241b;font-weight:700}#log{padding-left:1.6em;font-variant-numeric:tabular-nums}small{color:#b3cbc2}
+</style></head>
+<body><main><a href="/">← Retour à Volt Dominion</a><p>VOLT DOMINION · LABORATOIRE WEB</p><h1>Banc de rendu du relief</h1>
+<p>Compare deux densités de maillage sur le relief Aix–Marseille, avec le même mouvement de caméra. Ce banc WebGL ne charge ni Terrain3D ni ta campagne. Les chiffres mesurent le rendu dans ce navigateur, pas les performances du jeu complet.</p>
+<fieldset><legend>Réglages de la passe</legend>
+<label>Maillage<select id="mesh"><option value="standard">Standard</option><option value="detail">Détaillé</option></select></label>
+<label>Résolution interne<select id="size"><option value="1440">1440p · 2560 × 1440</option><option value="2160">4K · 3840 × 2160</option></select></label>
+<button id="run" type="button" disabled>Lancer la passe</button><button id="stop" type="button" disabled>Arrêter</button>
+</fieldset>
+<p id="status" role="status">Initialisation de WebGL…</p>
+<canvas id="scene" width="960" height="540" aria-label="Relief Aix–Marseille, scène du benchmark"></canvas>
+<h2>Résultats de cette session</h2><ol id="log"></ol><button id="download" type="button" disabled>Télécharger les résultats NDJSON</button>
+<p><small>120 images de chauffe, puis 480 mesurées. Garde cet onglet au premier plan. La fréquence de l’écran et le navigateur peuvent plafonner les FPS. Le banc n’estime ni la VRAM ni le temps GPU. Relief issu de Copernicus DEM GLO-30, couleurs illustratives.</small></p>
+</main><script type="module" src="/assets/banc-relief.mjs"></script></body></html>

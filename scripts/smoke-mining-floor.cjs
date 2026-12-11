@@ -1,0 +1,21 @@
+const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
+const ctx=vm.createContext({});
+vm.runInContext(["hubs.js","mining.js","mining-floor.js","campaign-setup.js","grid.js"].map(f=>fs.readFileSync("engine/"+f,"utf8")).join("\n")+"\nthis.G=GRID;this.floor=mineFloorView;",ctx);
+const s=ctx.G.fresh();
+s.mining.buildings=[{id:2,z:0,kind:"hall",stage:"ready",end:null}];
+s.mining.fleet=[{id:4,rigs:50,host:"local",building:2,site:0,at:0,end:null,wireAt:0,machine:"cpu",asset:"XMR",plan:"growth",source:"grid",paused:false,started:true},
+ {id:5,rigs:24,host:"boreal",at:0,end:null,wireAt:0,machine:"pro",asset:"BTC",plan:"growth",source:"grid",paused:false,started:true}];
+const f=ctx.floor(s,s.mining.fleet[0]);assert.ok(f.ready);assert.equal(f.units.reduce((a,x)=>a+x.count,0),50);
+assert.equal(ctx.floor(s,s.mining.fleet[1]),null);
+const doMove=(state,extra)=>ctx.G.act(state,{type:"fleetMoveGroup",id:4,group:1,from:f.units[0].cell,cell:11,...extra})[0];
+assert.equal(doMove(s,{cell:6}),s);assert.equal(doMove(s,{cell:f.units[1].cell}),s);assert.equal(doMove(s,{from:12}),s);assert.equal(doMove(s,{id:5}),s);
+const n=doMove(s,{});assert.notEqual(n,s);assert.equal(n.cash,s.cash);assert.equal(n.mining.fleet[0].rigs,50);
+assert.equal(n.mining.fleet[0].wireAt,s.t+6);assert.equal(n.mining.fleet[0].paused,true);
+assert.equal(ctx.floor(n,n.mining.fleet[0]).units[0].cell,11);assert.equal(doMove(n,{from:11,cell:2}),n);
+assert.equal(ctx.G.act(n,{type:"fleetPause",id:4})[0],n);
+n.t+=6;assert.ok(ctx.floor(n,n.mining.fleet[0]).ready);assert.equal(n.mining.fleet[0].paused,true);
+console.log("PASS : déplacement local persistant, aucune création de matériel, arrêts et refus validés.");
+const h=vm.runInNewContext(fs.readFileSync("web/atlas/mine-floor.js","utf8")+"\n;mineFloor")({}, {id:4,floor:f});
+assert.match(h,/data-floor-drop="11"[^>]*aria-label="[^"]*choisir un groupe[^"]*"/i);
+assert.doesNotMatch(h,/data-floor-drop="11"[^>]*aria-disabled="true"/);
+assert.match(h,/Ouvrir les options/);

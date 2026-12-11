@@ -1,0 +1,22 @@
+.concession-registry,.concession-offer,.concession-record{display:grid;gap:.5rem;border:1px solid var(--edge,#4c656e);border-radius:11px;padding:.85rem;background:var(--panel,#172830)}
+.concession-registry{margin:.9rem 0;scroll-margin-top:1rem}.concession-registry>header{border-left:2px solid var(--green,#88e8d4);padding-left:.7rem}
+.concession-registry h2,.concession-registry h3,.concession-offer h3,.concession-registry p,.concession-offer p{margin:.12rem 0}.concession-registry p,.concession-offer p{color:var(--muted,#bfd3d6)}
+.concession-catalogue{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:.6rem}
+.concession-offer .btn{justify-self:start}.concession-record ul{margin:.2rem 0;padding:0;list-style:none}
+.concession-record li{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.44rem .15rem;border-top:1px solid var(--edge,#4c656e);font-size:.82rem}.concession-record small{display:block;color:var(--muted,#bad1d1)}
+.concession-registry h2:focus{outline:2px solid var(--green,#88e8d4);outline-offset:3px}
+
+.madrid-pilot>header{border-color:#efb86b}.madrid-pilot .label{color:#ffd48f}
+.madrid-steps{display:flex;gap:.28rem;flex-wrap:wrap;margin:0;padding:0;list-style:none}
+.madrid-steps li{padding:.25rem .35rem;border:1px solid var(--edge,#486871);border-radius:5px;color:var(--muted,#b6d3d9);font-size:.74rem}
+.madrid-steps [aria-current=step]{background:#78542c64;border-color:#e4af69;color:#ffe3b4}.madrid-steps .is-done{border-color:#57aa90}
+.madrid-offers,.madrid-lots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(226px,100%),1fr));gap:.45rem}.madrid-lots>h3,.madrid-lots>p{grid-column:1/-1}
+.madrid-pilot.is-compact .madrid-offers,.madrid-pilot.is-compact .madrid-lots{grid-template-columns:1fr}
+
+.madrid-guide{border-left:3px solid var(--green,#88e8d4);margin:.25rem 0 .55rem}
+.madrid-guide h3{margin:.12rem 0}
+.madrid-guide details{font-size:.86rem}
+.madrid-guide summary{cursor:pointer}
+#madrid-site,#madrid-guide-orders,#madrid-guide-offers{scroll-margin-top:5rem}
+
+#madrid-power-up{scroll-margin-top:5rem}

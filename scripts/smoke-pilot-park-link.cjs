@@ -1,0 +1,15 @@
+const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
+const ui=fs.readFileSync("web/client.js","utf8");
+const start=ui.indexOf("function plantPilotNotice(");
+assert.ok(start>=0,"Le Parc doit proposer le dossier d’État de ce pilote");
+const G=vm.runInNewContext(ui.slice(start,ui.indexOf("function plantView(",start))+"\nplantPilotNotice",{e:String,button:(a,label,attr)=>'<button data-a="'+a+'" '+attr+'>'+label+'</button>'});
+assert.equal(G({id:12},{asset:13,stage:"licensed"}),null);
+assert.equal(G({id:12},{asset:12,stage:"online"}),null);
+const license=G({id:12},{asset:12,stage:"licensed",steps:[{k:"commission",reason:""}]});
+assert.equal(license.status,"Autorisé · à mettre en service");
+assert.match(license.action,/data-v="tenders"/);
+assert.doesNotMatch(license.action,/data-a="toggle"|data-a="nuclearCampaign"/);
+const waiting=G({id:12},{asset:12,stage:"inspection",steps:[]});
+assert.equal(waiting.status,"Contrôles ou démarches en cours");
+assert.match(waiting.action,/dossier d’État VD-N24/);
+console.log("PASS : Parc → dossier VD-N24 ; action d’exploitation normale après mise en service.");

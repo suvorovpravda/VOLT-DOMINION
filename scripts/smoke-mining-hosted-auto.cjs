@@ -1,0 +1,41 @@
+const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
+const files=[...fs.readFileSync("scripts/build.py","utf8").match(/^inputs=\[(.*)\]$/m)[1].matchAll(/root\/'([^']+)'/g)].map(m=>m[1]);
+const G=vm.runInNewContext(files.map(f=>fs.readFileSync(f,"utf8")).join("\n")+"\nGRID");
+const base=G.configure(G.campaign(),"aix","easy","producer",{guide:false});
+base.t=300;base.madridExclave={kind:"public",stage:"ready",acquiredAt:1,approvedCapacity:.8};
+base.mining.fleet=[{id:12,host:"madridsite",asset:"BTC",machine:"pro",rigs:90,cooling:"air",profile:"normal",rewardAllocation:{pool:50,solo:40},paused:false,started:true,at:0,end:null,wireAt:0,plan:"growth",settle:"store",deal:"buy"}];
+const copy=x=>JSON.parse(JSON.stringify(x));
+const toggle=(s,k="on")=>G.act(s,{type:"fleetHostedAuto",k,id:12})[0];
+const r=s=>G.preview(s).fleetRows[0];
+const s=toggle(base);
+assert.notStrictEqual(s,base,"Le service supervisé doit être proposé sur un lot de Madrid");
+assert.equal(s.cash,base.cash);assert.equal(s.mining.fleet[0].plan,"growth");
+assert.strictEqual(toggle(s),s);assert.equal(r(s).hostedAuto.rate,6);
+assert.equal(JSON.stringify(s.mining.fleet[0].rewardAllocation),JSON.stringify(base.mining.fleet[0].rewardAllocation));
+let operating,outage;
+for(let t=s.t;t<s.t+288*6&&(!operating||!outage);t+=3){
+ const m=copy(s);m.t=t;
+ const row=r(m);
+ assert.ok(row.mw<=.8+1e-8);
+ assert.equal(row.hostedAuto.feeHour,row.mw*6);
+ if(row.mw>0){
+  assert.ok(["normal","eco"].includes(row.hostedAuto.mode));
+  assert.ok(row.valuePerHour>row.runningCostPerHour);
+  operating??=m;
+ }else if(row.state==="Interruption hébergeur")outage??=m;
+}
+assert.ok(operating&&outage,"Le service pilote la production mais ne supprime pas les interruptions");
+assert.equal(r(outage).hostedAuto.feeHour,0);
+const p=copy(operating);p.mining.fleet[0].paused=true;assert.equal(r(p).mw,0);assert.equal(r(p).hostedAuto.feeHour,0);
+const noCash=copy(operating);noCash.cash=0;assert.equal(r(noCash).mw,0);
+const delay=copy(operating);delay.mining.fleet[0].hostedAutoDispatch={lastMode:"idle",since:delay.t-1};assert.equal(r(delay).mw,0);
+const expect=G.preview(operating), cash=operating.cash, feeHour=r(operating).hostedAuto.feeHour;
+G.tick(operating);
+assert.ok(Math.abs(operating.cash-cash-expect.net)<1e-8);
+assert.ok(Math.abs(operating.bankLedger.rows.at(-1).flows.hostedAuto+feeHour/12000)<1e-8);
+assert.equal(r(toggle(operating,"off")).hostedAuto.enabled,false);
+assert.equal(toggle(operating,"off").mining.fleet[0].plan,"growth");
+const old=copy(s);old.mining.fleet[0].host="sla";delete old.mining.fleet[0].hostedAutoDispatch;
+assert.equal(r(old).hostedAuto.rate,6);assert.notStrictEqual(toggle(old),old);
+const local=copy(base);local.mining.fleet[0].host="local";assert.strictEqual(toggle(local),local);
+console.log("Auto hébergeur : tarif au MWh, facturation et journal, protections et arrêt par rupture d’approvisionnement vérifiés.");

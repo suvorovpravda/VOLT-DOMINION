@@ -1,0 +1,12 @@
+const a=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
+const html=fs.readFileSync("web/index.html","utf8"),ratings=new Map([["volt-appearance","ubuntu"]]),root={dataset:{}},events={};
+const ctx=vm.createContext({document:{documentElement:root,querySelectorAll:()=>[],addEventListener:(key,fn)=>{events[key]=fn}},localStorage:{getItem:k=>ratings.get(k),setItem:(k,v)=>ratings.set(k,v)}});
+vm.runInContext(fs.readFileSync("web/atlas/display.js","utf8"),ctx);
+a.equal(root.dataset.theme,"ubuntu");
+events.change({target:{name:"volt-appearance",value:"mac"}});
+a.equal(root.dataset.theme,"mac");
+a.equal(ratings.get("volt-appearance"),"mac");
+events.change({target:{name:"volt-appearance",value:"inconnu"}});
+a.equal(root.dataset.theme,"mac");
+a.match(html,/Paramètres.+Affichage|data-a="display-settings"/);
+console.log("PASS : apparence indépendante de la lecture, enregistrée et contrôlée.");

@@ -1,0 +1,55 @@
+const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
+const G=vm.runInNewContext(["hubs.js","mining.js","campaign-setup.js","grid.js"].map(n=>fs.readFileSync("engine/"+n,"utf8")).join("\n")+"\nGRID");
+const near=(x,y)=>assert.ok(Math.abs(x-y)<1e-7,x+" != "+y);
+let s=G.fresh(); s.difficulty="realistic"; s.cash=50000;s.debt=2000;s.creditLine=7000;s.bank="meridienne";
+const before=G.preview(s).interest;
+s.termOffer={id:18,amount:5000,term:24,rate:.042,expires:25,bank:"meridienne",equity:0,reserve:0};
+let [n]=G.act(s,{type:"termAccept",id:18});
+assert.notEqual(n,s);assert.equal(n.cash,s.cash+5000);assert.equal(n.debt,7000);assert.equal(n.creditLine,7000);assert.equal(n.termOffer,null);
+assert.equal(G.act(n,{type:"termAccept",id:18})[0],n);
+near(G.preview(n).interest,before);
+const l=n.termLoans[0];n.t=l.due-1;
+const beforeCash=n.cash, predicted=G.preview(n).net;
+G.tick(n);const paid=n.termLoans[0];assert.equal(paid.paid,1);assert.ok(paid.balance<5000);near(n.debt,2000+paid.balance);near(beforeCash+predicted-n.cash,paid.payment);
+const oldBalance=paid.balance;n.cash=-100;n.t=paid.due-1;
+G.tick(n);assert.equal(n.termLoans[0].paid,1);assert.equal(n.termLoans[0].lateSince,n.termLoans[0].due);assert.equal(n.termLoans[0].balance,oldBalance);
+assert.equal(G.creditDecision(n).available,0);
+n.cash=10000;G.tick(n);assert.equal(n.termLoans[0].paid,2);assert.equal(n.termLoans[0].lateSince,null);
+let [r]=G.act(n,{type:"repay"});near(r.debt,r.termLoans[0].balance);
+assert.equal(G.act({...s,t:25},{type:"termAccept",id:18})[0].debt,2000);
+console.log("PASS : confirmation, solde historique inchangé, mensualités, retard, rattrapage et remboursement de l’ancienne ligne");
+const campaign=G.configure(G.campaign(),"aix","realistic","producer",{guide:false});
+const request={type:"applyLoan",amount:6000,term:60,use:"investment",docs:["accounts","budget"],equity:1000,reserve:1500};
+let accepted;
+for(let phase=0;phase<40&&!accepted;phase++){
+ const f=G.configure(G.campaign(),"aix","realistic","producer",{guide:false});f.cash=60000;f.rep=93;f.t=283+phase;
+ f.history=Array.from({length:6},()=>({m:.12}));const [x]=G.act(f,request);
+ assert.notEqual(f,x);assert.equal(x.cash,59960);assert.equal(x.termOffer,undefined);
+ x.t=x.funding.at-1;const beforePrincipal=x.debt,oldLimit=x.creditLine;const cash=x.cash,net=G.preview(x).net;
+ G.tick(x);
+ if(x.termOffer){accepted=x;assert.equal(x.debt,beforePrincipal);assert.equal(x.creditLine,oldLimit);near(x.cash,cash+net);}
+}
+assert.ok(accepted,"a successful offer must be possible");
+assert.equal(G.creditDecision(accepted).termBank.offer.canAccept,true);
+const offer=accepted.termOffer;[accepted]=G.act(accepted,{type:"termAccept",id:offer.id});
+assert.equal(accepted.termLoans[0].rate,offer.rate);
+const l2=accepted.termLoans[0];accepted.cash=80000;
+for(let i=0;i<60;i++){accepted.t=l2.due-1;G.tick(accepted);}
+near(accepted.debt,campaign.debt);assert.equal(l2.balance,0);assert.equal(l2.paid,60);
+console.log("PASS : demande réelle, accord sans tirage, contrat et extinction complète en 60 échéances");
+const original=structuredClone(n.termLoans[0]), quoted=G.creditDecision(n,true).termBank.loans[0].schedule;
+assert.equal(quoted?.length,original.term-original.paid,"L’échéancier doit couvrir toutes les échéances restantes.");
+assert.equal(quoted[0].at,original.due);
+near(quoted[0].total,G.creditDecision(n).termBank.loans[0].next.total);
+near(quoted.reduce((sum,line)=>sum+line.principal,0),original.balance);
+near(quoted.at(-1).remaining,0);
+assert.deepEqual(structuredClone(n.termLoans[0]),original);
+assert.equal(G.creditDecision(n).termBank.loans[0].schedule,undefined);
+console.log("PASS : échéancier complet, même prélèvement que le moteur, aucun changement de dette.");
+const partial=G.fresh();partial.cash=399.5;partial.debt=45380;partial.creditLine=50000;
+const [reduced]=G.act(partial,{type:"repay",amount:75});
+near(reduced.cash,324.5);near(reduced.debt,45305);
+assert.equal(G.act(partial,{type:"repay",amount:400})[0],partial);
+assert.equal(G.act(partial,{type:"repay",amount:0})[0],partial);
+assert.equal(G.act(partial,{type:"repay",amount:-4})[0],partial);
+console.log("PASS : remboursement partiel au montant exact, avec rejets sans débit.");

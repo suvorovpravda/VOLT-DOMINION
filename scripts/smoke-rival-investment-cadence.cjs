@@ -1,0 +1,40 @@
+"use strict";
+const a=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
+const files=[...fs.readFileSync("scripts/build.py","utf8").split("\n").find(x=>x.startsWith("inputs=")).matchAll(/root\/'(engine\/[^']+)'/g)].map(x=>x[1]);
+const {G,day,reserve}=vm.runInNewContext(files.map(x=>fs.readFileSync(x,"utf8").replace("return {zones,types,","return {rivalDay,rivalReserveConcession,zones,types,")).join("\n")+"\n({G:GRID,day:GRID.rivalDay,reserve:GRID.rivalReserveConcession})",{});
+function caseSave(cash){
+ const s=G.configure(G.campaign("normal","rivals"),"aix","easy","producer",{guide:false});
+ s.t=181*288-96;
+ s.rivals=s.rivals.map((r,i)=>({...r,acquired:i!==0,projectAt:0}));
+ Object.assign(s.rivals[0],{cash,cap:50,projectAnnouncedAt:110*288,lastProjectAt:115*288});
+ return s;
+}
+const simulate=s=>day(s,G.marketWeather(s,s.t,s.hq));
+const s=caseSave(14500);simulate(s);
+const r=s.rivals[0],p=G.rivalAnnouncement(s,r);
+a.ok(p,"Un rival rentable disposant de 14,5 M€ doit pouvoir financer un renfort, même sous l’ancien seuil de 24 M€.");
+a.ok(p.mw>0&&p.mw<12,"Sur un parc mûr, un lot modulaire ne doit pas reprendre la taille du premier renfort.");
+a.equal(r.cap,50);a.ok(r.cash<14500&&r.cash>2500);
+a.equal(r.news[0].kind,"investissement");
+const before=r.cash, at=r.projectAt;simulate(s);a.equal(r.projectAt,at);a.ok(r.cash>=before,"Ne débite pas une seconde fois le chantier.");
+const n=G.enrich(JSON.parse(JSON.stringify(s)));n.t=at+2;G.tick(n);
+a.equal(n.rivals[0].cap,50+p.mw);a.equal(n.rivals[0].projectAt,0);
+a.equal(n.rivals[0].lastProjectMW,p.mw);
+a.ok(n.rivals[0].news.some(x=>x.kind==="production"));
+G.tick(n);a.equal(n.rivals[0].cap,50+p.mw,"Une seule livraison, même après reprise tardive.");
+simulate(n);a.equal(n.rivals[0].projectAt,0,"Pas de nouvel ordre le lendemain de la livraison.");
+const poor=caseSave(10);simulate(poor);a.equal(G.rivalAnnouncement(poor,poor.rivals[0]),null);a.ok(poor.rivals[0].cash>=0);
+console.log("PASS : investissement financé, capacité progressive et chantier en retard repris sans double livraison.");
+const prototype=caseSave(14500);
+prototype.mining.rdMarket={opened:0,player:[],programs:[{i:0,machine:"pro",asset:"BTC",stage:"exclusive",releaseAt:prototype.t+2000,tune:{powerFactor:.85,hashFactor:1.04,heatFactor:.91}}]};
+const previous=prototype.rivals[0].financialOpening?.days??0;
+a.doesNotThrow(()=>simulate(prototype),"Une R&D concurrente en exploitation ne doit pas bloquer le bilan du jour.");
+a.ok((prototype.rivals[0].financialOpening?.days??0)>previous);
+console.log("PASS : prototype concurrent en exploitation débité et déclaré sans geler la campagne.");
+
+const option=caseSave(14500), rival=option.rivals[0], opts=reserve(option,182,[rival]);
+a.ok(opts);a.ok(opts.fee<G.zoneAt(option,opts.z).fee*.1);
+a.equal(rival.cash,14500-opts.fee);
+a.equal(rival.won,0,"Une réservation temporaire n’est pas une concession remportée.");
+a.equal(reserve(option,182,[rival]),null,"Pas de réservation répétée sur le même jour.");
+console.log("PASS : option payante proportionnée, distincte du prix de la concession.");

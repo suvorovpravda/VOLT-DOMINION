@@ -1,0 +1,43 @@
+const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
+const files=[...fs.readFileSync("scripts/build.py","utf8").match(/^inputs=\[(.*)\]$/m)[1].matchAll(/root\/'([^']+)'/g)].map(m=>m[1]);
+const G=vm.runInNewContext(files.map(f=>fs.readFileSync(f,"utf8")).join("\n")+"\nGRID");
+const original=G.configure(G.campaign(),"aix","easy","producer",{guide:false});
+original.mining.buildings=[{id:1,kind:"hall",z:0,stage:"ready",deal:"buy",end:null}];
+original.mining.fleet=[{id:13,host:"local",asset:"BTC",machine:"m286i",rigs:180,cooling:"immersion",profile:"normal",groupProfiles:{pool:"overclock",solo:"overclock"},rewardAllocation:{pool:100,solo:80},paused:false,started:true,at:0,end:null,wireAt:0,plan:"margin",settle:"store",source:"grid",site:0,building:1,deal:"buy"}];
+const id=13, enable=s=>G.act(s,{type:"fleetAuto",k:"on",id})[0], row=s=>G.preview(s).fleetRows.find(l=>l.id===id);
+const copy=s=>JSON.parse(JSON.stringify(s));
+const s=enable(original);
+assert.notStrictEqual(s,original,"Auto doit être activable sur un lot réel en propre");
+assert.equal(s.cash,original.cash);
+assert.equal(s.mining.fleet[0].settle,"store");
+assert.equal(s.mining.fleet[0].groupProfiles.pool,"overclock");
+assert.equal(JSON.stringify(s.mining.fleet[0].rewardAllocation),JSON.stringify(original.mining.fleet[0].rewardAllocation));
+assert.strictEqual(enable(s),s);
+let profitable,waiting;
+for(let i=0;i<288*3&&(!profitable||!waiting);i++){
+ const shot=copy(s);shot.t=i;
+ const p=G.preview(shot),r=p.fleetRows.find(l=>l.id===id);
+ assert.ok(r.auto?.enabled);
+ assert.ok(["eco","normal","idle"].includes(r.auto.mode));
+ assert.ok(r.mw<=1.42+1e-8);
+ assert.equal(p.fleetSales,0);
+ if(r.mw>0){
+  assert.ok(r.valuePerHour+1e-8>=r.runningCostPerHour+r.opportunityHour);
+  assert.ok(r.bought<=p.exchange+1e-8);profitable??=shot;
+ }else waiting??=shot;
+}
+assert.ok(profitable&&waiting,"La stratégie doit tourner quand le prix est favorable, sinon attendre.");
+const manual=copy(profitable);manual.mining.fleet[0].paused=true;
+assert.equal(row(manual).mw,0);
+assert.match(row(manual).auto.reason,/pause/i);
+const noSite=copy(profitable);noSite.mining.buildings[0].end=0;
+assert.equal(row(noSite).mw,0);
+const cooling=copy(profitable);cooling.mining.fleet[0].autoDispatch.lastMode="idle";cooling.mining.fleet[0].autoDispatch.since=cooling.t-1;
+assert.equal(row(cooling).mw,0);
+assert.match(row(cooling).auto.reason,/redémarrage/i);
+assert.strictEqual(G.act(profitable,{type:"fleetBridge",k:"short",id})[0],profitable);
+G.tick(profitable);assert.ok(["eco","normal"].includes(profitable.mining.fleet[0].autoDispatch.lastMode));
+const changed=G.act(s,{type:"fleetPlan",k:"growth",id})[0];
+assert.equal(changed.mining.fleet[0].autoDispatch,undefined);
+const remote=copy(original);remote.mining.fleet[0].host="sla";assert.strictEqual(enable(remote),remote);
+console.log("Auto réseau : opt-in, profils modérés, marge non négative, délai anti-cycles, limites inchangées, aucune vente automatique.");

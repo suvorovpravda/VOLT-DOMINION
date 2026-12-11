@@ -1,0 +1,27 @@
+"use strict";
+const a=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
+const sources=[...fs.readFileSync("scripts/build.py","utf8").split("\n").find(x=>x.startsWith("inputs=")).matchAll(/root\/'(engine\/[^']+)'/g)].map(x=>x[1]);
+const G=vm.runInNewContext(sources.map(p=>fs.readFileSync(p,"utf8")).join("\n")+"\nGRID",{});
+const s=G.configure(G.campaign(),"aix","easy");s.cash=1e5;s.t=1000;
+const rows=G.publicProjects(s).opportunities;
+a.ok(rows?.length,"Le territoire doit proposer une occasion de projet.");
+const o=rows[0], args={type:"build",k:o.k,z:o.z,model:o.model,opportunity:o.id};
+a.equal(G.act({...s,t:o.expires},args)[0].projects.length,0);
+a.equal(G.act(s,{...args,k:o.k==="solar"?"wind":"solar"})[0],s);
+const [n,msg]=G.act(s,args);a.notEqual(n,s,msg);a.equal(n.cash,s.cash-o.deposit);
+a.equal(G.publicProjects(n).opportunities.find(x=>x.id===o.id).status,"filed");
+a.equal(G.act(n,args)[0],n,"Pas deux dossiers sur la même opportunité.");
+const finish=(state,late)=>{
+ const d=state.projects[0];d.stage="done";d.at=0;d.asset=999;
+ state.t=late?d.opportunity.deadline+1:d.opportunity.deadline;
+ state.plants.push({id:999,z:o.z,k:o.k,model:o.model,readyAt:state.t-1,on:false,wear:0,repairUntil:0});
+ return state;
+};
+const ready=finish(structuredClone(n),false),[paid,activation]=G.act(ready,{type:"toggle",id:999});
+a.notEqual(paid,ready,activation);a.equal(paid.cash,ready.cash+o.bonus);a.equal(paid.projects[0].opportunity.paid,true);
+const [off]=G.act(paid,{type:"toggle",id:999}),[on]=G.act(off,{type:"toggle",id:999});
+a.equal(on.cash,paid.cash);
+const late=finish(structuredClone(n),true),[unpaid]=G.act(late,{type:"toggle",id:999});a.equal(unpaid.cash,late.cash);
+const many=structuredClone(n);many.projects=Array.from({length:45},(_,i)=>({...many.projects[0],seq:i+1,stage:"done",at:0}));
+G.tick(many);a.equal(many.projects.length,45,"Une archive ne disparaît pas quand on ouvre d’autres dossiers.");
+console.log("PASS : proposition, expiration, dépôt, budget, refus des doublons, prime conditionnelle et conservation des archives.");

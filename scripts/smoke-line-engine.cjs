@@ -1,0 +1,14 @@
+const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
+const g=vm.runInNewContext(["hubs.js","mining.js","campaign-setup.js","line-plans.js","grid.js"].map(x=>fs.readFileSync("engine/"+x,"utf8")).join("\n")+"\n;GRID");
+let s=g.fresh();s.owned.push(1);
+const test={z:1,points:[{lat:44.6,lon:5.3}],voltage:"standard"};
+const before=g.lineQuoteSector(s,test.z,test.points,test.voltage);
+assert.equal(before.valid,false);assert.equal(before.maxLegKm,100);assert.match(before.reason,/Tronçon/);
+test.voltage="high";const q=g.lineQuoteSector(s,test.z,test.points,test.voltage);
+assert.ok(q.valid&&q.maxLegKm===200&&q.substations===1);assert.ok(q.stationCost>0&&q.capacityMW>0);
+const [n]=g.act(s,{type:"lineBuild",...test,cost:0});assert.notEqual(n,s);assert.equal(n.cash,s.cash-q.cost);
+assert.equal(g.act(n,{type:"lineBuild",...test})[0],n);
+assert.equal(n.linked.includes(1),false);
+n.t=q.at-1;g.tick(n);assert.equal(n.linked.includes(1),true);assert.equal(g.lineCapacity(n,1),q.capacityMW);
+assert.equal(g.publicLineRoutes(n)[0].linked,true);assert.equal(g.publicLineRoutes(n)[0].legs.length,2);
+console.log("PASS : 100/200 km par tronçon, poste tarifé, débit unique, chantier et capacité");

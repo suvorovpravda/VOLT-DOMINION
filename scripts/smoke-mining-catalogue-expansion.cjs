@@ -1,0 +1,32 @@
+const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
+const context=vm.createContext({});
+const api=vm.runInContext(fs.readFileSync("engine/mining.js","utf8")+"\n({book:MINE_BOOK,mineQuote,mineRig,mineHostCooling,mineMachineCooling,mineOverclock,mineDowntime,warehousePower})",context);
+const {book,mineQuote,mineRig,mineMachineCooling,mineDowntime}=api;
+const original=["pro","xp","l9","cpu","s19","s19xp","l7","dense"], ecosystem={ "SHA-256":"BTC",Scrypt:"LTC",RandomX:"XMR" };
+assert.ok(original.every(k=>Object.hasOwn(book.machines,k)));
+assert.ok(Object.keys(book.machines).length>=14);
+assert.ok(Object.keys(book.hosts).length>=7);
+const input={term:"medium",plan:"margin",deal:"buy",settle:"store",host:"local",rigs:10};
+for(const [id,m] of Object.entries(book.machines)){
+ const cool=mineMachineCooling(id);
+ assert.ok(m.vendor&&m.category&&cool.length);
+ const q=mineQuote({...input,asset:ecosystem[m.algo],machine:id,cooling:cool[0]});
+ assert.equal(q.rigs,10);
+ assert.ok(!mineQuote({...input,asset:q.asset==="XMR"?"BTC":"XMR",machine:id,cooling:cool[0]}));
+ assert.ok(!mineQuote({...input,asset:q.asset,machine:id,cooling:cool[0],rigs:m.n+1}));
+ const nominal=mineRig(q,18),hot=mineRig(q,45);
+ assert.ok(nominal.watts>=m.kw*.01&&nominal.hash===m.hash*10);
+ assert.ok(hot.hash<=nominal.hash&&hot.watts>=nominal.watts);
+}
+const rich={...input,asset:"BTC",machine:"m390h",host:"alpinhydro",rigs:40,cooling:"water"};
+const quote=mineQuote(rich);
+assert.ok(quote&&quote.delay===288+book.machines.m390h.lead+book.hosts.alpinhydro.lead+book.cooling.water.lead&&quote.cost>quote.hardware);
+assert.equal(mineQuote({...rich,deal:"lease"}).delay,12+book.hosts.alpinhydro.lead+book.cooling.water.lead);
+assert.equal(mineQuote({...rich,cooling:"air"}),null);
+assert.equal(mineQuote({...rich,rigs:39}),null);
+assert.equal(mineQuote({...rich,term:"short"}),null);
+assert.equal(mineQuote({...rich,host:"local",cooling:"immersion"}),null);
+assert.ok(mineQuote({...rich,profile:"overclock"}));
+assert.ok(mineDowntime({...rich,profile:"overclock"})>mineDowntime(rich));
+assert.ok(mineDowntime({host:"caatinga"})>mineDowntime({host:"alpinhydro"}));
+console.log("PASS : IDs historiques, fabricants, algorithmique, refroidissement, minimums, devis et courbes.");

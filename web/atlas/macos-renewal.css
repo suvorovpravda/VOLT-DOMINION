@@ -1,0 +1,57 @@
+/* Shared visual language, with a distinct retained Ubuntu appearance. */
+:root{--vd-glass-dark:#182337;--vd-glass-raised:#23334a;--vd-hairline:#95b9db49;--vd-focus:#8fe5fa;--vd-subtle:#adbed0}
+:root[data-theme=mac] #main[data-workspace=on]{--os-title:#223047;--os-menu:#141e30f5;--os-border:var(--vd-hairline);color:#eaf2fe}
+:root[data-theme=mac] #main[data-workspace=on]>.os-window-bar{background:linear-gradient(180deg,#2c3e58,#1d2b41)}
+:root[data-theme=mac] #main[data-workspace=on] .os-dock{border-color:#a1c9ec5c;background:#253750ee;border-radius:20px;box-shadow:0 12px 39px #050c20a8}
+:root[data-theme=mac] #main[data-workspace=on] .os-dock .os-app[aria-current]{background:#98d5ff25;box-shadow:inset 0 0 0 1px #acd9fc63}
+:root[data-theme=mac] #main[data-workspace=on] .os-dropdown{border-color:#a1c9ec65;background:#172539;color:#eef6ff}
+:root[data-theme=mac] #main[data-workspace=on] .os-dropdown strong{letter-spacing:.09em;color:var(--vd-subtle)}
+:root[data-theme=mac] #main[data-workspace=on] #game :is(.card,.tile){border-color:var(--vd-hairline)}
+:root[data-theme=mac] #main[data-workspace=on] :is(button,input,summary,a):focus-visible{outline:2px solid var(--vd-focus);outline-offset:3px}
+:root[data-theme=mac] #main[data-workspace=on] #vd-work-toolbar .volt-open-menu{border-color:#92c3eb80;background:#47759b49}
+:root[data-theme=mac] #modal[data-volt-command]{background:linear-gradient(150deg,#233856,#151f33);border-color:#a3cffa67;border-radius:21px}
+:root[data-theme=mac] .volt-command-card{border-color:#aacee54d;background:#172842}
+:root[data-theme=mac] .volt-command-card[aria-current]{border-color:#84e4fd9a;background:#274768}
+.eum-toolbar:has(.vd-atlas-head){display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch;gap:12px;padding:12px 14px}
+.vd-atlas-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;min-width:0}
+.vd-atlas-kicker{color:#abd2e3;letter-spacing:.12em;font-size:.67rem;font-weight:700;margin:0 0 .23rem}
+.vd-atlas-head h2{color:#eef6ff;font:740 clamp(1.3rem,2.1vw,2rem)/1.12 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.03em;margin:0}
+.vd-atlas-source{align-self:center;white-space:nowrap;color:#c5daeb;border:1px solid #88b5d65a;background:#273c53;padding:.36rem .56rem;border-radius:999px;font-size:.68rem;margin:0}
+.vd-atlas-controllers{display:flex;align-items:flex-start;flex-wrap:wrap;gap:8px 14px}
+.vd-map-control{display:flex;flex-direction:column;gap:5px;min-width:0}
+.vd-map-control>span{display:block;color:#aabed2;font-weight:650;font-size:.7rem}
+.vd-map-layers{flex-grow:1}
+.vd-map-control .group{gap:4px;margin:0}
+.vd-map-control :is(.btn,.eum-sector-preview){border-radius:8px;min-height:32px}
+.vd-map-control .eum-sector-preview{display:inline-flex;align-items:center}
+:root[data-theme=mac] .eum{border-radius:18px;border-color:#a2c6e069;background:#18273e}
+:root[data-theme=mac] .eum-toolbar:has(.vd-atlas-head){background:linear-gradient(140deg,#253a55,#172438);border-color:#a2c6e04b}
+:root[data-theme=mac] .eum .eum-stage{height:clamp(440px,56dvh,720px);background-color:#0f2030}
+:root[data-theme=mac] .eum.eu-wide .eum-stage{height:auto}
+:root[data-theme=mac] .eum .eum-map-buttons .btn{border-color:#b8d5ee85;background:#17283df0;color:#e5f7ff;border-radius:10px}
+:root[data-theme=mac] .eum .eum-map-buttons .btn:hover{background:#2b4664}
+#euro-selection:has(.vd-map-asset-facts){width:min(27rem,calc(100% - 3.8rem));max-height:58%;border-radius:14px;padding:.74rem;background:#142134f5;border-color:#a7c7e57d}
+#euro-selection .vd-atlas-kicker{padding-right:6.5rem;font-size:.62rem}
+#euro-selection:has(.vd-map-asset-facts) h3{font-size:1.04rem;line-height:1.24}
+.vd-map-asset-facts{display:flex;flex-wrap:wrap;gap:5px;margin:.45rem 0}
+.vd-map-asset-facts>div{border:1px solid #9dbad44a;border-radius:8px;background:#1a2b40;padding:4px 7px}
+.vd-map-asset-facts dt{color:#b4cbe0;font-size:.65rem}
+.vd-map-asset-facts dd{color:#eaf5ff;margin:0;font-size:.79rem}
+.vd-atlas-model .volt-model-still{height:clamp(65px,12vh,125px);margin:0;border-radius:9px}
+.vd-atlas-model>small{color:#bacbdb;font-size:.65rem;display:block;margin:.23rem 0}
+.vd-map-asset-actions{display:flex;flex-wrap:wrap;gap:5px}
+button.atlas-asset-row.vd-atlas-thumb{display:grid;grid-template-columns:58px minmax(0,1fr) 12px;gap:8px;align-items:center;width:100%;text-align:left;color:#eef6ff;background:#15273d;border:1px solid #99b9d654;border-radius:10px;margin-bottom:5px;padding:5px;cursor:pointer}
+.vd-atlas-thumb img{width:58px;height:42px;object-fit:contain;border-radius:6px;background:#253c55}
+.vd-atlas-thumb small{display:block;white-space:normal;color:#bfd0de}
+button.atlas-asset-row.vd-atlas-thumb:is(:hover,[aria-pressed=true]){background:#274664;border-color:#91dffc}
+.vd-atlas-thumb-arrow{font-size:1.24rem;color:#c6e6f6}
+@media(max-width:640px){
+ .vd-atlas-head{align-items:flex-start}
+ .vd-atlas-source{white-space:normal;max-width:45%;text-align:center}
+ .eum-toolbar:has(.vd-atlas-head){padding:8px;gap:8px}
+ .vd-atlas-controllers{gap:7px;display:grid;grid-template-columns:minmax(0,1fr)}
+ .vd-map-control :is(.btn,.eum-sector-preview){font-size:.77rem}
+ :root[data-theme=mac] .eum .eum-stage{height:clamp(365px,55svh,510px)}
+ :root[data-theme=mac] .eum.eu-wide .eum-stage{height:auto}
+ #euro-selection:has(.vd-map-asset-facts){max-height:62%;padding:.55rem;width:calc(100% - 3.3rem)}
+}

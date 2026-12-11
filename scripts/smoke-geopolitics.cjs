@@ -1,0 +1,25 @@
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+const G=vm.runInNewContext(["hubs.js","mining.js","campaign-setup.js","grid.js"].map(n=>fs.readFileSync("engine/"+n,"utf8")).join("\n")+"\n;GRID");
+const s=G.fresh(); const quiet=G.preview(s);
+assert.equal(quiet.w.geo,null);
+let found;
+for(let t=288;t<288*200;t+=12){s.t=t;const p=G.preview(s);if(p.w.geo?.id==="embargo"){found=p;break;}}
+assert.ok(found,"political event surfaces in a campaign");
+const t=s.t, before=JSON.stringify(found.w.geo);
+const restored=JSON.parse(JSON.stringify(s));
+assert.equal(JSON.stringify(G.preview(restored).w.geo),before);
+assert.ok(found.w.geo.gas>0);
+assert.ok(found.powerPrice>found.w.price);
+assert.ok(G.marketWeather(s,t,"aix").geo.gas!==G.marketWeather(s,t,"madrid").geo.gas);
+assert.ok(G.marketWeather(s,found.w.geo.end-1).geo.weight<found.w.geo.weight);
+assert.equal(G.marketWeather(s,found.w.geo.end).geo,null);
+assert.equal(G.weather(t,0,"aix").geo,undefined,"historical weather remains unchanged");
+const quoted=G.preview(s).prices.gas;
+const [rented]=G.act(s,{type:"gasRent",k:"depot",z:0});assert.notEqual(rented,s);
+const depot=G.fuelChainDepot(rented,0,"gas");
+const order=G.fuelOrderQuote(rented,depot,"market",5000,G.preview(rented).prices);
+const [paid]=G.act(rented,{type:"gasFill",id:depot.id,k:"market",amount:5000,maxCost:50000});
+assert.notEqual(paid,rented);
+assert.ok(Math.abs((rented.cash-paid.cash)-quoted*5000*1.05/1000-order.freight)<.01);
+assert.equal(G.fuelChainDepot(paid,0,"gas").stock,0);
+console.log("PASS: geopolitical timing, expiry, reload, exposure, archive separation and cash settlement");

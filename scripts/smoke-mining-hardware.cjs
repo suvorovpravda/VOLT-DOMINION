@@ -1,0 +1,38 @@
+const a=require("node:assert/strict"),vm=require("node:vm"),fs=require("node:fs");
+const engine=fs.readFileSync("engine/mining.js","utf8");
+const api=vm.runInNewContext(engine+"\n({book:MINE_BOOK,clock:mineOverclock,reason:mineOverclockBlock,quote:mineQuote,rig:mineRig,options:mineProfileOptions})");
+const base={asset:"XMR",host:"local",term:"medium",plan:"growth",deal:"buy",settle:"store",site:0,source:"grid",building:1,rigs:40};
+a.equal(api.book.machines.dense.algo,"RandomX");a.equal(api.clock("dense","immersion"),false);
+a.match(api.reason("dense","immersion"),/plafonné à Haute cadence/);
+a.equal(api.quote({...base,machine:"dense",cooling:"immersion",profile:"overclock"}),null);
+a.ok(api.quote({...base,machine:"dense",cooling:"immersion",profile:"boost"}));
+a.ok(api.quote({...base,machine:"rx68l",cooling:"water",profile:"overclock"}));
+a.ok(api.quote({...base,machine:"rx68l",cooling:"immersion",profile:"overclock"}));
+a.equal(api.quote({...base,machine:"rx68l",cooling:"air",profile:"overclock"}),null);
+a.equal(api.quote({...base,machine:"rx68l",host:"budget",cooling:"water",profile:"overclock"}),null);
+a.equal(api.quote({...base,asset:"BTC",machine:"rx68l",cooling:"water",profile:"overclock"}),null);
+a.equal(api.quote({...base,asset:"XMR",machine:"m390h",cooling:"water",profile:"overclock"}),null);
+a.ok(api.quote({...base,asset:"BTC",machine:"m390h",cooling:"water",profile:"overclock"}));
+a.equal(api.quote({...base,asset:"BTC",machine:"m390h",cooling:"immersion",profile:"overclock"}),null);
+a.match(api.reason("m390h","immersion"),/uniquement avec circuit liquide/);
+a.ok(api.quote({...base,asset:"DOGE",machine:"sc22liq",cooling:"water",profile:"overclock"}));
+a.ok(api.quote({...base,asset:"BTC",machine:"aur292",cooling:"air",profile:"normal"}));
+const rig={...base,machine:"rx68l",cooling:"water",profile:"normal"};
+const a0=api.rig(rig,20,{}),a1=api.rig({...rig,profile:"overclock"},20,{});
+a.ok(Math.abs(a1.watts/a0.watts-1.29)<1e-10&&Math.abs(a1.hash/a0.hash-1.13)<1e-10);
+const l={...rig,paused:true,at:0,wireAt:0,end:null,machine:"dense",cooling:"immersion"};
+const s={t:2,mining:{buildings:[{id:1,kind:"hall",stage:"ready",end:null}],fleet:[l]}};
+a.equal(api.options(s,l).find(x=>x.key==="overclock").allowed,false);
+a.match(api.options(s,l).find(x=>x.key==="overclock").reason,/plafonné à Haute cadence/);
+const ui=vm.runInNewContext(fs.readFileSync("web/atlas/mining-market.js","utf8")+"\n({room:mineHardwareRoom,market:mineMarketModels,profile:mineHardwareProfile,filter:mineMarketFilter,bench:mineHardwareBenchmarks})",{
+ e:String,unit:(v,u)=>v+" "+u,money:n=>n+" k€",button:(a,l,d)=>`<button data-a="${a}" ${d}>${l}</button>`
+});
+const book=api.book.machines,w={assets:[{id:"OBL",label:"Monéra",algo:"RandomX"},{id:"ORV",label:"Bitcon",algo:"SHA-256"}],hosts:[{id:"local",cooling:["water","immersion","air"]}],machines:Object.entries(book).map(([id,m])=>({id,...m,overclockCooling:["water","immersion"].filter(x=>api.clock(id,x))}))};
+const room=ui.room(w,{id:1,asset:"OBL",machine:"dense",cooling:"immersion",host:"local"});
+a.match(room,/RX68 Liquid/);a.match(room,/Plafond : Haute cadence/);a.match(room,/data-asset="OBL" data-id="1"/);a.doesNotMatch(room,/M390 Hydro/);
+a.equal(ui.filter("asset","OBL",w),true);
+const market=ui.market(w);
+a.match(market,/Asterion RX36 Éco/);a.doesNotMatch(market,/Foudre F234 Pro/);
+a.match(market,/data-asset="OBL"/);
+a.match(ui.bench(),/473 TH\/s et 5 676 W/);a.match(ui.bench(),/TDP ne mesure ni la consommation/);
+console.log("PASS : limites RX47 et M390, CPU RandomX liquide, ASIC, puissance/débit du moteur et comparaison filtrée.");

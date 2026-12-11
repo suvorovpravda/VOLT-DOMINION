@@ -1,0 +1,66 @@
+/* European command atlas */
+.eum-layout{display:grid;grid-template-columns:minmax(0,3.25fr) minmax(265px,1fr);gap:1rem;align-items:start}
+.eum-layout .stack{min-width:0}.eum-card{padding:clamp(.85rem,1.4vw,1.2rem);background:linear-gradient(150deg,#172b38,#101d28)}
+.eum{border:1px solid #35546a;border-radius:14px;overflow:hidden;background:#0d1924}
+.eum-toolbar,.eum-caption{display:flex;justify-content:space-between;align-items:center;gap:.6rem;padding:.6rem;background:#142631;color:#bbd1dd}.eum-toolbar .group{gap:.34rem}.eum-toolbar .btn{padding:.42rem .6rem;font-size:.82rem;min-height:2rem}.eum-toolbar>.btn{white-space:nowrap}.eum-caption{font-size:.78rem;line-height:1.4;padding:.55rem .8rem}.eum-caption b{color:#def1fa;margin-right:.35rem}.eum-caption small{white-space:nowrap;color:#a7c7d5}.eum-sitebar{margin-top:.8rem;gap:.44rem}
+.eum-stage{width:100%;height:clamp(375px,53vh,650px);position:relative;overflow:hidden;isolation:isolate;cursor:grab;background:#0b2133;touch-action:none;outline-offset:-3px}.eum-stage.eum-grab{cursor:grabbing}.eum-stage:focus-visible{outline:2px solid #91e9e8}
+#euro-svg,.eum-pins{position:absolute;inset:0;width:100%;height:100%}.eum-pins{pointer-events:none}
+.eu-land path{fill:#263b46;stroke:none;fill-rule:evenodd}.eu-borders path{fill:none;stroke:#65868a;stroke-opacity:.75;stroke-width:.82;vector-effect:non-scaling-stroke}.eu-borders .eu-fr{stroke:#8caaab;stroke-opacity:.76}.eu-rivers path{fill:none;stroke:#346882;stroke-width:.66;vector-effect:non-scaling-stroke}.eu-lakes path{fill:#183a4f;fill-rule:evenodd}.eu-graticule path{stroke:#4b6170;stroke-opacity:.24;stroke-width:.7;vector-effect:non-scaling-stroke;stroke-dasharray:2 4}.eu-view-dim{opacity:.7}
+.eu-countrynames text,.eu-seanames text{font-family:system-ui,sans-serif;text-anchor:middle;letter-spacing:.11em;fill:#b4c6c9;stroke:#20343b;stroke-width:1.4;paint-order:stroke;vector-effect:non-scaling-stroke;opacity:.78}.eu-seanames text{fill:#7792a4;stroke:#081a27;opacity:.86}.eum-stage[data-detail=detail] .eu-countrynames,.eum-ign .eu-countrynames,.eum-ign .eu-seanames{display:none}
+.eu-town circle{fill:#9ec0c7;opacity:.8}.eu-town text{fill:#d4e4e4;stroke:#152e39;stroke-width:1.6;paint-order:stroke;vector-effect:non-scaling-stroke;font:600 10px system-ui}
+#euro-lines path{fill:none;vector-effect:non-scaling-stroke;stroke-width:2.25;stroke-linecap:round}.eu-line-plan{stroke:#86a1a9;stroke-dasharray:5 5;opacity:.72}.eu-line-live{stroke:#69e4bd;filter:drop-shadow(0 0 2px #206453)}.eu-line-locked{stroke:#ffae43;stroke-dasharray:8 4;filter:drop-shadow(0 0 2px #402221)}.eum-ign .eu-line-plan{stroke:#516675}.eum-ign .eu-line-live{stroke:#2e8971}
+button.eu-pin,button.eu-rival-dot{pointer-events:auto;position:absolute;z-index:2;margin:0;cursor:pointer}.eu-pin{transform:translate(-9px,-12px);border:0;background:none;color:#e7f4fb;display:flex;gap:0;align-items:center;padding:0;min-width:26px;min-height:26px;text-align:left;white-space:nowrap;max-width:none}.eu-pin[hidden],.eu-rival-dot[hidden]{display:none}
+.eu-pin i{width:15px;height:15px;display:block;flex:none;margin:0 4px 0 2px;border-radius:50%;background:var(--ring,#80dec7);border:2px solid #102a35;box-shadow:0 0 0 2px #9cc3cd6a,0 0 14px #5caaa755}.eu-pin span{display:block;background:#0e2733ed;border:1px solid #4f7e8e;border-radius:6px;padding:.33rem .49rem;box-shadow:0 3px 8px #09182395}.eu-pin b{display:block;font-size:.76rem;line-height:1.26}.eu-pin small{color:#c2deeb;display:block;font-size:.67rem}.eu-pin.eu-active{z-index:6}.eu-pin.eu-active span{background:#163a42;border-color:#8adfcf;color:#e9fffc}.eu-pin.eu-active i{box-shadow:0 0 0 3px #58d6b787,0 0 18px #55c9b283}.eu-dot-mode:not(:hover):not(:focus-visible) span{display:none}.eu-pin:hover,.eu-pin:focus-visible{z-index:8}.eu-pin:focus-visible{outline:2px solid #f0e797;outline-offset:2px}
+.eu-rival-dot{transform:translate(-.5rem,-.5rem);background:#632b45;border:1px solid #ff9abb;color:#ffe6ef;border-radius:50%;padding:.1rem .25rem;font-size:.69rem;box-shadow:0 0 11px #401e36}
+.eum-map-buttons{position:absolute;right:10px;top:10px;display:grid;gap:5px;z-index:10}.eum-map-buttons .btn{width:37px;height:36px;padding:0;border:1px solid #698e9e;background:#102b3ae9;color:#f7ffff;font-size:1.18rem}.eum-compass{position:absolute;top:13px;left:13px;z-index:7;font:800 .78rem/1.1 system-ui;text-align:center;color:#d4f7f0;text-shadow:0 1px 3px black}.eum-map-footer{position:absolute;bottom:8px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:end;pointer-events:none;color:#e8f5fb;font-size:.63rem}.eum-map-footer>span{background:#10202ade;border-radius:4px;padding:.2rem .35rem}.eum-map-footer>span:first-child:after{content:"";width:var(--scale-px,50px);height:4px;border:1px solid #d9edf4;border-top:0;display:block;margin:.1rem 0}.eum-comparisons{display:grid;grid-template-columns:repeat(auto-fit,minmax(164px,1fr));gap:.7rem}.eum-inspector-rows{margin:.4rem 0 .85rem}
+@media(max-width:1140px){.eum-layout{grid-template-columns:minmax(0,1fr)}.eum-layout aside.stack{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr))}.eum-stage{height:clamp(365px,52vh,550px)}}
+@media(max-width:640px){.eum-toolbar,.eum-caption{align-items:flex-start;flex-direction:column}.eum-caption small{white-space:normal}.eum-stage{height:clamp(365px,55svh,510px)}.eu-pin span{padding:.22rem .34rem}.eu-pin b{font-size:.67rem}.eu-pin small{font-size:.60rem}.eum-map-buttons .btn{width:32px;height:32px}}
+.nav[hidden]{display:none!important}
+#game:has(.eum-layout){display:flex;flex-direction:column}#game:has(.eum-layout)>.intro{order:0;margin-top:.6rem}#game:has(.eum-layout)>.intro h1{font-size:clamp(1.8rem,3.1vw,2.65rem)}#game:has(.eum-layout)>.statgrid{order:1}#game:has(.eum-layout)>#alarms{order:2}#game:has(.eum-layout)>#viewpanel{order:3}#game:has(.eum-layout)>#advisory-rail{order:4;margin-top:.8rem}#game:has(.eum-layout)>#briefpanel{order:5}
+
+/* Read the two portfolios together, without attributing hidden rival assets. */
+.eu-owner-legend{list-style:none;display:flex;flex-wrap:wrap;gap:.45rem .95rem;margin:0;padding:.55rem .8rem;border-top:1px solid #35546a;background:#101f2a;color:#d4e9f1;font-size:.76rem}
+.eu-owner-legend li{display:flex;align-items:center;gap:.36rem}
+.eu-owner-legend i,.eu-rival-list i{display:inline-grid;place-items:center;width:1.28rem;height:1.28rem;border:1px solid currentColor;border-radius:.32rem;font-style:normal;font-weight:800}
+.eu-owner-own{color:#97ddff;background:#173f5b}
+.eu-owner-base{color:#ffb8d0;background:#532a44}
+.eu-owner-concession{color:#ffdb99;background:#4e371c}
+.eu-owner-project{color:#e2c8fc;background:#3f2d5f}
+button.eu-rival-dot{display:grid;place-items:center;min-width:24px;height:24px;padding:0;border:1px solid currentColor;border-radius:.4rem;transform:translate(var(--rival-dx,-25px),var(--rival-dy,-41px));margin:0;z-index:7}
+button.eu-rival-dot[hidden]{display:none}
+.eu-rival-dot[aria-pressed=true],.eu-rival-dot:focus-visible{outline:2px solid #faffff;outline-offset:1px;z-index:9}
+.eu-ownership-own .eu-asset-pin{border-color:#a4dfff;box-shadow:0 0 0 1px #173b50}
+.eu-ownership-own .eu-owner-count{width:auto;min-width:26px;padding-inline:.25rem;background:#1d4b68;color:#dff4ff}
+.eu-rival-detail{background:#1d2b3b;border:1px solid #63759c;border-radius:.65rem;padding:.65rem;margin:.5rem 0 .85rem}
+.eu-rival-detail h3,.eu-rival-org h3,.eu-own-sector h3{margin:.2rem 0 .4rem;font-size:.96rem}
+.eu-rival-detail small,.eu-rival-list small,.eu-own-sector p{color:#bad1df}
+.eu-rival-org,.eu-own-sector{padding:.45rem 0;border-top:1px solid #385669}
+.eu-own-sector p{font-size:.79rem;margin:.15rem 0 .35rem}
+.eu-rival-list{display:flex;align-items:center;gap:.48rem;width:100%;text-align:left;padding:.4rem;border:1px solid transparent;background:none;color:#e6f3fa;border-radius:.35rem;font:inherit;cursor:pointer}
+.eu-rival-list small{display:block}
+.eu-rival-list>span:last-child{margin-left:auto}
+.eu-rival-list:hover,.eu-rival-list[aria-pressed=true]{background:#21384b;border-color:#5a7b98}
+
+/* The Atlas uses a narrow sidebar, unlike the wide Arena activity grid. */
+.intel-live-items[data-atlas-activity]{grid-template-columns:minmax(0,1fr)}
+.intel-live-items[data-atlas-activity]>li{grid-template-columns:minmax(0,1fr);gap:.25rem;overflow-wrap:anywhere}
+.intel-live-items[data-atlas-activity] .intel-event-time{white-space:normal}
+.intel-live-items[data-atlas-activity] .intel-event-time small{display:inline;margin-inline-start:.45rem}
+.intel-live-items[data-atlas-activity] .group{flex-wrap:wrap}
+.intel-live-items[data-atlas-activity] .btn{max-width:100%;white-space:normal}
+button.eu-rival-dot.eu-rival-labelled{display:inline-flex;gap:.35rem;width:max-content;max-width:146px;padding:0 .38rem;white-space:nowrap}
+button.eu-rival-dot.eu-rival-labelled[hidden]{display:none}
+.eu-rival-name{overflow:hidden;text-overflow:ellipsis;font-size:.72rem;font-weight:750}
+#euro-selection{position:absolute;z-index:11;left:.65rem;bottom:2.1rem;width:min(24rem,calc(100% - 3.6rem));max-height:50%;overflow:auto;touch-action:pan-y;cursor:auto;box-sizing:border-box;padding:.6rem .75rem;background:#102333f5;border:1px solid #8cbed5;border-radius:.6rem;color:#edf7ff;box-shadow:0 .3rem .95rem #0009}
+#euro-selection h3{font-size:.98rem;margin:0 .25rem .25rem 0}
+#euro-selection p{margin:.15rem 0 .36rem;font-size:.8rem}
+#euro-selection [data-a="euro-close-selection"]{float:right;margin-left:.35rem;font-size:.7rem;padding:.25rem .3rem}
+#euro-selection .btn{line-height:1.1;padding:.36rem .48rem}
+
+/* Crisp route strokes while moving; restore depth when the camera settles. */
+.eum-grab #euro-lines :is(.eu-line-live,.eu-line-locked){filter:none}
+#euro-lines .eu-line-plan{stroke-width:1.8}
+#euro-lines .eu-line-live{stroke-width:2.65}
+#euro-lines .eu-line-locked{stroke-width:3}
+
+.eum-sector-preview{display:inline-flex;align-items:center;min-height:32px;padding:5px 10px;border:1px solid #6f9c975e;border-radius:7px;color:inherit;font-size:.83rem;text-decoration:none}.eum-sector-preview:hover,.eum-sector-preview:focus-visible{border-color:#91cfbc;text-decoration:underline}

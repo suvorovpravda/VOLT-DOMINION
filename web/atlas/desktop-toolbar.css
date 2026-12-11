@@ -1,0 +1,131 @@
+/* Distinguish system controls, the department bar and the current application's tabs. */
+#main[data-os-ready=yes]{--os-top:39px}
+#main[data-os-ready=yes] > .os-top{font-size:.79rem;column-gap:.7rem}
+:is(#main[data-os-ready=yes]> .os-top,#main .mast) [data-spotify-open]{color:#b0f2cc;font-weight:720}
+.os-top .os-text-size,.os-top .os-settings,.os-top .os-audio{display:flex;align-items:center;gap:.27rem;padding:4px .47rem;min-height:28px}
+.os-top .os-text-size{background:#d7e9ff20;border:1px solid #d7e9ff50}
+.os-top .os-text-size:hover{background:#d7e9ff3d}
+.os-top .os-text-size b{font-size:.83rem}
+#main[data-os-ready=yes] > .mast{padding-block:.24rem}
+#main[data-os-ready=yes] > .mast .headright{gap:.45rem}
+#main[data-os-ready=yes] > .mast :is(.shell-text,.shell-settings,.shell-audio){display:none}
+#volt-system-menu{position:relative}
+#volt-system-menu summary{list-style:none;cursor:pointer;display:flex;align-items:center;min-height:31px;gap:.45rem}
+#volt-system-menu summary::-webkit-details-marker{display:none}
+#volt-system-menu summary::after{content:"▾";opacity:.76}
+.volt-system-items{position:absolute;z-index:74;right:0;top:calc(100% + 4px);width:max-content;max-width:calc(100vw - 28px);display:grid;gap:2px;padding:5px;border:1px solid var(--os-border,#68778d);border-radius:9px;background:var(--os-menu,#222632);box-shadow:0 12px 28px #0009}
+.volt-system-items .btn{text-align:left;min-height:34px;white-space:normal}
+#main>#nav.nav:not([hidden]){grid-template-columns:minmax(0,1fr);padding:0}
+#main #nav .pc-nav-line{min-width:0;flex-wrap:nowrap;gap:.2rem;padding:.38rem .48rem}
+#main #nav .pc-nav-categories{min-width:0;flex-wrap:wrap;gap:.18rem}
+#main #nav .pc-nav-categories button{white-space:normal;text-align:left;font-size:.86rem;line-height:1.25;padding:.4rem .62rem}
+#main #nav .pc-nav-categories [data-active-group]{box-shadow:none;border-color:#9bbaea6a;background:#a7c8ff22}
+:root[data-theme=ubuntu] #main #nav .pc-nav-categories [data-active-group]{border-color:#ef9f7c70;background:#ef825429}
+#main #nav .pc-nav-tools{flex:none}
+#main #nav .pc-nav-tools button{min-height:32px}
+#main #nav .pc-nav-pages{gap:.22rem;padding:.35rem .48rem;min-width:0}
+#main #nav .pc-nav-pages button{white-space:normal;text-align:left;line-height:1.22}
+#main #nav .pc-nav-pages button svg{flex:none}
+#main #nav .pc-nav-lower{padding:.28rem .48rem}
+#main #nav .pc-nav-local{margin-left:0;gap:.3rem}
+#main #nav .pc-nav-local button{white-space:normal;text-align:left;line-height:1.17}
+.os-reading-settings{margin:.75rem 0;padding:.56rem;border:1px solid var(--edge);border-radius:8px;min-width:0}
+.os-reading-settings legend{padding:0 .3rem;font-weight:700}
+.os-size-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(89px,1fr));gap:.35rem}
+.os-size-options label{display:flex;align-items:center;gap:.25rem;padding:.4rem;border:1px solid var(--edge);border-radius:7px;font-size:.82rem;cursor:pointer;min-width:0}
+.os-size-options label:has(:checked){background:#85a9ee29;border-color:#9ab8ef}
+.os-size-options input{width:auto;margin:0;accent-color:#92bfff}
+.os-size-options small{display:block;color:var(--read-secondary)}
+.os-reading-settings p{margin:.48rem 0 0}
+#main[data-os-ready=yes] .vd-radio{z-index:79;bottom:calc(var(--os-bottom) + 8px);max-height:calc(100dvh - var(--os-bottom) - var(--os-top) - 18px)}
+.vd-radio-tools{display:flex;flex-wrap:wrap;justify-content:end;gap:.3rem}
+.vd-radio-tools .btn{min-height:36px;font-size:.79rem;padding:.3rem .6rem}
+@media(max-width:770px){.os-top .os-settings-label{display:none}}
+@media(max-width:570px){
+ #main #nav .pc-nav-categories button{padding:.32rem .38rem}
+ #main[data-os-ready=yes] > .os-top{padding-inline:5px;column-gap:4px}
+ .os-top .os-text-size span,.os-top .os-mac-menu:not(:first-child){display:none}
+}
+@media(max-width:345px){.os-top .os-time{display:none}:root[data-theme=ubuntu] #main[data-os-ready=yes] > .os-top{grid-template-columns:1fr auto}}
+/* Department landing pages already have their own title, clock and alert panel. */
+#game[data-view^="department-"] > :is(.intro,.statgrid,#alarms){display:none}
+
+/* One continuous directory inside the existing desktop window. Browser/OS controls stay outside it. */
+#main > #nav.nav:has(.pc-nav-shell):not([hidden]){display:block;padding:0;border:1px solid var(--edge,#465b6d);background:var(--panel,#152431);border-radius:10px;min-width:0}
+.pc-nav-shell{display:grid;gap:.42rem;padding:.5rem;color:var(--txt,#edf4f8);min-width:0}
+.pc-nav-shell .pc-nav-actions{display:grid;grid-template-columns:1fr 1fr;gap:.42rem}
+#main #nav .pc-nav-shell button{margin:0;min-width:0;max-width:100%;padding:.35rem .48rem;min-height:31px;line-height:1.22;white-space:normal;overflow-wrap:anywhere;text-align:left;font-size:.83rem;border:1px solid transparent;color:inherit;border-radius:6px;background:transparent}
+#main #nav .pc-nav-actions button{justify-content:center;gap:.3rem;border-color:var(--edge,#486073);background:color-mix(in srgb,var(--txt,#eff5fa) 5%,var(--panel,#152431));font-weight:680}
+.pc-nav-actions button span{font-size:1rem;color:var(--green,#8dddc9)}
+.pc-route{min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:.08rem .26rem;list-style:none;margin:.13rem 0;padding:.3rem .16rem;border-bottom:1px solid var(--edge,#4b6875);color:var(--muted,#c0d1db);font-size:.71rem}
+.pc-route li{display:inline-flex;align-items:center;gap:.21rem;min-width:0;overflow-wrap:anywhere}
+.pc-route li+li:before{content:"›";opacity:.85;color:var(--muted,#c0d1db)}
+#main #nav .pc-route button{font-size:inherit;min-height:24px;padding:.16rem .14rem}
+.pc-route strong{line-height:1.3;color:var(--txt,#ebf7fa)}
+.pc-nav-tree,.pc-nav-tree ul{list-style:none;margin:0;padding:0;min-width:0}
+.pc-nav-tree-group+li{margin-top:.2rem}
+#main #nav .pc-nav-group{font-weight:730;display:flex;justify-content:space-between;width:100%;background:color-mix(in srgb,var(--txt,#eff5fa) 4%,var(--panel,#152431))}
+#main #nav .pc-nav-group[data-active-group]{border-color:var(--edge,#527d91);background:color-mix(in srgb,var(--green,#97e7e0) 12%,var(--panel,#152431))}
+.pc-nav-tree ul.pc-nav-tree-posts{margin:.18rem 0 .37rem .36rem;padding-left:.38rem;border-left:1px solid var(--edge,#476871)}
+#main #nav .pc-nav-tree-posts button{display:flex;gap:.38rem;width:100%;align-items:center}
+.pc-nav-tree-posts .ico{width:15px;height:15px;flex:none;color:var(--green,#97e7e0)}
+.pc-nav-tree ul.pc-nav-tree-sections{margin:.05rem 0 .22rem 1rem;padding-left:.36rem;border-left:1px solid var(--edge,#476871)}
+#main #nav .pc-nav-tree-sections button{justify-content:space-between;font-size:.78rem;color:var(--muted,#c0d1db)}
+#main #nav .pc-nav-tree :is([aria-current=page],[aria-current=location]),#main #nav .pc-nav-shell button:hover{background:color-mix(in srgb,var(--green,#97e7e0) 17%,var(--panel,#152431));border-color:var(--edge,#527d91);color:var(--txt,#edf7f9)}
+#main #nav .pc-nav-shell button:focus-visible{outline:2px solid var(--green,#97e7e0);outline-offset:1px}
+.pc-nav-badge{flex:none;display:inline-block;background:var(--gold,#ffc990);width:7px;height:7px;border-radius:50%}
+#main #nav .pc-nav-toggle{display:flex;align-items:center;justify-content:space-between;border-color:var(--edge,#4b6572);font-weight:670}
+#main:not([data-os-window=desktop],[data-os-window=minimized]):has(> #nav:not([hidden]) .pc-nav-tree) #game[data-view=market] .vd-bank-nav:not(:has(button:not([data-a=bank-tab]:is([data-k=overview],[data-k=credit],[data-k=collateral],[data-k=property],[data-k=inbox],[data-k=compliance],[data-k=providers])))),
+#main:not([data-os-window=desktop],[data-os-window=minimized]):has(> #nav:not([hidden]) .pc-nav-tree) #game[data-view=mining] .mine-page > .mine-tabs:not(:has(button:not([data-a=mine-tab]:is([data-k=fleet],[data-k=configure],[data-k=sites],[data-k=market],[data-k=wallet],[data-k=history])))),
+#main:not([data-os-window=desktop],[data-os-window=minimized]):has(> #nav:not([hidden]) .pc-nav-tree) #game[data-view=arena] .arena-mode:not(:has(button:not([data-a=arena-intelligence-tab]:is([data-k=market],[data-k=intelligence])))){display:none!important}
+@media(min-width:1170px){
+ #main[data-os-ready=yes]:not([hidden],[data-os-window=desktop],[data-os-window=minimized]):has(> #nav:not([hidden]) .pc-nav-tree){
+  display:grid;grid-template-columns:minmax(185px,clamp(198px,18vw,255px)) minmax(0,1fr);grid-template-areas:"window window" "tools tools" "side alert" "side display" "foot foot";grid-template-rows:auto auto auto minmax(0,1fr) auto;align-items:start;
+ }
+ #main[data-os-ready=yes] > .os-window-bar{grid-area:window}
+ #main[data-os-ready=yes] > .mast{grid-area:tools}
+ #main[data-os-ready=yes] > #pc-mining-alert{grid-area:alert;min-width:0}
+ #main[data-os-ready=yes] > #game{grid-area:display;min-width:0}
+ #main[data-os-ready=yes] > .footer{grid-area:foot}
+ #main[data-os-ready=yes] > #nav.nav:has(.pc-nav-shell):not([hidden]){
+  grid-area:side;position:sticky;top:calc(var(--os-top,32px) + .65rem);align-self:start;margin:10px 0 12px clamp(8px,1vw,18px);height:max-content;max-height:calc(100dvh - var(--os-top,32px) - var(--os-bottom,60px) - 1.1rem);overflow:auto;scrollbar-gutter:stable;
+ }
+ #main #nav .pc-nav-toggle{display:none}
+}
+@media(max-width:1169px){
+ #main #nav .pc-nav-shell[data-collapsed=true] .pc-nav-tree{display:none}
+ .pc-nav-shell{grid-template-columns:minmax(0,1fr) auto}
+ .pc-nav-actions{grid-column:1}
+ #main #nav .pc-nav-toggle{grid-column:2;grid-row:1;gap:.35rem}
+ #main #nav :is(.pc-route,.pc-nav-tree){grid-column:1/-1}
+ .pc-route{border-bottom:0}
+}
+@media(max-width:415px){.pc-nav-shell{grid-template-columns:minmax(0,1fr)}#main #nav .pc-nav-toggle{grid-column:1;grid-row:2}.pc-nav-shell .pc-nav-actions{grid-template-columns:1fr 1fr}}
+
+#main[data-os-ready=yes]:not([data-os-window=desktop],[data-os-window=minimized]):has(> #nav:not([hidden]) .pc-nav-tree) .os-top .os-find{display:none}
+
+/* Keep "Chercher" readable with large reading modes even in a narrow side rail. */
+#main #nav .pc-nav-actions button{white-space:nowrap;overflow-wrap:normal;flex-wrap:nowrap}
+#main #nav .pc-nav-actions .pc-nav-search{gap:.18rem}
+@media(min-width:1170px){
+ :root[data-menu-placement=right] #main[data-os-ready=yes]:not([hidden],[data-os-window=desktop],[data-os-window=minimized]):has(> #nav:not([hidden]) .pc-nav-tree){
+  grid-template-columns:minmax(0,1fr) minmax(185px,clamp(198px,18vw,255px));grid-template-areas:"window window" "tools tools" "alert side" "display side" "foot foot";
+ }
+ :root[data-menu-placement=right] #main[data-os-ready=yes] > #nav.nav:has(.pc-nav-shell):not([hidden]){margin:10px clamp(8px,1vw,18px) 12px 0}
+ :root[data-menu-placement=top] #main[data-os-ready=yes]:not([hidden],[data-os-window=desktop],[data-os-window=minimized]):has(> #nav:not([hidden]) .pc-nav-tree){
+  grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"window window" "nav tools" "alert alert" "display display" "foot foot";
+ }
+ :root[data-menu-placement=top] #main[data-os-ready=yes] > #nav.nav:has(.pc-nav-shell):not([hidden]){
+  grid-area:nav;position:relative;top:auto;z-index:65;height:auto;max-height:none;overflow:visible;scrollbar-gutter:auto;margin:8px clamp(.4rem,1vw,1rem);align-self:center;
+ }
+ :root[data-menu-placement=top] #main[data-os-ready=yes]>.mast{align-self:center;border-bottom:0;margin:0}
+ :root[data-menu-placement=top] #main #nav .pc-nav-shell{grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.4rem}
+ :root[data-menu-placement=top] #main #nav .pc-route{border:0;margin:0;padding:0 .3rem}
+ :root[data-menu-placement=top] #main #nav .pc-nav-toggle{display:flex;gap:.35rem}
+ :root[data-menu-placement=top] #main #nav .pc-nav-tree{
+  position:absolute;inset:calc(100% + .35rem) auto auto 0;z-index:66;min-width:min(19rem,90vw);max-width:min(32rem,90vw);
+  max-height:calc(100dvh - 8.5rem);overflow:auto;margin:0;padding:.55rem;border:1px solid var(--edge,#496177);border-radius:.75rem;
+  background:var(--panel,#152431);box-shadow:0 15px 40px #0008;
+ }
+ :root[data-menu-placement=top] #main #nav .pc-nav-shell[data-collapsed=true] .pc-nav-tree{display:none}
+}

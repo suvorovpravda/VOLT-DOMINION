@@ -1,0 +1,13 @@
+const a=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
+const g={t:100};
+const w={buildings:[],assets:[],hosts:[{id:"sla",label:"Hébergeur de recette"}],machines:[{id:"pro",label:"ASIC"}],cooling:[{id:"water",label:"Eau"}],fleet:[{id:1,host:"sla",rigs:49,machine:"pro",cooling:"water",asset:"ORV",state:"En production",mw:.22,nominalMW:.24,unitsPerHour:.001,settle:"store",at:0},{id:2,host:"sla",rigs:8,machine:"pro",cooling:"water",asset:"ORV",state:"En pause",paused:true,mw:0,nominalMW:.04,unitsPerHour:0,settle:"store",at:0}]};
+const ctx=vm.createContext({e:String,unit:(n,u)=>n+" "+u,button:(a,t,d)=>'<button data-a="'+a+'" '+(d??"")+'>'+t+'</button>',row:(a,x)=>a+x,card:(h,c)=>h+c,remain:(a,b)=>a-b});
+vm.runInContext(fs.readFileSync('web/atlas/mining-room.js','utf8'),ctx);
+ctx.gg=g;ctx.ww=w;
+const x=vm.runInContext("rackDraw(gg,ww)",ctx);
+a.match(x,/Salle des baies · Projet 1/);a.equal((x.match(/data-a=rack-host-bay/g)||[]).length,3);
+a.match(x,/Pilotage du lot \(49 machines\)/);
+const y=vm.runInContext("rackProject=2;rackDraw(gg,ww)",ctx);
+a.match(y,/Salle des baies · Projet 2/);a.doesNotMatch(y,/Salle des baies · Projet 1/);a.equal((y.match(/data-a=rack-host-bay/g)||[]).length,1);
+a.match(y,/Pilotage du lot \(8 machines\)/);
+console.log("PASS : chaque projet hébergé a sa propre salle, ses baies et son pilotage de lot");

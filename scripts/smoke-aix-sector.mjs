@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import worker from '../dist/server/index.js';
+let touched=false;const env={get DB(){touched=true;throw Error('No DB on scene');}};
+const req=(path,method='GET')=>worker.fetch(new Request('https://qa.invalid'+path,{method}),env);
+const view=await req('/banc/secteur-aix');
+assert.equal(view.status,200);
+assert.match(view.headers.get('content-security-policy'),/connect-src 'none'/);
+assert.match(await view.text(),/Secteur d’Aix/);
+const model=await req('/assets/secteur-aix.mjs');
+assert.equal(model.status,200);
+const js=await model.text();
+assert.match(js,/liaison-solaire/);
+assert.match(js,/webgl2/);
+assert.doesNotMatch(js,/fetch\(|\/api\/|localStorage|indexedDB/);
+assert.equal((await req('/banc/secteur-aix','POST')).status,405);
+assert.equal((await req('/assets/secteur-aix-ortho.webp')).headers.get('content-type'),'image/webp');
+assert.equal(touched,false);
+console.log('PASS secteur web : données témoins seulement, accès à la campagne impossible, orthophoto en local.');

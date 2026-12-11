@@ -1,0 +1,36 @@
+const assert=require("node:assert/strict"),vm=require("node:vm"),fs=require("node:fs");
+const modelModules=require("./test-model-modules.cjs");
+const game={hq:"fr",t:10,cash:121},ui={sectors:[{z:0,name:"Siège",geo:[2,44],owned:true,linked:true},{z:1,name:"Plateau",geo:[2,45.5],owned:true},{z:2,name:"Zone non concédée",geo:[2,46]}],assets:[{id:7,z:0,name:"Installation",readyAt:1,needsWire:true,wireCost:10}]};
+const calls=[],messages=[];
+const quote={valid:true,cost:120,stationCost:50,lineCost:70,ticks:10,capacityMW:20};
+const ctx=vm.createContext({e:String,unit:(n,u)=>n.toFixed(1)+" "+u,money:n=>n+" k€",remain:(a,b)=>a-b+" h",card:(h,c)=>"<h2>"+h+"</h2>"+c,row:(l,v)=>l+" "+v,button:(a,l,d)=>`<button data-a="${a}" ${d||""}>${l}</button>`,tab:"connections",snapshot:{game,ui},toast:()=>{},show:()=>{},modal:s=>messages.push(s),document:{getElementById:()=>null},
+ api:async(_url,p)=>{calls.push(p);return {ok:true,ui:{lineQuote:quote}};},command:async p=>{calls.push(p);return {ok:true};}});
+const {render,state,dist,proj,handle,desk}=vm.runInContext(modelModules+["connections","line-plans"].map(x=>fs.readFileSync("web/atlas/"+x+".js","utf8")).join("\n")+";({render:linePlanner,state:lineDesign,dist:lineKm,proj:lineProjection,handle:lineHandle,desk:connectionsDesk})",ctx);
+(async()=>{
+ const source={lat:44,lon:2},target={lat:45.5,lon:2},geo=proj([source,target]);
+ assert.ok(Math.abs(dist(source,target)-166.8)<.2);
+ const roundTrip=geo.inverse(...Object.values(geo(target)));
+ assert.ok(Math.abs(roundTrip.lat-target.lat)<1e-8&&Math.abs(roundTrip.lon-target.lon)<1e-8);
+ const initial=desk(game,ui);
+ assert.match(initial,/Sélectionne d’abord/);assert.doesNotMatch(initial,/data-a="(link|wirePlant|line-quote|line-build)"/);
+ assert.match(initial,/data-a="line-open" data-z="1"/);assert.doesNotMatch(initial,/data-a="line-target" data-z="2"/);
+ handle("line-open",{z:"1"});assert.match(render(game,ui),/Choisis le type de ligne/);
+ handle("line-voltage",{k:"standard"});assert.match(render(game,ui),/Hors limite/);
+ handle("line-voltage",{k:"high"});assert.doesNotMatch(render(game,ui),/>Hors limite</);
+ handle("line-voltage",{k:"standard"});state.points.push({lat:44.75,lon:2});
+ const withPost=render(game,ui);assert.match(withPost,/Poste 1/);assert.match(withPost,/Tronçon 2/);assert.doesNotMatch(withPost,/>Hors limite</);
+ handle("line-quote",{});await new Promise(setImmediate);
+ assert.equal(calls.length,1);assert.equal(calls[0].op,"lineQuote");assert.match(render({...game,cash:100},ui),/Trésorerie insuffisante/);
+ assert.match(render(game,ui),/data-a="line-review"/);assert.doesNotMatch(render(game,ui),/data-a="line-build"/);
+ handle("line-build",{});assert.equal(calls.length,1);
+ handle("line-review",{});assert.match(render(game,ui),/Confirmer et payer/);assert.equal(calls.length,1);
+ handle("line-cancel",{});handle("line-build",{});assert.equal(calls.length,1);
+ handle("line-review",{});handle("line-remove",{id:"0"});handle("line-build",{});assert.equal(calls.length,1);
+ handle("line-voltage",{k:"high"});handle("line-quote",{});await new Promise(setImmediate);
+ handle("line-review",{});handle("line-build",{});await new Promise(setImmediate);
+ assert.equal(calls[2].action.type,"lineBuild");assert.equal(calls[2].action.voltage,"high");
+ assert.match(render(game,{sectors:[ui.sectors[0],{...ui.sectors[1],at:20}]}),/chantier en cours/);
+ assert.match(render(game,{sectors:[ui.sectors[0],ui.sectors[2]]}),/Ouvrir l’Atlas/);
+ handle("line-wire-review",{id:"7"});assert.match(messages[0],/Confirmer et payer/);assert.equal(calls.length,3);
+ console.log("PASS : plan explicite, limites, devis sans paiement, confirmation séparée, annulation et câble sur confirmation.");
+})().catch(e=>{console.error(e);process.exitCode=1});

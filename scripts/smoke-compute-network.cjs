@@ -1,0 +1,18 @@
+const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
+const names=["hubs.js","mining.js","campaign-setup.js","grid.js"];
+const M=vm.runInNewContext(names.map(n=>fs.readFileSync("engine/"+n,"utf8")).join("\n")+"\n;({mineNetworkPublic,GRID})");
+const network=M.mineNetworkPublic({btcEUR:80000,networkTH:600e6,rewardDay:450}).find(n=>n.ticker==="ORV");
+assert.equal(network.blocksDay,144);
+assert.ok(network.difficulty>80e12 && network.difficulty<85e12);
+const context=vm.createContext({e:String,unit:(v,u)=>v+" "+u,row:(a,b)=>a+": "+b,button:(_a,b)=>b});
+const V=vm.runInContext(fs.readFileSync("web/atlas/compute-network.js","utf8")+"\n;({minePoolModel,mineHoldScenario,mineComputeRoom})",context);
+const p=V.minePoolModel(network,[{id:11,groupAssets:{pool:"ORV",solo:"ORV"},hashGroups:{pool:{rate:100000},solo:{rate:90000}},poolUnitsPerHour:.005}]);
+assert.equal(p.player,100000);assert.equal(p.unitsHour,.005);assert.equal(p.share,100000/p.total);
+assert.ok(Math.abs(p.members.reduce((a,b)=>a+b.rate,0)+p.player-p.total)<1e-6);
+const h=V.mineHoldScenario({balance:5,price:50},2);
+assert.equal(h.free,3);assert.equal(h.up,300);assert.equal(h.down,75);
+assert.equal(V.mineHoldScenario({balance:5,price:null},2),null);
+const view=V.mineComputeRoom({t:100},{networks:[network],fleet:[],compute:{racks:[],jobs:[],power:0,totals:{}},portfolio:{assets:[]}});
+for(const label of ["Pools &amp; calcul","membres fictifs","GPU·h","sans ordre"])assert.match(view,new RegExp(label));
+assert.doesNotMatch(view,/NaN|Infinity|<button[^>]+gpuConfirm/);
+console.log("PASS : difficulté BTC, parts pool et réseau, solo exclu de la pool, portefeuille disponible, GPU séparé.");

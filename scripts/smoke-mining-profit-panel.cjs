@@ -1,0 +1,18 @@
+const assert=require("node:assert/strict"), fs=require("node:fs"), vm=require("node:vm");
+const context=vm.createContext({unit:(n,u)=>String(n)+" "+u,row:(a,b)=>a+": "+b,e:String,time:String});
+const source=fs.readFileSync("web/atlas/mining-console.js","utf8");
+const {mineProfitSnapshot,mineProfitPanel}=vm.runInContext(source+"\n;({mineProfitSnapshot,mineProfitPanel})",context);
+const lot={id:13,host:"local",grid:true,source:"grid",settle:"store",rewardMode:"mixed",state:"En production",mw:1,nominalMW:2,valuePerHour:80,cashPerHour:0,runningCostPerHour:30,opportunityHour:10,cost:12,breakeven:66.9};
+const s=mineProfitSnapshot(lot,{t:300});
+assert.equal(s.valueMargin,40);assert.equal(s.cashMargin,-30);assert.equal(s.valuePayback,300);assert.equal(s.cashPayback,null);assert.equal(s.cashRoi,-280);assert.equal(s.valueRoi,140);
+const halted=mineProfitSnapshot({...lot,mw:0}, {t:300});
+assert.equal(halted.valueRoi,null);assert.equal(halted.cashPayback,null);
+const short=mineProfitSnapshot({...lot,settle:"sell",cashPerHour:60,end:312}, {t:300});
+assert.equal(short.hours,1);assert.equal(short.cashPayback,null);assert.ok(short.cashRoi<0);
+assert.equal(mineProfitSnapshot({...lot,runningCostPerHour:undefined},{t:300}).cashMargin,null);
+const view=mineProfitPanel(lot,{t:300,clock:300},{spotBuy:90,machines:[]});
+for(const label of ["ROI du lot","Trésorerie au rythme actuel","Seuil électrique","Aucun délai de récupération","Historique par lot"])assert.match(view,new RegExp(label));
+assert.doesNotMatch(view,/NaN|Infinity|<button/);
+assert.match(mineProfitPanel({...lot,machine:"l9",effectiveRate:.016,nominalRate:.032},{t:300},{machines:[{id:"l9",algo:"Scrypt"}]}),/16 GH\/s \/ 32 GH\/s/);
+assert.match(mineProfitPanel({...lot,machine:"cpu",effectiveRate:24000,nominalRate:48000},{t:300},{machines:[{id:"cpu",algo:"RandomX"}]}),/24 kH\/s \/ 48 kH\/s/);
+console.log("PASS : ROI distinct de la valeur crypto, arrêt, bail, charges absentes et diagnostic passif.");

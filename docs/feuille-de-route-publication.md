@@ -1,0 +1,6 @@
+# Mise à jour à chaque publication du jeu privé
+Le menu Échap affiche l’identifiant du paquet réellement chargé, fourni par le même build que le jeu. La date du bilan indique à quand remontent les constats, pas la date d’ouverture de la page.
+
+Dans toute publication demandée pour Volt Dominion, inclure la mise à jour de `vdRoadmap` dans `web/atlas/hub-retours.js` dans le même commit que la mise en ligne. Reprendre uniquement les changements réellement inclus ; dater le bilan, indiquer ce qui a été vu dans Chrome, vérifié uniquement par un test sur copie, ou pas encore vérifié. Ne pas transformer un prototype en fonctionnalité publiée ni présenter une action de campagne comme une correction du jeu. Maintenir la séparation entre code publié et résultat d’un test.
+
+Avant publication : exécuter `node scripts/smoke-roadmap.cjs` et construire le paquet exact. Après succès de l’hébergeur : vérifier Échap → Feuille de route dans le jeu en ligne et relever l’identifiant effectivement affiché. En cas d’échec de publication ou de vérification, le dire sans changer les statuts sur le site pour annoncer un succès fictif. Cette règle ne déclenche ni une publication autonome ni un changement des accès.

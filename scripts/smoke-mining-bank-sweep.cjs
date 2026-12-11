@@ -1,0 +1,34 @@
+"use strict";
+const A=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
+const p=[...fs.readFileSync("scripts/build.py","utf8").split("\n").find(x=>x.startsWith("inputs=")).matchAll(/root\/'(engine\/[^']+)'/g)].map(x=>x[1]);
+const {G,archive}=vm.runInNewContext(p.map(x=>fs.readFileSync(x,"utf8")).join("\n")+"\n({G:GRID,archive:ARCHIVE})",{});
+const state=()=>{const s=G.enrich(G.fresh());s.t=2020;s.cash=60000;s.mining.sideWallet.BTC=30;s.mining.fleet=[{id:3,asset:"BTC",machine:"pro",rigs:40,host:"sla",at:0,end:null,wireAt:0,deal:"buy",paused:false,plan:"growth",settle:"store",cooling:"air"}];return s;};
+const read=s=>G.cryptoCollateralView(s).options.find(x=>x.ticker==="ORV");
+const s=state();
+A.equal(read(s).bankReserved,0,"pas de transfert rétroactif");
+A.equal(G.cryptoCollateralView(s).sweep,true,"dépôt automatique activé pour les prochains gains");
+for(let i=0;i<120&&!read(s).bankReserved;i++)G.tick(s);
+const reserved=read(s).bankReserved;
+A.ok(reserved>0&&reserved<1);A.ok(read(s).held>30);
+A.equal(s.debt,0);A.equal(read(s).pledged,0);
+const q=G.cryptoCollateralQuote(s,"BTC",1);A.ok(q.ok);
+const [n,msg]=G.act(s,{type:"cryptoCollateralSign",k:"BTC",amount:q.amount,quote:q.token});A.notEqual(n,s,msg);A.equal(n.debt,1);
+A.ok(read(n).bankReserved<reserved);A.ok(read(n).pledged>0);A.equal(read(n).held,read(s).held);
+const payoff=G.cryptoCollateralView(n).active.payoff,[paid]=G.act(n,{type:"cryptoCollateralRepay",id:n.termLoans[0].id,max:payoff});A.notEqual(paid,n);
+A.ok(Math.abs(read(paid).bankReserved-reserved)<1e-10);A.equal(read(paid).pledged,0);
+const sold=G.act(paid,{type:"fleetSell",k:"BTC"})[0];A.notEqual(sold,paid);
+A.equal(read(sold).bankReserved,0);A.equal(read(sold).held,0);
+const off=G.act(state(),{type:"cryptoSweep",k:"off"})[0];
+for(let i=0;i<120;i++)G.tick(off);A.ok(read(off).held>30);A.equal(read(off).bankReserved,0);
+const sell=state();sell.mining.fleet[0].settle="sell";for(let i=0;i<120;i++)G.tick(sell);A.ok(sell.mining.fleetFiat>0);A.equal(read(sell).bankReserved,0);A.equal(read(sell).held,30);
+console.log("PASS : dépôt des gains conservés, pas de rétroactivité, emprunt manuel, pas de double gage, libération et vente.");
+
+const block=state();block.madridExclave={kind:"public",stage:"ready",acquiredAt:1};
+block.mining.fleet[0].host="madridsite";block.mining.sideWallet.BTC=0;
+for(const row of archive.btc){row[1]=10000;row[2]=450;}
+const [solo]=G.act(block,{type:"fleetRewardMode",id:3,k:"solo",terms:"es-05",seed:[1,2,3,4]});
+A.notEqual(solo,block);const b=solo.mining.fleet[0];
+for(let i=0;i<160&&!b.soloBlocks;i++)G.tick(solo);
+A.ok(b.soloBlocks>0);A.ok(b.soloLast.royalty>0);A.equal(b.soloLast.net,b.soloLast.gross*.95);
+A.equal(read(solo).bankReserved,b.soloLast.net);A.equal(solo.debt,0);
+console.log("PASS : bloc espagnol gagné sur archive synthétique, redevance déduite, seuls les jetons nets sont déposés en banque.");

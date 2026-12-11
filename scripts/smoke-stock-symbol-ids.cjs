@@ -1,0 +1,11 @@
+const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
+const s=fs.readFileSync("worker/service.js","utf8"), i=s.indexOf("function allowedAction("), next=s.indexOf("\nasync function ",i);
+const allow=vm.runInNewContext(s.slice(i,next)+"\nallowedAction;",{GRID:{rivalDefs:Array(11)}});
+assert.equal(allow({type:"block",id:0})?.id,0);
+assert.equal(allow({type:"blockSell",id:0})?.id,0);
+assert.equal(allow({type:"opa",id:0,amount:1000})?.id,0);
+assert.equal(allow({type:"block",id:10})?.id,10);
+assert.equal(allow({type:"block",id:11}),null);
+assert.equal(allow({type:"fusion",id:7}),null);
+assert.equal(allow({type:"projectStart",id:0}),null);
+console.log("PASS : négocier le premier titre ou un titre international sans ouvrir les identifiants hors catalogue.");

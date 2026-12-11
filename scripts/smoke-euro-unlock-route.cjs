@@ -1,0 +1,25 @@
+"use strict";
+const a=require("node:assert/strict"), fs=require("node:fs"), vm=require("node:vm");
+const client=fs.readFileSync("web/client.js","utf8");
+const calls=[], r={close:()=>calls.push("close")};
+const ctx={e:String,button:(a,label)=>'<button data-a="'+a+'">'+label+'</button>',
+ $:()=>r,workspaceGoto:(...args)=>calls.push(args)};
+vm.runInNewContext(client.slice(client.indexOf("function euroDealDialog"),client.indexOf("function euroCompanyDialog")),ctx);
+const q={country:"Danemark",city:"Copenhague",name:"Nordhavn Énergie",progress:{tier:"Groupe établi",ready:false,rep:82,sites:1,hqReady:true,needs:["Au moins deux secteurs raccordés, siège compris."]}};
+const onlyNetwork=ctx.euroDealDialog(q);
+a.match(onlyNetwork,/1\s*\/\s*2/,"Doit afficher la progression réelle du réseau");
+a.match(onlyNetwork,/Ouvrir les raccordements/);
+a.doesNotMatch(onlyNetwork,/options du siège|Gérer le siège/);
+a.match(ctx.euroDealDialog({...q,progress:{...q.progress,hqReady:false}}),/Gérer le siège/);
+a.doesNotMatch(ctx.euroDealDialog({...q,progress:{...q.progress,rep:51,sites:2}}),/Ouvrir les raccordements|Gérer le siège/);
+const start=client.indexOf(' if(type==="euro-unlock-route")');
+const end=client.indexOf(' if(type==="euro-talk")',start);
+a.ok(start>=0&&end>start,"Gestionnaire des deux destinations");
+const run=vm.runInNewContext("(type,a)=>{"+client.slice(start,end)+"}",ctx);
+run("euro-unlock-route",{k:"network"});
+a.deepEqual(calls.splice(0),["close",["connections"]]);
+run("euro-unlock-route",{k:"office"});
+a.deepEqual(calls.splice(0),["close",["market","property"]]);
+run("euro-unlock-route",{k:"unrecognized"});
+a.deepEqual(calls,[]);
+console.log("PASS : le blocage réseau ouvre Raccordements et ne renvoie pas vers Foncier.");

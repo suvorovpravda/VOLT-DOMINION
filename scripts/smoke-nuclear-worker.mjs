@@ -1,0 +1,64 @@
+import assert from "node:assert/strict";
+import {DatabaseSync} from "node:sqlite";
+import {readFileSync,mkdtempSync,rmSync} from "node:fs";
+import vm from "node:vm";
+import {join} from "node:path";
+import {tmpdir} from "node:os";
+import {createHmac} from "node:crypto";
+import worker from "../dist/server/index.js";
+const dir=mkdtempSync(join(tmpdir(),"vd-nuclear-"));
+const database=join(dir,"sandbox.sqlite");
+const sqlite=new DatabaseSync(database);
+sqlite.exec(readFileSync(new URL("../drizzle/0000_player.sql",import.meta.url),"utf8"));
+process.on("exit",()=>{sqlite.close();rmSync(dir,{recursive:true,force:true});});
+const DB={prepare(sql){return {bind(...args){const st=sqlite.prepare(sql);return {first:async()=>st.get(...args)??null,run:async()=>st.run(...args),all:async()=>({results:st.all(...args)})}}}},async batch(fns){sqlite.exec("BEGIN");try{const result=[];for(const x of fns)result.push(await x.run());sqlite.exec("COMMIT");return result;}catch(e){sqlite.exec("ROLLBACK");throw e;}}};
+const env={DB,MEGAWATT_AUTH_KEY:"1234567890abcdef".repeat(4)};
+let ms=1796800000000;Date.now=()=>ms;
+const origin="https://test.invalid";
+const seed="GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ", pin="Quartz!9Roche&27";
+function otp(key="12345678901234567890"){const b=Buffer.alloc(8);b.writeBigUInt64BE(BigInt(Math.floor(ms/30000)));const h=createHmac("sha1",key).update(b).digest();return String((h.readUInt32BE(h[19]&15)&0x7fffffff)%1000000).padStart(6,"0");}
+async function call(path,body,cookie,src=origin){const headers={};if(body!==undefined){headers["Content-Type"]="application/json";headers.Origin=src;}if(cookie)headers.Cookie=cookie;const r=await worker.fetch(new Request(origin+path,{method:body===undefined?"GET":"POST",headers,body:body===undefined?undefined:JSON.stringify(body)}),env);const text=await r.text();return {status:r.status,text,j:r.headers.get("content-type").startsWith("application/json")?JSON.parse(text):null,headers:r.headers};}
+const setup=await call("/api/setup",{pin,code:otp(),seed});
+assert.equal(setup.status,200,setup.text);
+const token=setup.headers.get("set-cookie").split(";")[0];
+const play=x=>call("/api/play",{view:"tenders",...x},token);
+const loaded=await play({op:"hq",hub:"aix",level:"easy",business:"producer"});
+assert.equal(loaded.status,200,loaded.text);
+const row=()=>sqlite.prepare("SELECT game,rev FROM mw_player WHERE id=1").get();
+const mutate=f=>{const s=JSON.parse(row().game);f(s);sqlite.prepare("UPDATE mw_player SET game=? WHERE id=1").run(JSON.stringify(s));};
+const act=a=>play({op:"action",action:a});
+mutate(s=>{
+ s.t=600;
+ s.nuclearProgram={stage:"build",openedAt:0,at:null,paid:1200,spent:250};
+});
+const state=()=>JSON.parse(row().game);
+const open=(await act({type:"nuclearCampaign",k:"standard"})).j;
+assert.ok(open.ok&&!open.rejected);
+const ui=open.ui.nuclearCampaign, q=ui.cancel;
+assert.equal(ui.plan.length,4);assert.equal(ui.plan.filter(x=>x.paidAt!==null).length,1);
+assert.equal(q.total,832);assert.equal(q.aidCancelled,5940);
+const src=readFileSync(new URL("../web/atlas/empire-ui.js",import.meta.url),"utf8");
+const render=vm.runInNewContext(src.slice(src.indexOf("function nuclearCampaignPanel"),src.indexOf("function tenderOfficeLabel"))+"\n;nuclearCampaignPanel",{
+ e:x=>String(x),row:(a,b)=>a+" "+b,button:(a,b)=>b,money:x=>x+" k€",unit:(x,u)=>x+" "+u,remain:x=>x,caseMoment:x=>x
+});
+const markup=render({t:600,speed:0},ui);
+assert.match(markup,/Planning du chantier et des aides/);
+assert.match(markup,/Ingénierie validée/);
+assert.match(markup,/Voir le décompte d’abandon/);
+const before=state();
+assert.equal((await act({type:"nuclearCampaign",k:"cancel"})).status,400);
+assert.equal((await act({type:"nuclearCampaign",k:"cancel",quote:q.key.replace(/:0$/,":10")})).j.rejected,true);
+assert.equal(state().cash,before.cash);
+const request={type:"nuclearCampaign",k:"cancel",quote:q.key};
+const two=await Promise.all([act(request),act(request)]);
+assert.equal(two.filter(x=>x.j?.ok&&!x.j.rejected).length,1);
+const after=state();
+assert.equal(after.nuclearProgram.stage,"cancelled");
+assert.equal(after.cash,before.cash-832);
+assert.ok(!after.plants.some(x=>x.id===ui.asset));
+assert.equal(after.bankLedger.rows.length,before.bankLedger.rows.length+2);
+assert.equal((await act(request)).j.rejected,true);
+assert.equal(state().cash,after.cash);
+const panel=(await play({op:"read"})).j.ui.nuclearCampaign;
+assert.match(render({t:600,speed:0},panel),/Décompte d’abandon débité 832 k€/);
+console.log("PASS : Worker V126 compilé + SQLite : planning visible, décompte validé avant action et cession de chantier débitée une fois.");

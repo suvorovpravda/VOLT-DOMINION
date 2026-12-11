@@ -1,0 +1,30 @@
+"use strict";
+const a=require("node:assert/strict"), fs=require("node:fs"), vm=require("node:vm");
+const build=vm.runInNewContext(fs.readFileSync("engine/consulting.js","utf8")+"\n;({auditOptionMenu,AUDIT_BOOK})");
+const pick=(k,ctx,type)=>build.auditOptionMenu(k,ctx).find(x=>x.action?.type===type||x.key===type);
+for(const k of Object.keys(build.AUDIT_BOOK)){
+ const menu=build.auditOptionMenu(k,{cash:1000});
+ a.ok(menu.length>=2,k);
+ a.equal(menu.length,new Set(menu.map(x=>x.key)).size);
+ a.ok(menu.some(x=>x.view&&x.enabled&&x.price===0));
+ a.ok(!menu.some(x=>["loan","opa","cryptoSell","tender","deliverTender"].includes(x.action?.type)));
+}
+const wire=pick("atlas",{cash:45,z:1,owns:true,linked:true,wire:{id:7,name:"Solaire",fee:45}},"wirePlant");
+a.equal(wire.enabled,true);a.equal(wire.price,45);a.equal(wire.action.id,7);
+const line=pick("atlas",{cash:200,z:1,owns:true,linked:false,directLink:true,linkCost:170},"link");
+a.equal(line.enabled,true);a.equal(line.price,170);a.equal(line.action.z,1);
+a.equal(pick("atlas",{cash:200,z:1,owns:true,linked:false,directLink:false,linkCost:170},"link").enabled,false);
+const hedge=pick("energy",{cash:6,hedgeActive:false,marketOn:true,exchange:25,hedge:{fee:6,mw:18,rate:84,ticks:864}},"hedge");
+a.equal(hedge.enabled,true);a.equal(hedge.price,6);
+a.equal(pick("energy",{cash:6,hedgeActive:false,marketOn:false,exchange:25},"hedge").enabled,false);
+const close=pick("project",{cash:95,project:{id:7,name:"Hydro",cost:100,eligible:true}},"projectResume");
+a.equal(close.enabled,false);a.match(close.reason,/trésorerie/i);
+const repair=pick("project",{cash:60,maintenance:{id:3,name:"Turbine",key:"local",fee:28}},"repair");
+a.equal(repair.action.k,"local");a.equal(repair.price,28);
+a.equal(pick("mining",{cash:0,fleet:{id:4,plan:"growth",name:"Lot 4"}},"fleetPlan").enabled,true);
+const carbon=pick("carbon",{cash:60,carbonPrice:100,carbonAuto:false,carbonRoom:true,carbonBank:-100},"carbonBuy");
+a.ok(Math.abs(carbon.price-51.25)<1e-9);a.equal(carbon.action.type,"carbonBuy");
+a.equal(pick("carbon",{cash:10,carbonPrice:100,carbonAuto:true,carbonRoom:true},"carbonBuy").enabled,false);
+a.equal(pick("carbon",{cash:0,carbonAuto:false},"carbonAuto").enabled,true);
+a.equal(pick("carbon",{cash:0,carbonAuto:true},"carbonAuto").enabled,false);
+console.log("PASS conseils : neuf audits, coûts réels, garde-fous, choix non exécutés, navigation");

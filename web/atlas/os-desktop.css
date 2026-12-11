@@ -1,0 +1,129 @@
+/* The same campaign runs behind two different window systems. */
+.os-top,.os-window-bar,.os-dock,.os-workspace {display:none}
+#os-launch[hidden],#os-app-grid [hidden],#os-empty[hidden]{display:none!important}
+.os-visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#main[data-os-ready=yes]{
+ --os-rail:0px;--os-top:31px;--os-bottom:78px;--os-rim:clamp(12px,4vw,88px);
+ --os-board:#1d212c;--os-title:#313642;--os-border:#8991a65c;--os-menu:#202336ed;--os-ink:#f7f8fb;
+ width:auto;max-width:none;min-height:calc(100dvh - var(--os-top) - var(--os-bottom) - 30px);
+ padding:0!important;margin:calc(var(--os-top) + 17px) var(--os-rim) var(--os-bottom) calc(var(--os-rim) + var(--os-rail));
+ background:var(--os-board);border:1px solid var(--os-border);border-radius:12px;
+ box-shadow:0 23px 64px #090720b3;isolation:auto;
+}
+body:has(#main[data-os-ready=yes]:not([hidden])){
+ background-color:#312e70;
+ background-image:linear-gradient(162deg,#0e1738a6 4%,transparent 68%),radial-gradient(ellipse 89% 78% at 12% 90%,#5e95e7 0%,#7a6ddd 32%,transparent 33%),radial-gradient(ellipse 82% 88% at 78% 9%,#ab92ff 0%,#725acb 40%,#432d76 68%,#243087 70%,#17295c 100%);
+ background-attachment:fixed;
+}
+:root[data-theme=ubuntu] #main[data-os-ready=yes]{
+ --os-rail:66px;--os-bottom:23px;--os-top:34px;--os-rim:clamp(8px,2vw,38px);
+ --os-board:#211b23;--os-title:#302c31;--os-border:#63505c;--os-menu:#262227f5;
+}
+:root[data-theme=ubuntu] body:has(#main[data-os-ready=yes]:not([hidden])){
+ background-color:#261027;
+ background-image:linear-gradient(135deg,#24113791,#4e154658 45%,#10071989),linear-gradient(149deg,transparent 20%,#55233d 20% 37%,#793346 37% 47%,#512344 47% 68%,transparent 68%),radial-gradient(ellipse at 90% 95%,#bc593e,#592241 61%,#291331);
+}
+#main[data-os-ready=yes][data-os-window=max]{--os-rim:1px;margin-top:var(--os-top);border-radius:0}
+#main[data-os-ready=yes][data-os-window=max] .os-window-bar{border-radius:0}
+#main[data-os-ready=yes]:is([data-os-window=desktop],[data-os-window=minimized]){
+ background:none;border-color:transparent;box-shadow:none;
+}
+#main[data-os-ready=yes]:is([data-os-window=desktop],[data-os-window=minimized]) > :is(.mast,#nav,#game,.footer,.os-window-bar){display:none}
+#main[data-os-ready=yes]:is([data-os-window=desktop],[data-os-window=minimized]) > .os-workspace{
+ display:flex;justify-content:flex-end;padding:15px;align-items:flex-start;
+}
+.os-workspace button{display:grid;justify-items:center;gap:6px;padding:8px 12px;border:1px solid #ffffff52;background:#120d294d;color:white;border-radius:10px;cursor:pointer}
+.os-workspace span{display:grid;place-items:center;background:linear-gradient(140deg,#6dd1fe,#305ac7);width:46px;height:46px;border-radius:12px;font-size:28px}
+#main[data-os-ready=yes] > :is(#game,.footer){margin-inline:clamp(10px,1.5vw,27px)}
+#main[data-os-ready=yes] > #nav:not([hidden]){margin:8px clamp(10px,1.5vw,27px) 13px}
+#main[data-os-ready=yes] > .mast{margin:0;padding:.45rem clamp(10px,1.5vw,27px);background:var(--os-title);border-bottom:1px solid var(--os-border)}
+#main[data-os-ready=yes] > .mast .brand{display:none}
+#main[data-os-ready=yes] > .mast .headright{margin-left:auto}
+#main[data-os-ready=yes] > .mast .headright .btn{padding-block:.25rem}
+#main[data-os-ready=yes] > .os-top{
+ display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:13px;
+ position:fixed;inset:0 0 auto;height:var(--os-top);z-index:78;background:var(--os-menu);color:var(--os-ink);
+ border-bottom:1px solid #ffffff3b;backdrop-filter:blur(20px);padding:0 14px;
+ font:500 13px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+.os-menus,.os-status{display:flex;align-items:center;gap:4px;min-width:0}
+.os-menus #os-active{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-inline:7px}
+.os-top details{position:relative}
+.os-top summary,.os-top button,.os-launch header button{list-style:none;border:0;background:none;color:inherit;cursor:pointer;border-radius:5px;padding:5px 8px;font:inherit;white-space:nowrap}
+.os-top summary::-webkit-details-marker{display:none}
+.os-top details:hover summary,.os-top details[open] summary,.os-top button:hover{background:#ffffff27}
+.os-top details:first-child summary{font-size:18px;line-height:20px;font-weight:750;padding-block:2px}
+.os-dropdown{position:absolute;top:calc(100% + 4px);left:0;min-width:max-content;background:var(--os-menu);color:var(--os-ink);border:1px solid #ffffff42;border-radius:10px;box-shadow:0 9px 29px #0008;padding:6px;display:grid}
+.os-dropdown strong{padding:6px 8px;font-size:11px;opacity:.8}
+.os-dropdown button{text-align:left}
+.os-time{font-variant-numeric:tabular-nums}
+.os-top .os-ubuntu-activities{display:none}
+:root[data-theme=ubuntu] .os-top .os-ubuntu-activities{display:block;font-weight:600}
+:root[data-theme=ubuntu] #main[data-os-ready=yes] > .os-top{grid-template-columns:1fr auto 1fr;background:#1b191def;font-family:Ubuntu,"Segoe UI",sans-serif}
+:root[data-theme=ubuntu] :is(.os-top .os-mac-menu,.os-top #os-active){display:none}
+:root[data-theme=ubuntu] .os-status{justify-self:end}
+#main[data-os-ready=yes] > .os-window-bar{
+ display:grid;grid-template-columns:minmax(85px,1fr) minmax(0,auto) minmax(85px,1fr);align-items:center;
+ height:35px;padding-inline:12px;border-radius:11px 11px 0 0;background:var(--os-title);color:#f6f7fa;
+ border-bottom:1px solid var(--os-border);font:650 13px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+.os-window-controls{grid-column:1;grid-row:1;display:flex;align-items:center;gap:7px}
+#os-window-name{grid-column:2;grid-row:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.os-window-controls button{appearance:none;display:grid;place-items:center;width:14px;height:14px;padding:0;border-radius:50%;border:0;font:700 11px/1 system-ui;cursor:pointer;color:transparent}
+.os-window-controls:is(:hover,:focus-within) button{color:#211629}
+.os-close{background:#ff655f}.os-min{background:#febc2f}.os-max{background:#2acb42}
+:root[data-theme=ubuntu] .os-window-controls{grid-column:3;justify-self:end;flex-direction:row-reverse}
+:root[data-theme=ubuntu] .os-window-controls button{width:23px;height:23px;color:#fff;background:#555059;font-size:15px}
+:root[data-theme=ubuntu] .os-window-controls .os-close{background:#c64022}
+#main[data-os-ready=yes] > .os-dock{
+ display:flex;align-items:center;gap:8px;position:fixed;bottom:8px;left:50%;translate:-50% 0;z-index:76;
+ padding:6px 9px;border:1px solid #eff1ff65;border-radius:19px;background:#e1e7ff37;
+ box-shadow:0 8px 25px #06081570;backdrop-filter:blur(18px);max-width:calc(100vw - 14px);
+}
+#os-favorites{display:flex;gap:7px;min-width:0}
+.os-app{background:none;border:0;position:relative;display:grid;justify-items:center;align-content:center;gap:6px;color:#fff;border-radius:10px;cursor:pointer;padding:4px;min-width:0}
+.os-app-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:10px;background:linear-gradient(150deg,color-mix(in srgb,var(--app-color,#525d86) 67%,white),var(--app-color,#525d86) 55%,color-mix(in srgb,var(--app-color,#525d86) 68%,#12111f));box-shadow:inset 0 1px #fff5,0 2px 4px #0f09255d;font:700 23px/1 system-ui;color:white;text-shadow:0 1px 3px #0d0d3d77}
+.os-dock .os-app-label,.os-visually-hidden:focus{position:absolute;bottom:calc(100% + 5px);visibility:hidden;min-width:max-content;padding:5px 8px;background:#191a25;color:#fff;border:1px solid #ffffff40;border-radius:6px;font-size:12px}
+.os-dock .os-app:hover .os-app-label,.os-dock .os-app:focus-visible .os-app-label{visibility:visible}
+.os-dock .os-app[aria-current]::after{content:"";position:absolute;bottom:0;left:calc(50% - 2px);border-radius:50%;width:4px;height:4px;background:white}
+.os-apps-toggle{border-left:1px solid #ffffff45;padding-left:8px}
+:root[data-theme=ubuntu] #main[data-os-ready=yes] > .os-dock{inset:var(--os-top) auto 0 0;translate:none;width:var(--os-rail);padding:9px 5px;gap:5px;flex-direction:column;border-radius:0;border-width:0 1px 0 0;background:#191419df}
+:root[data-theme=ubuntu] #os-favorites{flex-direction:column;gap:3px}
+:root[data-theme=ubuntu] .os-dock .os-app-label{left:100%;bottom:auto}
+:root[data-theme=ubuntu] .os-apps-toggle{margin-top:auto;border-left:0;padding:4px}
+:root[data-theme=ubuntu] .os-dock .os-app[aria-current]::after{left:0;bottom:calc(50% - 2px);background:#fa784b}
+:root[data-theme=ubuntu] .os-app-icon{border-radius:8px}
+.os-launch{position:fixed;inset:var(--os-top) 0 var(--os-bottom) var(--os-rail);z-index:77;display:grid;place-items:center;overflow:auto;background:#12112686;backdrop-filter:blur(15px);padding:10px;color:#fff}
+:root[data-theme=ubuntu] .os-launch{background:#23121bdc;inset-block-end:0}
+.os-launch-panel{max-width:860px;width:100%;padding:clamp(8px,2vw,26px)}
+.os-launch-panel header{display:flex;justify-content:center;align-items:center;gap:8px;margin:0 auto 20px}
+.os-launch-panel input{width:min(60vw,365px);padding:9px 16px;border:1px solid #ffffff65;border-radius:18px;background:#111221b5;color:#fff}
+.os-launch-panel input::placeholder{color:#e2deeb}
+.os-launch-panel header button{width:36px;height:36px;background:#252131;font-size:22px}
+#os-app-grid{display:grid;gap:13px;grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}
+#os-app-grid .os-app{min-height:79px;background:#17132175;border:1px solid #ffffff2f}
+#os-app-grid .os-app:hover,.os-dock .os-app:hover{background:#ffffff29}
+#os-app-grid .os-app-icon{width:47px;height:47px;font-size:26px}
+#os-app-grid .os-app-label{font-size:12px;text-align:center}
+:root[data-theme=ubuntu] #os-app-grid .os-app{border-color:transparent;background:#21191f95}
+:is(.os-app,.os-top button,.os-top summary,.os-window-controls button,.os-workspace button):focus-visible{outline:2px solid #b8d2ff;outline-offset:2px}
+@media(min-width:770px){:root:not([data-theme=ubuntu]) .os-dock .os-app:hover .os-app-icon{transform:translateY(-4px) scale(1.12)}}
+@media(max-height:640px){
+ :root[data-theme=ubuntu] .os-dock .os-app-icon{width:34px;height:34px;font-size:19px}
+}
+@media(max-width:720px){
+ #main[data-os-ready=yes],:root[data-theme=ubuntu] #main[data-os-ready=yes]{--os-rim:3px}
+ :root[data-theme=ubuntu] #main[data-os-ready=yes]{--os-rail:42px}
+ :root[data-theme=ubuntu] .os-dock .os-app{padding:2px}
+ .os-dock .os-app-icon{width:31px;height:31px;border-radius:7px;font-size:18px}
+ .os-dock .os-app{padding-inline:2px}
+ #os-favorites{gap:3px}
+ #os-app-grid{grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:7px}
+}
+/* Miniatures du bureau, pas des échantillons de couleurs. */
+#modal .appearance-card .appearance-swatch{display:block;position:relative;width:70px;height:47px;border-radius:6px;overflow:hidden;background:linear-gradient(137deg,#7597e4,#5e43a3);box-shadow:inset 0 0 0 1px #8791b9}
+#modal .appearance-swatch::before{content:"";position:absolute;inset:10px 10px 12px;background:#222638;border-radius:3px;border:1px solid #ffffff50;box-shadow:0 3px 5px #0004}
+#modal .appearance-mac .appearance-swatch::after{content:"";position:absolute;inset:1px 1px auto;height:4px;background:#1b2038;box-shadow:0 37px 0 -1px #e0e9ffad;border-radius:2px}
+#modal .appearance-ubuntu .appearance-swatch{background:linear-gradient(146deg,#442041,#b44949)}
+#modal .appearance-ubuntu .appearance-swatch::before{inset:10px 6px 6px 16px;background:#282025}
+#modal .appearance-ubuntu .appearance-swatch::after{content:"";position:absolute;top:1px;left:1px;bottom:1px;width:8px;background:repeating-linear-gradient(#242126 0 6px,#d47f61 6px 10px);border-top:4px solid #242126;border-radius:2px}

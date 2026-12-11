@@ -1,0 +1,5 @@
+# Audits opérationnels et intégrité
+
+Le prix du rapport est distinct du coût des mesures. Un rapport conserve ses constats à la date de commande ; le moteur recalcule les devis et la disponibilité des actions lorsque le rapport est consulté, puis valide de nouveau au moment de la confirmation. Les options d’étude ou de navigation n’ouvrent ni ne paient un ordre. Les interventions effectives (liaison, travaux électriques, réserve de financement, entretien, stratégie, couverture, quotas) réutilisent les règles de jeu du poste et laissent un reçu. Un rapport n’autorise pas deux fois le même correctif.
+
+Banque → Conformité : le mandat opaque est une décision de jeu abstraite avec mise, résultat et exposition à un contrôle bancaire ou à un signalement rival. Un contrôle confirmé peut entraîner la reprise du gain, une amende et une baisse de réputation. Arène → Veille : un signal public est un indice, pas une preuve. Un signalement chiffré peut être classé ou sanctionner un rival sans rétribuer le joueur. Les tirages et les résultats futurs restent côté serveur.

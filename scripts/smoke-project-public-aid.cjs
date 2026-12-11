@@ -1,0 +1,35 @@
+const a=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const G=vm.runInNewContext(["hubs.js","mining.js","campaign-setup.js","grid.js"].map(n=>fs.readFileSync("engine/"+n,"utf8")).join("\n")+"\n;GRID");
+const make=()=>G.configure(G.campaign(),"aix","easy","producer");
+const ready=make(),gas=G.projectAidOffer(ready,"gas",0),hydro=G.projectAidOffer(ready,"hydro",0);
+a.ok(gas.municipal.amount>0);a.equal(gas.state.eligible,false);a.ok(hydro.state.amount>0);
+a.equal(G.act(ready,{type:"build",k:"gas",z:0,aid:["state"]})[0],ready);
+let [d]=G.act(ready,{type:"build",k:"hydro",z:0,aid:["municipal","state"]});
+const q=d.projects[0];
+a.notEqual(d,ready);a.equal(ready.cash-d.cash,q.deposit);
+a.equal(q.aids.municipal.status,"pending");a.equal(q.aids.state.status,"pending");a.equal(q.reward,0);
+a.ok(q.at>=Math.max(q.aids.state.at,q.aids.municipal.at));
+a.equal(G.publicProjects(d).projects[0].capital.aidApproved,0);
+const early=JSON.parse(JSON.stringify(d));early.projects[0].at=1;G.tick(early);
+a.equal(early.projects[0].funded,0);a.ok(early.projects[0].at>early.t);
+let found=0,refused=0;
+for(let day=0;day<18;day++){
+ const s=make();s.t=day*288;const quotedBudget=G.buildQuote(s,"hydro",0).cost;
+ let [n]=G.act(s,{type:"build",k:"hydro",z:0,aid:["municipal","state"]});a.notEqual(n,s);
+ n.t=n.projects[0].at-1;G.tick(n);
+ const p=n.projects[0], approved=Object.values(p.aids).filter(x=>x.status==="approved").reduce((j,x)=>j+x.amount,0);
+ found+=approved>0;refused+=Object.values(p.aids).some(x=>x.status==="refused");
+ a.equal(p.budget,quotedBudget);a.equal(p.funded,quotedBudget-p.deposit-approved);
+ a.equal(G.act(n,{type:"projectAidRequest",id:p.seq,k:"state"})[0],n);
+}
+a.ok(found>0&&refused>0);
+console.log("PASS : mairie/État selon filière, attente, acompte, accord/refus et réserve nette");
+const s=make();let [n]=G.act(s,{type:"build",k:"gas",z:0,finance:"credit"});
+const f=n.projects[0];n.t=f.at-1;G.tick(n);
+a.equal(f.stage,"blocked");a.equal(f.funded,0);
+const debt=n.debt,cash=n.cash;
+const [credit]=G.act(n,{type:"projectCreditDraw",id:f.seq,amount:2800});
+a.equal(credit.debt,debt+2800);a.equal(credit.cash,cash);
+a.equal(credit.projects[0].credit,2800);a.equal(credit.projects[0].funded,2800);
+a.equal(G.act(credit,{type:"projectCreditDraw",id:f.seq,amount:2800})[0],credit);
+console.log("PASS : prêt affecté, pas de crédit sans confirmation et pas de double tirage");

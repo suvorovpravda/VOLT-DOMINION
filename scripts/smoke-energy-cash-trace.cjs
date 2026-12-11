@@ -1,0 +1,33 @@
+const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
+const manifest=[...fs.readFileSync("scripts/build.py","utf8").match(/^inputs=\[(.*)\]$/m)[1].matchAll(/root\/'([^']+)'/g)].map(m=>m[1]);
+const G=vm.runInNewContext(manifest.map(x=>fs.readFileSync(x,"utf8")).join("\n")+"\nGRID");
+const base=G.configure(G.campaign("normal","solo"),"aix","easy","producer",{guide:false});
+base.mining.fleet.push({id:3,asset:"BTC",machine:"pro",rigs:40,host:"sla",at:0,end:null,wireAt:0,deal:"buy",paused:false,plan:"growth",settle:"sell",cooling:"air"});
+for(let i=0;i<60;i++){
+ const before=JSON.stringify(base), p=G.preview(base), trace=G.energyCashTrace(base,p);
+ assert.equal(JSON.stringify(base),before,"La lecture ne modifie pas la sauvegarde");
+ assert.ok(Math.abs(trace.cash.reconciled-p.net*1000)<0.000001,"Postes de caisse rapprochés à moins d'un centime");
+ assert.ok(Math.abs(trace.cash.fuelReconciled-p.fuel*1000)<0.000001,"Sous-postes d'énergie réconciliés");
+ assert.ok(Math.abs(trace.electricity.importSpot.energy+trace.electricity.importFixed.energy-p.imported*G.STEP)<1e-8);
+ assert.ok(Math.abs(Object.values(trace.spotUsage).reduce((a,b)=>a+b.energy,0)-trace.electricity.importSpot.energy)<1e-8);
+ assert.equal(trace.loads.hydrogen.energy,p.h2MW*G.STEP);
+ assert.equal(trace.loads.mining.power,p.mineMW+p.fleetRemote+p.fleetIsolated);
+ assert.equal(trace.cash.expected,p.net*1000);
+ G.tick(base);
+}
+const p=G.preview(base);base.fuelDispatches=[{key:"gas",amount:800,at:base.t+24,proceeds:29}];
+const q=G.energyCashTrace(base,p);
+assert.equal(q.waitingSales[0].cash,29000);assert.equal(q.cash.expected,p.net*1000,"La créance n'entre pas dans la caisse courante");
+const fuel=G.fresh();
+fuel.marketOn=false;fuel.fuels.gas=472;
+fuel.plants=[{id:19,k:"gas",z:0,on:true,readyAt:0,wear:0,repairUntil:0,fuelChain:true,fuelFeedAt:0,fuelDepotId:17}];
+fuel.fuelInfrastructure=[{id:17,key:"depot",z:0,kind:"leased",capacity:6000,stock:3,on:true,at:0,leaseEnd:6000,incoming:[]}];
+const gp=G.preview(fuel), gt=G.energyCashTrace(fuel,gp);
+assert.equal(gt.stocks.gas.usedDepots,3);assert.equal(gt.stocks.gas.usedGlobal,0);
+assert.ok(gt.cash.fuel.gasStock<0,"Le stock gaz ne déclenche pas un nouvel achat");
+assert.ok(Math.abs(gt.cash.fuelExpected-gt.electricity.generation.energy*4)<1e-7);
+const ctx=vm.createContext({unit:(n,u)=>String(n)+" "+u,row:(a,b)=>a+": "+b,e:String,caseMoment:t=>"J"+t,button:(_a,b)=>b});
+const html=vm.runInContext(fs.readFileSync("web/atlas/energy-trace.js","utf8")+"\nenergyCashTracePanel",ctx)(q);
+for(const label of ["Chaîne énergie","MWh PCI","barils","kg","à encaisser","non ajouté","à ce pas"])assert.match(html,new RegExp(label));
+assert.doesNotMatch(html,/NaN|Infinity|<input/);
+console.log("PASS : 60 pas, coût énergétique et caisse réconciliés ; créance non encaissée, unités et lecture seule.");

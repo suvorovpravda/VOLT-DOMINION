@@ -1,0 +1,27 @@
+const a=require("node:assert/strict"),vm=require("node:vm"),fs=require("node:fs");
+const G=vm.runInNewContext(["hubs","mining","campaign-setup","consulting","grid"].map(x=>fs.readFileSync("engine/"+x+".js","utf8")).join("\n")+"\nGRID");
+let s=G.fresh();s.cash=50000;s.nextBankEvent=1e9;s.nextShadow=1e9;s.clockPolicy="notify";
+function act(q,x){let [r,m]=G.act(q,x);a.notEqual(r,q,m);return r;}
+const q=G.integrityView(s);
+a.ok(q.mandate.ready&&q.mandate.success>0);
+let n=act(s,{type:"integrityMandate",roll:.1,auditRoll:.1});
+a.equal(s.cash-n.cash,q.mandate.stake);
+a.equal(G.integrityView(n).mandate.ready,false);
+a.equal(G.act(n,{type:"integrityMandate",roll:.1,auditRoll:.1})[0],n);
+for(let i=0;i<300;i++)G.tick(n);
+a.ok(n.bankAudit?.sourceLabel?.match(/Signalement/));
+a.ok(G.integrityView(n).player.some(x=>x.status==="audit"));
+const gain=n.bankAudit.clawback;
+n.t=n.bankAudit.at-1;const cash=n.cash;G.tick(n);
+a.ok(cash-n.cash>=gain);
+a.ok(G.integrityView(n).player.some(x=>x.status==="sanctioned"));
+const lead=q.leads[0];a.ok(lead);
+a.equal(G.act(s,{type:"rivalReport",id:lead.id,k:"faux",roll:0})[0],s);
+let t=act(s,{type:"rivalReport",id:lead.id,k:lead.key,roll:0});
+a.equal(s.cash-t.cash,lead.fee);
+a.ok(G.integrityView(t).reports.some(x=>x.state==="pending"));
+a.equal(G.act(t,{type:"rivalReport",id:lead.id,k:lead.key,roll:0})[0],t);
+t.t=G.integrityView(t).reports.find(x=>x.state==="pending").at-1;G.tick(t);
+a.ok(G.integrityView(t).reports.some(x=>x.state==="confirmed"));
+a.ok(!JSON.stringify(G.integrityView(t)).includes('"roll"'));
+console.log("PASS : mandat simulé, signalement rival, recouvrement, preuve publique et signalement sans double paiement.");

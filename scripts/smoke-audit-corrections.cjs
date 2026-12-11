@@ -1,0 +1,13 @@
+const a=require("node:assert/strict"),vm=require("node:vm"),fs=require("node:fs");
+const G=vm.runInNewContext(["hubs","mining","campaign-setup","consulting","line-plans","grid"].map(x=>fs.readFileSync("engine/"+x+".js","utf8")).join("\n")+"\nGRID");
+const s=G.fresh();s.cash=50000;
+const [n]=G.act(s,{type:"consult",k:"energy",z:0});
+const memo=G.consultingView(n).reports[0],q=memo.options.find(x=>x.key==="hedge");
+a.ok(q?.enabled);a.equal(q.price,6);a.equal(n.hedge,undefined);a.equal(s.cash-n.cash,memo.fee);
+a.ok(!Object.hasOwn(q,"action"));a.ok(q.token);
+a.equal(G.act(n,{type:"auditFix",id:memo.id,k:q.key,token:"obsolete"})[0],n);
+const [t,msg]=G.act(n,{type:"auditFix",id:memo.id,k:q.key,token:q.token});
+a.notEqual(t,n,msg);a.equal(n.cash-t.cash,q.price);a.ok(t.hedge);
+a.equal(G.consultingView(t).reports[0].done[0].price,q.price);
+a.equal(G.act(t,{type:"auditFix",id:memo.id,k:q.key,token:q.token})[0],t);
+console.log("PASS : mandat, options, tarif réévalué, correction effective et pas de double engagement.");

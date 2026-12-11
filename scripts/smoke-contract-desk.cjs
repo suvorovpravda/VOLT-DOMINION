@@ -1,0 +1,20 @@
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+const render=vm.runInNewContext(fs.readFileSync("web/atlas/market-retours.js","utf8")+
+"\n;({contractsRetours,equityRetours,vdMarketsFocus});",{e:String,unit:(v,k)=>v==null?"—":v+" "+k,money:n=>n+" k€",button:(a,t,d)=>'<button '+d+'>'+t+'</button>',card:(h,c)=>'<h2>'+h+'</h2>'+c,row:(a,b)=>a+b,remain:()=>'',marketView:()=>'MAUVAIS ORDRE',f:String});
+const g={cash:164,t:0,coverage:97,price:12.2,referencePrice:5.61,rule:"rivals"};
+const opts={exchange:50,exchangeNow:50,marketOn:true,importPrice:24.2,offer:{mw:18,rate:84,fee:6,ticks:864},supplyOffers:[{key:"regulier",name:"Continuité 98 %",target:.98,reward:420,ticks:288}]};
+const html=render.contractsRetours(g,opts);
+assert.match(html,/Continuité 98 %/);assert.match(html,/Spot inférieur au plafond/);assert.match(html,/Frais payés à la signature/);assert.doesNotMatch(html,/MAUVAIS ORDRE/);
+assert.ok(html.indexOf("420 k€")<html.indexOf("Compte d’exploitation"));
+const rivals=[{i:0,name:"Rivage",ticker:"RVS",stock:23.76,owned:0,units:0,block:1200,blockSale:1170,prices:[]},{i:2,name:"VoltAzur",ticker:"VTZ",stock:26.68,owned:10,units:100000,block:1350,blockSale:1318,prices:[]}];
+assert.match(render.equityRetours(g,{rivals}),/Il manque 1036 k€/);
+render.vdMarketsFocus("stock","2");
+const vt=render.equityRetours(g,{rivals});
+assert.match(vt,/Ticket de négociation · VoltAzur/);assert.match(vt,/2 blocs cessibles/);assert.match(vt,/n’empêche pas de céder/);
+console.log("PASS : contrats et frais avant la comptabilité, spread, actions cessibles malgré le coût inconnu");
+const G=vm.runInNewContext(["history-2025.js","hubs.js","region-archive.js","mining-history.js","mining.js","climate-2025.js","campaign-setup.js","grid.js"].map(n=>fs.readFileSync("engine/"+n,"utf8")).join("\n")+"\n;GRID");
+let s=G.fresh();const x=G.supplyOffers()[0];[s]=G.act(s,{type:"contract",k:x.key});assert.equal(s.contract.reward,x.reward);
+s.contract.at=1;s.contract.need=1000000;s.contract.served=1000000;G.tick(s);assert.equal(s.contract,null);assert.equal(s.contractRegister[0].paid,420);
+[s]=G.act(s,{type:"hedge"});s.hedge.at=s.t+1;G.tick(s);assert.equal(s.contractRegister[0].kind,"hedge");
+assert.ok(s.contractRegister.length<13);
+console.log("PASS : offres serveur et registre de règlement");

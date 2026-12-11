@@ -1,0 +1,21 @@
+const a=require("node:assert/strict"),vm=require("node:vm"),fs=require("node:fs");
+const G=vm.runInNewContext(["hubs.js","mining.js","campaign-setup.js","grid.js"].map(n=>fs.readFileSync("engine/"+n,"utf8")).join("\n")+"\nGRID");
+const s=G.fresh();s.cash=90000;
+const q=G.projectAidOffer(s,"hydro",0);
+a.deepEqual(Object.keys(q),["municipal","intercommunal","department","region","state"]);
+a.ok(q.department.eligible);a.ok(q.state.eligible);a.notEqual(q.region.ticks,q.intercommunal.ticks);
+a.ok(q.region.program&&q.region.conditions&&q.department.label==="Département");
+const [paid]=G.act(s,{type:"build",k:"hydro",z:0,aid:["department","region","state"]});
+a.notEqual(paid,s);const request=paid.projects[0];
+a.equal(s.cash-paid.cash,request.deposit);
+a.ok(Object.values(request.aids).reduce((total,x)=>total+x.amount,0)<=request.budget*.30);
+a.ok(request.aids.region.program);
+a.equal(G.act(paid,{type:"projectAidRequest",id:request.seq,k:"department"})[0],paid);
+const finalAt=request.at;paid.t=finalAt-1;G.tick(paid);
+a.ok(!Object.values(request.aids).some(x=>x.status==="pending"));
+const funded=Object.values(request.aids).filter(x=>x.status==="approved").reduce((total,x)=>total+x.amount,0);
+a.equal(request.funded,request.budget-request.deposit-funded);
+let check=G.fresh();let open=new Set(),closed=new Set();
+for(let day=0;day<30;day++){check.t=day*288;const q=G.projectAidOffer(check,"solar",0);open.add(q.region.program);if(!q.department.open)closed.add(q.department.reopensAt);}
+a.ok(open.size>1);a.ok(closed.size>0);
+console.log("PASS : cinq guichets, programmes et fenêtres variables, acompte seul, plafond de cumul, historique, délai et déduction.");

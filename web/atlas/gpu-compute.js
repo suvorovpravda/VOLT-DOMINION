@@ -1,0 +1,241 @@
+const gpuModeLabels={surplus:"Surplus du réseau",market:"Surplus + import plafonné",off:"Production suspendue"};
+const gpuEuros=k=>unit(k*1000,"€",2);
+const gpuRiskLabel={blocked:"Signature bloquée par la capacité électrique",high:"Risque électrique élevé",watch:"Marge électrique faible",unknown:"Historique insuffisant",ok:"Aucun blocage électrique observé"};
+function gpuContinuityDetails(d){
+ if(!d)return "";
+ const high=d.level==="high",blocked=d.level==="blocked";
+ return `<section class="tile gpu-power-risk" aria-label="Vérification de l’alimentation"><h3>${e(gpuRiskLabel[d.level])}</h3>
+ <p class="${high||blocked?"warn":"meta"}">${e(d.reason)}</p>
+ ${row("Disponible maintenant",unit(d.currentKW,"kW",1))}${row("Pleine cadence",unit(d.requiredKW,"kW",1))}
+ ${row("Temps minimal à pleine cadence",unit(d.needHours,"h simulées",1))}
+ ${row("Relevés horaires sur les dernières 24 h",d.observed+" / 24")}
+ ${d.observed?row("Relevés sans courant disponible",(d.priorityStops+d.powerStops)+" / "+d.observed)+(d.priorityStops?row("Dont clients prioritaires non servis",String(d.priorityStops)):""):""}
+ ${d.projectedGPUh!=null?row("Travail possible si les conditions se répètent",unit(d.projectedGPUh,"GPU·h",0)):""}
+ ${d.workShortfallGPUh>0?row("Travail susceptible de manquer",unit(d.workShortfallGPUh,"GPU·h",0)):""}
+ ${(high||blocked||d.level==="watch")&&d.advice?`<p><strong>Avant de signer :</strong> ${e(d.advice)}</p>`:""}
+ <p class=meta>Ce calcul ne réserve pas de courant et ne garantit pas la livraison. La demande, les prix et les autres usages peuvent changer.</p>
+ ${high?'<label><input id="gpu-power-risk-ack" type=checkbox> Je signe malgré le risque de retard et de pénalité.</label>':""}</section>`;
+}
+if(typeof document!=="undefined")document.addEventListener("change",ev=>{
+ if(ev.target?.id==="gpu-power-risk-ack"){
+  const sign=document.querySelector('dialog [data-a="gpu-client-confirm"]');if(sign)sign.disabled=!ev.target.checked;
+ }
+});
+const gpuExecLabel={computing:"En calcul",unavailable:"Pas en service",paused:"Alimentation suspendue", "no-job":"Sans contrat actif",
+ "network-first":"Clients du réseau prioritaires",tariff:"Import au-dessus du plafond ; surplus insuffisant",surplus:"En attente de surplus",capacity:"Puissance disponible insuffisante"};
+const gpuStatusLabel={issued:"Devis ouvert · statut à vérifier",signed:"Contrat confirmé",refused:"Signature refusée",expired:"Devis expiré",missing:"Reçu indisponible"};
+const gpuOrderActions=q=>button("gpu-status","Vérifier le statut",`type="button" data-quote="${e(q.id)}"`,"ghost");
+let gpuUiBusy=false;
+function gpuOrderModal(q,allowConfirm=false){
+ const signed=q.status==="signed", issue=q.status==="issued", high=q.continuity?.level==="high",blocked=q.continuity?.level==="blocked";
+ modal(`<section class=tile><div class=label>DEVIS GPU · ${e(gpuStatusLabel[q.status]??"Statut à vérifier")}</div><h2>${e(q.client??"Contrat GPU")}</h2>
+  ${row("Baie réservée au devis","Nº "+q.rack)}${row("Travail et délai",unit(q.volume,"GPU·h",0)+" · "+unit(q.hours,"h simulées",0))}
+  ${row("Règlement à la livraison",gpuEuros(q.total))}${row("Pénalité",gpuEuros(q.penalty))}
+  ${row("Valable jusqu’au",caseMoment(q.expires))}
+  ${signed?row("Contrat enregistré","Nº "+q.contract):""}
+  <p id=gpu-order-status role=status>${e(q.message??(allowConfirm?"La baie et les montants de ce devis ne changent pas avec la navigation.":"Statut à vérifier. Cette consultation ne signe rien."))}</p>
+  ${issue&&allowConfirm?gpuContinuityDetails(q.continuity)+(blocked?button("view","Ouvrir la conduite réseau",'type="button" data-v="ops"',"primary"):button("gpu-client-confirm","Signer ce devis",`type="button" data-quote="${e(q.id)}"${high?" disabled":""}`,"primary")):""}
+  ${gpuOrderActions(q)}${button("close","Fermer",'type="button"',"ghost")}</section>`);
+}
+async function gpuIssueUi(a){
+ if(gpuUiBusy)return;gpuUiBusy=true;
+ try{
+  const result=await api("/api/play",{op:"gpuIssue",view:"mining",id:Number(a.id),offer:Number(a.offer)});
+  const q=result?.order;
+  if(q?.status==="issued"&&q.id){
+   if(tab==="mining"&&mineTab==="compute")gpuOrderModal(q,true);
+  }else toast(q?.message??result?.error??"Aucun devis émis. Aucune signature envoyée.");
+ }catch{toast("Devis indisponible. Aucune signature envoyée.");}
+ finally{gpuUiBusy=false;}
+}
+async function gpuConfirmUi(control){
+ if(gpuUiBusy)return;gpuUiBusy=true;control.disabled=true;
+ const id=control.dataset.quote,ack=$("gpu-power-risk-ack")?.checked===true;
+ try{
+  const r=await api("/api/play",{op:"gpuConfirm",view:"mining",id,acceptPowerRisk:ack});
+  const q=r?.order;
+  if(q?.id===id&&["signed","refused","expired"].includes(q.status)){
+   if(control.isConnected)gpuOrderModal(q);
+   toast(q.message??gpuStatusLabel[q.status]);
+  }else{
+   if(control.isConnected&&$("gpu-order-status"))$("gpu-order-status").textContent="Statut à vérifier. Reprends ce devis dans le suivi si tu fermes la fenêtre.";
+   toast("Statut à vérifier.");
+  }
+ }catch{
+  if(control.isConnected&&$("gpu-order-status"))$("gpu-order-status").textContent="Statut à vérifier. Reprends ce devis dans le suivi si tu fermes la fenêtre.";
+  toast("Statut à vérifier.");
+ }finally{gpuUiBusy=false;if(!busy)void read();}
+}
+async function gpuStatusUi(id){
+ if(gpuUiBusy)return;gpuUiBusy=true;
+ try{
+  const r=await api("/api/gpu/status",{id}),q=r?.order;
+  if(q?.id===id&&tab==="mining"&&mineTab==="compute")gpuOrderModal(q,false);
+  else toast(q?.message??"Statut à vérifier. Aucun nouvel ordre envoyé.");
+ }catch{toast("Statut à vérifier. Aucun nouvel ordre envoyé.");}
+ finally{gpuUiBusy=false;}
+}
+const gpuDomKey=n=>n.nodeType===1?(n.dataset.gpuKey??(n.dataset.a?JSON.stringify([n.dataset.a,n.dataset.k,n.dataset.id,n.dataset.offer,n.dataset.quote,n.dataset.deal,n.dataset.count]):null)):null;
+function gpuPatchDom(old,next){
+ if(old.nodeType===3){if(old.data!==next.data)old.data=next.data;return;}
+ if(old.nodeType!==1)return;
+ for(const a of Array.from(old.attributes))if(!next.hasAttribute(a.name))old.removeAttribute(a.name);
+ for(const a of Array.from(next.attributes))if(old.getAttribute(a.name)!==a.value)old.setAttribute(a.name,a.value);
+ const existing=[...old.childNodes], used=new Set();
+ const same=(a,b)=>a.nodeType===b.nodeType&&a.nodeName===b.nodeName;
+ let cursor=old.firstChild;
+ for(const n of next.childNodes){
+  const key=gpuDomKey(n);
+  let live=key!=null?existing.find(x=>!used.has(x)&&same(x,n)&&gpuDomKey(x)===key):
+   cursor&&!used.has(cursor)&&same(cursor,n)&&gpuDomKey(cursor)==null?cursor:null;
+  if(!live)live=n.cloneNode(true);
+  if(live!==cursor)old.insertBefore(live,cursor);
+  used.add(live);if(live!==n)gpuPatchDom(live,n);
+  cursor=live.nextSibling;
+ }
+ for(const n of existing)if(!used.has(n)&&n.parentNode===old)n.remove();
+}
+function gpuReplacePanel(panel,html,force){
+ const old=panel.querySelector("#gpu-compute");
+ if(old&&vdBankGestureActive()&&!force)return;
+ const t=panel.ownerDocument.createElement("template");t.innerHTML=html;
+ const fresh=t.content.querySelector("#gpu-compute");
+ if(!old||!fresh){panel.replaceChildren(t.content);return;}
+ gpuPatchDom(old,fresh);
+}
+function gpuPanel(g,b,hardwarePanel=""){
+ if(!b)return "";
+ const metric=(title,value,note)=>'<div><span>'+e(title)+'</span><strong>'+e(value)+'</strong><small>'+e(note)+'</small></div>';
+ const racks=b.racks.map(r=>{
+  const current=b.jobs.find(j=>j.rack===r.id&&j.status==="running"),expired=r.end!=null&&r.end<=g.t;
+  const status=expired?"Bail expiré":r.at>g.t?"En installation":r.ready?"En service":r.online?"Réseau indisponible":"À mettre en service";
+  return `<article class=tile data-gpu-key="rack-${r.id}"><p class=label>BAIE Nº ${r.id} · ${e(status)}</p><h4>${e(r.spec.label)} × ${r.count}</h4>
+  ${row("Mémoire par GPU",unit(r.spec.vram,"Go",0))}${row("Puissance de pointe",unit(r.count*r.spec.kw,"kW",1))}
+  ${r.at>g.t?row("Disponible dans",remain(r.at,g.t)):""}${r.end!=null?row("Fin du bail",caseMoment(r.end)):""}
+  ${current?row("Client actuel",e(current.client)):""}${row("Exécution",e(gpuExecLabel[r.execution]??"Non mesurée"))}${row("Au pas courant",unit(r.powerKW??0,"kW",1)+" · "+unit(r.stepGPUh??0,"GPU·h",2))}${row("Cumul des contrats conservés",unit(r.retainedGPUh??0,"GPU·h",1))}${r.deal==="lease"?row("Location payée à la commande",money(r.cost)):""}${row("Alimentation",e(gpuModeLabels[r.mode]??"—"))}
+  <div class=group>${!expired&&r.at<=g.t&&!r.online?button("gpu-commission","Mettre en service",`type="button" data-id="${r.id}"`,"primary"):""}
+  ${r.ready?Object.entries(gpuModeLabels).filter(([k])=>k!==r.mode).map(([k,label])=>button("gpu-power-review",e(label),`type="button" data-k="${k}" data-id="${r.id}"`,"ghost")).join(""):""}</div></article>`;
+ }).join("");
+ const offers=b.offers.map(o=>`<article class=tile data-gpu-key="offer-${o.id}"><p class=label>${e(o.task)}</p><h4>${e(o.client)}</h4>
+ ${row("Volume à rendre",unit(o.volume,"GPU·h",0))}${row("Mémoire requise par GPU",unit(o.vram,"Go",0))}
+ ${row("Délai après signature",unit(o.hours,"h simulées",0))}${row("Règlement à la livraison",gpuEuros(o.total))}
+ ${row("Pénalité en cas de retard",gpuEuros(o.penalty))}
+ <div class=group>${o.eligible.map(r=>button("gpu-client-review","Examiner avec la baie nº "+r.id+(r.continuity?.level==="blocked"?" · signature bloquée":r.continuity?.level==="high"?" · risque élevé":""),`type="button" data-id="${r.id}" data-offer="${o.id}"`,"primary")).join("")}</div>
+ ${o.blocked.length?`<p class=meta>${o.blocked.map(r=>"Baie nº "+r.id+" : "+e(r.reason)).join(" · ")}</p>`:o.eligible.length?"":"<p class=meta>Installe une baie GPU pour accéder à ce contrat.</p>"}</article>`).join("");
+ const jobs=b.jobs.slice(0,16).map(j=>`<article class=tile data-gpu-key="job-${j.id}"><p class=label>${e(j.task)} · BAIE Nº ${j.rack}</p><h4>${e(j.client)}</h4>
+ ${row("État",j.status==="paid"?"Livré et payé":j.status==="missed"?"Délai dépassé":"En production")}
+ ${row("Échéance",caseMoment(j.due))}${row("Travail livré",unit(j.progress,"GPU·h",1)+" / "+unit(j.volume,"GPU·h",0))}
+ <progress aria-label="Avancement du contrat GPU" value="${j.progress}" max="${j.volume}"></progress>
+ ${row("Énergie consommée",unit(j.energy,"MWh",3))}${row("Coûts directs engagés",gpuEuros(j.cost))}
+ ${row("Vente d’électricité sacrifiée estimée",gpuEuros(j.opportunity))}${row("Encaissé",gpuEuros(j.receipt))}
+ ${j.paidPenalty?row("Pénalité payée",gpuEuros(j.paidPenalty)):""}${j.status!=="running"?row("Résultat du contrat, hors achat/location de la baie",gpuEuros(j.receipt-j.paidPenalty-j.cost-j.opportunity)):""}</article>`).join("");
+ const orders=(b.orders??[]).map(q=>`<article class=tile data-gpu-key="${e(q.id)}"><h4>${e(q.client)} · baie nº ${q.rack}</h4>
+  ${row("État",e(gpuStatusLabel[q.status]??"Statut à vérifier"))}${q.contract?row("Contrat","Nº "+q.contract):""}${gpuOrderActions(q)}</article>`).join("");
+ return `<section class=mine-portfolio id=gpu-compute aria-labelledby=gpu-title><header class=mine-portfolio-hero><div><p class=label>VOLT DOMINION / CALCUL PROFESSIONNEL</p><h2 id=gpu-title tabindex=-1>Calcul GPU · services aux entreprises</h2>
+ <p>Installe une baie séparée du minage au siège. Une GPU·h, c’est une carte en calcul pendant une heure. Le client paie en euros quand tout le travail promis est livré.</p></div></header>
+ <div class=mine-portfolio-kpis>${metric("Puissance appelée",unit(b.power*1000,"kW",1),unit(b.imports*1000,"kW importés",1))}
+ ${metric("Ventes encaissées",gpuEuros(b.totals.receipts),"Hors crypto et hors contrats en cours")}
+ ${metric("Coûts directs et pénalités",gpuEuros(b.totals.direct+b.totals.penalties),"Énergie importée, service et retards")}
+ ${metric("Dépenses de matériel",gpuEuros(b.totals.capex),"Achats et locations de baies")}
+ ${metric("Solde d’activité encaissé",gpuEuros(b.totals.receipts-b.totals.direct-b.totals.penalties-b.totals.capex),"Avant électricité non exportée et charges de groupe")}</div>
+ ${card("Contrats clients",`<p>Prochaines offres : ${e(caseMoment(b.marketAt))}. Un contrat actif par baie. Les clients du réseau électrique restent prioritaires sur le calcul.</p><div class=tiles>${offers||"<p>Aucune nouvelle offre ce cycle.</p>"}</div>`,"1 · MARCHÉ")}
+ ${orders?card("Suivi des devis GPU",`<p>Retrouve tes devis après un rechargement. Vérifier ne signe rien.</p><div class=tiles>${orders}</div>`):""}
+ ${card("Tes baies GPU",`<p>« Surplus » utilise le courant restant après les usages prioritaires. Le mode import complète au plus jusqu’à 250 €/MWh et dans la limite d’interconnexion. Suspendre le courant n’arrête pas l’horloge du contrat.</p><div class=tiles>${racks||"<p>Aucune baie installée. Tu peux louer une première baie pour tester la demande.</p>"}</div>`,"2 · CAPACITÉ ET COURANT")}
+ ${card("Livraisons et règlements",`<div class=tiles>${jobs||"<p>Aucun contrat signé. Les coûts et les règlements apparaîtront ici.</p>"}</div>`,"3 · RÉSULTATS")}
+ ${hardwarePanel}
+ ${card("Commander une baie",`<div class=tiles>${b.book.map(m=>`<article class=tile><h4>${e(m.label)}</h4>
+ ${row("Mémoire par GPU",unit(m.vram,"Go",0))}${row("Puissance par GPU, auxiliaires inclus",unit(m.kw,"kW",2))}
+ <div class=group>${m.quotes.map(q=>button("gpu-order-review",(q.deal==="buy"?"Acheter ":"Louer ")+q.count+" · "+money(q.cost),`type="button" data-k="${e(m.key)}" data-count="${q.count}" data-deal="${q.deal}"`,"ghost")).join("")}</div></article>`).join("")}</div>`,"4 · MATÉRIEL")}
+ </section>`;
+}
+const hardwareOrderLabel={issued:"Devis à confirmer",completed:"Commande enregistrée",refused:"Commande refusée",expired:"Devis expiré",missing:"Référence indisponible",pending:"Statut à vérifier"};
+let hardwareBusy=false,hardwareMemory=null;
+function hardwarePending(){
+ try{return localStorage.getItem("vd.hardware.pending")??hardwareMemory;}catch{return hardwareMemory;}
+}
+function hardwareRemember(id){
+ hardwareMemory=id;try{if(id)localStorage.setItem("vd.hardware.pending",id);else localStorage.removeItem("vd.hardware.pending");}catch{}
+}
+function hardwareStatusButton(id,label="Vérifier le statut"){
+ return button("hardware-status",label,`type="button" data-quote="${e(id)}"`,"ghost");
+}
+function hardwareOrderPanel(v){
+ const entries=v.hardwareOrders??[], pending=hardwarePending();
+ if(!entries.length&&!pending)return "";
+ return card("Suivi des achats et locations de matériel",`<p>Le statut se consulte sans passer de nouvelle commande.</p>
+ ${pending?hardwareStatusButton(pending,"Reprendre la vérification en attente"):""}
+ <div class=tiles>${entries.map(q=>`<article class=tile><strong>${e(q.model)} × ${q.quantity}</strong>
+ ${row("Montant",gpuEuros(q.cost))}${row("Statut",e(hardwareOrderLabel[q.status]??"À vérifier"))}
+ ${hardwareStatusButton(q.id)}</article>`).join("")}</div>`);
+}
+const hardwareEurosExact = value => new Intl.NumberFormat("fr-FR",{
+ style:"currency",currency:"EUR",minimumFractionDigits:2,maximumFractionDigits:2
+}).format(value);
+function hardwareOrderModal(q,bankView=false){
+ const open=q.status==="issued", completed=q.status==="completed", gpu=q.family==="gpu";
+ const chia=q.family==="chia", tax=q.tax;
+ const name=chia?"Farming Chia · "+q.capacityTB+" To":`${q.deal==="lease"?"Location":"Achat"} · ${q.quantity} × ${q.model}`;
+ modal(`<section class=tile><p class=label>MATÉRIEL · ${e(hardwareOrderLabel[q.status]??"À vérifier")}</p>
+ <h2>${e(name)}</h2>${row(completed?"Débit enregistré":"Montant à confirmer",bankView?hardwareEurosExact(q.cost*1000):gpuEuros(q.cost))}
+ ${bankView?row("Référence du reçu",e(q.id))+row("Date du débit",e(caseMoment(q.chargedAt))):""}
+ ${tax?row("Prix HT",hardwareEurosExact(tax.ht))+row("TVA · "+e(tax.country)+" · "+unit(tax.rate,"%",1),hardwareEurosExact(tax.vat))+row("Total TTC",hardwareEurosExact(tax.ttc)):""}
+ ${row("Implantation",e(q.supply))}${row(chia?"Création des plots, durée estimée":"Délai",unit(q.hours,"h simulées",1))}
+ ${completed?(chia?row("Matériel installé",unit(q.capacityTB,"To",0)):row(gpu?"Baie créée":"Lot créé","Nº "+q.assetId)):""}
+ <p role=status id=hardware-order-status>${e(q.message??(open?"Aucun débit avant confirmation. L’électricité et les frais d’exploitation restent séparés.":""))}</p>
+ ${open?button("hardware-confirm","Confirmer la commande",`type="button" data-quote="${e(q.id)}"`,"primary"):""}
+ ${bankView?"":hardwareStatusButton(q.id)}${button("close","Fermer",'type="button"',"ghost")}</section>`);
+}
+async function hardwareIssueUi(purchase){
+ if(hardwareBusy)return;
+ const pending=hardwarePending();
+ if(pending){await hardwareStatusUi(pending);return;}
+ hardwareBusy=true;
+ try{
+  const x=await api("/api/play",{op:"hardwareIssue",view:"mining",purchase}),q=x?.order;
+  if(q?.id&&tab==="mining")hardwareOrderModal(q);else toast(q?.message??x?.error??"Aucun devis émis. Aucune commande envoyée.");
+ }catch{toast("Le devis n’a pas été reçu. Aucune commande n’a été envoyée.");}
+ finally{hardwareBusy=false;if(!busy)void read();}
+}
+async function hardwareStatusUi(id){
+ if(hardwareBusy)return;hardwareBusy=true;
+ try{
+  const q=(await api("/api/hardware/status",{id}))?.order;
+  if(q?.id===id){
+   if(q.status!=="issued"&&hardwarePending()===id)hardwareRemember(null);
+   if(tab==="mining")hardwareOrderModal(q);
+  }else if(q?.status==="missing"){
+   if(hardwarePending()===id)hardwareRemember(null);
+   toast(q.message);
+  }else toast("Statut indisponible. Aucune nouvelle commande envoyée.");
+ }catch{toast("Statut indisponible. Aucune nouvelle commande envoyée.");}
+ finally{hardwareBusy=false;if(!busy)void read();}
+}
+async function hardwareConfirmUi(control){
+ if(hardwareBusy)return;
+ const id=control.dataset.quote,previous=hardwarePending();
+ if(previous&&previous!==id){await hardwareStatusUi(previous);return;}
+ hardwareBusy=true;control.disabled=true;hardwareRemember(id);
+ function unknown(){
+  const m=$("hardware-order-status");
+  if(control.isConnected&&m)m.textContent="Statut inconnu. Vérifie ce reçu avant de repasser commande.";
+  toast("Statut inconnu. Vérifie le même reçu.");
+ }
+ try{
+  const q=(await api("/api/play",{op:"hardwareConfirm",view:"mining",id}))?.order;
+  if(q?.id===id&&["completed","refused","expired"].includes(q.status)){
+   if(hardwarePending()===id)hardwareRemember(null);
+   if(control.isConnected)hardwareOrderModal(q);
+   toast(q.message??hardwareOrderLabel[q.status]);
+  }else unknown();
+ }catch{unknown();}
+ finally{hardwareBusy=false;if(!busy)void read();}
+}
+function gpuReview(g,b,kind,a){
+ const no=()=>toast("Ce devis n’est plus disponible. Consulte le dernier relevé.");
+ if(!b)return no();
+ const id=Number(a.id),count=Number(a.count),code=Number(a.offer),rack=b.racks.find(r=>r.id===id);
+ if(!rack)return no();
+ if(!Object.hasOwn(gpuModeLabels,a.k))return no();
+ modal(`<h2>Alimentation GPU · baie nº ${id}</h2><p>Nouvelle consigne : ${e(gpuModeLabels[a.k])}. ${rack.busy?"Un contrat est en cours. Toute période sans courant réduit le délai restant sans annuler la pénalité.":""}</p>
+ ${button("gpu-power-confirm","Appliquer la consigne",`type="button" data-id="${id}" data-k="${e(a.k)}"`,"primary")}${button("close","Annuler",'type="button"',"ghost")}`);
+}

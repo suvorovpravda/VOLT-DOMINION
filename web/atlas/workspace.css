@@ -1,0 +1,89 @@
+/* macOS-style operating workspace. Other screens keep the existing desktop. */
+#vd-work-toolbar[hidden],#vd-work-inspector[hidden],#vd-work-saves[hidden]{display:none!important}
+#main[data-workspace=on]{--vd-top:44px;--vd-left:220px;--vd-right:0px;--vd-rim:16px}
+#main[data-workspace=on]:has(> #vd-work-inspector:not([hidden])){--vd-right:320px}
+#main[data-workspace=on][data-os-ready=yes]:not([data-os-window=desktop]):not([data-os-window=minimized]){
+ margin:calc(var(--vd-top) + 14px) calc(var(--vd-right) + var(--vd-rim)) 24px calc(var(--vd-left) + var(--vd-rim));padding:0;min-width:0;max-width:none;width:auto
+}
+#main[data-workspace=on]:not([data-os-window=desktop],[data-os-window=minimized]) > :is(.os-top,.os-dock,.os-window-bar){display:none!important}
+#main[data-workspace=on] > .mast{padding:.25rem .65rem}
+#main[data-workspace=on] > .mast .headright .shell-audio{display:inline-flex}
+#main[data-workspace=on] > .mast .headright .shell-settings{display:inline-flex}
+#main[data-workspace=on] #game .intro #speedlabel,#main[data-workspace=on] #game .intro .hub-speed{display:none}
+#main[data-workspace=on] #game .intro [aria-label="Vitesse de la campagne"]{display:none}
+#main[data-workspace=on] #game .intro{grid-template-columns:minmax(0,1fr)}
+#main[data-workspace=on] #game[data-view=archive]:has(#vd-work-saves:not([hidden])) :is(#viewpanel,#agency-panel,#advisory-rail){display:none}
+#main[data-workspace=on] > #vd-work-toolbar:not([hidden]){
+ position:fixed;top:0;left:0;right:0;z-index:81;min-height:44px;height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 10px;
+ background:var(--os-menu,var(--panel,#142231));color:var(--os-ink,var(--txt,#eef7fb));border-bottom:1px solid var(--os-border,var(--edge,#3c5266));backdrop-filter:blur(20px)
+}
+.vd-work-controls,.vd-work-speed,.vd-work-tools,.vd-work-metrics{display:flex;align-items:center;gap:4px;min-width:0}
+.vd-work-controls,.vd-work-tools{flex:0 0 auto}
+.vd-work-controls>strong{font-size:.74rem;white-space:nowrap;font-variant-numeric:tabular-nums;margin-inline:3px}
+#vd-work-toolbar button{border:1px solid transparent;border-radius:7px;background:transparent;color:inherit;cursor:pointer;padding:.27rem .38rem;white-space:nowrap;font:inherit;font-size:.72rem}
+#vd-work-toolbar button:hover,#vd-work-toolbar button[aria-pressed=true]{border-color:var(--os-border,var(--edge,#637b92));background:#ffffff16}
+#vd-work-toolbar button:focus-visible,.vd-work-poles button:focus-visible,.vd-work-segments button:focus-visible,.vd-work-subnav button:focus-visible{outline:2px solid var(--green,#9de3d5)}
+#vd-work-toolbar .vd-work-home{font-size:1rem}
+#vd-work-toolbar .vd-work-metrics{overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin}
+#vd-work-toolbar .vd-work-metric{display:grid;text-align:left;grid-template-columns:auto;line-height:1.05;border-left:1px solid var(--os-border,var(--edge,#637b92));border-radius:0;padding:.18rem .52rem}
+.vd-work-metric span{opacity:.81;font-size:.64rem}.vd-work-metric strong{font-size:.77rem;font-variant-numeric:tabular-nums}.vd-work-metric small{font-size:.57rem;opacity:.8}
+.vd-work-tools kbd{font-size:.6rem;opacity:.75}.vd-work-tools .vd-work-version{font-variant-numeric:tabular-nums}
+#vd-work-toolbar .vd-work-mobile{display:none}
+#main[data-workspace=on] > #nav.nav:not([hidden]){
+ position:fixed;top:44px;bottom:0;left:0;width:220px;z-index:72;display:flex;flex-direction:column;gap:10px;box-sizing:border-box;
+ margin:0;border-radius:0;border-width:0 1px 0 0;padding:14px 10px;overflow:auto;
+ background:var(--os-title,var(--panel,#142231));color:var(--txt,var(--os-ink,#eef7fb))
+}
+.vd-work-side-heading{font-size:.8rem;font-weight:800;padding:4px 8px;letter-spacing:.04em}
+.vd-work-side-heading small{display:block;font-size:.57rem;font-weight:600;opacity:.7;margin-top:4px}
+.vd-work-poles{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.vd-work-poles button,.vd-work-segments button,.vd-work-subnav button,.vd-work-breadcrumb button{
+ border:1px solid transparent;border-radius:9px;background:transparent;color:inherit;cursor:pointer;font:inherit
+}
+.vd-work-poles button{width:100%;display:flex;align-items:center;justify-content:space-between;text-align:left;padding:.68rem .55rem;font-size:.84rem;font-weight:670}
+.vd-work-poles button:hover,.vd-work-segments button:hover,.vd-work-subnav button:hover,.vd-work-breadcrumb button:hover{background:#ffffff13}
+.vd-work-poles button[aria-current],.vd-work-segments button[aria-pressed=true],.vd-work-subnav button[aria-current]{background:#5d9dff22;border-color:#7fb3ff60}
+.vd-work-badge{border-radius:7px;background:#bb6b1635;font-variant-numeric:tabular-nums;padding:.11rem .35rem;color:var(--warning,#f7b978)}
+.vd-work-side-note{font-size:.68rem;opacity:.72;padding:0 8px}
+#vd-work-sections{padding:.5rem 0 0;display:grid;gap:.5rem;min-width:0}
+.vd-work-breadcrumb,.vd-work-segments,.vd-work-subnav{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-width:0;font-size:.76rem}
+.vd-work-breadcrumb button,.vd-work-segments button,.vd-work-subnav button{padding:.33rem .54rem;text-align:left}
+.vd-work-breadcrumb strong{font-size:.72rem}
+.vd-work-segments{width:max-content;max-width:100%;padding:3px;border:1px solid var(--edge,#3c5266);border-radius:10px;background:var(--panel,#142231)}
+.vd-work-segments button{font-weight:700}
+#main[data-workspace=on] > #vd-work-inspector:not([hidden]){
+ position:fixed;right:0;top:44px;bottom:0;width:320px;box-sizing:border-box;overflow:auto;padding:13px;z-index:73;
+ background:var(--os-title,var(--panel,#142231));border-left:1px solid var(--edge,#3c5266);color:var(--txt,var(--os-ink,#eef7fb))
+}
+.vd-inspector-head{display:flex;align-items:flex-start;gap:8px;justify-content:space-between}.vd-inspector-head h2{font-size:1rem;line-height:1.25}.vd-inspector-body{display:grid;gap:10px;min-width:0}.vd-inspector-facts{overflow-wrap:anywhere}
+.workspace-spotlight{max-width:720px;min-width:0}.workspace-spotlight-head{display:grid;gap:8px}
+.workspace-spotlight-results{max-height:min(58vh,500px);overflow:auto;list-style:none;padding:3px;display:grid;gap:4px}
+.workspace-spotlight-option[aria-selected=true]{outline:2px solid var(--green,#9dd9cc);outline-offset:-2px;background:#5d9dff22}.workspace-spotlight-hint{opacity:.8}
+@media(max-width:1170px){
+ #main[data-workspace=on]:has(> #vd-work-inspector:not([hidden])){--vd-right:0px}
+ #main[data-workspace=on] > #vd-work-inspector:not([hidden]){box-shadow:-8px 0 28px #0005}
+ .vd-work-tools kbd{display:none}
+}
+@media(max-width:920px){
+ #main[data-workspace=on]{--vd-left:0px;--vd-rim:7px}
+ #vd-work-toolbar .vd-work-mobile{display:inline-block}
+ #main[data-workspace=on][data-workspace-sidebar=closed] > #nav.nav:not([hidden]){display:none}
+ #main[data-workspace=on][data-workspace-sidebar=open] > #nav.nav:not([hidden]){box-shadow:8px 0 24px #0006}
+ .vd-work-tools [data-a=workspace-spotlight] span{display:none}
+}
+@media(max-width:640px){
+ #main[data-workspace=on]{--vd-top:84px}
+ #main[data-workspace=on] > #vd-work-toolbar:not([hidden]){height:84px;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:42px 40px;gap:0 4px;padding:0 5px}
+ .vd-work-controls{grid-row:1;grid-column:1}.vd-work-tools{grid-row:1;grid-column:2}
+ #vd-work-toolbar .vd-work-metrics{grid-column:1/-1;grid-row:2;width:100%;justify-content:flex-start}
+ #main[data-workspace=on] > :is(#vd-work-inspector,#nav.nav):not([hidden]){top:84px}
+ #main[data-workspace=on] > #vd-work-inspector:not([hidden]){width:min(320px,100vw)}
+ #vd-work-toolbar .vd-work-version{max-width:98px;overflow:hidden;text-overflow:ellipsis}
+ #vd-work-toolbar .vd-work-home{display:none}
+ #vd-work-toolbar button{padding:.22rem .24rem}
+}
+
+#main[data-workspace=on]:is([data-os-window=desktop],[data-os-window=minimized]) > :is(#vd-work-toolbar,#nav,#vd-work-inspector){display:none!important}
+.vd-inspector-body h3,.vd-inspector-action-label{margin:0;color:inherit;font-size:.7rem;font-weight:700;letter-spacing:.035em;text-transform:uppercase;opacity:.84}
+.vd-inspector-body p{margin:0}
+.vd-inspector-facts{margin:0}

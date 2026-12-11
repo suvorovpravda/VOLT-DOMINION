@@ -1,0 +1,31 @@
+const a=require("node:assert/strict"),vm=require("node:vm"),fs=require("node:fs");
+const G=vm.runInNewContext(["hubs.js","mining.js","campaign-setup.js","grid.js"].map(n=>fs.readFileSync("engine/"+n,"utf8")).join("\n")+"\nGRID");
+const get=(s,id)=>G.publicProjects(s).projects.find(p=>p.seq===id);
+function cancel(s,id){
+ const q=get(s,id).cancelOffer;
+ a.ok(q&&q.key);
+ a.equal(G.act(s,{type:"projectCancel",id,quote:"ancien"})[0],s);
+ const [n,msg]=G.act(s,{type:"projectCancel",id,quote:q.key});
+ a.notEqual(n,s,msg);a.equal(get(n,id).stage,"cancelled");
+ a.ok(Math.abs(n.cash-s.cash-q.cashBack)<1e-8);
+ a.ok(Math.abs(s.debt-n.debt-q.repay)<1e-8);
+ a.equal(G.act(n,{type:"projectCancel",id,quote:q.key})[0],n);
+ return n;
+}
+let base=G.fresh();base.cash=70000;
+let [s]=G.act(base,{type:"build",k:"hydro",z:0,aid:["state"]});
+let q=get(s,1);
+a.equal(q.cancelOffer.depositRefund,q.deposit*.5);
+let stopped=cancel(s,1);
+a.equal(get(stopped,1).aids.state.status,"withdrawn");
+a.equal(get(stopped,1).cancelOffer,null);
+let pending=structuredClone(s);pending.projects[0].stage="blocked";pending.projects[0].at=0;cancel(pending,1);
+let works=G.fresh();works.cash=5000;works.t=150;works.debt=2400;works.plants=[];
+works.projects=[{seq:8,z:0,k:"solar",stage:"build",budget:8800,deposit:500,funded:7000,credit:2400,asset:98,at:200,caseRecord:{build:100}}];
+works.plants.push({id:98,z:0,k:"solar",readyAt:200,on:false,wireAt:null,repairUntil:0,wear:0});
+q=get(works,8).cancelOffer;
+a.equal(q.progress,50);a.equal(q.reserveRefund,2800);a.equal(q.cashBack,400);a.equal(q.repay,2400);
+stopped=cancel(works,8);a.equal(stopped.plants.length,0);
+works.t=198;q=get(works,8).cancelOffer;a.equal(q.creditLeft,2400);
+works.t=200;a.equal(get(works,8).cancelOffer,null);
+console.log("PASS : financement, aides annulées, chantier, crédit remboursé, refus doublon et installation livrée préservée.");

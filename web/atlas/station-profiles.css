@@ -1,0 +1,20 @@
+.station-grade{display:grid;gap:.2rem;margin:.3rem 0 .45rem}
+.station-grade span:first-child{font-weight:780;color:#f7debe}
+.station-grade small{color:#bcd2df;line-height:1.2}
+.station-grade meter{width:100%;height:.48rem}
+.station-look[data-look-mode="rebel"] .station-look-art{background:radial-gradient(ellipse at 50% 55%,color-mix(in srgb,var(--adviser) 46%,#241527),transparent 75%),linear-gradient(140deg,#1b112e,#321e29);border-color:var(--adviser)}
+.station-look[data-look-mode="rebel"] .cast-stage img{filter:drop-shadow(0 0 11px #b4434b62)}
+.station:is([data-rebel="rebel"],.station-charging) .station-portrait{background:radial-gradient(ellipse at 56% 37%,color-mix(in srgb,var(--ward-accent,var(--adviser)) 40%,#2a1a31),transparent 65%),linear-gradient(132deg,#261528,#431a37)}
+#modal:has(.station-recruitment){width:min(900px,calc(100vw - 1.5rem));max-width:none}
+.station-candidates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem;margin:1rem 0}
+.station-candidates article{display:flex;flex-direction:column;padding:.85rem;border:1px solid #426176;border-radius:12px;background:linear-gradient(150deg,#172b3d,#16203a)}
+.station-candidates article[data-profile=agent]{border-color:#73a5a3;background:linear-gradient(150deg,#1e423f,#172c39)}
+.station-candidates article[data-profile=expert]{border-color:#b28d6d;background:linear-gradient(150deg,#392b38,#24203b)}
+.station-candidates article p{line-height:1.4}.station-candidates h3{margin:.18rem 0;color:#f4e8e2}.station-candidates article .btn{margin-top:auto}
+.station-candidates dl{display:grid;gap:.45rem}
+.station-candidates dl>div{border-top:1px solid #4e6f7d70;padding-top:.38rem}
+.station-candidates dt{color:#bbd0d7;font-size:.75rem}.station-candidates dd{margin:.12rem 0 0;color:#f2f7fd;font-weight:720}
+@media(max-width:710px){.station-candidates{grid-template-columns:1fr}}
+.station-look-shot{position:absolute;right:.6rem;bottom:.6rem;background:#101523ce;border:1px solid #c5b39b7d;border-radius:8px;padding:.3rem .52rem;z-index:2;color:#fff6e9;font-size:.72rem;letter-spacing:.02em}
+.station-look[data-look-detail=true] .station-look-art .cast-stage img{transform-origin:center 31%;transform:scale(1.95);object-position:center bottom}
+.station-look[data-look-detail=true] .station-look-art{background:radial-gradient(ellipse at 48% 41%,color-mix(in srgb,var(--adviser) 30%,transparent),transparent 70%),#1c1b2b}

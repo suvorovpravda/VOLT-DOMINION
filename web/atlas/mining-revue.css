@@ -1,0 +1,122 @@
+.mine-tabs{display:flex;gap:.55rem;flex-wrap:wrap;margin:0 0 .9rem;padding:.6rem;border:1px solid #304553;border-radius:.8rem;background:#101e29}
+.mine-routes{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mine-route{background:linear-gradient(120deg,#142d36,#10222e);border-color:#456b75}
+.mine-route h3{margin:.25rem 0}
+.mine-ledger{list-style:none;padding:0;margin:0}
+.mine-ledger li{display:flex;align-items:flex-start;gap:1rem;padding:.65rem .2rem;border-bottom:1px solid #31434d}
+.mine-ledger time{color:#96cfc4;min-width:3rem;font-variant-numeric:tabular-nums}
+.mine-ledger small{display:block;color:#b3cbd0;margin-top:.2rem}
+@media(max-width:550px){.mine-routes{grid-template-columns:1fr}}
+/* Mine operator portal: status and command surface before technical detail. */
+.mine-page{--mine-ink:#e7f4f7;--mine-muted:#b0c8d1;--mine-panel:#111f2a;--mine-border:#355263;--mine-accent:#8ae5d3}
+.mine-page .mine-hero{background:radial-gradient(80% 125% at 95% 0,#1f5559 0,#182f41 44%,#10202c 75%);border:1px solid #396571}
+.mine-page .mine-hero .btn{flex-shrink:0}.mine-page .mine-hero p{color:#d0e3e8}
+.mine-page .mine-tabs{position:relative;border-color:var(--mine-border);padding:.42rem}
+.mine-page .mine-tabs .btn{flex:1 1 100px;justify-content:center;white-space:normal}
+.mine-stat-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.55rem;margin:1rem 0}
+.mine-stat-strip>div,.mine-work-grid>section{background:linear-gradient(135deg,#192f3d,#142431);border:1px solid var(--mine-border);border-radius:11px;padding:.7rem .78rem;min-width:0}
+.mine-stat-strip small,.mine-work-grid small,.mine-lot-index small{color:var(--mine-muted);display:block}
+.mine-stat-strip strong,.mine-work-grid strong{display:block;color:var(--mine-ink);font-size:clamp(1rem,1.65vw,1.48rem);font-variant-numeric:tabular-nums;line-height:1.2;margin:.32rem 0}
+.mine-console{display:grid;grid-template-columns:minmax(11rem,1fr) minmax(0,3.8fr);gap:.75rem;align-items:start}
+.mine-control,.mine-lot-index,.mine-empty{min-width:0;background:var(--mine-panel);border:1px solid var(--mine-border);border-radius:13px;padding:clamp(.68rem,1.5vw,1.1rem)}
+.mine-control{scroll-margin-top:1.4rem}
+.mine-control>header{display:flex;gap:.5rem;justify-content:space-between;align-items:start;flex-wrap:wrap}
+.mine-control h3{margin:.28rem 0;font-size:clamp(1.35rem,2.1vw,2rem)}
+.mine-lot-index section+section{margin-top:.8rem;border-top:1px solid var(--mine-border);padding-top:.65rem}
+.mine-lot-index h4,.mine-policy h4,.mine-contract h4{margin:.2rem 0 .6rem;color:var(--mine-ink)}
+.mine-lot-index .btn{display:block;width:100%;text-align:left;margin:.35rem 0;padding:.55rem;background:#182a38;border-color:#365263}
+.mine-lot-index .mine-current,.mine-policy .mine-current{background:#1d4549;border-color:var(--mine-accent);color:#f1fffc}
+.mine-current:disabled{opacity:1}.mine-lot-index small{margin-top:.1rem}
+.mine-status{font-size:.83rem;font-weight:750;padding:.4rem .55rem;background:#332e29;color:#ffe4b1;border:1px solid #74624b;border-radius:8px}
+.mine-status.is-working{background:#1a3939;color:#b6f0df;border-color:#508b79}
+.mine-state{border-block:1px solid var(--mine-border);margin:.85rem 0;padding:.7rem 0}.mine-state p{margin:0 0 .55rem;color:var(--mine-muted)}
+.mine-work-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
+.mine-work-grid .row{font-size:.82rem;gap:.3rem}.mine-work-grid strong.negative{color:#ffbeae}.mine-work-grid strong.positive{color:#a3f0cf}
+.mine-policy,.mine-contract{border:1px solid var(--mine-border);border-radius:9px;padding:.7rem;margin:.7rem 0}.mine-policy p{color:var(--mine-muted);margin:.25rem 0 .55rem}
+.mine-form-sections{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem}
+.mine-form-sections fieldset{min-width:0;padding:.65rem;border:1px solid var(--mine-border);border-radius:10px;background:#152835}
+.mine-form-sections legend{padding:0 .32rem;color:#c3eee7;font-size:.85rem;font-weight:700}
+.mine-form-sections .mine-selects{grid-template-columns:1fr}.mine-form-sections select,.mine-form-sections input{width:100%;min-width:0;display:block;margin-top:.2rem}
+.mine-compares{border:1px solid var(--mine-border);border-radius:8px;margin:.45rem 0;padding:.55rem}.mine-compares summary{cursor:pointer;color:var(--mine-accent);font-weight:750}.mine-compares .tiles{margin-top:.6rem}
+@media(max-width:1010px){.mine-work-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.mine-console,.mine-form-sections{grid-template-columns:1fr}.mine-stat-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.mine-page .mine-hero{flex-wrap:wrap}}
+@media(max-width:480px){.mine-work-grid{grid-template-columns:1fr}}
+.mine-order-check{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:.45rem;margin:.8rem 0;padding:.7rem;border:1px solid #496a73;border-radius:10px;background:#162d37}
+.mine-order-check small,.mine-order-check strong{display:block}.mine-order-check small{color:#c5dce2}.mine-order-check strong{font-size:1.18rem;font-variant-numeric:tabular-nums}.mine-order-check p{grid-column:1/-1;margin:.1rem 0}
+/* A project room is its own control surface, not a mixed warehouse view. */
+.mine-project-room{display:grid;gap:.85rem}
+.mine-project-room .mine-console-dedicated{grid-template-columns:minmax(0,1fr)}
+.mine-room-hero{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,27%);align-items:center;gap:.4rem;padding:clamp(.85rem,2.2vw,1.65rem);border:1px solid #6a9b9a;border-radius:15px;background:radial-gradient(ellipse at 90% 35%,#28606a69,transparent 66%),linear-gradient(150deg,#183743,#162330);box-shadow:inset 0 1px #ffffff13}
+.mine-room-hero h3{font-size:clamp(1.25rem,3vw,2.15rem);line-height:1.12;margin:.32rem 0 .2rem;color:#eef8ff;scroll-margin-top:62px}
+.mine-room-hero p{margin:.2rem 0 .5rem;color:#c2d9df}
+.mine-room-hero .group{margin-top:.6rem}
+.mine-room-status{display:inline-block;padding:.22rem .56rem;border-radius:18px;border:1px solid #857a5c;color:#f5dfac;font-size:.76rem;background:#c29c3d12}
+.mine-room-status.live{border-color:#579f91;color:#c6ffe5;background:#3bd2a319}
+.mine-room-art{width:100%;max-width:270px;justify-self:end;filter:drop-shadow(0 8px 12px #09151e8c)}
+.mine-room-journal{min-width:0;border:1px solid var(--mine-border);border-radius:12px;padding:.75rem 1rem;background:var(--mine-panel)}
+.mine-room-journal h4{margin:0 0 .4rem}
+.mine-room-journal ul{list-style:none;padding:0;margin:0}
+.mine-room-journal li{padding:.38rem 0;border-top:1px solid var(--mine-border)}
+.mine-room-journal time{color:var(--mine-accent);font-size:.78em;margin-right:.4rem}
+@media(max-width:610px){.mine-room-hero{grid-template-columns:minmax(0,1fr)}.mine-room-art{display:none}}
+.mine-room-actions{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.65rem;padding:.8rem 1rem}
+.mine-room-actions h4,.mine-room-actions p{margin:.15rem 0}
+.mine-room-actions p{font-size:.88rem;color:var(--mine-muted)}
+.mine-change-dialog label{display:block;font-weight:680;margin-top:.6rem}
+.mine-change-dialog input{min-height:40px}
+.mine-change-facts{margin:.65rem 0;padding:.25rem .68rem;border-radius:8px;background:#ffffff0b;border:1px solid var(--edge)}
+
+.mine-portfolio{display:grid;gap:.8rem;margin:.65rem 0 1.15rem;color:var(--txt,#ecf8fa)}
+.mine-portfolio-hero{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.85rem;padding:clamp(1rem,2.6vw,2rem);border-radius:15px;border:1px solid #527d79;background:radial-gradient(ellipse at 90% 0%,#2e6e5b80,transparent 72%),#14252e}
+.mine-portfolio-hero h2{font-size:clamp(1.55rem,3.2vw,2.9rem);letter-spacing:-.04em;line-height:1.05;margin:.25rem 0 .4rem;color:#f0fafd}.mine-portfolio-hero p{margin:.15rem 0;color:#bcd6db}
+.mine-portfolio-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(188px,100%),1fr));gap:.65rem}
+.mine-portfolio-kpis>div{min-width:0;padding:.76rem .85rem;border:1px solid var(--edge,#4b6973);border-radius:10px;background:var(--panel,#142330);display:grid;gap:.28rem}
+.mine-portfolio-kpis span,.mine-portfolio-kpis small{font-size:.75rem;color:var(--muted,#b8d0d6)}
+.mine-portfolio-kpis strong{font-size:clamp(1rem,1.6vw,1.5rem);color:var(--green,#9cf4da);font-variant-numeric:tabular-nums}
+.mine-portfolio-notice{border-left:3px solid var(--green,#99e9d8);background:var(--panel,#162631);border-radius:5px;padding:.58rem .85rem}
+.mine-portfolio-notice p{margin:.2rem 0;color:var(--muted,#b7d0d8);font-size:.83rem}
+.mine-portfolio-section>h3{margin:.2rem 0 .65rem}
+.mine-portfolio-scroll{max-width:100%;overflow:auto}.mine-portfolio-scroll table{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}
+.mine-portfolio-scroll th,.mine-portfolio-scroll td{padding:.52rem .5rem;border-bottom:1px solid var(--edge,#45636f);vertical-align:top;font-size:.81rem}
+.mine-portfolio-scroll thead th{white-space:nowrap;color:var(--muted,#cadada);font-size:.73rem}
+.mine-portfolio-scroll td small,.mine-portfolio-scroll tbody th small{display:block;color:var(--muted,#b4cbd3);font-weight:400;margin-top:.17rem}
+.mine-portfolio-scroll .btn{white-space:nowrap;padding:.28rem .43rem;font-size:.74rem;margin:.03rem 0 .16rem}
+.mine-portfolio-scroll:focus-visible{outline:2px solid var(--green,#a6ecd8);outline-offset:2px}
+
+.mine-build-plan{margin:1rem 0;padding:.85rem 1rem;border:1px solid #659c9f99;border-radius:13px;background:#1845412b}
+.mine-build-plan h3,.mine-build-plan h4{margin:.25rem 0 .6rem}
+.mine-build-plan-quotes{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:.7rem;margin:.6rem 0}
+.mine-build-plan-quotes article,.mine-build-plan-energy{padding:.65rem .75rem;border:1px solid #587f899e;border-radius:9px}
+.mine-build-plan-energy{margin-top:.8rem}
+.mine-build-plan-quotes .btn{margin-top:.5rem}
+
+.mine-hardware-room{margin-top:.6rem;padding:.58rem .68rem;border:1px solid var(--edge,#45636d);border-radius:9px;background:var(--panel,#162631)}
+.mine-hardware-room summary,.mine-hardware-bench summary{cursor:pointer;font-weight:650;color:var(--txt,#e8f7fa)}
+.mine-hardware-room-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(165px,100%),1fr));gap:.55rem}
+.mine-hardware-room-list article{display:grid;align-content:start;gap:.2rem;border:1px solid var(--edge,#45636d);border-radius:7px;padding:.55rem}
+.mine-hardware-room-list article>*{margin:0}.mine-hardware-room-list h5{font-size:.93rem}.mine-hardware-room-list .btn{justify-self:start;margin-top:.27rem;white-space:normal}
+.mine-hardware-bench li{margin-block:.55rem;color:var(--muted,#bdd4dc)}
+
+.mine-full-cost{display:block;padding:clamp(.8rem,2vw,1.3rem)}
+.mine-full-cost h3{margin:0 0 .5rem}.mine-full-cost .mine-estimate>div{min-width:0;padding:.7rem;border:1px solid #456371;border-radius:8px;background:#132731}.mine-full-cost .mine-estimate>div>strong{margin:.2rem 0 .35rem;color:#f0fbf8}.mine-full-cost>p{margin:.4rem 0}
+.mine-portfolio-breakdown{display:grid;gap:.28rem;margin:.7rem 0}
+.mine-portfolio-breakdown>div{display:flex;justify-content:space-between;gap:.6rem;padding:.38rem 0;border-bottom:1px solid var(--edge,#45636f)}
+.mine-portfolio-breakdown dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.mine-allocation-fields{display:grid;grid-template-columns:minmax(8rem,1fr) minmax(5rem,9rem);align-items:center;gap:.55rem 1rem;margin-block:1rem}
+.mine-allocation-fields input,.mine-allocation-fields select{width:100%;min-width:0}
+.mine-group-config{min-width:0;border:1px solid var(--line,#343b48);border-radius:10px;padding:0 1rem;margin-block:.7rem}
+.mine-group-config legend{padding-inline:.4rem;font-weight:650}
+.mine-group-config .mine-allocation-fields{margin-block:.65rem}
+#mine-allocation-terms-wrap{margin:.75rem 0}
+#mine-allocation-terms-wrap:not([hidden]){display:block}
+
+.mine-profit-panel,.mine-profit-fleet{margin:1rem 0;padding:1rem;border:1px solid var(--line,#50605b);border-radius:12px}
+.mine-profit-panel h4,.mine-profit-fleet h3{margin:.1rem 0 .6rem}
+.mine-profit-panel h5{font-size:.92rem;margin:0 0 .6rem}
+.mine-profit-fleet .mine-work-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr))}
+.mine-profit-panel li{margin:.25rem 0}
+
+.mine-profit-panel details{padding:.75rem .8rem;border:1px solid var(--line,#50605b);border-radius:8px;margin:.65rem 0}
+.mine-profit-panel details summary{cursor:pointer;font-weight:650}
+.mine-profit-panel details[open] summary{margin-bottom:.55rem}
+.mine-profit-panel a{overflow-wrap:anywhere}

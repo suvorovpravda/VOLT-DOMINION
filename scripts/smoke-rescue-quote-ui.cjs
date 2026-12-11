@@ -1,0 +1,15 @@
+const assert=require("node:assert/strict"), fs=require("node:fs"), vm=require("node:vm");
+const src=fs.readFileSync("web/atlas/bank-portal.js","utf8");
+const context={Intl,e:x=>String(x),money:k=>String(k)+" k€",unit:(n,u)=>String(n)+" "+u,row:(l,v)=>l+" : "+v+"\n",button:(a,n)=>n};
+const {terms,label}=vm.runInNewContext(src+"\n;({terms:vdRescueOrderTerms,label:vdRescueLabel})",context);
+const balance={cash:-10867};
+const publicOffer={kind:"public",amount:13840000,shareBps:10000};
+assert.match(label(publicOffer),/rachat intégral/i);
+const body=terms(balance,publicOffer);
+for(const expected of ["Caisse avant : -10867 k€","Apport versé : 13840 k€","Caisse après : 2973 k€","Capital conservé : 0 %","Aucune dette effacée"])assert.ok(body.includes(expected),expected);
+assert.match(body,/totalité du capital/i);
+const secured=terms(balance,{kind:"secured",amount:2400000,shareBps:0});
+assert.match(secured,/Dette supplémentaire : 2400 k€/);
+assert.match(secured,/Capital conservé : 100 %/);
+assert.doesNotMatch(secured,/totalité du capital/i);
+console.log("PASS : état réel du solde, dilution intégrale explicite et coût du prêt garanti distinct.");

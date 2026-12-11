@@ -1,0 +1,65 @@
+/* The window chrome stays mounted while the simulation redraws the posts. */
+:root[data-theme=mac] #main[data-workspace=on]{
+ --vd-menu-height:30px;--vd-top:74px;--os-top:30px;--os-bottom:79px;
+}
+:root[data-theme=mac] #main[data-workspace=on]:not([data-os-window=desktop],[data-os-window=minimized])>.os-top{
+ display:grid!important;z-index:95;background:#1b2438ef;border-color:#d0e0ff32;
+}
+:root[data-theme=mac] #main[data-workspace=on]:not([data-os-window=desktop],[data-os-window=minimized])>.os-window-bar{
+ display:grid!important;height:32px;background:linear-gradient(#303b54,#242e45);border-radius:12px 12px 0 0;
+}
+:root[data-theme=mac] #main[data-workspace=on]:not([data-os-window=desktop],[data-os-window=minimized])>.os-dock{
+ display:flex!important;z-index:86;bottom:max(8px,env(safe-area-inset-bottom));background:#33415be8;border-color:#cfe0ff48;
+}
+:root[data-theme=mac] #main[data-workspace=on] > #vd-work-toolbar:not([hidden]){top:var(--vd-menu-height)}
+:root[data-theme=mac] #main[data-workspace=on]>:is(#nav.nav,#vd-work-inspector):not([hidden]){top:var(--vd-top)}
+:root[data-theme=mac] #main[data-workspace=on][data-os-window=max]:not([data-os-window=desktop],[data-os-window=minimized]){--vd-rim:8px;border-radius:0}
+:root[data-theme=mac] #main[data-workspace=on]:not([data-os-window=desktop],[data-os-window=minimized]){margin-bottom:calc(var(--os-bottom) + 10px)}
+:root[data-theme=mac] #main[data-workspace=on] .os-window-controls button:focus-visible{outline-offset:3px}
+:root[data-theme=mac] #main[data-workspace=on] .os-dock .os-app[aria-current]{background:#ceedff1e}
+:root[data-theme=mac] #main[data-workspace=on] .os-mac-menu[open] summary{background:#ffffff20}
+:root[data-theme=mac] #main[data-workspace=on] .os-dock .os-app-icon{width:37px;height:37px;border-radius:10px}
+:root[data-theme=mac] #main[data-workspace=on] #game .volt-post-room{border-radius:19px}
+:root[data-theme=mac] #main[data-workspace=on] #game .volt-post-index .btn{border-color:#8aaad735}
+:root[data-theme=mac] #main[data-workspace=on] .os-app:focus-visible{outline:2px solid #a5dfef}
+:root[data-theme=mac] #main[data-workspace=on] .os-dropdown{background:#232d41;border-color:#8da0c35c}
+/* Alternate internal material: Ubuntu-inspired aubergine, orange and denser segments. */
+:root[data-theme=ubuntu] #main[data-workspace=on]{
+ --os-title:#312334;--os-menu:#29212e;--os-border:#80607680;background:#201824;
+}
+:root[data-theme=ubuntu] #main[data-workspace=on] .volt-post-room{
+ --room:#ffc0a2;--room-rgb:255 192 162;border-radius:10px;border-color:#a9735a68;
+ background:linear-gradient(125deg,#402a43,#211a2d 74%);box-shadow:0 8px 24px #10091588;
+}
+:root[data-theme=ubuntu] #main[data-workspace=on] .volt-post-icon{border-radius:8px;background:#ad522f43}
+:root[data-theme=ubuntu] #main[data-workspace=on] .volt-post-facts>div,
+:root[data-theme=ubuntu] #main[data-workspace=on] .volt-post-case{background:#221929;border:1px solid #ad7a7260;border-radius:7px}
+:root[data-theme=ubuntu] #main[data-workspace=on] .volt-post-facts small,
+:root[data-theme=ubuntu] #main[data-workspace=on] .volt-post-case span{color:#e1cedc}
+:root[data-theme=ubuntu] #main[data-workspace=on] .vd-work-segments{background:#2d2230;border-color:#8a6a83;border-radius:7px}
+:root[data-theme=ubuntu] #main[data-workspace=on] :is(.vd-work-poles,.vd-work-segments,.vd-work-subnav) button{border-radius:6px}
+:root[data-theme=ubuntu] #main[data-workspace=on] :is(.vd-work-poles,.vd-work-segments,.vd-work-subnav) button:is([aria-current],[aria-pressed=true]){
+ background:#623a48;border-color:#f1a382b0;color:#fff0e9;
+}
+:root[data-theme=ubuntu] #main[data-workspace=on] #game .volt-post-index .btn{border-radius:6px;border-color:#8d70826b}
+:root[data-theme=ubuntu] #modal{background:#2b2030;border-color:#a0809a6e;border-radius:12px}
+@media(max-width:850px){
+ :root[data-theme=mac] #main[data-workspace=on] .os-status :is(.os-audio,.os-text-size){display:none}
+ :root[data-theme=mac] #main[data-workspace=on] .os-app-icon{width:34px;height:34px}
+}
+@media(max-width:640px){
+ :root[data-theme=mac] #main[data-workspace=on]{--vd-top:114px;--os-bottom:67px}
+ :root[data-theme=mac] #main[data-workspace=on] .os-top{grid-template-columns:minmax(0,1fr) auto;gap:3px;padding-inline:5px}
+ :root[data-theme=mac] #main[data-workspace=on] .os-time,
+ :root[data-theme=mac] #main[data-workspace=on] .os-menus #os-active,
+ :root[data-theme=mac] #main[data-workspace=on] .os-settings-label{display:none}
+ :root[data-theme=mac] #main[data-workspace=on] .os-dock{overflow:auto;gap:3px;padding:4px}
+ :root[data-theme=mac] #main[data-workspace=on] #os-favorites{gap:2px}
+ :root[data-theme=mac] #main[data-workspace=on] .os-dock .os-app-icon{width:30px;height:30px}
+}
+@media(prefers-reduced-transparency:reduce){
+ :root[data-theme=mac] #main[data-workspace=on] :is(.os-top,.os-dock,#vd-work-toolbar){backdrop-filter:none;background:#253049}
+}
+@media(prefers-reduced-motion:reduce){
+ :root[data-theme=mac] #main[data-workspace=on] .os-dock .os-app:hover .os-app-icon{transform:none}
+}

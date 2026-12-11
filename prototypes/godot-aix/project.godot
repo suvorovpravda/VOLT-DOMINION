@@ -1,0 +1,14 @@
+config_version=5
+[application]
+config/name="Volt Dominion – Secteur pilote"
+run/main_scene="res://sector.tscn"
+[display]
+window/size/viewport_width=1440
+window/size/viewport_height=900
+window/stretch/mode="canvas_items"
+[rendering]
+renderer/rendering_method="forward_plus"
+rendering_device/driver.linuxbsd="vulkan"
+rendering_device/driver.windows="d3d12"
+rendering_device/driver.macos="metal"
+anti_aliasing/quality/msaa_3d=1

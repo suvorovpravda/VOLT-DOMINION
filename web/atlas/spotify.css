@@ -1,0 +1,20 @@
+
+/* Optional Spotify radio: same deck as the game, separate playback surface. */
+.vd-radio[hidden],.vd-radio-current[hidden]{display:none!important}
+.vd-radio{position:fixed;z-index:91;right:clamp(12px,3vw,38px);bottom:clamp(12px,3vw,32px);width:min(530px,calc(100vw - 24px));max-height:calc(100dvh - 28px);overflow:auto;box-sizing:border-box;overscroll-behavior:contain;border:1px solid #4fa88b;border-radius:18px;padding:clamp(15px,3vw,23px);color:#edfaff;background:radial-gradient(ellipse at 85% 0%,#205948 0,transparent 62%),#122431;box-shadow:0 22px 64px #020813bf}
+.vd-radio-head,.vd-radio-input{display:flex;align-items:center;gap:.75rem}
+.vd-radio-head{justify-content:space-between}
+.vd-radio-overline{margin:0;font-size:.66rem;font-weight:750;letter-spacing:.14em;color:#9cebbb}
+.vd-radio h2{margin:.22rem 0;font-size:1.42rem;letter-spacing:-.03em}
+.vd-radio p:not(.vd-radio-overline){margin:.6rem 0;color:#c8dce2}
+.vd-radio a.btn{display:inline-flex;align-items:center;gap:.5rem;text-decoration:none}
+.vd-radio-form{margin-top:1rem}
+.vd-radio-form label{display:block;margin-bottom:.35rem;font-size:.84rem;font-weight:700;color:#f0f7f8}
+.vd-radio-input input{min-width:0;flex:1;width:100%;border:1px solid #487580;border-radius:8px;background:#0b1b25;color:#f2fbff;padding:.62rem}
+.vd-radio-input button{flex:none}
+.vd-radio-note,.vd-radio-message,.vd-radio-current{font-size:.8rem}
+.vd-radio-message:empty,.vd-radio-frame:empty{display:none}
+.vd-radio-frame iframe{display:block;width:100%;height:152px;border:0;border-radius:12px}
+.vd-radio-current{margin-top:.65rem}
+.vd-radio-current a{color:#a7f0c5}
+@media(max-width:440px){.vd-radio-input{align-items:stretch;flex-direction:column}.vd-radio-input input{box-sizing:border-box}}

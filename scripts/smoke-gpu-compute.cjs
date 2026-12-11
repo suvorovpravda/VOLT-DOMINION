@@ -1,0 +1,53 @@
+"use strict";
+const a=require("node:assert/strict"),vm=require("node:vm"),fs=require("node:fs");
+const files=[...fs.readFileSync("scripts/build.py","utf8").split("\n").find(x=>x.startsWith("inputs=")).matchAll(/root\/'(engine\/[^']+)'/g)].map(x=>x[1]);
+const X=vm.runInNewContext(files.map(f=>fs.readFileSync(f,"utf8")).join("\n")+"\n;({G:GRID,view:typeof gpuView==='function'?gpuView:null})");
+a.ok(X.view,"Le parc GPU doit avoir un état et des contrats distincts du minage.");
+const G=X.G,act=(s,m)=>{const [n,why]=G.act(s,m);a.notEqual(s,n,why);return n;};
+let s=G.fresh();s.cash=3500;s.linked=[0];s.marketOn=true;s.exchange=100;
+const view=()=>X.view(s,G.preview(s));
+const rack={type:"gpuRack",k:"tensor48",count:32,deal:"lease"};
+s=act(s,rack);a.equal(s.mining.fleet.length,0);
+let v=view(),block=v.racks[0];a.ok(block.at>s.t);a.equal(G.act(s,{type:"gpuCommission",id:block.id})[0],s);
+s.t=block.at;s=act(s,{type:"gpuCommission",id:block.id});
+s=act(s,{type:"gpuPower",id:block.id,k:"market"});
+const offer=view().offers.find(x=>x.vram===48);
+a.ok(offer?.eligible.some(x=>x.id===block.id));
+a.equal(G.act(s,{type:"gpuAccept",id:block.id,offer:offer.id+99999})[0],s);
+const cash=s.cash;s=act(s,{type:"gpuAccept",id:block.id,offer:offer.id});
+a.equal(s.cash,cash,"aucun encaissement à la signature");
+a.equal(G.act(s,{type:"gpuAccept",id:block.id,offer:offer.id})[0],s);
+const id=view().jobs[0].id;
+const p=G.preview(s);
+a.ok(p.compute.mw>=0&&p.compute.mw<1);
+a.ok(p.imported<=p.exchange+1e-8);
+for(let i=0;i<offer.hours*12+1;i++){
+ const x=G.preview(s);
+ a.ok(Math.abs(x.output+x.imported+x.discharged-x.served-x.spot-x.charged-x.mineMW-x.h2MW-x.compute.mw)<1e-6);
+ G.tick(s);
+ if(view().jobs[0].status==="paid")break;
+}
+let paid=view().jobs.find(x=>x.id===id);
+a.equal(paid.status,"paid");a.ok(paid.energy>0&&paid.receipt>0);
+const bank=()=>G.bankingView(s,true).bankStatement;
+a.equal(bank().rows.filter(r=>r.label.startsWith("Calcul GPU · règlement")).length,1);
+G.tick(s);
+a.equal(bank().rows.filter(r=>r.label.startsWith("Calcul GPU · règlement")).length,1);
+const later=view().offers.find(x=>x.vram===24);
+s=act(s,{type:"gpuAccept",id:block.id,offer:later.id});
+s=act(s,{type:"gpuPower",id:block.id,k:"off"});
+s.t=view().jobs.find(x=>x.status==="running").due-1;
+G.tick(s);
+a.equal(view().jobs[0].status,"missed");a.equal(view().jobs[0].receipt,0);
+a.equal(bank().rows.filter(r=>r.label.startsWith("Calcul GPU · pénalité")).length,1);
+a.ok(Math.abs(bank().opening+bank().rows.reduce((sum,r)=>sum+r.amount,0)-s.cash)<1e-8);
+console.log("PASS : matériel séparé, mise en service, réseau partagé, règlement unique et pénalité.");
+const p0=G.fresh(), chosen="studio24";
+const q=view().book.find(x=>x.key===chosen).quotes.find(x=>x.count===16&&x.deal==="lease");
+let availableRevenue=0,totalVolume=0;
+for(let d=0;d<30;d++){
+ p0.t=d*288;
+ const o=X.view(p0,G.preview(p0)).offers.find(x=>x.vram===24);
+ availableRevenue+=o.total;totalVolume+=o.volume;
+}
+a.ok(availableRevenue-totalVolume*(.1+.39*.250)/1000>q.cost,"Un usage quotidien proche du plein ne doit pas être structurellement déficitaire après loyer.");

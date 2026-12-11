@@ -1,0 +1,77 @@
+import assert from "node:assert/strict";
+import {DatabaseSync} from "node:sqlite";
+import {readFileSync,mkdtempSync,rmSync} from "node:fs";
+import {execFileSync} from "node:child_process";
+import {fileURLToPath} from "node:url";
+import {join} from "node:path";
+import {tmpdir} from "node:os";
+import {createHmac} from "node:crypto";
+import worker from "../dist/server/index.js";
+const restarting=process.argv[2]==="read-after-restart";
+const dir=restarting?null:mkdtempSync(join(tmpdir(),"vd-gpu-receipts-"));
+const database=restarting?process.argv[3]:join(dir,"sandbox.sqlite");
+const sqlite=new DatabaseSync(database);
+if(!restarting){sqlite.exec(readFileSync(new URL("../drizzle/0000_player.sql",import.meta.url),"utf8"));
+ process.on("exit",()=>{sqlite.close();rmSync(dir,{recursive:true,force:true});});}
+const DB={prepare(sql){return {bind(...args){const st=sqlite.prepare(sql);return {first:async()=>st.get(...args)??null,run:async()=>st.run(...args),all:async()=>({results:st.all(...args)})}}}},async batch(fns){sqlite.exec("BEGIN");try{const result=[];for(const x of fns)result.push(await x.run());sqlite.exec("COMMIT");return result;}catch(e){sqlite.exec("ROLLBACK");throw e;}}};
+const env={DB,MEGAWATT_AUTH_KEY:"1234567890abcdef".repeat(4)};
+let ms=1796800000000;Date.now=()=>ms;
+const origin="https://test.invalid";
+const seed="GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ", pin="Quartz!9Roche&27";
+function otp(key="12345678901234567890"){const b=Buffer.alloc(8);b.writeBigUInt64BE(BigInt(Math.floor(ms/30000)));const h=createHmac("sha1",key).update(b).digest();return String((h.readUInt32BE(h[19]&15)&0x7fffffff)%1000000).padStart(6,"0");}
+async function call(path,body,cookie,src=origin){const headers={};if(body!==undefined){headers["Content-Type"]="application/json";headers.Origin=src;}if(cookie)headers.Cookie=cookie;const r=await worker.fetch(new Request(origin+path,{method:body===undefined?"GET":"POST",headers,body:body===undefined?undefined:JSON.stringify(body)}),env);const text=await r.text();return {status:r.status,text,j:r.headers.get("content-type").startsWith("application/json")?JSON.parse(text):null,headers:r.headers};}
+if(restarting){
+ const [cookie,id]=process.argv.slice(4);
+ const before=sqlite.prepare("SELECT game,rev,clock_at,speed,lease_until FROM mw_player WHERE id=1").get();
+ const seen=await call("/api/gpu/status",{id},cookie);
+ assert.equal(seen.status,200,seen.text);
+ assert.deepEqual(sqlite.prepare("SELECT game,rev,clock_at,speed,lease_until FROM mw_player WHERE id=1").get(),before);
+ console.log(JSON.stringify({pid:process.pid,order:seen.j.order}));
+ sqlite.close();process.exit(0);
+}
+const setup=await call("/api/setup",{pin,code:otp(),seed});
+assert.equal(setup.status,200,setup.text);
+const token=setup.headers.get("set-cookie").split(";")[0];
+const play=x=>call("/api/play",{view:"mining",...x},token);
+const loaded=await play({op:"hq",hub:"aix",level:"easy",business:"producer"});
+assert.equal(loaded.status,200,loaded.text);
+const row=()=>sqlite.prepare("SELECT game,rev FROM mw_player WHERE id=1").get();
+const mutate=f=>{const s=JSON.parse(row().game);f(s);sqlite.prepare("UPDATE mw_player SET game=? WHERE id=1").run(JSON.stringify(s));};
+const act=a=>play({op:"action",action:a});
+const id=5,other=10;
+const pack=id=>({id,k:"battery",z:0,on:true,readyAt:0,wireAt:0,wear:0,repairUntil:0});
+mutate(s=>{
+ s.t=120000;s.cash=-10100;s.plants.push(pack(id),pack(other));s.uid=522;
+ s.batteryModes={[id]:"discharge",[other]:"auto"};s.storageArbitrage=true;
+ s.batteryBalances={[id]:11.562*.2,[other]:4};
+ s.charge=11.562*.2+4;
+});
+const state=()=>JSON.parse(row().game);
+const before=state(), oldLedger=before.bankLedger?.rows.length??0;
+const board=await play({op:"read",view:"plant"});
+assert.equal(board.status,200,board.text);
+const battery=board.j.ui.batteries.find(x=>x.id===id);
+const plant=board.j.ui.plants.find(x=>x.id===id);
+assert.equal(battery.effective,"discharge");
+assert.equal(battery.stored,11.562*.2);
+assert.equal((await act({type:"plantSell",id,storedMWh:"2"})).status,400);
+assert.equal((await act({type:"plantSell",id})).j.rejected,true);
+assert.equal((await act({type:"plantSell",id,storedMWh:battery.stored+1})).j.rejected,true);
+assert.equal(state().cash,before.cash);
+const explicit={type:"plantSell",id,storedMWh:battery.stored,resaleK:plant.retire.resale,stopBattery:true};
+assert.equal((await act({...explicit,storedMWh:0})).j.rejected,true);
+assert.equal((await act({...explicit,resaleK:plant.retire.resale+10})).j.rejected,true);
+assert.equal(state().cash,before.cash);
+const replies=await Promise.all([1,2].map(()=>act(explicit)));
+assert.equal(replies.filter(x=>x.j?.ok&&!x.j.rejected).length,1);
+const after=state();
+assert.equal(after.cash,before.cash+plant.retire.resale);
+assert.equal(oldLedger+1,after.bankLedger.rows.length);
+assert.equal(after.bankLedger.rows.at(-1).amount,plant.retire.resale);
+assert.equal(after.charge,4);assert.equal(after.batteryBalances[other],4);assert.equal(after.batteryModes[other],"auto");assert.equal(after.plants.find(p=>p.id===other).on,true);
+assert.ok(!after.plants.some(p=>p.id===id));
+const ret=await act({type:"plantSell",id,storedMWh:battery.stored});
+assert.equal(ret.j.rejected,true);
+assert.equal(state().cash,after.cash);
+assert.equal(state().bankLedger.rows.length,oldLedger+1);
+console.log("PASS : Worker compilé et SQLite ; confirmation avec réserve, montant crédité une fois sous concurrence et après relecture.");

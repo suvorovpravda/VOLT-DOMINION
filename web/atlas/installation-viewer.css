@@ -1,0 +1,31 @@
+.volt-model-dialog{padding:0;width:min(1120px,calc(100vw - 28px));max-width:none;max-height:calc(100dvh - 28px);border:1px solid #3b4a54;border-radius:19px;background:#151d23;color:#eef4f6;box-shadow:0 30px 95px #000b;font:inherit;color-scheme:dark}
+.volt-model-dialog::backdrop{background:#0b1118c9}
+.volt-model-dialog .volt-model-header{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:20px 23px;border-bottom:1px solid #33414b}
+.volt-model-header p{margin:0 0 6px;color:#9cc5cb;font-size:10px;font-weight:750;letter-spacing:.18em}
+.volt-model-header h2{margin:0;font-size:clamp(18px,3vw,29px);color:#f0f4f5;letter-spacing:-.025em}
+.volt-model-header button,.volt-model-controls button{background:#242f37;color:#e3eaf0;border:1px solid #465761;border-radius:8px;padding:8px 11px;min-width:37px;min-height:37px}
+.volt-model-controls button:hover,.volt-model-header button:hover{background:#3f535d;color:#fff}
+.volt-model-dialog :focus-visible{outline:2px solid #8dddde;outline-offset:3px}
+.volt-model-content{display:grid;grid-template-columns:minmax(0,1fr) 240px;min-width:0}
+.volt-model-stage{position:relative;min-height:clamp(320px,56vh,615px);overflow:hidden;background:radial-gradient(ellipse at 48% 41%,#5b7076 0,#374b53 39%,#223139 72%,#25323a 100%)}
+.volt-model-stage::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.16;background:repeating-linear-gradient(0deg,transparent 0 31px,#9fb9bc50 32px),repeating-linear-gradient(90deg,transparent 0 31px,#9fb9bc50 32px)}
+.volt-model-stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.volt-model-stage canvas:active{cursor:grabbing}
+.volt-model-stage canvas:focus-visible{outline-offset:-3px}
+.volt-model-stage [data-volt-fallback]{position:absolute;inset:10% 7% auto;padding:16px;border:1px solid #78919b;background:#243840;color:#eef5f6;border-radius:10px}
+.volt-model-stage [hidden]{display:none!important}
+.volt-model-controls{position:absolute;z-index:1;display:flex;gap:5px;bottom:26px;left:50%;transform:translateX(-50%);white-space:nowrap}
+.volt-model-coordinate{position:absolute;pointer-events:none;bottom:7px;left:0;right:0;text-align:center;font-size:9px;font-weight:700;letter-spacing:.15em;color:#c6d7db}
+.volt-model-info{padding:19px;background:#182228;border-left:1px solid #34434c;min-width:0}
+.volt-model-info label{display:block;font-size:11px;color:#b7c7cc;margin-bottom:8px}
+.volt-model-info select{width:100%;padding:7px 8px;background:#293840;color:#edf4f5;border:1px solid #4a606a;border-radius:7px}
+.volt-model-info h3{margin:21px 0 9px;font-size:16px;color:#eff3f3}
+.volt-model-parts{display:grid;gap:9px;padding-left:22px;margin:0;color:#d7e8e8;font-size:13px}
+.volt-model-parts li::marker{color:#9cd2ce;font-variant-numeric:tabular-nums}
+.volt-model-info p{margin:23px 0 0;font-size:12px;color:#b6c6cb;line-height:1.5}
+.volt-model-dialog footer{padding:10px 23px;color:#b2c7cd;font-size:11px;border-top:1px solid #33414b}
+@media(max-width:700px){.volt-model-content{grid-template-columns:1fr}.volt-model-info{border-left:0}.volt-model-stage{min-height:310px}}
+.volt-model-stage .volt-model-poster{position:absolute;display:block;width:100%;height:100%;object-fit:contain;object-position:center;inset:0}
+.volt-model-still{display:grid;place-items:center;height:clamp(125px,16vw,175px);margin:10px 0;border:1px solid #5d77863b;border-radius:10px;background:radial-gradient(ellipse at 50% 43%,#42585e,#24343c);overflow:hidden}
+.volt-model-still img{width:auto;max-width:100%;height:100%;object-fit:contain}
+.eu-panel .volt-model-still{max-width:320px}

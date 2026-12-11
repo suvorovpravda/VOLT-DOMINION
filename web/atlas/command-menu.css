@@ -1,0 +1,48 @@
+/* Shared interaction styles; visual themes still provide the game palette. */
+#game .btn,#modal .btn{
+ min-block-size:38px;line-height:1.2;padding:.52rem .77rem;border-radius:11px;
+ font-weight:650;letter-spacing:.005em;transition:background-color 120ms,border-color 120ms,box-shadow 120ms;
+}
+#game .btn.primary,#modal .btn.primary{font-weight:800}
+#game .btn.danger,#modal .btn.danger{
+ border:1px solid #a2515b;background:#4b222b;color:#ffdadd;
+}
+#game .btn.danger:hover:not(:disabled),#modal .btn.danger:hover:not(:disabled){background:#6c303b;color:#fff}
+#game .btn:disabled,#modal .btn:disabled,#vd-work-toolbar button:disabled{cursor:not-allowed;opacity:.52}
+:is(#main,#modal) :is(button,summary,a,input,select,textarea):focus-visible{
+ outline:2px solid var(--green,#92ead6);outline-offset:3px;
+}
+#game details>summary,#modal details>summary{cursor:pointer;min-block-size:28px;padding-block:.29rem}
+#game details[open]>summary,#modal details[open]>summary{color:var(--green,#a4ebd9)}
+#modal{border-radius:18px;overscroll-behavior:contain}
+#vd-work-toolbar .volt-open-menu{display:inline-flex;align-items:center;gap:6px;padding-inline:.65rem;background:#ffffff10;border-color:var(--os-border,#4d6377);font-weight:750}
+#vd-work-toolbar .volt-open-menu:hover{background:#ffffff23}
+#vd-work-toolbar .volt-menu-count{border-radius:7px;background:#f3af583b;padding:1px 4px;color:inherit}
+#modal[data-volt-command=yes]{width:min(90vw,770px);max-height:min(90dvh,850px)}
+.volt-command-shell{display:grid;gap:14px;min-width:0}
+.volt-command-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:1px solid var(--edge,#3b5267);padding-bottom:10px}
+.volt-command-head :is(h2,p),.volt-command-shell :is(h3,h4){margin:.2rem 0}
+.volt-command-head p:not(.label),.volt-command-card small{opacity:.8}
+.volt-command-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.volt-command-card{
+ width:100%;display:grid;align-items:center;grid-template-columns:32px minmax(0,1fr) auto;gap:8px;padding:10px;
+ border:1px solid var(--edge,#42617a);border-radius:12px;background:#ffffff07;color:inherit;text-align:left;cursor:pointer;min-height:64px
+}
+.volt-command-card small{display:block;margin-top:4px;font-size:.74em;line-height:1.2}
+.volt-command-icon{border-radius:9px;background:#8cead02a;color:var(--green,#98efda);display:grid;place-items:center;height:29px;font-size:1rem}
+.volt-command-card:hover,.volt-command-links button:hover{background:#ffffff15}
+.volt-command-card[aria-current],.volt-command-links button[aria-current]{border-color:var(--green,#80dbcb);background:#78d0bc21}
+.volt-command-groups,.volt-command-links,.volt-command-foot{display:flex;gap:7px;flex-wrap:wrap}
+.volt-command-sections{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:9px}
+.volt-command-sections section{min-width:0;border:1px solid var(--edge,#42617a);border-radius:12px;padding:9px;background:#ffffff04}
+.volt-command-links button{text-align:left}
+.volt-command-keyhelp{margin:0}
+@media(max-width:720px){.volt-command-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.volt-command-card{grid-template-columns:26px minmax(0,1fr) auto}.volt-command-head .btn{min-width:64px}#vd-work-toolbar .volt-open-menu .volt-menu-count{display:none}}
+@media(max-width:370px){#vd-work-toolbar .volt-open-menu{padding-inline:4px}.volt-command-grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){#game .btn,#modal .btn{transition:none}}
+@media(max-width:640px){
+ #vd-work-toolbar .vd-work-mobile,#vd-work-toolbar .vd-work-version{display:none}
+ #vd-work-toolbar .vd-work-tools{gap:2px}
+ #vd-work-toolbar button{min-height:28px}
+ .volt-command-card{min-height:58px}
+}

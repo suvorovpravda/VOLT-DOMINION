@@ -1,0 +1,12 @@
+const a=require("node:assert/strict"),vm=require("node:vm"),fs=require("node:fs");
+const G=vm.runInNewContext(["hubs.js","mining.js","campaign-setup.js","line-plans.js","grid.js"].map(n=>fs.readFileSync("engine/"+n,"utf8")).join("\n")+"\nGRID");
+const s=G.fresh();s.mining.fleet=[{id:4,host:"sla",asset:"BTC",machine:"pro",rigs:4,cooling:"air",profile:"normal",paused:false,at:0,end:1000,plan:"growth",settle:"store",source:"grid"}];
+let [n]=G.act(s,{type:"fleetBridge",id:4,k:"short"});
+a.notEqual(n,s);const l=n.mining.fleet[0];a.equal(l.plan,"margin");let b=G.mineBridgeState(n,l);
+a.equal(b.end,72);a.equal(b.maxTotal,100);a.equal(b.maxHour,20);
+a.equal(G.mineMayBridge(n,l,15),true);a.equal(G.mineMayBridge(n,l,25),false);
+a.equal(G.act(n,{type:"fleetBridge",id:4,k:"day"})[0],n);
+l.bridge.used=99;a.equal(G.mineMayBridge(n,l,20),false);a.equal(G.mineMayBridge(n,l,12),true);
+n.t=72;a.equal(G.mineBridgeState(n,l).active,false);a.equal(G.mineMayBridge(n,l,1),false);
+let [stopped]=G.act(n,{type:"fleetBridge",id:4,k:"off"});a.equal(G.mineBridgeState(stopped,stopped.mining.fleet[0]),null);
+console.log("PASS : opt-in par lot, plafonds €/h et cumul, expiration, sans prolongation implicite");

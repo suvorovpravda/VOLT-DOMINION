@@ -1,0 +1,28 @@
+/* Scenic depth stays cheap: no fullscreen post-processing or game-engine dependency. */
+body{background:radial-gradient(ellipse at 12% 4%,#2b435a80 0,transparent 38%),radial-gradient(ellipse at 84% 36%,#23415154 0,transparent 38%),linear-gradient(155deg,#0c1828,#0a101b 46%,#091820)}
+:root:fullscreen{background:#090f1a}
+:root:fullscreen .shell{max-width:min(1980px,100vw);padding-inline:clamp(1.15rem,3vw,3.2rem)}
+.mast{border-bottom-color:#526983;background:linear-gradient(90deg,#6fadba13,transparent 60%);box-shadow:0 14px 28px -26px #57bdd480}
+.full-display::before{content:"⛶";margin-right:.34rem}
+.full-display[aria-pressed=true]{color:#aef0db;border-color:#70b6ad}
+.nav button[aria-current=page]{background:linear-gradient(160deg,#22455d,#152c44);box-shadow:inset 0 -2px #82d4ce,0 3px 10px #07131e7d}
+.statgrid .stat{border-color:#58768e6c;background:radial-gradient(ellipse at 78% 8%,#67acf126,transparent 56%),linear-gradient(145deg,#172c42,#132033);box-shadow:inset 0 1px #b2d3ff29,0 10px 19px #09132554}
+.statgrid .stat:nth-child(2){background:radial-gradient(ellipse at 82% 8%,#64e4bd2e,transparent 58%),linear-gradient(145deg,#173443,#132433)}
+.statgrid .stat:nth-child(4){background:radial-gradient(ellipse at 82% 9%,#edbd6330,transparent 55%),linear-gradient(145deg,#322f3e,#192237)}
+.statgrid .stat strong{letter-spacing:-.039em;text-shadow:0 3px 10px #08151fb0;font-variant-numeric:tabular-nums}
+#game[data-view=ops] .ops-trace,#game[data-view=map] .ops-trace,.mkt-plot{background:linear-gradient(180deg,#20364a5c,#0a1726c7);border:1px solid #3c607a70;border-radius:11px}
+.mkt-plot{padding:.65rem .75rem .45rem}
+.ops-trace .ops-axis{fill:#b8d3e4;text-anchor:end;font:9px ui-monospace,monospace}
+.ops-trace .ops-grid,.mkt-gridline{stroke:#5c7e956c;stroke-dasharray:2 3;shape-rendering:crispEdges}
+.ops-trace polyline,.mkt-line,.arena-path{stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 2px #9bcfff44)}
+.ops-trace circle{fill:currentColor;stroke:#102635;stroke-width:1}
+.mkt-crosshair{stroke:currentColor;stroke-width:1;opacity:.42;stroke-dasharray:2 2;fill:none}
+.arena-last{fill:#ffc678;stroke:#211b2a;stroke-width:1}
+.eum-stage:after{content:"";position:absolute;inset:0;z-index:1;box-shadow:inset 0 0 35px #071c3189;pointer-events:none}
+.eum-stage:not(.eum-ign) #euro-base image{filter:saturate(1.14) contrast(1.04)}
+.eum-map-buttons .btn{box-shadow:0 3px 8px #071728b6}
+.eum-stage .eu-pin i{box-shadow:0 0 0 2px #c2f4f276,0 0 12px var(--ring,#7bdcc5)}
+.hub-home{box-shadow:inset 0 0 4rem #39677722,0 14px 55px #07132294}
+.hub-home:before{scale:1.035;filter:saturate(1.2)}
+@media(max-width:760px){.mast .headright{gap:.34rem}.full-display{padding-inline:.5rem}.full-display::before{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important}}

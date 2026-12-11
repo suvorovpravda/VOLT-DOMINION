@@ -1,0 +1,1 @@
+const REGION_CLIMATE={"aix":{"wind":5,"sun":4.5,"hours":8760},"lyon":{"wind":4.7,"sun":3.8,"hours":8760},"bordeaux":{"wind":5,"sun":3.9,"hours":8760},"lille":{"wind":6.2,"sun":3.3,"hours":8760},"strasbourg":{"wind":3.9,"sun":3.5,"hours":8760},"bruxelles":{"wind":6.4,"sun":3.2,"hours":8760},"berlin":{"wind":5.7,"sun":3.1,"hours":8760},"madrid":{"wind":3.7,"sun":4.6,"hours":8760}};

@@ -1,0 +1,33 @@
+/* One app navigator. The optional left rail contains section headings, never apps. */
+#main[data-workspace=on]{--vd-left:0px}
+#main[data-workspace=on]>#nav.nav{display:none!important}
+#main[data-workspace=on]>.mast,
+#main[data-workspace=on] #vd-work-toolbar .vd-work-mobile,
+#main[data-workspace=on] #vd-work-toolbar .volt-operator-link{display:none!important}
+#main[data-workspace=on] .os-top .os-status .os-settings{display:none}
+#main[data-workspace=on] .volt-preferences{display:grid;gap:12px;max-width:1250px}
+.volt-preferences fieldset{margin:13px 0}
+.volt-pref-control small{display:block;opacity:.81;white-space:normal}
+:root[data-volt-density=compact] #main[data-workspace=on] #game :is(.card,.tile){padding-block:9px}
+:root[data-volt-density=compact] #main[data-workspace=on] #game .btn{min-height:32px;padding-block:.32rem}
+:root[data-volt-outline=off] #post-section-index{display:none}
+@media(min-width:1100px){
+ :root[data-volt-outline=side] #main[data-workspace=on]:has(#post-section-index .volt-post-index){--vd-left:190px}
+ :root[data-volt-outline=side] #main[data-workspace=on] #post-section-index:has(.volt-post-index){
+  position:fixed;top:calc(var(--vd-top,44px) + 14px);bottom:78px;left:10px;width:176px;overflow:auto;
+  z-index:45;border:1px solid var(--edge,#50617b);border-radius:12px;background:var(--os-title,#202b3e);padding:6px 9px;
+ }
+ :root[data-volt-outline=side] #post-section-index .volt-post-index,
+ :root[data-volt-outline=side] #post-section-index .volt-post-index>div{display:grid}
+ :root[data-volt-outline=side] #post-section-index .volt-post-index .btn{justify-content:flex-start;text-align:left}
+}
+:root[data-volt-dock=labels] #main .os-dock .os-app-label{
+ position:static;visibility:visible;min-width:0;padding:0;border:0;border-radius:0;
+ background:none;color:#f3f7ff;font-size:.66rem;line-height:1.15;text-align:center;
+}
+:root[data-volt-dock=labels] #main .os-dock .os-app{gap:3px;padding:4px 5px 7px;flex:0 0 auto}
+:root[data-volt-dock=labels] #main .os-dock #os-favorites{flex:0 0 auto}
+:root[data-volt-dock=labels] #main .os-dock{overflow-x:auto;overscroll-behavior-inline:contain}
+:root[data-volt-dock=labels] #main .os-dock .os-app:hover .os-app-icon{transform:translateY(-1px)}
+:root[data-volt-motion=reduced] #main[data-workspace=on] :is(.btn,.os-app-icon,.eu-network-line,.volt-command-card){transition:none!important;animation:none!important}
+:root[data-volt-motion=reduced] #main[data-workspace=on] .os-dock .os-app:hover .os-app-icon{transform:none}

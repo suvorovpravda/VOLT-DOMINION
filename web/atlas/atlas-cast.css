@@ -1,0 +1,53 @@
+/* Same cast, persistent between clock ticks. */
+#game:not(:has(.eum-layout))>#agency-panel:has(.cast-tile){margin:14px 0}
+#game:not(:has(.eum-layout)):has(> #agency-panel .cast-tile){display:flex;flex-direction:column}
+#game:not(:has(.eum-layout))>#viewpanel{order:1}
+#game:not(:has(.eum-layout))>#agency-panel{order:0}
+.cast-tile{--signal:#a9c8d4;overflow:hidden}
+.cast-tile[data-mood=good]{--signal:#86efd1}.cast-tile[data-mood=warn]{--signal:#ffb18d}.cast-tile[data-mood=focus]{--signal:#ffda91}
+.hub-adviser.cast-tile{padding:0;min-height:206px;display:grid;grid-template-columns:clamp(145px,21vw,242px) minmax(0,1fr);align-items:center;gap:clamp(.5rem,2vw,1.5rem);background:radial-gradient(circle at 9% 95%,color-mix(in srgb,var(--adviser) 33%,transparent),transparent 39%),linear-gradient(125deg,#102532,#151d2c);border-left:3px solid var(--signal)}
+.cast-stage{isolation:isolate;align-self:end;height:clamp(195px,22vw,250px);position:relative;display:grid;place-items:end center;overflow:hidden}
+.cast-stage i{position:absolute;z-index:-1;bottom:3%;border-radius:50%;width:85%;aspect-ratio:1;border:1px solid color-mix(in srgb,var(--adviser) 70%,transparent);background:radial-gradient(circle,var(--signal),transparent 70%);opacity:.22;transition:opacity .3s}
+[data-mood=good] .cast-stage i,[data-mood=warn] .cast-stage i{opacity:.51}
+.cast-stage img{width:100%;height:100%;max-height:100%;object-fit:contain;object-position:center bottom;transform-origin:50% 90%;filter:drop-shadow(0 8px 13px #0007);align-self:end}
+.cast-copy{padding:.7rem .9rem .85rem 0}.cast-copy h3{font-size:clamp(1.55rem,4vw,2.5rem);letter-spacing:-.05em;margin:.1em 0 .25em}
+.cast-dialogue .cast-signal{display:block;color:var(--signal);font-size:.76rem;letter-spacing:.08em;font-weight:750;text-transform:uppercase}
+.cast-dialogue .cast-text{font-size:.95rem;line-height:1.4;color:#d8e5ed;margin:.35rem 0;max-width:52ch}
+.hub-bank-portrait.cast-tile{flex:0 1 245px;min-width:135px;align-self:stretch}.hub-bank-portrait .cast-stage{height:clamp(138px,21vw,248px)}.hub-bank-portrait .cast-copy{padding:0}.hub-bank-portrait .cast-copy b{font-size:1.35rem}.hub-bank-portrait .cast-text{font-size:.78rem}
+@media (max-width:550px){.hub-adviser.cast-tile{min-height:145px;grid-template-columns:130px minmax(0,1fr)}.cast-stage{height:150px}.cast-copy{padding-right:.4rem}.cast-dialogue .cast-text{font-size:.82rem}}
+/* Atlas terrain and works layer. */
+.eum-stage{height:clamp(440px,63vh,780px)}
+.eum-stage.eum-probing{cursor:crosshair}
+.eum.eu-wide{position:fixed;z-index:500;inset:.5rem;display:flex;flex-direction:column;box-shadow:0 0 0 100vmax #070c14cf}
+.eu-wide .eum-stage{height:auto;flex:1;min-height:0}
+.eum .eum-map-footer{display:flex;gap:1rem;color:#e5f2f1;text-shadow:0 1px 4px black}
+#euro-wide-readout{position:absolute;left:12px;bottom:34px;z-index:7;border:1px solid #77a2a1;background:#071a23eb;padding:.6rem .8rem;border-radius:8px;pointer-events:none;max-width:calc(100% - 4rem);font-size:.9rem}
+.eu-borders path{stroke:#cfdfca;stroke-opacity:.58}.eu-rivers path{stroke:#72bbdb;stroke-opacity:.72}
+.eu-countrynames text,.eu-town text{fill:#fff9e2;stroke:#233d36;stroke-width:2.1}
+.eu-asset-group{position:absolute;transform:translate(-50%,19px);display:flex;flex-wrap:wrap;width:max-content;max-width:192px;justify-content:center;gap:3px;z-index:4}
+.eu-asset-group[hidden]{display:none}
+.eu-asset-group>small,.eu-asset-pin{display:grid;place-items:center;min-width:25px;height:25px;padding:0 3px;border:1px solid currentColor;border-radius:6px;background:#122731f5;box-shadow:0 3px 6px #0716199e}
+.eu-asset-pin{pointer-events:auto;cursor:pointer;font-size:1rem}
+.eu-asset-pin:hover,.eu-asset-pin:focus-visible{background:#345c60}
+.state-build,.state-wiring{color:#ffe1a0}.state-unwired{color:#ffa789}.state-on{color:#99f8d8}.state-off{color:#d4dae4}
+.atlas-asset-list{display:grid;gap:.45rem}
+.atlas-asset-row{display:grid;grid-template-columns:32px minmax(0,1fr);align-items:center;border:1px solid #3f5d68;border-radius:9px;padding:.5rem;gap:.55rem}
+.atlas-asset-row.selected{border-color:#8de6d6;background:#19383c}
+.atlas-asset-row i{font-size:1.15rem;font-style:normal;text-align:center}.atlas-asset-row small{display:block;color:#b9cdd6;margin-top:.15rem}
+.atlas-study-menu .btn{font-size:.77rem;padding:.45rem}
+@media(max-width:640px){.eum-stage{height:clamp(360px,57vh,570px)}#euro-coordinates:empty{display:none}.eum .eum-map-footer{gap:.45rem;font-size:.59rem}}
+.operator-nexus{display:flex;flex-wrap:wrap;gap:.75rem 1.4rem;align-items:center;padding:1rem;border-radius:15px;margin:.5rem 0 1rem;background:linear-gradient(112deg,#182a47,#152438 65%,#103737);border:1px solid #506884}
+.operator-id{display:flex;align-items:center;gap:.55rem}.operator-id i{display:grid;place-items:center;border-radius:10px;width:38px;height:38px;background:#8addd4;color:#103b47;font-size:1.3rem;font-weight:900;font-style:normal}.operator-id small,.operator-id b{display:block}.operator-id small{letter-spacing:.1em;font-size:.67rem;color:#b7ccdf}.operator-nexus .btn{border-radius:9px}.operator-nexus .btn[aria-current]{background:#a0e5d8;color:#102e3b}
+.wear-status{display:grid;gap:.32rem;margin:.65rem 0 .8rem}.wear-status meter{height:.72rem;width:100%;accent-color:#8be2ca}.wear-status small{color:#b4ced4;line-height:1.4}
+
+.state-repair{color:#d1b8ff}
+.state-inspection{color:#ffbd93}
+.inspection-note{padding:.68rem;border:1px solid #9d694e;border-radius:9px;background:#4b2a244f;color:#ffe1cb;margin:.55rem 0}.inspection-note p{font-size:.85rem;margin:.35rem 0}
+@media(prefers-reduced-motion:no-preference){
+ .hub-adviser.cast-tile .cast-stage i{animation:cast-beacon 5.5s ease-in-out infinite alternate}
+ .hub-adviser.cast-tile .cast-stage{animation:cast-arrival 450ms cubic-bezier(.2,.85,.35,1) both}
+ @keyframes cast-beacon{from{filter:brightness(.85);transform:scale(.95)}to{filter:brightness(1.25);transform:scale(1.03)}}
+ @keyframes cast-arrival{from{transform:translateY(10px);opacity:.5}to{transform:translateY(0);opacity:1}}
+}
+.eu-asset-group{transform:translate(calc(-50% + var(--cast-offset,0px)),28px)}
+.eu-asset-group:before{content:"";position:absolute;bottom:100%;left:50%;height:11px;border-left:1px solid #b4ddce;opacity:.8}
