@@ -87,7 +87,7 @@ const pcParts={
  map:[["europe","Europe"],["france","France"],["local","Mes secteurs"]],
  fuels:[["spot","Cotations"],["depot","Dépôts & livraisons"],["h2","Hydrogène"],["trace","Flux vers la caisse"],["materials","Acier & cuivre"]],
  arena:[["market","Interconnexions & prix"],["intelligence","Veille concurrentielle"]],
- mining:[["fleet","Exploitation"],["configure","Nouveau lot"],["sites","Implantations"],["market","Marché du matériel"],["wallet","Portefeuille"],["networks","Pools & calcul"],["compute","Calcul GPU"],["history","Journal"]],
+ mining:[["fleet","Exploitation"],["configure","Nouveau lot"],["sites","Implantations"],["market","Marché du matériel"],["wallet","Portefeuille"],["networks","Pools & calcul"],["chia","Farming Chia"],["compute","Calcul GPU"],["history","Journal"]],
  market:[["overview","Synthèse"],["statement","Relevé du compte"],["credit","Financements"],["rescue","Redressement"],["collateral","Garanties crypto"],["property","Foncier et locaux"],["inbox","Messagerie"],["compliance","Conformité"],["providers","Autres banques"],["people","RH & TVA"]],
  projects:[["files","Dossiers énergétiques"],["opportunities","Opportunités"],["mining","Projets de minage"],["municipal","Collectivités"]]
 };

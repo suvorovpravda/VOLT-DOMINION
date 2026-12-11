@@ -1408,6 +1408,9 @@ for(const {depot:d,mw} of h2Plans){
 
 const compute=typeof gpuDispatch==="function"?gpuDispatch(s,{served:missing<=1e-8,spare:excess,importRoom:s.marketOn?Math.max(0,exchange-imported):0,tariff:importPrice,exportRoom:s.marketOn?exchange:0,exportPrice:powerPrice},STEP):{mw:0,own:0,buy:0,service:0,work:[]};
 excess=Math.max(0,excess-compute.own);imported+=compute.buy;
+const chia=chiaDispatch(s,{spare:excess,importRoom:s.marketOn&&s.cash>0?Math.max(0,exchange-imported):0,served:missing<=1e-8,
+ siteRoom:z=>z?Math.max(0,lineCapacity(s,z)-(storageLines.find(l=>l.z===z)?.mw??0)-fleetRows.filter(l=>l.grid&&l.site===z).reduce((a,l)=>a+l.mw,0)):Infinity});
+excess=Math.max(0,excess-chia.own);imported+=chia.buy;
 if(s.marketOn&&powerPrice>0)exported=Math.min(exchange,excess);
 const curtailed=Math.max(0,excess-exported), zonePower={};
 for(const a of s.plants)zonePower[a.z]=(zonePower[a.z]??0)+Math.max(0,powers[a.id]??0);
@@ -1449,7 +1452,7 @@ const assets=Object.fromEntries(s.plants.map(a=>{
  return [a.id,{mw:b?b.discharging:output,marginal:ready&&a.on&&a.wear<100?variable:null,
   costHour:ready?1000*k.up*(a.on?1:.4)+output*(variable??0)+(b?.importMW??0)*importPrice:null,importMW:b?.importMW??null}];
 }));
-return{w,demand,compute,plantNotes,fuelBreakdown,priceImpact,chargeImports,physicalGroupMW,gasSurplus:auxiliary.results,batteries,batteryBalances,assets,physicalFuelUse,physicalFuelAdd,plantEvent:event,output:renew+gas+oil+auxMW,capacity:batteryCap,batteryMW,charge,charged:charged+auxiliary.input,discharged,storageMode,storageLines,normalExchange,served,shortage,spot:exported+auxiliary.sale,imported,curtailed,em,sold,generated,gross,fine,net,fuel,overhead,interest,hqFees,auxFees,marginal,importPrice,powers,mine,mineMW,mineImport,legacyMW,legacyImport,btc,miningFiat,fleetRows,fleetTokens,fleetProduction,fleetOfferSupply,fleetCosts,fleetHostedFees,fleetSales,fleetRemote,fleetIsolated,fleetGas,fleetOil,fleetCO2,client,flexMW,flexCost,fixedMW,exchange,originalDemand,zoneDemand,prices,powerPrice,aiPriceDelta,h2Made:h2made,h2MW,h2Import,h2Ready,h2Issue,h2MarketValue,oilReserveUse,gasReserveUse,direct,carbonCost,carbonGap,coverage:demand>0?100*served/demand:100};}
+return{w,demand,compute,chia,plantNotes,fuelBreakdown,priceImpact,chargeImports,physicalGroupMW,gasSurplus:auxiliary.results,batteries,batteryBalances,assets,physicalFuelUse,physicalFuelAdd,plantEvent:event,output:renew+gas+oil+auxMW,capacity:batteryCap,batteryMW,charge,charged:charged+auxiliary.input,discharged,storageMode,storageLines,normalExchange,served,shortage,spot:exported+auxiliary.sale,imported,curtailed,em,sold,generated,gross,fine,net,fuel,overhead,interest,hqFees,auxFees,marginal,importPrice,powers,mine,mineMW,mineImport,legacyMW,legacyImport,btc,miningFiat,fleetRows,fleetTokens,fleetProduction,fleetOfferSupply,fleetCosts,fleetHostedFees,fleetSales,fleetRemote,fleetIsolated,fleetGas,fleetOil,fleetCO2,client,flexMW,flexCost,fixedMW,exchange,originalDemand,zoneDemand,prices,powerPrice,aiPriceDelta,h2Made:h2made,h2MW,h2Import,h2Ready,h2Issue,h2MarketValue,oilReserveUse,gasReserveUse,direct,carbonCost,carbonGap,coverage:demand>0?100*served/demand:100};}
 function fleetOffer(s,p,request){
  const q=mineOrderQuote(s,request);if(!q)return null;
  const h=MINE_BOOK.hosts[q.host],m=MINE_BOOK.machines[q.machine],local=q.host==="local",site=q.site;
@@ -3601,7 +3604,7 @@ recordMineObservedFinance(n,p.fleetRows,STEP);mineRecordBlocks(n,p.fleetRows,STE
 if(typeof mineResearchRunning==="function")mineResearchRunning(n,p.fleetRows);
 if(typeof mineMarketResearchTick==="function")mineMarketResearchTick(n,{notify:t=>add(n,t),publicNote:rivalPublicNote,
  roll:(i,opened)=>hash(i*11.2+opened*.007+19.7),canRun:a=>{const v=mineReprice(a,p.w);return v[0]>0&&v[1]>0&&v[2]>0;}});
-bankRun(n,p);chiaTick(n,STEP,bankPost,p.importPrice);if(typeof gpuTick==="function")gpuTick(n,p.compute,(amount,label)=>bankPost(n,amount,label),msg=>add(n,msg));n.carbon.bank+=n.carbon.auto?p.carbonGap-p.direct:-p.direct;n.carbon.direct+=p.direct;n.carbon.expense+=p.carbonCost;n.fuels.gas-=p.gasReserveUse+p.fleetGas;n.fuels.oil-=p.oilReserveUse+p.fleetOil;n.fuels.h2Made+=p.h2Made;n.unservedCritical+=p.client.critical.unserved*STEP;n.flexEnergy+=p.flexMW*STEP;if(p.flexMW>.001)n.flexTicks++;systemAlerts(n,p);n.mining.totalBTC+=p.btc;n.mining.totalMWh+=p.legacyMW*STEP;n.mining.fleetEnergy+=(p.mineMW-p.legacyMW+p.fleetRemote+p.fleetIsolated)*STEP;n.mining.fleetFiat+=p.fleetSales;for(const [a,o] of Object.entries(p.fleetProduction))mineLedgerMined(n,a,o.units,o.autoUnits,o.autoCash);if(n.mining.autosell&&p.miningFiat>0)mineLedgerLegacyAuto(n,p.btc,p.miningFiat);for(const [a,u] of Object.entries(p.fleetTokens))if(u>0)cryptoRetainMined(n,a,u);n.mining.totalFiat+=p.miningFiat;if(!n.mining.autosell)n.mining.wallet+=p.btc;n.sold+=p.sold;n.demand+=p.demand*STEP;n.dailyServed+=p.sold;n.dailyDemand+=p.demand*STEP;n.em+=p.em;n.generated+=p.generated;n.charge=p.charge;n.batteryBalances=p.batteryBalances;
+bankRun(n,p);chiaTick(n,STEP,bankPost,p.chia,p.importPrice);if(typeof gpuTick==="function")gpuTick(n,p.compute,(amount,label)=>bankPost(n,amount,label),msg=>add(n,msg));n.carbon.bank+=n.carbon.auto?p.carbonGap-p.direct:-p.direct;n.carbon.direct+=p.direct;n.carbon.expense+=p.carbonCost;n.fuels.gas-=p.gasReserveUse+p.fleetGas;n.fuels.oil-=p.oilReserveUse+p.fleetOil;n.fuels.h2Made+=p.h2Made;n.unservedCritical+=p.client.critical.unserved*STEP;n.flexEnergy+=p.flexMW*STEP;if(p.flexMW>.001)n.flexTicks++;systemAlerts(n,p);n.mining.totalBTC+=p.btc;n.mining.totalMWh+=p.legacyMW*STEP;n.mining.fleetEnergy+=(p.mineMW-p.legacyMW+p.fleetRemote+p.fleetIsolated)*STEP;n.mining.fleetFiat+=p.fleetSales;for(const [a,o] of Object.entries(p.fleetProduction))mineLedgerMined(n,a,o.units,o.autoUnits,o.autoCash);if(n.mining.autosell&&p.miningFiat>0)mineLedgerLegacyAuto(n,p.btc,p.miningFiat);for(const [a,u] of Object.entries(p.fleetTokens))if(u>0)cryptoRetainMined(n,a,u);n.mining.totalFiat+=p.miningFiat;if(!n.mining.autosell)n.mining.wallet+=p.btc;n.sold+=p.sold;n.demand+=p.demand*STEP;n.dailyServed+=p.sold;n.dailyDemand+=p.demand*STEP;n.em+=p.em;n.generated+=p.generated;n.charge=p.charge;n.batteryBalances=p.batteryBalances;
 n.rep=clamp(n.rep+(p.coverage>=99.9?.12:-.8*(1-p.coverage/100))*STEP,0,100);
 n.plants.forEach(a=>{if(a.k==="wind"){const wind=p.w.loc?.[a.z].wind??p.w.wind*zoneAt(n,a.z).wind;if(wind>=22.5)a.storm=true;else if(wind<=20)a.storm=false;}if(a.on&&a.readyAt<=prev&&wired(a,prev)&&a.repairUntil<=prev&&n.linked.includes(a.z)){const out=p.powers[a.id]??0;if(out>0||a.k==='battery')a.wear=Math.min(100,a.wear+(a.k==="gas"?.026:.01)*STEP);if(a.wear>=100&&a.on){a.on=false;add(n,assetSpec(a).name+" : arrêt, révision nécessaire.");}}});n.t++;
 hrTaxTick(n);
@@ -4748,18 +4751,16 @@ case"fleetRdStart":case"fleetRdTest":case"fleetRdRetry":case"fleetRdOptimize":ca
  const outcome=mineResearchAction(n,a);
  if(!outcome.ok)return[s,outcome.message];msg=outcome.message;break;}
 case"chiaOrder":{
- const q=chiaOffer(n,a.k);
+ const q=chiaOffer(n,a.k,a.site??0);
  if(!q||!pay(q.ttc/1000,a.hardwareDebitRef))return[s,"Devis indisponible ou trésorerie insuffisante."];
- const f=n.mining.chia??={plots:0,progress:0,energyKWh:0,pendingKWh:0,pendingXCH:0,xch:0,mined:0,receiptsEUR:0,electricityEUR:0,paused:false,autoSell:true};
- f.key=q.key;f.costEUR=(f.costEUR??0)+q.ttc;
- msg="Matériel de farming Chia · "+q.tb+" To · "+q.ttc+" € TTC. Création des plots au rythme de la campagne.";break;}
+ const id=chiaFarms(n).length+1,f={id,site:q.site,key:q.key,plots:0,progress:0,energyKWh:0,pendingKWh:0,pendingXCH:0,xch:0,mined:0,receiptsEUR:0,electricityEUR:0,costEUR:q.ttc,paused:false,autoSell:true};
+ if(n.mining.chia)(n.mining.chiaAdditional??=[]).push(f);else n.mining.chia=f;
+ msg="Matériel de farming Chia nº "+id+" · "+q.tb+" To · "+q.ttc+" € TTC. Création des plots au rythme de la campagne.";break;}
 case"chiaControl":{
- const f=n.mining.chia;if(!f)return[s,"Aucune ferme Chia."];
+ const f=chiaFarms(n).find((f,i)=>chiaFarmId(f,i)===(a.id??1));if(!f)return[s,"Aucune ferme Chia."];
  if(a.k==="sell"&&f.xch>0){const value=f.xch*CHIA_PRICE*.99;bankPost(n,value/1000,"Chia (XCH) · vente manuelle");f.receiptsEUR+=value;f.xch=0;msg="Vente du solde XCH exécutée, frais de 1 % inclus.";break;}
  if(a.k==="pause"&&!f.paused){f.paused=true;msg="Farming et création des plots en pause.";break;}
  if(a.k==="resume"&&f.paused){f.paused=false;msg="Farming et création des plots repris.";break;}
- if(a.k==="energy"&&f.indexed!==true){f.indexed=true;msg="Électricité indexée activée pour les prochains pas.";break;}
- if(a.k==="fixed"&&f.indexed===true){f.indexed=false;msg="Tarif électrique fixe activé pour les prochains pas.";break;}
  if(a.k==="auto"){f.autoSell=!f.autoSell;msg=f.autoSell?"Vente quotidienne activée.":"Les versements du pool restent en XCH.";break;}
  return[s,"Aucun changement ou solde XCH indisponible."];}
 case"fleetSoloCadence":{

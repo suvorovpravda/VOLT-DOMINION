@@ -6,7 +6,7 @@ const workspacePoles=[
   ["stocks","Stocks",[["fuels","depot","Dépôts et livraisons"],["fuels","h2","Hydrogène"],["fuels","trace","Flux vers la caisse"],["fuels","materials","Acier & cuivre"]]]]},
  {id:"assets",label:"Parc & Minage",tabs:[
   ["production","Production",[["plant","","Parc, contrôles et stockage"]]],
-  ["mining","Minage",[["mining","fleet","Lots en exploitation"],["mining","configure","Nouveau lot"],["mining","sites","Implantations"],["mining","wallet","Portefeuille miné"],["mining","networks","Pools & calcul"],["mining","compute","Calcul GPU"]]],
+  ["mining","Minage",[["mining","fleet","Lots en exploitation"],["mining","configure","Nouveau lot"],["mining","sites","Implantations"],["mining","wallet","Portefeuille miné"],["mining","networks","Pools & calcul"],["mining","chia","Farming Chia"],["mining","compute","Calcul GPU"]]],
   ["catalogue","Catalogue",[["mining","market","Matériel et constructeurs"]]]]},
  {id:"projects",label:"Projets & Contrats",tabs:[
   ["sites","Chantiers",[["projects","files","Dossiers énergétiques"],["projects","opportunities","Opportunités"],["projects","mining","Dossiers minage"],["projects","municipal","Collectivités"],["agenda","","Agenda et calendrier"]]],

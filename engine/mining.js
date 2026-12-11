@@ -298,7 +298,7 @@ function minePoolTerms(lot,coin,tick,seed=491){
  return {id,label,fee,rejected,factor:(1-fee)*(1-rejected)};
 }
 // Chia-style proof of space, simulation only. Pricing and network scale are explicit gameplay parameters.
-const CHIA_PLOT_BYTES=108900000000,CHIA_PRICE=35,CHIA_ENERGY=.16,CHIA_POOL_FEE=.01;
+const CHIA_PLOT_BYTES=108900000000,CHIA_PRICE=35,CHIA_POOL_FEE=.01;
 const CHIA_EQUIPMENT=Object.freeze({
  one:{tb:1,ht:99,kw:.012,plotKW:.062,plotHours:6,cpu:"CPU · 1 cœur minimum",ram:"3 390 Mio de RAM par plot",temp:"239 Gio d’espace temporaire par plot"},
  four:{tb:4,ht:330,kw:.022,plotKW:.110,plotHours:2,cpu:"CPU · 6 cœurs (configuration du jeu)",ram:"16 Go de RAM",temp:"SSD temporaire 512 Go"},
@@ -307,11 +307,13 @@ const CHIA_EQUIPMENT=Object.freeze({
 const chiaCapacity=x=>Math.floor(x.tb*1e12/CHIA_PLOT_BYTES);
 const chiaCountry=s=>({France:"FR",Espagne:"ES",Allemagne:"DE",Belgique:"BE",Suisse:"CH"})[regionBook[s.hq]?.country]??null;
 const chiaVAT={FR:2000,ES:2100,DE:1900,BE:2100,CH:810};
-function chiaOffer(s,key){
- const x=CHIA_EQUIPMENT[key],farm=s.mining.chia,country=chiaCountry(s);
- if(!x||!country||x.tb<=(CHIA_EQUIPMENT[farm?.key]?.tb??0))return null;
- const {net,tax,total}=quoteVatCents((x.ht-(CHIA_EQUIPMENT[farm?.key]?.ht??0))*100,chiaVAT[country]);
- return {key,...x,plots:chiaCapacity(x),ht:net/100,vat:tax/100,ttc:total/100,country,vatRate:chiaVAT[country]/100};
+const chiaFarms=s=>s.mining.chia?[s.mining.chia,...(s.mining.chiaAdditional??[])]:[];
+const chiaFarmId=(f,i)=>f.id??i+1;
+function chiaOffer(s,key,site=0){
+ const x=CHIA_EQUIPMENT[key],country=chiaCountry(s);
+ if(!x||!country||!Number.isSafeInteger(site)||site<0||!s.owned.includes(site))return null;
+ const {net,tax,total}=quoteVatCents(x.ht*100,chiaVAT[country]);
+ return {key,...x,site,plots:chiaCapacity(x),ht:net/100,vat:tax/100,ttc:total/100,country,vatRate:chiaVAT[country]/100};
 }
 function chiaRate(s){
  // Same campaign seed, same day: same netspace. A different seed changes the simulated progression.
@@ -319,28 +321,49 @@ function chiaRate(s){
  const x=Math.sin((s.geoSeed??491)*3.17+day*9.39)*43758.5453;
  return .0028*(.92+.16*(x-Math.floor(x)));
 }
-const chiaTariff=(f,spot)=>f?.indexed===true&&Number.isFinite(spot)?Math.max(.035,(spot+35)/1000):CHIA_ENERGY;
-function chiaView(s,spot){
- const farm=s.mining.chia,x=CHIA_EQUIPMENT[farm?.key],rate=chiaRate(s);
- return {offers:Object.keys(CHIA_EQUIPMENT).map(k=>chiaOffer(s,k)).filter(Boolean),price:CHIA_PRICE,tariff:chiaTariff(farm,spot),poolFee:CHIA_POOL_FEE,
-  farm:farm?{...farm,tb:x.tb,target:chiaCapacity(x),plotHours:x.plotHours,kw:farm.paused?0:farm.plots<chiaCapacity(x)?x.plotKW:x.kw,
-   projectedDaily:farm.paused?0:farm.plots*CHIA_PLOT_BYTES/1e12*rate*(1-CHIA_POOL_FEE)}:null};
-}
-function chiaTick(s,dt,post,spot){
- const f=s.mining.chia;if(!f)return;
- const x=CHIA_EQUIPMENT[f.key],target=chiaCapacity(x);
- if(!f.paused){
-  const kWh=(f.plots<target?x.plotKW:x.kw)*dt;
-  f.energyKWh+=kWh;f.pendingKWh+=kWh;f.pendingEUR=(f.pendingEUR??0)+kWh*chiaTariff(f,spot);
-  if(f.plots<target){f.progress+=dt;if(f.progress+1e-8>=x.plotHours){f.plots++;f.progress=0;}}
-  f.pendingXCH+=f.plots*CHIA_PLOT_BYTES/1e12*chiaRate(s)*dt/24*(1-CHIA_POOL_FEE);
+const chiaRequested=f=>f.plots<chiaCapacity(CHIA_EQUIPMENT[f.key])?CHIA_EQUIPMENT[f.key].plotKW:CHIA_EQUIPMENT[f.key].kw;
+function chiaDispatch(s,{spare,importRoom,siteRoom,served}){
+ const rows=[],used={};let own=0,buy=0;
+ for(const [i,f] of chiaFarms(s).entries()){
+  const id=chiaFarmId(f,i),site=f.site??0,kw=chiaRequested(f),need=kw/1000;
+  let reason=f.paused?"paused":!s.linked.includes(site)?"disconnected":!served?"network-first":"capacity";
+  const available=Math.max(0,siteRoom(site)-(used[site]??0));
+  if(reason==="capacity"&&available+1e-12>=need&&spare+importRoom+1e-12>=need){
+   const local=Math.min(need,Math.max(0,spare)),market=need-local;
+   spare=Math.max(0,spare-local);importRoom=Math.max(0,importRoom-market);own+=local;buy+=market;
+   used[site]=(used[site]??0)+need;reason=null;
+   rows.push({id,site,kw,reason,boughtKW:market*1000});
+  }else rows.push({id,site,kw:0,reason,boughtKW:0});
  }
- if((s.t+1)%288!==0)return;
- const eur=f.pendingEUR??0;
- if(eur>0){post(s,-eur/1000,"Chia (XCH) · électricité facturée");f.electricityEUR+=eur;}
- f.xch+=f.pendingXCH;f.mined+=f.pendingXCH;
- if(f.autoSell&&f.xch>0){const value=f.xch*CHIA_PRICE*.99;post(s,value/1000,"Chia (XCH) · vente programmée");f.receiptsEUR+=value;f.xch=0;}
- f.pendingKWh=0;f.pendingEUR=0;f.pendingXCH=0;
+ return {rows,own,buy,kw:(own+buy)*1000};
+}
+function chiaView(s,spot,power,names){
+ const rate=chiaRate(s);
+ const farms=chiaFarms(s).map((farm,i)=>{
+  const id=chiaFarmId(farm,i),site=farm.site??0,x=CHIA_EQUIPMENT[farm.key],supply=power?.rows.find(r=>r.id===id);
+  return {...farm,id,site,siteName:names?.(site),tb:x.tb,target:chiaCapacity(x),plotHours:x.plotHours,kw:supply?.kw??0,
+   why:supply?.reason??null,requestedKW:farm.paused?0:chiaRequested(farm),projectedDaily:supply?.kw>0?farm.plots*CHIA_PLOT_BYTES/1e12*rate*(1-CHIA_POOL_FEE):0};
+ });
+ return {offers:Object.keys(CHIA_EQUIPMENT).map(k=>chiaOffer(s,k)).filter(Boolean),sites:s.owned.map(z=>({z,name:names?.(z),linked:s.linked.includes(z)})),price:CHIA_PRICE,poolFee:CHIA_POOL_FEE,farms,farm:farms[0]??null};
+}
+function chiaTick(s,dt,post,power,spot){
+ for(const [i,f] of chiaFarms(s).entries()){
+  const x=CHIA_EQUIPMENT[f.key],target=chiaCapacity(x),supply=power.rows[i];
+  if(supply?.kw>0){
+   const kWh=supply.kw*dt;
+   f.energyKWh+=kWh;f.pendingKWh+=kWh;
+   // Actual imported energy is charged by the shared grid, never debited twice.
+   f.gridImportEUR=(f.gridImportEUR??0)+supply.boughtKW*dt*spot/1000;
+   if(f.plots<target){f.progress+=dt;if(f.progress+1e-8>=x.plotHours){f.plots++;f.progress=0;}}
+   f.pendingXCH+=f.plots*CHIA_PLOT_BYTES/1e12*chiaRate(s)*dt/24*(1-CHIA_POOL_FEE);
+  }
+  if((s.t+1)%288!==0)continue;
+  const eur=f.pendingEUR??0; // settle any previously accrued legacy bill exactly once
+  if(eur>0){post(s,-eur/1000,"Chia (XCH) · électricité facturée");f.electricityEUR+=eur;}
+  f.xch+=f.pendingXCH;f.mined+=f.pendingXCH;
+  if(f.autoSell&&f.xch>0){const value=f.xch*CHIA_PRICE*.99;post(s,value/1000,"Chia (XCH) · vente programmée");f.receiptsEUR+=value;f.xch=0;}
+  f.pendingKWh=0;f.pendingEUR=0;f.pendingXCH=0;
+ }
 }
 const mineTicker=k=>MINE_BOOK.assets[k]?.ticker??"";
 function mineLogText(text){
