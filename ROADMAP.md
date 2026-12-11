@@ -12,7 +12,7 @@ Volt Dominion est un jeu de gestion d'entreprise énergétique. Le joueur commen
 | **À faire** | Pas de résultat de recette suffisant pour le déclarer jouable. |
 | **Bloqué** | Prérequis absent, test rouge ou décision nécessaire. |
 
-**Référence publiée :** build web privé `ea5bf38a` (V175). Mise en ligne manuelle à partir du code fusionné, après contrôle du paquet et d’une sauvegarde témoin ; feuille de route Échap mise à jour. [Détail des moteurs et décisions de reprise](docs/ETAT-TECHNIQUE.md) · [Dossier produit daté](docs/dossier-produit-2026-12-11.md).
+**Référence publiée :** build web privé `55f6338d` (V177). Mise en ligne manuelle depuis le dépôt de publication privé ; le présent dépôt synchronise les sources. Paquet vérifié sur une sauvegarde témoin et devis constaté dans le navigateur. [Détail des moteurs et décisions de reprise](docs/ETAT-TECHNIQUE.md) · [Dossier produit daté](docs/dossier-produit-2026-12-11.md).
 
 ## Tableau de bord · prochains jalons vérifiables
 
@@ -21,7 +21,7 @@ Volt Dominion est un jeu de gestion d'entreprise énergétique. Le joueur commen
 | **A1 · Acompte sans doublon (P0)** | Protection présente ; recette Chrome à compléter | Reprendre une confirmation interrompue et retrouver le même dossier sans repayer | Ancien onglet refusé ; réponse perdue avec dossier créé ; deux onglets et fraîcheur du devis ; reçu ancien. Comparer l'identifiant du dossier, les écritures et la caisse. |
 | **A2 · Carnet d'engagements (P1)** | Calcul et carnet existants ; lisibilité à valider dans le jeu | Distinguer le solde, les sorties déjà engagées, les réservations possibles et le crédit non tiré | Campagne témoin avec prêt non tiré, échéance, versement prévu et aide en instruction ; écran Banque et export concordants, hypothèses lisibles. |
 | **A3 · Horloge et reprise (P0)** | Sauvegarde en ligne ; tests hébergés distincts à faire | Retrouver le dernier instant confirmé après une perte réseau ou un redémarrage | Rapporter séparément panne du relais, arrêt du processus et reprise longue. Indiquer la couche réellement interrompue et les écarts d'horloge constatés. |
-| **B1 · Partage de puissance (P0)** | Chia multi-sites et premier devis GPU en ligne ; contrôle transversal sur copie à faire | Comprendre quel usage perd la puissance et pourquoi | Réseau saturé, deux sites, une batterie, client prioritaire et reprise sans double facturation. |
+| **B1 · Partage de puissance (P0)** | Chia multi-sites et premier devis GPU et contrats de puissance minage en ligne ; contrôle transversal à faire | Comprendre quel usage perd la puissance et pourquoi | Réseau saturé, deux sites, une batterie, client prioritaire et reprise sans double facturation. |
 | **C1 · Atlas → dossier (P1)** | Deux parcours observés sur copie, incomplets | Retrouver une pré-étude après rechargement et recevoir le rapport payé | Point libre en Autriche, étude chaleur en Suède ; indiquer où les données persistent, tester la livraison et confirmer qu'aucun chantier n'est créé par une simple étude. |
 | **D1 · Concurrence (P1)** | Systèmes présents ; comportement long à mesurer | Voir quel rival agit, sur quel marché et à quel coût pour mon entreprise | Deux stratégies sur la même graine ; décisions visibles, livraisons, trésorerie et réaction concurrente comparées. |
 | **E1 · Aix sur Godot (P1)** | Prototype séparé | Retrouver les mêmes ouvrages et états entre le jeu web et le client natif | Même campagne témoin, puis mesures CPU/GPU et temps image sur Windows et macOS. Pas de déclaration de client final. |
@@ -39,6 +39,8 @@ Volt Dominion est un jeu de gestion d'entreprise énergétique. Le joueur commen
 ### Journal de publication
 | Build web | Livraison | Preuve et limite |
 |---|---|---|
+| `55f6338d` (V177) | Chia et lots miniers réseau : plafond d’import par site, contrat Commune ou Région, mode manuel ou Auto, relevé mensuel et lien vers Raccordements | Devis vérifié en jeu privé sans signature. Reprise de plot, priorité clients et confirmation concurrente débitées une seule fois vérifiées sur copie. |
+| `93f63369` (V176) | Chia : progression du plot, livraison, pause, manque de courant et saturation de ligne distingués | Affichage vérifié dans le jeu privé, sans commande. |
 | `ea5bf38a` (V175) | Chia : CPU, mémoire, refroidissement, disques vierges ou préparés, et missions de plotting pour des clients | Devis 16 To configuré et offre client sélectionnée dans le jeu privé, sans achat ni engagement. Recette de livraison et débit sur copie. |
 | `b9d897b8` (V174) | Nouveau lot : Chia configuré dans le formulaire existant, avec choix du kit, du site et du traitement des XCH | Devis 4 To à 396 € observé dans le jeu privé sans achat ; les deux modes ont été testés sur copie. |
 | `3913d3f6` (V172) | Marché du matériel et portefeuille Chia | Rubrique matériel et ligne XCH constatées dans le jeu privé ; aucun changement de sauvegarde. |
@@ -75,7 +77,7 @@ La CI GitHub vérifie le code. Le dépôt privé ne protège pas encore `main` :
 - **Sortie de livraison :** scénario de réseau saturé avec deux sites, une batterie et une activité numérique ; une coupure arrête le bon site, le débit ne dépasse pas la liaison et la reprise ne fait double payer ni l’achat ni le courant.
 
 ### Chantier Chia : assembler une ferme
-**En ligne :** CPU, RAM, refroidissement et choix disques vierges ou préparés, ainsi que missions de plotting facturées à la livraison. **À faire :** pool/solo, simulation économique comparative, demande client non illimitée et contrats de puissance. Consulter le [dossier de l’écosystème Chia](docs/ECOSYSTEME-CHIA.md).
+**En ligne :** CPU, RAM, refroidissement et choix disques vierges ou préparés, ainsi que missions de plotting facturées à la livraison. **À faire :** pool/solo, simulation économique comparative, élargissement de la demande client. Les contrats de puissance ne remplacent pas un raccordement ou une production suffisante. Consulter le [dossier de l’écosystème Chia](docs/ECOSYSTEME-CHIA.md).
 
 ## C · Carte, territoires, dossiers et concurrence locale
 **Partiel :** relief et carte web existent. La pré-étude autrichienne est une fiche locale, pas un dossier de campagne ; la négociation chaleur suédoise enregistre l’étude payée, dont la livraison n’a pas encore été jouée.

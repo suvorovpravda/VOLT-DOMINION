@@ -378,7 +378,7 @@ function viewState(s,p,v,speed){
   const m=s.mining,mine=p.mine;
   Object.assign(ui,{mode:m.mode,legacyName:MINE_BOOK.assets.BTC.label,legacyTicker:mineTicker("BTC"),autosell:m.autosell,wallet:m.wallet,earned:m.totalBTC,energy:m.totalMWh,fiat:m.totalFiat,racks:m.racks.map(r=>r.at),ready:mine.ready,capex:GRID.miningUnit.capex,active:p.legacyMW,imported:p.legacyImport,hashrate:mine.perMW?mine.perTH*p.legacyMW/mine.perMW/1000:0,margin:mine.margin,pue:mine.pue,btcEUR:p.w.btcEUR,network:p.w.networkTH});
   const publicList=(book,project)=>Object.entries(book).map(([id,x])=>({id,...project(x)}));
-  ui.workshop={chia:chiaView(s,p.importPrice,p.chia,z=>GRID.zoneAt(s,z).name),hardwareOrders:(s.hardwareOrders??[]).slice(0,16).map(d=>publicPricedOrder(d,s.t)),networks:mineNetworkPublic(p.w),stockMarket:mineStockMarket(s),gasInfra:GRID.gasInfraView(s,p),portfolio:mineLedgerView(s,p.w),bankSweep:GRID.cryptoSweepOn(s),bankCustody:Object.fromEntries(Object.keys(MINE_BOOK.assets).map(k=>[mineTicker(k),GRID.cryptoBankReserved(s,k)])),
+  ui.workshop={powerContracts:GRID.minePowerDesk(s,p),chia:chiaView(s,p.importPrice,p.chia,z=>GRID.zoneAt(s,z).name),hardwareOrders:(s.hardwareOrders??[]).slice(0,16).map(d=>publicPricedOrder(d,s.t)),networks:mineNetworkPublic(p.w),stockMarket:mineStockMarket(s),gasInfra:GRID.gasInfraView(s,p),portfolio:mineLedgerView(s,p.w),bankSweep:GRID.cryptoSweepOn(s),bankCustody:Object.fromEntries(Object.keys(MINE_BOOK.assets).map(k=>[mineTicker(k),GRID.cryptoBankReserved(s,k)])),
    pledged:Object.fromEntries(Object.keys(MINE_BOOK.assets).map(k=>[mineTicker(k),GRID.cryptoPledged(s,k)])),
    assets:publicList(MINE_BOOK.assets,x=>x).map(a=>({...a,id:a.ticker,price:mineReprice(a.id,p.w)[0]??null,balance:m.sideWallet[a.id]??0})),
    machines:publicList(MINE_BOOK.machines,x=>({label:x.label,vendor:x.vendor??"Fabricant indépendant",category:x.category??"Matériel",algo:x.algo,cost:x.cost,n:x.n,spec:x.spec,kw:x.kw,lead:x.lead??0,plus:x.plus,minus:x.minus})).map(x=>({...x,architecture:x.algo==="RandomX"?"CPU":"ASIC",cooling:mineMachineCooling(x.id),overclockCooling:mineOverclockCooling(x.id)})),
@@ -466,6 +466,11 @@ function territoryLotPlace(s,lot){
  const d=s.territorialSites?.[lot.territory],view=d&&GRID.territoryView(s,d.hub,d.z);
  return view?.place??"Site détenu hors siège";
 }
+function minePowerRequest(input){
+ if(!input||!Number.isSafeInteger(input.z)||input.z<0||input.z>3||!["commune","region"].includes(input.authority)||!["manual","auto"].includes(input.mode)||!Number.isSafeInteger(input.kw)||input.kw<1||input.kw>20000)return null;
+ return {z:input.z,authority:input.authority,mode:input.mode,kw:input.kw};
+}
+const minePowerToken=x=>typeof x==="string"&&x.length<=100&&/^mp:\d+:[0-3]:(commune|region):(manual|auto):\d+:\d+$/.test(x);
 function allowedAction(input){
  const k=typeof input.k==="string"&&input.k.length<20?input.k:"", z=Number.isInteger(input.z)&&input.z>=0&&input.z<=3?input.z:-1, id=Number.isInteger(input.id)&&input.id>=1&&input.id<2000000000?input.id:-1;
  const rivalIndex=Number.isInteger(input.id)&&input.id>=0?input.id:-1;
@@ -590,6 +595,8 @@ function allowedAction(input){
    const hardware=input.hardware===undefined?undefined:chiaHardware(input.hardware);
    return Object.hasOwn(CHIA_EQUIPMENT,k)&&(input.site===undefined||Number.isSafeInteger(input.site)&&input.site>=0&&input.site<=3)&&(input.settle===undefined||["sell","store"].includes(input.settle))&&hardware!==null?{type:input.type,k,site:input.site??0,...(input.settle==="store"?{settle:"store"}:{}),...(hardware?{hardware}:{})}:null;
   }
+  case "minePowerSign":{const q=minePowerRequest(input);return q&&minePowerToken(input.quote)?{type:input.type,...q,quote:input.quote}:null;}
+  case "minePowerCancel":return z>=0&&minePowerToken(input.quote)?{type:input.type,z,quote:input.quote}:null;
   case "chiaPlotService":return id>0&&typeof input.quote==="string"&&/^xp:\d+:\d+:\d+:\d+:\d+$/.test(input.quote)&&input.quote.length<80?{type:input.type,id,quote:input.quote}:null;
   case "chiaControl":return ["pause","resume","sell","auto"].includes(k)&&(input.id===undefined||id>0)?{type:input.type,k,id:input.id??1}:null;
   case "fleetSoloCadence":return id>=1&&["classic","adapted"].includes(k)?{type:input.type,id,k}:null;
@@ -1017,7 +1024,7 @@ async function readPricedOrder(db,id,isLine=false){
 async function play(db,input,now){
  const v=VIEW.has(input.view)?input.view:"map";
  const requested=input.op;
- if(!["read","presence","speed","clockPolicy","action","hq","tutorial","guideNext","guideReplay","shift","releve","checkpoint","madridCustomQuote","fleetResizeQuote","fleetQuote","fleetReadiness","creditQuote","cryptoCollateralQuote","lineQuote","gpuIssue","gpuConfirm","hardwareIssue","hardwareConfirm","lineIssue","cableIssue","turnkeyIssue","lineConfirm","gasMarketIssue","gasStockIssue","gasRenewIssue","gasExtendIssue","gasSaleIssue","gasMarketConfirm","hedgeIssue","hedgeConfirm","supplyIssue","supplyConfirm"].includes(requested))return failure("Action inconnue.",400);
+ if(!["read","presence","speed","clockPolicy","action","hq","tutorial","guideNext","guideReplay","shift","releve","checkpoint","madridCustomQuote","minePowerQuote","fleetResizeQuote","fleetQuote","fleetReadiness","creditQuote","cryptoCollateralQuote","lineQuote","gpuIssue","gpuConfirm","hardwareIssue","hardwareConfirm","lineIssue","cableIssue","turnkeyIssue","lineConfirm","gasMarketIssue","gasStockIssue","gasRenewIssue","gasExtendIssue","gasSaleIssue","gasMarketConfirm","hedgeIssue","hedgeConfirm","supplyIssue","supplyConfirm"].includes(requested))return failure("Action inconnue.",400);
  const issuingSupply=requested==="supplyIssue",supplyOp=issuingSupply||requested==="supplyConfirm";
  if(supplyOp&&(v!=="powerdesk"||(issuingSupply?!["regulier","pointe"].includes(input.k):!supplyOrderId(input.id))))return failure("Référence de fourniture invalide.",400);
  const issuingHedge=requested==="hedgeIssue",hedgeOp=issuingHedge||requested==="hedgeConfirm";
@@ -1045,6 +1052,9 @@ async function play(db,input,now){
  if(action&&["gpuRack","fleetOrder","chiaOrder"].includes(action.type))return failure("Actualise le jeu : l’achat ou la location exige maintenant un devis avec reçu. Aucun débit effectué.",409);
  const madridCustom=requested==="madridCustomQuote"&&v==="mining"?allowedAction({...input.quote,type:"madridCustomOrder",quote:"probe"}):null;
  if(requested==="madridCustomQuote"&&!madridCustom)return failure("Configuration de Madrid invalide.",400);
+ const minePower=requested==="minePowerQuote"&&v==="mining"?minePowerRequest(input.quote):null;
+ if(requested==="minePowerQuote"&&!minePower)return failure("Devis de capacité invalide.",400);
+ if(["minePowerSign","minePowerCancel"].includes(action?.type)&&v!=="mining")return failure("Ouvre le poste minage.",400);
  const resizeRequest=requested==="fleetResizeQuote"?input.resize:null;
  if(requested==="fleetResizeQuote"&&(v!=="mining"||!resizeRequest||!Number.isSafeInteger(resizeRequest.id)||resizeRequest.id<1||!Number.isInteger(resizeRequest.rigs)||resizeRequest.rigs<1||resizeRequest.rigs>500))return failure("Quantité ou projet invalide.",400);
  const maxFleet=requested==="fleetQuote"&&input.maximum===true;
@@ -1151,6 +1161,7 @@ async function play(db,input,now){
   if(collateralRequest)out.ui.cryptoCollateralQuote=GRID.cryptoCollateralQuote(c.s,mineId(collateralRequest.k),collateralRequest.amount,projection.w);
   if(creditRequest)out.ui.creditQuote=GRID.creditQuote(c.s,creditRequest);
   if(madridCustom&&!waiting)out.ui.madridCustomQuote=GRID.madridCustomQuote(c.s,madridCustom);
+  if(minePower&&!waiting)out.ui.minePowerQuote=GRID.minePowerQuote(c.s,minePower);
   if(resizeRequest&&!waiting)out.ui.fleetResizeQuote=GRID.fleetResizeQuote(c.s,resizeRequest.id,resizeRequest.rigs);
   if(quoteRequest){if(maxFleet)out.ui.miningMax=GRID.fleetOrderMaximum(c.s,quoteRequest);else out.ui.miningQuote=GRID.fleetComparison(c.s,projection,quoteRequest);}
   if(lineRequest){

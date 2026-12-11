@@ -358,19 +358,20 @@ function chiaPlotServiceQuote(s,id){
   token:["xp",id,cycle,plots,productEUR,windowHours].join(":")};
 }
 const chiaRequested=f=>{const x=chiaFarmKit(f);return f.readyAt!=null||!chiaActiveJob(f)&&f.plots>=chiaCapacity(x)?x.kw:x.plotKW;};
-function chiaDispatch(s,{spare,importRoom,siteRoom,siteTemp,served}){
- const rows=[],used={};let own=0,buy=0;
+function chiaDispatch(s,{spare,importRoom,siteRoom,siteImportRoom,siteTemp,served}){
+ const rows=[],used={},importedAt={};let own=0,buy=0;
  for(const [i,f] of chiaFarms(s).entries()){
   const id=chiaFarmId(f,i),site=f.site??0,kw=chiaRequested(f),need=kw/1000;
   const kit=chiaFarmKit(f), temperature=siteTemp?.(site)??20,pace=kit.hardware?Math.max(.35,1-Math.max(0,temperature-kit.hardware.ceiling)*.04):1;
   let reason=f.readyAt>s.t?"delivery":f.paused?"paused":!s.linked.includes(site)?"disconnected":!served?"network-first":"capacity";
   const available=Math.max(0,siteRoom(site)-(used[site]??0));
-  if(reason==="capacity"&&available+1e-12>=need&&spare+importRoom+1e-12>=need){
+  const siteBuy=siteImportRoom?Math.max(0,Math.min(importRoom,siteImportRoom(site)-(importedAt[site]??0))):importRoom;
+  if(reason==="capacity"&&available+1e-12>=need&&spare+siteBuy+1e-12>=need){
    const local=Math.min(need,Math.max(0,spare)),market=need-local;
    spare=Math.max(0,spare-local);importRoom=Math.max(0,importRoom-market);own+=local;buy+=market;
-   used[site]=(used[site]??0)+need;reason=null;
+   used[site]=(used[site]??0)+need;importedAt[site]=(importedAt[site]??0)+market;reason=null;
    rows.push({id,site,kw,reason,boughtKW:market*1000,pace});
-  }else rows.push({id,site,kw:0,reason,boughtKW:0});
+  }else rows.push({id,site,kw:0,reason,bottleneck:reason==="capacity"?(available+1e-12<need?"line":"supply"):null,boughtKW:0});
  }
  return {rows,own,buy,kw:(own+buy)*1000};
 }
@@ -379,7 +380,7 @@ function chiaView(s,spot,power,names){
  const farms=chiaFarms(s).map((farm,i)=>{
   const id=chiaFarmId(farm,i),site=farm.site??0,x=chiaFarmKit(farm),supply=power?.rows.find(r=>r.id===id);
   return {...farm,id,site,siteName:names?.(site),tb:x.tb,target:chiaCapacity(x),plotHours:x.plotHours,kw:supply?.kw??0,
-   why:supply?.reason??null,clientOffer:chiaPlotServiceQuote(s,id),requestedKW:farm.paused?0:chiaRequested(farm),projectedDaily:supply?.kw>0?farm.plots*CHIA_PLOT_BYTES/1e12*rate*(1-CHIA_POOL_FEE):0};
+   why:supply?.reason??null,bottleneck:supply?.bottleneck??null,clientOffer:chiaPlotServiceQuote(s,id),requestedKW:farm.paused?0:chiaRequested(farm),projectedDaily:supply?.kw>0?farm.plots*CHIA_PLOT_BYTES/1e12*rate*(1-CHIA_POOL_FEE):0};
  });
  return {offers:Object.keys(CHIA_EQUIPMENT).map(k=>chiaOffer(s,k)).filter(Boolean),sites:s.owned.map(z=>({z,name:names?.(z),linked:s.linked.includes(z)})),price:CHIA_PRICE,poolFee:CHIA_POOL_FEE,hardwareBook:chiaHardwareBook(),farms,farm:farms[0]??null};
 }
