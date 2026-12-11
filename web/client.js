@@ -859,6 +859,7 @@ document.addEventListener("click",async ev=>{
    return;
   }
   if(t.kind==="line"){lineDossierOpen(t.z,t.at);return;}
+  if(t.kind==="plant"&&Number.isSafeInteger(t.id)&&t.id>0){workspaceGoto("plant",null,"asset",t.id,{inspection:true});return;}
   if(t.kind==="fuel"){gasAgendaOpen(q);return;}
   if(t.kind==="territory"){warehousePick.region=t.hub;warehousePick.site=String(t.z);workspaceGoto("mining","sites");return;}
   if(t.kind==="madrid"){euroInspect="madrid";euroGeoPicked=null;mapscope="europe";workspaceGoto("map","europe");return;}

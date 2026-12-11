@@ -97,7 +97,7 @@ function campaignAgenda(s,finance,{assetSpec,zoneAt,publicThreat}){
   const at=x.originalAt??x.at, code=Array.from(x.part+":"+String(x.id??"")+":"+x.label).reduce((h,c)=>Math.imul(h^c.charCodeAt(0),16777619)>>>0,2166136261);
   const topic=x.part==="check"?"reseau":x.part==="nuclear"?"travaux":"finance";
   add(topic,"f"+code,at,x.label,x.amount>0?"Montant à payer":"Encaissement prévu",
-   {kind:x.part==="check"?"plant":x.part==="nuclear"?"tenders":"statement"},{amount:x.amount,overdue:x.amount>0,deadline:x.amount>0});
+   {kind:x.part==="check"?"plant":x.part==="nuclear"?"tenders":"statement",...(x.part==="check"&&Number.isSafeInteger(x.id)&&x.id>0?{id:x.id}:{})},{amount:x.amount,overdue:x.amount>0,deadline:x.amount>0});
  }
  return [...items.values()].sort((a,b)=>agendaOrder[a.priority]-agendaOrder[b.priority]||a.at-b.at||a.key.localeCompare(b.key));
 }
