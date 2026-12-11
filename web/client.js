@@ -415,7 +415,7 @@ function mineWorkshop(g,u){
  else if(mineTab==="market"&&typeof mineMarket==="function")body=(typeof mineResearchPanel==="function"?mineResearchPanel(g,v):"")+mineMarket(g,v);
  else if(mineTab==="sites")body=madridPanel(g,u.madrid)+warehouses(g,v,u.concessions,u.madrid);
  else if(mineTab==="networks")body=mineComputeRoom(g,v);
- else if(mineTab==="chia")body=mineChiaScreen(v.chia,v);
+ else if(mineTab==="chia")body=mineChiaScreen(v.chia,v,g);
  else if(mineTab==="compute")body=gpuPanel(g,v.compute,hardwareOrderPanel(v));
  else if(mineTab==="history")body=card("Journal des lots",ledger?`<ul class=mine-ledger>${ledger}</ul>`:"<p class=muted>Les bons de commande, mises en service et fins de contrat apparaissent ici.</p>");
  else if(mineTab==="wallet")body=minePortfolio(g,v)+mineHoldPanel(v)+
@@ -1703,6 +1703,46 @@ document.addEventListener("click",async ev=>{
   await hardwareIssueUi({type:"chiaOrder",k:selected("kit"),site:Number(selected("site")),settle:selected("settle"),...(hw?{hardware:hw}:{})});return;
  }
  if(type==="chia-order"){await hardwareIssueUi({type:"chiaOrder",k:a.k,site:Number(a.z)});return;}
+ if(type==="mine-power-open"||type==="mine-power-cancel-review"){
+  const site=snapshot?.ui?.workshop?.powerContracts?.find(x=>x.z===Number(a.z));
+  if(!site)return;
+  const close=button("close","Retour",'type="button"',"ghost");
+  if(type==="mine-power-cancel-review"){
+   if(!site.contract)return;
+   modal('<section class="tile"><h2>Résilier la capacité · '+e(site.label)+'</h2><p>Le mois commencé n’est pas remboursé. Le renouvellement et le droit d’import lié à l’abonnement prennent fin.</p>'+
+    button("mine-power-commit","Confirmer la résiliation",'type="button" data-z="'+site.z+'" data-ref="'+e(site.contract.token)+'" data-cancel="1"',"primary")+" "+close+'</section>');return;
+  }
+  if(!site.limits)return;
+  const dflt=Object.keys(site.limits).find(k=>site.limits[k].maxKW>0);
+  if(!dflt){toast("Pas de capacité de raccordement à réserver.");return;}
+  modal('<section class="tile" id="mine-power-form"><h2>Dimensionner · '+e(site.label)+'</h2><label>Collectivité <select name="authority">'+Object.entries(site.limits).map(([k,x])=>'<option value="'+k+'"'+(x.maxKW<1?' disabled':'')+'>'+e(x.label)+' · max. '+x.maxKW+' kW</option>').join("")+
+   '</select></label><label> Pilotage <select name="mode"><option value="manual">Manuel</option><option value="auto">Auto (+30 %)</option></select></label><p><label>Plafond d’import <input type="range" name="kw" min="1" max="'+site.limits[dflt].maxKW+'" value="1"> <output>1 kW</output></label></p>'+
+   '<p>La puissance commandée est un plafond, pas une fourniture garantie. Pour augmenter physiquement la capacité, passe par Raccordements.</p>'+
+   button("mine-power-quote-ui","Voir le devis",'type="button" data-z="'+site.z+'"',"primary")+" "+close+'</section>');
+  const form=$("mine-power-form"), auth=form.querySelector('[name=authority]'),slider=form.querySelector('[name=kw]'),out=form.querySelector("output");
+  const render=()=>{slider.max=site.limits[auth.value].maxKW;out.value=slider.value+" kW";};
+  auth.value=dflt;auth.addEventListener("change",render);slider.addEventListener("input",render);render();return;
+ }
+ if(type==="mine-power-quote-ui"){
+  const form=$("mine-power-form");if(!form)return;
+  const f=name=>form.querySelector('[name="'+name+'"]').value, quote={z:Number(a.z),authority:f("authority"),mode:f("mode"),kw:Number(f("kw"))};
+  b.disabled=true;
+  try{
+   const r=await command({op:"minePowerQuote",quote}),q=r?.ui?.minePowerQuote;
+   if(!q){if(r?.ok&&!r.rejected)toast("Capacité indisponible, aucun débit.");return;}
+   const shortage=r.ui?.workshop?.powerContracts?.find(x=>x.z===q.z)?.priorityShortageMW>1e-8;
+   modal('<section class="tile"><h2>Devis de puissance · '+(q.authority==="region"?"Région":"Commune")+'</h2>'+
+    row("Plafond d’import",unit(q.kw,"kW",0))+row("À la signature puis tous les 30 jours simulés",unit(q.monthly*1000,"€",2))+
+    '<p>Électricité consommée en supplément. Le réseau alimente d’abord les clients. '+(q.spotCeiling!==null?'En Auto, l’import des fermes est coupé au-dessus de '+q.spotCeiling+' €/MWh.':'En manuel, aucun plafond de prix pour l’électricité importée.')+'</p>'+
+    (shortage?'<p class="warn">Signature indisponible : les clients prioritaires manquent de courant.</p>':button("mine-power-commit","Signer et payer le premier mois",'type="button" data-z="'+q.z+'" data-authority="'+q.authority+'" data-mode="'+q.mode+'" data-kw="'+q.kw+'" data-ref="'+e(q.token)+'"',"primary"))+" "+button("close","Annuler",'type="button"',"ghost")+'</section>');
+  }finally{if(b.isConnected)b.disabled=false;}return;
+ }
+ if(type==="mine-power-commit"){
+  const action={type:a.cancel?"minePowerCancel":"minePowerSign",z:Number(a.z),quote:a.ref,...(a.cancel?{}:{authority:a.authority,mode:a.mode,kw:Number(a.kw)})};
+  b.disabled=true;
+  try{const r=await command({op:"action",action});if(r?.ok&&!r.rejected)$("modal").close();}
+  finally{if(b.isConnected)b.disabled=false;}return;
+ }
  if(type==="chia-service-review"){
   const f=snapshot?.ui?.workshop?.chia?.farms.find(x=>x.id===Number(a.id)),q=f?.clientOffer;if(!q)return;
   modal('<section class=tile><h2>Préparer des plots pour un client</h2>'+row("Ferme",e(f.siteName)+" · nº "+f.id)+row("Quantité",q.plots+" plots")+row("À la livraison",unit(q.payEUR,"€",2))+row("Délai maximal",unit(q.windowHours,"h simulées",0))+

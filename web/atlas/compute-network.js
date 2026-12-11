@@ -139,14 +139,36 @@ function mineChiaOfferCards(model){
  <div class=group>${model.sites.map(s=>button("chia-order","Devis · "+s.name+(s.linked?"":" · non raccordé"),'data-k="'+q.key+'" data-z="'+s.z+'"',"primary")).join("")}</div>
  </section>`).join("")}</div>`;
 }
-function mineChiaScreen(model,workshop){
+function minePowerPanel(sites){
+ if(!sites?.length)return "";
+ const kw=n=>mineCalcFmt(n,"kW",3);
+ return '<section class="mine-contract"><h3>Puissance des fermes · Commune ou Région</h3><p>Abonnement de 30 jours simulés, plus l’électricité importée au tarif du réseau. Ni le contrat ni le mode Auto ne créent de courant. Les clients restent prioritaires.</p><div class="mine-work-grid">'+sites.map(s=>{
+  const q=s.contract;
+  const links=button("view","Voir les raccordements",'type="button" data-v="connections"',"ghost");
+  if(!s.limits&&!q)return '<article class="mine-contract"><h4>'+e(s.label)+'</h4><p>Site non raccordé.</p>'+links+'</article>';
+  const details=q?row(q.active?"Contrat en cours":"Contrat suspendu",kw(q.kw)+" · "+(q.mode==="auto"?"Auto":"Manuel"))+
+   row("Import des fermes et lots réseau",kw(s.importedKW))+row("Abonnement",mineCalcFmt(q.monthly*1000,"€ / 30 j",2))+(q.active?row("Prochain prélèvement",e(caseMoment(q.due))):"")+
+   button("mine-power-cancel-review","Résilier",'type="button" data-z="'+s.z+'"',"ghost"):
+   button("mine-power-open","Dimensionner un contrat",'type="button" data-z="'+s.z+'"',"primary");
+  return '<article class="mine-contract"><h4>'+e(s.label)+'</h4>'+row("Puissance fournie aux fermes et lots réseau",kw(s.suppliedKW))+
+   (s.priorityShortageMW>1e-8?'<p class="warn">Clients prioritaires en déficit : aucun nouvel engagement permis.</p>':"")+details+" "+links+'</article>';
+ }).join("")+'</div></section>';
+}
+function mineChiaScreen(model,workshop,game={}){
  if(!model)return "<p>Farming indisponible pour le moment.</p>";
  const fmt=(n,u,p=2)=>mineCalcFmt(n,u,p);
- const reason={paused:"En pause",disconnected:"Site non raccordé",capacity:"Puissance disponible insuffisante",delivery:"Disques préparés en livraison","network-first":"Réseau et clients prioritaires"};
+ const reason={paused:"En pause",disconnected:"Site non raccordé",capacity:"Pas assez de courant disponible pour cette ferme",delivery:"Disques préparés en livraison","network-first":"Coupure réseau : clients prioritaires"};
  const render=f=>{
+  const stopped=game.speed===0&&!game.shift;
+  const title=f.bottleneck==="line"?"Ligne du site saturée":reason[f.why]??"Alimentée";
+  const demand=f.plotJob?.status==="active"?f.plotJob.progress:f.progress;
+  const duration=Number.isFinite(f.plotHours)&&f.plotHours>0?Math.round(f.plotHours*60):null;
+  const work=duration===null?"":Math.min(duration,Math.max(0,Math.floor((demand??0)*60+1e-6)))+" min sur "+duration+" min de calcul";
+  const plotting=f.why==="delivery"&&Number.isFinite(f.readyAt)?row("Livraison des disques",e(caseMoment(f.readyAt))):
+   work&&(f.plots<f.target||f.plotJob?.status==="active")?row("Travail accumulé sur le prochain plot",e(work)+(stopped||f.kw<=0?" · ne progresse pas en ce moment":"")):"";
   const ctl=(k,label)=>button("chia-control",label,'data-k="'+k+'" data-id="'+f.id+'"',"ghost");
   return `<section class=mine-contract><h3>Ferme nº ${f.id} · ${e(f.siteName??"Siège")}</h3>
- ${row("État",e(reason[f.why]??"Alimentée"))}${f.hardware?row("Serveur et mémoire",e(f.hardware.cpuName)+" · "+f.hardware.ram+" Go")+row("Refroidissement",e(f.hardware.coolingName)):""}${row("Capacité installée",fmt(f.tb,"To",0))}${row("Plots terminés",f.plots+" / "+f.target)}
+ ${row("État",e(title))}${plotting}${f.hardware?row("Serveur et mémoire",e(f.hardware.cpuName)+" · "+f.hardware.ram+" Go")+row("Refroidissement",e(f.hardware.coolingName)):""}${row("Capacité installée",fmt(f.tb,"To",0))}${row("Plots terminés",f.plots+" / "+f.target)}
  ${row("Puissance réellement fournie",fmt(f.kw*1000,"W",0)+" / "+fmt(f.requestedKW*1000,"W",0))}${row("Énergie consommée depuis le début",fmt(f.energyKWh,"kWh",3))}
  ${row("Part des achats d’électricité déjà incluse au relevé",fmt(f.gridImportEUR??0,"€"))}${f.electricityEUR?row("Anciennes factures hors réseau",fmt(f.electricityEUR,"€")):""}${row("Acquisitions TTC",fmt(f.costEUR,"€"))}
  ${row("Solde versé",fmt(f.xch,"XCH",8))}${row("En attente du versement",fmt(f.pendingXCH,"XCH",8))}
@@ -159,9 +181,11 @@ function mineChiaScreen(model,workshop){
  };
  return `<section id="chia-farming-main" class=mine-contract><h2>Chia (XCH) · Farming sur disque</h2>
  ${hardwareOrderPanel({...workshop,hardwareOrders:workshop?.hardwareOrders?.filter(q=>q.family==="chia")??[]})}
- <div class=group>${button("mine-tab","Revenir à Nouveau lot",'data-k="configure" type="button"',"ghost")}${button("mine-tab","Marché du matériel",'data-k="market" type="button"',"ghost")}${button("mine-tab","Voir le portefeuille",'data-k="wallet" type="button"',"ghost")}</div>
+ ${game.speed===0&&!game.shift?'<p class="warn" role="status">Horloge en pause : ni les plots ni les livraisons n’avancent.</p>':""}
+ <div class=group>${button("view","Vérifier l’alimentation",'data-v="ops" type="button"',"ghost")}${button("mine-tab","Revenir à Nouveau lot",'data-k="configure" type="button"',"ghost")}${button("mine-tab","Marché du matériel",'data-k="market" type="button"',"ghost")}${button("mine-tab","Voir le portefeuille",'data-k="wallet" type="button"',"ghost")}</div>
  <p>Un plot k32 non compressé occupe environ 101,4 Gio. Tu peux consulter les offres sans rien engager. Chaque ferme installée partage le réseau et la trésorerie du groupe, que cette page soit ouverte ou non. Sans raccordement ou sans puissance disponible, ses plots et son farming se mettent en attente.</p>
  <p class=meta>Prix, difficulté et rendement calibrés pour le jeu. Quand le groupe achète de l’électricité au comptant, cette charge apparaît une seule fois dans le relevé. La production sur place utilise le surplus du groupe avant son export. Les clients et les usages déjà servis restent prioritaires.</p>
+ ${minePowerPanel(workshop?.powerContracts)}
  <div class=mine-work-grid>${model.farms.map(render).join("")}</div>
  ${mineChiaOfferCards(model)}</section>`;
 }
