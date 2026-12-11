@@ -709,7 +709,10 @@ async function vdBankLineReceipt(id,ref){
    (q.family==="line"?"":row("Ouvrage",e(q.model)+" · nº "+e(q.assetId)))+
    row("Débit enregistré",e(vdStatementMoney(q.cost)))+
    (Number.isSafeInteger(q.at)?row("Fin prévue des travaux ou essais",e(caseMoment(q.at))):"")+
-   '<div class="group">'+button("close","Fermer","","primary")+'</div></section>');
+   '<div class="group">'+
+   (q.family==="line"&&Number.isSafeInteger(q.z)&&q.z>0&&Number.isSafeInteger(q.at)&&q.at>=0?
+    button("line-dossier-open","Ouvrir le dossier du chantier",`data-z="${q.z}" data-at="${q.at}" data-from="bank"`,"primary"):"")+
+   button("close","Fermer","","ghost")+'</div></section>');
  }catch{toast("Le reçu de raccordement n’a pas pu être lu. Aucun ordre envoyé.");}
 }
 async function vdBankSupplyReceipt(id,ref){

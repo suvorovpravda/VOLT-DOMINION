@@ -1,9 +1,10 @@
 "use strict";
 const a=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
-const code=fs.readFileSync("web/atlas/bank-portal.js","utf8");
-const ctx=vm.createContext({e:String,money:n=>n+" k€",unit:(n,u)=>n+" "+u,caseMoment:t=>"J"+t,remain:()=>"",row:(k,v)=>'<dl><dt>'+k+'</dt><dd>'+v+'</dd></dl>',card:(t,b)=>'<section><h3>'+t+'</h3>'+b+'</section>',button:(id,t,d="")=>'<button data-a="'+id+'" '+d+'>'+t+'</button>',fundingCard:()=>'<section>Financement et aides</section>',liveDisclosures:new Set()});
-const U=vm.runInContext(code+"\n;({vdBankPortalOverview,vdBankPortalProperty,vdBankPortalProviders,vdBankCreditDeck,vdBankStatement,vdCryptoCollateral})",ctx);
-const g={cash:280,t:1}, horizon=days=>({days,charges:20,receivables:5,principal:14,interest:1,base:245,stress:200});
+const code=["empire-ui","bank-portal"].map(n=>fs.readFileSync("web/atlas/"+n+".js","utf8")).join("\n");
+const storage=new Map();
+const ctx=vm.createContext({document:{addEventListener(){}},sessionStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},euCoordLabel:pt=>pt.join(", "),e:String,money:n=>n+" k€",unit:(n,u)=>n+" "+u,caseMoment:t=>"J"+t,remain:()=>"",row:(k,v)=>'<dl><dt>'+k+'</dt><dd>'+v+'</dd></dl>',card:(t,b)=>'<section><h3>'+t+'</h3>'+b+'</section>',button:(id,t,d="")=>'<button data-a="'+id+'" '+d+'>'+t+'</button>',fundingCard:()=>'<section>Financement et aides</section>',liveDisclosures:new Set()});
+const U=vm.runInContext(code+"\n;({vdBankPortalOverview,vdBankPortalProperty,vdBankPortalProviders,vdBankCreditDeck,vdBankStatement,vdCryptoCollateral,atlasFinanceStudy,atlasFinanceRemember})",ctx);
+const g={hq:"aix",cash:280,t:1}, horizon=days=>({days,charges:20,receivables:5,principal:14,interest:1,base:245,stress:200});
 const sites=Array.from({length:5},(_,i)=>({id:"site"+i,label:"Contrat "+i,fee:i+2,rent:5,work:0}));
 const u={debt:100,bankActive:"meridienne",bankBook:[{id:"meridienne",name:"Caisse Méridienne"},{id:"neon",name:"Néon"}],bankSwitch:false,
  credit:{available:25,limits:{bank:60}},loanRate:.04,limit:500,bankEvent:{type:"rebate"},propertyOptions:[...sites,sites[0]],
@@ -26,6 +27,22 @@ for(const id of ["meridienne","neon","selene"])a.equal(count(lenders,new RegExp(
 a.doesNotMatch(lenders,/Financement et aides/);
 a.match(lenders,/16000 k€/);a.match(lenders,/15800 k€/);a.match(lenders,/Flux insuffisant/);a.match(lenders,/Examiner le prêt/);
 const credit=U.vdBankCreditDeck(g,u);a.equal(count(credit,/Financement et aides/g),1);a.doesNotMatch(credit,/Projection du solde/);
+a.doesNotMatch(credit,/id="atlas-finance-study"/);
+const madrid={h:{id:"madrid",name:"Madrid"},point:{pt:[-3.70,40.42],country:"ES"}};
+const battery=U.atlasFinanceStudy(madrid,"battery",g.hq),solar=U.atlasFinanceStudy(madrid,"solar",g.hq);
+a.notEqual(battery.id,solar.id);
+U.atlasFinanceRemember(battery);
+const context=U.vdBankCreditDeck(g,u);
+a.match(context,/id="atlas-finance-study"[\s\S]*Stockage électrique · Madrid/);
+a.ok(context.includes('data-study="'+battery.id+'"'));
+a.doesNotMatch(U.vdBankCreditDeck({...g,hq:"berlin"},u),/id="atlas-finance-study"/);
+U.atlasFinanceRemember(solar);
+const switched=U.vdBankCreditDeck(g,u);
+a.ok(switched.includes('data-study="'+solar.id+'"'));
+a.ok(!switched.includes(battery.id));
+U.atlasFinanceRemember(null);
+a.doesNotMatch(U.vdBankCreditDeck(g,u),/id="atlas-finance-study"/);
+console.log("PASS : contexte Madrid distinct par filière, isolé par campagne, fermeture sans résidu.");
 const statement=U.vdBankStatement(g,u);a.equal(count(statement,/Projection du solde/g),1);
 a.equal(count(statement,/À 7 jours simulés/g),1);a.equal(count(statement,/À 30 jours simulés/g),1);
 const crypto=U.vdCryptoCollateral(g,u);a.equal(count(crypto,/GARANTIE ACTIVE/g),1);a.equal(count(crypto,/>Bitcon</g),1);
