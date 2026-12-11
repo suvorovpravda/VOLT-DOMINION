@@ -3,7 +3,7 @@ const osApps=[
  ["overview","Entreprise","▦","#3579ee"],["map","Atlas","⌖","#219b77"],["ops","Conduite","ϟ","#ca7b24"],
  ["plant","Installations","⚙","#5375a5"],["connections","Raccordements","⑂","#517acc"],["projects","Dossiers","▤","#be8730"],
  ["market","Banque","€","#755ac5"],["fuels","Énergie","♨","#dd7a22"],["arena","Arène","◉","#27699f"],
- ["powerdesk","Contrats","✎","#64788e"],["rivals","Actions","↗","#21855c"],["cryptomarket","Crypto","₿","#ba6c39"],
+ ["powerdesk","Contrats","✎","#64788e"],["rivals","Bourse des sociétés","↗","#21855c"],["cryptomarket","Crypto","₿","#ba6c39"],
  ["mining","Minage","▧","#6b56b5"],["carbon","Registre CO₂","♧","#458f58"],["advisory","Conseil","✧","#a15279"],
  ["tenders","Appels d’offres","◆","#1c898e"],["log","Journaux","≡","#616f91"],["archive","Archives","▣","#7f6675"],
  ["marketref","Repères réels","◔","#4085a7"],["wiki","Wiki","?","#655288"],["guide","Tutoriel","▷","#2e8f7f"],

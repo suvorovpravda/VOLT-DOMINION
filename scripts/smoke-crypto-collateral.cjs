@@ -1,8 +1,8 @@
 "use strict";
 const a=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
-const inputs=["history-2025","hubs","region-archive","mining-history","mining","mining-floor","mining-rd","climate-2025","campaign-setup","consulting","line-plans","grid"];
+const inputs=[...fs.readFileSync("scripts/build.py","utf8").match(/^inputs=\[(.*)\]$/m)[1].matchAll(/root\/'(engine\/[^']+)'/g)].map(x=>x[1]);
 const ctx=vm.createContext({});
-vm.runInContext(inputs.map(n=>fs.readFileSync("engine/"+n+".js","utf8")).join("\n")+"\nthis.G=GRID;",ctx);
+vm.runInContext(inputs.map(n=>fs.readFileSync(n,"utf8")).join("\n")+"\nthis.G=GRID;",ctx);
 const G=ctx.G;
 a.equal(typeof G.cryptoCollateralQuote,"function");
 const s=G.configure(G.campaign("normal","solo"),"aix","medium","miner",{guide:false});
@@ -15,7 +15,7 @@ a.equal(G.act(s,{type:"cryptoCollateralSign",k:"BTC",amount:10,quote:"obsolete"}
 const [n]=G.act(s,{type:"cryptoCollateralSign",k:"BTC",amount:10,quote:q.token});
 a.notEqual(n,s);a.equal(n.cash,s.cash+10);a.equal(n.debt,s.debt+10);a.equal(n.mining.sideWallet.BTC,2);
 a.equal(G.cryptoPledged(n,"BTC"),q.units);
-a.equal(G.cryptoCollateralQuote(n,"BTC",1).ok,false);
+a.equal(G.cryptoCollateralQuote(n,"BTC",1).ok,true,"Une garantie ne bloque pas les jetons restant libres.");
 const [m]=G.act(n,{type:"fleetSell",k:"BTC"});a.ok(Math.abs(m.mining.sideWallet.BTC-q.units)<1e-9);
 a.equal(G.act(m,{type:"cryptoSell",k:"BTC"})[0],m);
 const l=G.cryptoCollateralView(m).active;

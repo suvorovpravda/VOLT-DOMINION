@@ -255,16 +255,23 @@ const collateralK=n=>n==null?"—":Math.abs(n)<1?unit(n*1000,"€",2):unit(n,"k�
 const collateralUnits=(n,ticker)=>unit(n,ticker,8);
 function vdCryptoCollateral(g,u){
  const desk=u.cryptoCollateral;if(!desk)return "";
- const active=desk.active;
- const running=active?`<section class=vd-collateral-active><span class=label>GARANTIE ACTIVE · CONTRAT Nº ${active.id}</span>
+ const issuer=desk.issuer;
+ const riskLine=issuer?'<p class="meta"><strong>Valeur nette de DMW :</strong> '+collateralK(issuer.value)+' · '+
+  (issuer.change7===null?"historique de 7 jours en cours":unit(issuer.change7,"%",2)+" sur 7 jours")+
+  '. Indicateur interne : ce n’est pas un cours de Bourse.</p>'+
+  row("Plafond lié à l’entreprise",collateralK(issuer.lendingCeiling)+" · "+unit(issuer.ratio*100,"%",0)+" de sa valeur nette")+
+  row("Marge restante sur ce plafond",collateralK(issuer.lendingRoom)):"";
+
+ const activeLoans=desk.activeLoans??(desk.active?[desk.active]:[]);
+ const running=activeLoans.map(active=>`<section class=vd-collateral-active><span class=label>GARANTIE ACTIVE · CONTRAT Nº ${active.id}</span>
  <h4>${collateralUnits(active.units,active.ticker)} bloqués</h4>
  <div class=vd-bank-metrics><div><span>Capital restant</span><strong>${collateralK(active.balance)}</strong></div>
  <div><span>Valeur au cours actuel</span><strong>${collateralK(active.value)}</strong></div>
  <div><span>Valeur retenue par la banque</span><strong>${collateralK(active.covered)}</strong></div></div>
  ${active.shortfall>.00001?`<p class=warn>Couverture insuffisante : écart de ${collateralK(active.shortfall)}. Les unités restent bloquées, sans vente automatique.</p>`:""}
  <p>Les échéances figurent dans l’échéancier bancaire. Le solde intégral libère la garantie.</p>
- ${button("crypto-collateral-pay-review","Solder et libérer la garantie",`type="button" ${g.cash<active.payoff?"disabled":""}`,"ghost")}
- ${g.cash<active.payoff?'<p class=meta>Trésorerie insuffisante pour solder maintenant.</p>':""}</section>`:"";
+ ${button("crypto-collateral-pay-review","Solder et libérer la garantie",`type="button" data-id="${active.id}" ${g.cash<active.payoff?"disabled":""}`,"ghost")}
+ ${g.cash<active.payoff?'<p class=meta>Trésorerie insuffisante pour solder maintenant.</p>':""}</section>`).join("");
  const items=vdBankUnique(desk.options,o=>o.ticker).map(o=>`<article><div class=vd-collateral-asset><strong>${e(o.label)}</strong><span class=chip>${e(o.ticker)}</span></div>
  ${row("Solde libre",collateralUnits(o.free,o.ticker))}
  ${row("Valeur de marché du solde libre",collateralK(o.grossFree))}
@@ -278,14 +285,14 @@ function vdCryptoCollateral(g,u){
  ${!desk.blocker&&o.max>=1?button("crypto-collateral-open","Simuler le crédit",`type="button" data-k="${e(o.ticker)}"`,"primary"):""}</article>`).join("");
  return `<section id=crypto-collateral class="card vd-collateral" aria-labelledby=crypto-collateral-title>
  <p class=label>FINANCEMENT / GARANTIE SUR PORTEFEUILLE</p><h2 id=crypto-collateral-title>Crédit garanti par tes cryptos</h2>
- <p>Emprunte sur ${desk.term} mois sans vendre tes jetons. Pour un nouveau contrat, les jetons libres sont pris au cours du jeu, sans malus de banque ni de garde. Plafond de 2 M€ et suspension en cas d’impayé. Si le cours baisse, la couverture baisse, pas ta dette.</p>
+ <p>Emprunte sur ${desk.term} mois sans vendre tes jetons. Pour un nouveau contrat, les jetons libres sont pris au cours du jeu, sans malus de banque ni de garde. Plafond de 2 M€ pour le capital garanti restant au total. Les nouveaux crédits sont suspendus en cas d’impayé. Si le cours baisse, la couverture baisse, pas ta dette.</p>
  <section class=vd-collateral-active aria-label="Dépôt automatique des gains minés"><h3>Dépôt automatique ${desk.sweep?"activé":"désactivé"}</h3>
  <p>${desk.sweep?"Si tu gardes tes gains minés, les jetons admissibles sont déposés à la banque, au cours du jeu.":"Les prochains gains restent au portefeuille. Les dépôts déjà effectués ne changent pas."} Tu peux toujours vendre les jetons qui ne garantissent pas un prêt signé.</p>
  <p class=meta>Ni vente ni emprunt automatique. Tes anciens soldes ne sont pas déplacés ; les actifs non acceptés restent au portefeuille.</p>
  ${button("crypto-sweep-toggle",desk.sweep?"Arrêter le dépôt automatique":"Activer le dépôt automatique",`type="button" data-k="${desk.sweep?"off":"on"}"`,"ghost")}</section>
- ${running}${desk.blocker&&!active?`<p class=warn>${e(desk.blocker)}</p>`:""}
+ ${riskLine}${running}${desk.blocker?`<p class=warn>${e(desk.blocker)}</p>`:""}
  <div class=vd-collateral-grid>${items}</div>
- <p class=meta>Minimum 1 k€. Le cours peut baisser, la dette reste due. Le portefeuille de l’atelier est éligible ; les anciens conteneurs ne le sont pas.</p>
+ <p class=meta>Minimum 1 k€. Le montant retenu est le plus bas entre les jetons libres, la capacité restante liée à l’entreprise et le plafond cumulé de la banque. Le cours peut baisser, la dette reste due. Le portefeuille de l’atelier est éligible ; les anciens conteneurs ne le sont pas.</p>
  ${button("pc-part","Voir mon portefeuille",'type="button" data-v="mining" data-k="wallet"',"ghost")}</section>`;
 }
 function openCryptoCollateral(ticker,q=null,amount=null){
@@ -305,8 +312,10 @@ function openCryptoCollateral(ticker,q=null,amount=null){
  ${button("crypto-collateral-estimate","Obtenir le devis",`type="button" data-k="${e(ticker)}"`,"ghost")}</div>${priced}
  ${button("close","Annuler",'type="button"',"ghost")}</section>`);
 }
-function openCryptoCollateralPayoff(){
- const l=snapshot?.ui.cryptoCollateral?.active;if(!l)return;
+function openCryptoCollateralPayoff(id){
+ const desk=snapshot?.ui.cryptoCollateral;
+ const loans=desk?.activeLoans??(desk?.active?[desk.active]:[]);
+ const l=loans.find(l=>l.id===id);if(!l)return;
  modal(`<p class=label>REMBOURSEMENT ANTICIPÉ</p><h2>Solder le crédit garanti</h2><p>${collateralK(l.payoff)} seront débités, intérêts courus inclus. Tu récupéreras immédiatement l’usage de ${collateralUnits(l.units,l.ticker)}.</p><div class=group>
  ${button("crypto-collateral-pay","Confirmer le remboursement",`type="button" data-id="${l.id}" data-max="${l.payoff}"`,"primary")}${button("close","Annuler",'type="button"',"ghost")}</div>`);
 }

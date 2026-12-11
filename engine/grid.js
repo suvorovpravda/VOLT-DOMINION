@@ -1848,7 +1848,10 @@ function termSchedule(l,until=Infinity){
 }
 const COLLATERAL_ELIGIBLE=new Set(["BTC","BCH","LTC","XMR"]);
 const COLLATERAL_TERM=12,COLLATERAL_MAX=2000;
-const activeCryptoPledge=s=>(s.termLoans??[]).find(l=>l.balance>1e-8&&l.collateral)??null;
+const activeCryptoPledges=s=>(s.termLoans??[]).filter(l=>l.balance>1e-8&&l.collateral);
+const usedCryptoCredit=s=>activeCryptoPledges(s).reduce((sum,l)=>sum+l.balance,0);
+const remainingCryptoCredit=s=>Math.max(0,COLLATERAL_MAX-usedCryptoCredit(s));
+const nextCryptoLoanId=s=>Math.max(s.termSeq??1,1+Math.max(0,...(s.termLoans??[]).map(l=>l.id),s.termOffer?.id??0));
 function cryptoPledged(s,k){
  return (s.termLoans??[]).reduce((sum,l)=>sum+(l.balance>1e-8&&l.collateral?.key===k?l.collateral.units:0),0);
 }
@@ -1869,14 +1872,28 @@ function cryptoBankReduce(s,k,spent,held=s.mining.sideWallet[k]??0){
 function cryptoBankRestore(s,q){
  if(q?.fromCustody>0)(s.mining.bankCustody??={})[q.key]=cryptoBankReserved(s,q.key)+q.fromCustody;
 }
-function cryptoCollateralBlock(s){
+function cryptoIssuerHealth(s,value=groupValue(s)){
+ const start=(s.companyValueTape??[]).findLast(row=>Number.isFinite(row.value)&&row.value>0&&
+  row.at<=s.t-7*288&&row.at>=s.t-8*288);
+ const change7=start?Math.round((value/start.value-1)*10000)/100:null;
+ const signal=value<=0?"négative":change7===null?"historique":change7<=-10?"baisse":change7>=5?"hausse":"stable";
+ const ratio=signal==="hausse"?.18:signal==="baisse"||signal==="négative"?0:.12;
+ const lendingCeiling=Math.max(0,Math.floor(value*ratio+1e-10));
+ return {value,change7,signal,window:7,limit:-10,ratio,lendingCeiling,lendingRoom:Math.max(0,lendingCeiling-usedCryptoCredit(s))};
+}
+function cryptoCollateralBlock(s,issuer){
+
  if(!s.hq)return "Installe d’abord le siège de l’entreprise.";
  if(s.creditWatch?.freeze||termArrears(s))return "Financements suspendus : consulte le service des risques et les échéances.";
- if(activeCryptoPledge(s))return "Une garantie crypto est déjà active.";
+ if(remainingCryptoCredit(s)<1)return "Plafond cumulé de 2 M€ atteint pour les prêts garantis.";
  if((s.termLoans??[]).filter(l=>l.balance>0).length>=8)return "Trop de prêts en cours.";
+ const risk=issuer??cryptoIssuerHealth(s);
+ if(risk.signal==="négative")return "Nouveaux prêts suspendus : la valeur nette du groupe est nulle ou négative.";
+ if(risk.signal==="baisse")return "Nouveaux prêts suspendus : la valeur nette du groupe a baissé d’au moins 10 % sur 7 jours.";
+ if(risk.lendingRoom<1)return "Plafond atteint compte tenu de la valeur nette et des crédits garantis déjà en cours.";
  return "";
 }
-function collateralCapacity(s,k,w){
+function collateralCapacity(s,k,w,issuer=cryptoIssuerHealth(s)){
  const [raw]=mineReprice(k,w),price=Number.isFinite(raw)&&raw>0?raw:null;
  const share=cryptoAdvance(s,k),held=s.mining.sideWallet[k]??0,pledged=cryptoPledged(s,k);
  const free=Math.max(0,held-pledged),bankReserved=cryptoBankReserved(s,k);
@@ -1885,16 +1902,18 @@ function collateralCapacity(s,k,w){
  const custodyShare=share;
  const grossFree=price===null?null:free*price/1000,bankMarket=price===null?null:bankReserved*price/1000;
  const uncapped=price===null?0:((tradable-custody)*share+custody*custodyShare)*price/1000;
- const max=Math.min(COLLATERAL_MAX,Math.floor(uncapped+1e-10));
+ const max=Math.floor(Math.min(remainingCryptoCredit(s),issuer.lendingRoom,uncapped)+1e-10);
  return {price,share,held,pledged,free,bankReserved,custodyShare,grossFree,bankMarket,uncapped,max,
   bankCovered:bankMarket===null?null:bankMarket*custodyShare,tradable,custody};
 }
 function cryptoCollateralQuote(s,k,amount,w=weather(s.t,s.archiveOffset,s.hq)){
- const error=cryptoCollateralBlock(s), share=cryptoAdvance(s,k);
+ const issuer=cryptoIssuerHealth(s),error=cryptoCollateralBlock(s,issuer),share=cryptoAdvance(s,k);
  if(error)return {ok:false,reason:error};
  if(!Object.hasOwn(MINE_BOOK.assets,k)||!share)return {ok:false,reason:"Cet actif n’est pas accepté par la banque."};
  if(!Number.isInteger(amount)||amount<1||amount>COLLATERAL_MAX)return {ok:false,reason:"Le montant doit être compris entre 1 et 2 000 k€."};
- const c=collateralCapacity(s,k,w),{price}=c;
+ if(amount>remainingCryptoCredit(s)+1e-9)return {ok:false,reason:"Le montant dépasse le plafond cumulé des crédits garantis."};
+ if(amount>issuer.lendingRoom+1e-9)return {ok:false,reason:"Le montant dépasse le plafond lié à la valeur nette de l’entreprise."};
+ const c=collateralCapacity(s,k,w,issuer),{price}=c;
  if(price===null)return {ok:false,reason:"Cotation de campagne indisponible."};
  if(amount>c.max)return {ok:false,reason:"La valeur au cours actuel des jetons libres est insuffisante."};
  const required=amount*1000/price,custodyRaw=Math.min(c.custody,required/c.custodyShare);
@@ -1904,7 +1923,9 @@ function cryptoCollateralQuote(s,k,amount,w=weather(s.t,s.archiveOffset,s.hq)){
  const effective=(fromCustody*c.custodyShare+fromWallet*share)/units;
  if(units>c.tradable+1e-10||units*price*effective/1000+1e-9<amount)return {ok:false,reason:"La valeur au cours actuel des jetons libres est insuffisante."};
  const rate=Math.round((levelOf(s).rate+.012)*1e6)/1e6, payment=termAmount(amount,rate,COLLATERAL_TERM);
- const token=[k,amount,price.toFixed(8),units.toFixed(8),rate,share,fromCustody.toFixed(8),c.custodyShare,s.bank??"meridienne"].join(":");
+ // Consuming one quote advances the loan ID, even if its collateral or amount
+ // would otherwise leave an identical quote available for a second contract.
+ const token=[k,amount,price.toFixed(8),units.toFixed(8),rate,share,fromCustody.toFixed(8),c.custodyShare,s.bank??"meridienne",nextCryptoLoanId(s)].join(":");
  return {ok:true,key:k,ticker:mineTicker(k),amount,price,share:effective,walletShare:share,custodyShare:c.custodyShare,fromCustody,units,term:COLLATERAL_TERM,rate,payment,interest:Math.max(0,payment*COLLATERAL_TERM-amount),market:units*price/1000,token};
 }
 function cryptoCollateralPayoff(s,l){
@@ -1912,18 +1933,17 @@ function cryptoCollateralPayoff(s,l){
  return Math.ceil((l.balance+l.balance*l.rate/12*elapsed)*1e5-1e-8)/1e5;
 }
 function cryptoCollateralView(s,w=weather(s.t,s.archiveOffset,s.hq)){
- const blocker=cryptoCollateralBlock(s),l=activeCryptoPledge(s);
+ const issuer=cryptoIssuerHealth(s),blocker=cryptoCollateralBlock(s,issuer);
  const options=Object.keys(MINE_BOOK.assets).map(k=>{
-  const {tradable,custody,...c}=collateralCapacity(s,k,w);
+  const {tradable,custody,...c}=collateralCapacity(s,k,w,issuer);
   return {ticker:mineTicker(k),label:MINE_BOOK.assets[k].label,...c};
  }).filter(x=>x.share>0||x.held>0);
- let active=null;
- if(l){
+ const activeLoans=activeCryptoPledges(s).map(l=>{
   const q=l.collateral,[price]=mineReprice(q.key,w),value=price>0?price*q.units/1000:null,covered=value==null?null:value*q.share;
-  active={id:l.id,ticker:mineTicker(q.key),units:q.units,share:q.share,origin:l.amount,balance:l.balance,value,covered,
+  return {id:l.id,ticker:mineTicker(q.key),units:q.units,share:q.share,origin:l.amount,balance:l.balance,value,covered,
    shortfall:covered==null?null:Math.max(0,l.balance-covered),payoff:cryptoCollateralPayoff(s,l),rate:l.rate};
- }
- return {blocker,options,active,sweep:cryptoSweepOn(s),term:COLLATERAL_TERM,cap:COLLATERAL_MAX};
+ });
+ return {blocker,options,issuer,active:activeLoans[0]??null,activeLoans,available:Math.min(remainingCryptoCredit(s),issuer.lendingRoom),sweep:cryptoSweepOn(s),term:COLLATERAL_TERM,cap:COLLATERAL_MAX};
 }
 function termBankDesk(s,includeSchedule=false){
  const stored=s.termOffer, offer=stored&&stored.expires>s.t&&stored.bank===(s.bank??"meridienne")?{...stored,
@@ -3773,6 +3793,10 @@ if(n.bid&&n.bid.at<=n.t){const {z,amount}=n.bid;n.bid=null;
 if(n.contract){const c=n.contract;c.need+=p.demand*STEP;c.served+=p.sold;if(n.t>=c.at){const ratio=c.need?c.served/c.need:0;const paid=ratio>=c.target?c.reward:0;const posted=bankPost(n,paid,"Contrat de fourniture · "+c.name);if(posted&&supplyLedgerRef(c.ref))posted.ref=c.ref;logContract(n,{kind:"supply",name:c.name,at:n.t,cover:ratio*100,paid,...(c.ref?{ref:c.ref}:{})});add(n,paid?"Contrat livré : +"+paid+" k€.":"Contrat manqué : "+round(ratio*100)+" % servis.");n.contract=null;}}
 for(const [title,ok,_,reward] of goals){if(!n.done.includes(title)&&ok(n)){n.done.push(title);bankPost(n,reward,"Prime · "+title);add(n,title+" · prime de "+reward+" k€.");}}
 stockPrints(n,p);
+if(n.t%288===0){
+ const record={at:n.t,value:groupValue(n)};
+ n.companyValueTape=[...(n.companyValueTape??[]).filter(x=>x.at!==record.at),record].slice(-32);
+}
 if(!n.financeWarn&&n.cash<0){n.financeWarn=true;add(n,"Trésorerie négative : attention aux dépenses. La simulation continue.");}if(n.cash>=0)n.financeWarn=false;
 return n;}
 const linkCost=(z,s={})=>Math.round(zoneAt(s,z).line*27);
@@ -4393,7 +4417,7 @@ case"cryptoCollateralSign":{
  const q=cryptoCollateralQuote(n,a.k,a.amount);
  if(!q.ok)return[s,q.reason];
  if(q.token!==a.quote)return[s,"Le cours ou les conditions ont changé. Recote le crédit avant de signer."];
- const current=(n.termLoans??[]).filter(l=>l.balance>0),id=Math.max(n.termSeq??1,1+Math.max(0,...current.map(l=>l.id),n.termOffer?.id??0));
+ const current=(n.termLoans??[]).filter(l=>l.balance>0),id=nextCryptoLoanId(n);
  const reserved=cryptoBankReserved(n,q.key),fromCustody=q.fromCustody;
  if(fromCustody)(n.mining.bankCustody??={})[q.key]=Math.max(0,reserved-fromCustody);
  n.termSeq=id+1;n.termLoans=[...current,{id,amount:q.amount,balance:q.amount,term:q.term,rate:q.rate,payment:q.payment,due:n.t+TERM_MONTH,paid:0,lateSince:null,interestPaid:0,lender:n.bank??"meridienne",lenderName:bankOf(n).name,collateral:{key:q.key,units:q.units,share:q.share,at:n.t,fromCustody}}];
@@ -4401,8 +4425,8 @@ case"cryptoCollateralSign":{
  msg="Crédit garanti #"+id+" : "+q.amount+" k€ versés ; "+q.units+" "+q.ticker+" bloqués jusqu’au remboursement.";break;
 }
 case"cryptoCollateralRepay":{
- const l=activeCryptoPledge(n);
- if(!l||a.id!==l.id)return[s,"Aucun crédit garanti correspondant."];
+ const l=activeCryptoPledges(n).find(l=>l.id===a.id);
+ if(!l)return[s,"Aucun crédit garanti correspondant."];
  const payoff=cryptoCollateralPayoff(n,l);
  if(!Number.isFinite(a.max)||a.max+1e-9<payoff)return[s,"Le montant a changé : actualise le remboursement."];
  if(!pay(payoff))return[s,"Trésorerie insuffisante pour solder le crédit."];
@@ -5053,4 +5077,4 @@ const label=String(msg||"Mouvement de trésorerie").slice(0,210);
 for(const row of payments)row.label=label;
 const lastPosted=account.rows.at(-1), recorded=lastPosted===beforeRow?prior:lastPosted.balance;
 bankNote(n,n.cash-recorded,label);
-add(n,msg);return[n,msg];}return {zones,types,catalogue,territoryView,atlasDealAccess,atlasCreditAccess,europeanDealView,europeanCompanyOptions,prospectView,campaignAgenda:agendaView,heatNetworkDay:s=>heatNetworkDay(s,bankPost),hrTaxView,energyCashTrace,constructionMaterialMarket,publicAidKeys,concessionDesk,publicNuclearCampaign,minePowerQuote,minePowerDesk,chiaPlotServiceQuote,madridCustomQuote:(s,q)=>madridCustomQuote(s,q),madridView:(s,p)=>madridView(s,p,madridSolarOutput(s,weather,solarFactor)),fuelChainDepot,fuelChainGroup,fuelChainReady,fuelChainForLot,gasExtensionQuote,gasRenewQuote,fuelOrderQuantity,fuelOrderQuote,gasMarketPrice,gasSalePrice,gasInfraView,bridgeChoices,mineBridgeState,mineMayBridge,assetSpec,validModel,needsHighLine,publicStaff,storageSupplier,publicFuelFeed,plantDisposal,plantMaintenance,inspectionView,publicInspections,weather,marketWeather,preview,cashRunway,turnkeyQuote,lineQuoteSector,publicLineRoutes,wirePlantQuote,rackRoom,ROOM_SLOTS,tick,act,fresh,migrate,goals,bids,linkCost,localLimit,windCurve,round,STEP,enrich,creditDecision,creditQuote,refinanceDesk,multiCreditView,publicRestructuring,capitalRecoveryView,formatArchive,scenarioDefs,forScenario,miningUnit,rivalDefs,rivalAnnouncement,publicRivalReport,INTERVENTION,FLEX_MAX_TICKS,FLEX_RATE,fixedOffer,supplyOffers,zoneList,zoneAt,levelOf,loanUnit,publicHubs,publicLevels,publicWarehouseMarkets,warehouseContractSpec,campaign,configure,tutorialState,equity,quote,playerListing,groupValue,depot,publicTenders,publicProjects,publicThreat,wired,wireCost,lineCapacity,defenseCost,attackRiskCost,cryptoDesk,cryptoVenueBook,cryptoExecution,cryptoTradeQuote,cryptoFiscalProfile,cryptoCollateralQuote,cryptoCollateralView,cryptoPledged,cryptoBankReserved,cryptoSweepOn,buildQuote,bankingView,guideCatalog:()=>lessons.map((l,i)=>({id:i+1,key:l.key,title:l.title,text:l.text})),startBanks:bankList,startCapital:START_CAPITAL,startWeather:START_WEATHER,consultingPrice,integrityView,consultingView,fleetComparison,miningReadiness,fleetOrderMaximum,fleetResizeQuote,mineServiceQuotes,projectAidOffer};})();
+add(n,msg);return[n,msg];}return {zones,types,catalogue,territoryView,atlasDealAccess,atlasCreditAccess,europeanDealView,europeanCompanyOptions,prospectView,campaignAgenda:agendaView,heatNetworkDay:s=>heatNetworkDay(s,bankPost),hrTaxView,energyCashTrace,constructionMaterialMarket,publicAidKeys,concessionDesk,publicNuclearCampaign,minePowerQuote,minePowerDesk,chiaPlotServiceQuote,madridCustomQuote:(s,q)=>madridCustomQuote(s,q),madridView:(s,p)=>madridView(s,p,madridSolarOutput(s,weather,solarFactor)),fuelChainDepot,fuelChainGroup,fuelChainReady,fuelChainForLot,gasExtensionQuote,gasRenewQuote,fuelOrderQuantity,fuelOrderQuote,gasMarketPrice,gasSalePrice,gasInfraView,bridgeChoices,mineBridgeState,mineMayBridge,assetSpec,validModel,needsHighLine,publicStaff,storageSupplier,publicFuelFeed,plantDisposal,plantMaintenance,inspectionView,publicInspections,weather,marketWeather,preview,cashRunway,turnkeyQuote,lineQuoteSector,publicLineRoutes,wirePlantQuote,rackRoom,ROOM_SLOTS,tick,act,fresh,migrate,goals,bids,linkCost,localLimit,windCurve,round,STEP,enrich,creditDecision,creditQuote,refinanceDesk,multiCreditView,publicRestructuring,capitalRecoveryView,formatArchive,scenarioDefs,forScenario,miningUnit,rivalDefs,rivalAnnouncement,publicRivalReport,INTERVENTION,FLEX_MAX_TICKS,FLEX_RATE,fixedOffer,supplyOffers,zoneList,zoneAt,levelOf,loanUnit,publicHubs,publicLevels,publicWarehouseMarkets,warehouseContractSpec,campaign,configure,tutorialState,equity,quote,playerListing,groupValue,depot,publicTenders,publicProjects,publicThreat,wired,wireCost,lineCapacity,defenseCost,attackRiskCost,cryptoDesk,cryptoVenueBook,cryptoExecution,cryptoTradeQuote,cryptoFiscalProfile,cryptoCollateralQuote,cryptoCollateralView,cryptoIssuerHealth,cryptoPledged,cryptoBankReserved,cryptoSweepOn,buildQuote,bankingView,guideCatalog:()=>lessons.map((l,i)=>({id:i+1,key:l.key,title:l.title,text:l.text})),startBanks:bankList,startCapital:START_CAPITAL,startWeather:START_WEATHER,consultingPrice,integrityView,consultingView,fleetComparison,miningReadiness,fleetOrderMaximum,fleetResizeQuote,mineServiceQuotes,projectAidOffer};})();

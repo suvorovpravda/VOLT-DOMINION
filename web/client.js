@@ -620,7 +620,15 @@ async function read(force=false){
  try{const x=await api("/api/play",{op:"read",view:wanted});
   if(x.status===401){await boot();return;}
  if(x.ok&&wanted===tab){
-   if(pcEntryPending){pcEntryPending=false;const entry=pcEntry(x.game);if(entry){hubScreen="game";hubView=tab=entry;navigation();}}
+   if(pcEntryPending){
+    pcEntryPending=false;
+    const entry=pcEntry(x.game);
+    if(entry){
+     hubScreen="game";hubView=tab=entry;navigation();
+     // Le fragment peut avoir changé pendant la première lecture.
+     if(entry!==x.view){read.again=true;return x;}
+    }
+   }
    show(x,force);
   }else if(!x.ok&&force)toast(x.error);return x;
  }catch{if(force)toast("Connexion au serveur interrompue.");}
@@ -1217,7 +1225,7 @@ document.addEventListener("click",async ev=>{
    else if(!x.ok)toast(x.error);
   }catch{toast("Devis non reçu.");}finally{b.disabled=false;}return;
  }
- if(type==="crypto-collateral-pay-review"){openCryptoCollateralPayoff();return;}
+ if(type==="crypto-collateral-pay-review"){openCryptoCollateralPayoff(Number(a.id));return;}
  if(type==="crypto-collateral-pay"||type==="crypto-collateral-sign"){
   const act=type==="crypto-collateral-pay"?{type:"cryptoCollateralRepay",id:Number(a.id),max:Number(a.max)}:{type:"cryptoCollateralSign",k:a.k,amount:Number(a.amount),quote:a.q};
   b.disabled=true;

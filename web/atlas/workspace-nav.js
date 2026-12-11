@@ -15,7 +15,7 @@ const workspacePoles=[
  {id:"finance",label:"Finance & Marchés",tabs:[
   ["cash","Comptes & administration",[["market","statement","Relevé et prévision"],["overview","","Tableau de bord"],["market","overview","Synthèse bancaire"],["market","property","Foncier et locaux"],["market","people","RH & TVA"]]],
   ["loans","Dettes & Crédits",[["market","rescue","Redressement et continuité"],["market","credit","Financements"],["market","collateral","Garanties crypto"],["market","providers","Établissements"],["market","inbox","Courriers"],["market","compliance","Conformité"],["advisory","","Conseil et audit"]]],
-  ["markets","Marchés",[["fuels","spot","Énergie"],["rivals","","Actions"],["carbon","","Quotas CO₂"],["cryptomarket","","Crypto"],["arena","intelligence","Veille concurrentielle"],["marketref","","Repères du marché"]]]]},
+  ["markets","Marchés",[["fuels","spot","Énergie"],["rivals","","Bourse des sociétés"],["carbon","","Quotas CO₂"],["cryptomarket","","Crypto"],["arena","intelligence","Veille concurrentielle"],["marketref","","Repères du marché"]]]]},
  {id:"system",label:"Système & Aide",tabs:[
   ["saves","Sauvegardes",[["archive","saves","Sauvegardes"],["operator","","Console opérateur"],["settings","","Réglages du jeu"]]],
   ["journal","Journaux",[["log","","Journal de campagne"],["archive","records","Archives"],["mining","history","Journal du minage"]]],
