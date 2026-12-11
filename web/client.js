@@ -934,6 +934,12 @@ document.addEventListener("click",async ev=>{
   b.disabled=true;try{const x=await command({op:"action",action:{type:"madridCustomOrder",machine:a.k,asset:a.asset,site:a.site,cooling:a.cooling,rigs:Number(a.rigs),quote:a.q}});
    if(x?.ok&&!x.rejected)$("modal").close();}finally{b.disabled=false;}return;
  }
+ if(type==="gpu-jump"){
+  if(tab==="mining"&&mineTab==="compute"&&["gpu-installed","gpu-client-market","gpu-results"].includes(a.target)){
+   const section=$(a.target);section?.scrollIntoView({block:"start"});section?.focus({preventScroll:true});
+  }
+  return;
+ }
  if(type==="gpu-client-review"){await gpuIssueUi(a);return;}
  if(type==="gpu-client-confirm"){await gpuConfirmUi(b);return;}
  if(type==="gpu-status"){await gpuStatusUi(a.quote);return;}
@@ -1673,10 +1679,10 @@ document.addEventListener("click",async ev=>{
    finally{b.disabled=false;}
   }return;
  }
- if(type==="chia-order"){await hardwareIssueUi({type:"chiaOrder",k:a.k});return;}
+ if(type==="chia-order"){await hardwareIssueUi({type:"chiaOrder",k:a.k,site:Number(a.z)});return;}
  if(type==="chia-control"){
   b.disabled=true;
-  try{await command({op:"action",action:{type:"chiaControl",k:a.k}});}finally{b.disabled=false;}return;
+  try{await command({op:"action",action:{type:"chiaControl",k:a.k,id:Number(a.id)}});}finally{b.disabled=false;}return;
  }
  if(type==="fleet-pool"||type==="fleet-solo-cadence"){
   const id=Number(a.id);b.disabled=true;

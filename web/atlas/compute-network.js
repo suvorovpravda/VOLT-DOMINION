@@ -114,22 +114,27 @@ if(typeof document!=="undefined")document.addEventListener("toggle",ev=>{
 
 function mineChiaScreen(model,workshop){
  if(!model)return "<p>Farming indisponible pour le moment.</p>";
- const f=model.farm,fmt=(n,u,p=2)=>mineCalcFmt(n,u,p);
- const ctl=(k,label)=>button("chia-control",label,'data-k="'+k+'"',"ghost");
- return `<section class=mine-contract><h2>Chia (XCH) · Farming sur disque</h2>
- ${hardwareOrderPanel({...workshop,hardwareOrders:workshop?.hardwareOrders?.filter(q=>q.family==="chia")??[]})}
- <p>Un plot k32 non compressé occupe environ 101,4 Gio. Le matériel crée les plots, puis les exploite sans ASIC. L’offre de jeu est facultative : elle n’affecte pas les autres activités tant que tu ne l’ouvres pas.</p>
- <p class=meta>Prix, difficulté et rendement calibrés pour le jeu, pas des données de marché. Service électrique facturé à ${fmt(model.tariff,"€/kWh")} hors réseau de tes centrales. Au tarif indexé, prix spot du jeu + 35 €/MWh, avec plancher à 35 €/MWh. Versement du pool quotidien, frais de ${fmt(model.poolFee*100,"%",0)}. Vente optionnelle au cours de jeu de ${fmt(model.price,"€/XCH")}, moins 1 % de frais.</p>
- ${f?`<section class=mine-contract><h3>Ta ferme</h3>
- ${row("Capacité installée",fmt(f.tb,"To",0))}${row("Plots terminés",f.plots+" / "+f.target)}
- ${row("Puissance appelée",fmt(f.kw*1000,"W",0))}${row("Énergie consommée depuis le début",fmt(f.energyKWh,"kWh",3))}
- ${row("Électricité déjà facturée",fmt(f.electricityEUR,"€"))}${row("Acquisitions TTC",fmt(f.costEUR,"€"))}
+ const fmt=(n,u,p=2)=>mineCalcFmt(n,u,p);
+ const reason={paused:"En pause",disconnected:"Site non raccordé",capacity:"Puissance disponible insuffisante","network-first":"Réseau et clients prioritaires"};
+ const render=f=>{
+  const ctl=(k,label)=>button("chia-control",label,'data-k="'+k+'" data-id="'+f.id+'"',"ghost");
+  return `<section class=mine-contract><h3>Ferme nº ${f.id} · ${e(f.siteName??"Siège")}</h3>
+ ${row("État",e(reason[f.why]??"Alimentée"))}${row("Capacité installée",fmt(f.tb,"To",0))}${row("Plots terminés",f.plots+" / "+f.target)}
+ ${row("Puissance réellement fournie",fmt(f.kw*1000,"W",0)+" / "+fmt(f.requestedKW*1000,"W",0))}${row("Énergie consommée depuis le début",fmt(f.energyKWh,"kWh",3))}
+ ${row("Part des achats d’électricité déjà incluse au relevé",fmt(f.gridImportEUR??0,"€"))}${f.electricityEUR?row("Anciennes factures hors réseau",fmt(f.electricityEUR,"€")):""}${row("Acquisitions TTC",fmt(f.costEUR,"€"))}
  ${row("Solde versé",fmt(f.xch,"XCH",8))}${row("En attente du versement",fmt(f.pendingXCH,"XCH",8))}
  ${row("Production estimée",fmt(f.projectedDaily,"XCH/j",8))}${row("Ventes encaissées",fmt(f.receiptsEUR,"€"))}
- ${row("Flux cumulé après achats et électricité",fmt(f.receiptsEUR-f.electricityEUR-f.costEUR,"€"))}
- <div class=group>${f.paused?ctl("resume","Reprendre"):ctl("pause","Mettre en pause")}${f.indexed?ctl("fixed","Passer au tarif fixe"):ctl("energy","Indexer sur le prix spot")}${ctl("auto",f.autoSell?"Conserver les XCH":"Vendre automatiquement")}${f.xch>0?ctl("sell","Vendre le solde XCH"):""}</div></section>`:""}
+ <div class=group>${f.paused?ctl("resume","Reprendre"):ctl("pause","Mettre en pause")}${ctl("auto",f.autoSell?"Conserver les XCH":"Vendre automatiquement")}${f.xch>0?ctl("sell","Vendre le solde XCH"):""}</div></section>`;
+ };
+ return `<section class=mine-contract><h2>Chia (XCH) · Farming sur disque</h2>
+ ${hardwareOrderPanel({...workshop,hardwareOrders:workshop?.hardwareOrders?.filter(q=>q.family==="chia")??[]})}
+ <p>Un plot k32 non compressé occupe environ 101,4 Gio. Tu peux consulter les offres sans rien engager. Chaque ferme installée partage le réseau et la trésorerie du groupe, que cette page soit ouverte ou non. Sans raccordement ou sans puissance disponible, ses plots et son farming se mettent en attente.</p>
+ <p class=meta>Prix, difficulté et rendement calibrés pour le jeu. Quand le groupe achète de l’électricité au comptant, cette charge apparaît une seule fois dans le relevé. La production sur place utilise le surplus du groupe avant son export. Les clients et les usages déjà servis restent prioritaires.</p>
+ <div class=mine-work-grid>${model.farms.map(render).join("")}</div>
  <div class=mine-work-grid>${model.offers.map(q=>`<section class=mine-contract><h3>${fmt(q.tb,"To",0)} · ${q.plots} plots</h3>
  <p>${e(q.cpu)} · ${e(q.ram)} · ${e(q.temp)}. ${fmt(q.plotHours,"h/plot",0)} simulées.</p>
  ${row("Prix HT",fmt(q.ht,"€"))}${row("TVA · "+q.country+" · "+fmt(q.vatRate,"%",1),fmt(q.vat,"€"))}
- ${row("Total TTC débité",fmt(q.ttc,"€"))}${button("chia-order",f?"Étendre à "+q.tb+" To":"Installer "+q.tb+" To",'data-k="'+q.key+'"',"primary")}</section>`).join("")}</div></section>`;
+ ${row("Total TTC débité",fmt(q.ttc,"€"))}
+ <div class=group>${model.sites.map(s=>button("chia-order","Devis · "+s.name+(s.linked?"":" · non raccordé"),'data-k="'+q.key+'" data-z="'+s.z+'"',"primary")).join("")}</div>
+ </section>`).join("")}</div></section>`;
 }

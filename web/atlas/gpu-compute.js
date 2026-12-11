@@ -103,6 +103,27 @@ function gpuReplacePanel(panel,html,force){
  if(!old||!fresh){panel.replaceChildren(t.content);return;}
  gpuPatchDom(old,fresh);
 }
+function gpuStartPanel(g,b){
+ const active=b.racks.filter(r=>r.end==null||r.end>g.t);
+ const first=b.book.find(m=>m.key==="studio24")?.quotes.find(q=>q.deal==="lease"&&q.count===16);
+ const commission=active.find(r=>!r.online&&r.at<=g.t);
+ const pending=active.filter(r=>r.at>g.t).sort((a,b)=>a.at-b.at)[0];
+ const ready=active.some(r=>r.ready);
+ const hasMatch=b.offers.some(o=>o.eligible.length>0);
+ const jump=(target,label)=>button("gpu-jump",label,`type="button" data-target="${target}"`,"primary");
+ let contents;
+ if(!active.length)contents='<p><strong>Aucune baie en service.</strong> Le marché est consultable mais aucun client ne peut encore être signé. Commence par un devis de location au siège.</p>'+
+  (first?button("gpu-order-review","Voir le premier devis de location · "+gpuEuros(first.cost),'type="button" data-k="studio24" data-count="16" data-deal="lease"',"primary"):"")+
+  '<p class=meta>Aucun débit avant confirmation. Après la livraison, la mise en service est manuelle.</p>';
+ else if(commission)contents='<p>Baie nº '+commission.id+' livrée. Mets-la en service si le siège est raccordé.</p>'+
+  button("gpu-commission","Mettre en service la baie nº "+commission.id,`type="button" data-id="${commission.id}"`,"primary");
+ else if(!ready&&pending)contents='<p>En installation : baie nº '+pending.id+'. Attends la livraison : '+e(remain(pending.at,g.t))+'.</p>'+jump("gpu-installed","Voir les baies et leurs délais");
+ else if(!ready)contents='<p>Les baies sont installées, mais aucune ne peut travailler. Vérifie leur état et le raccordement du siège.</p>'+jump("gpu-installed","Vérifier mes baies");
+ else if(!b.offers.length)contents='<p>Aucune offre disponible pour ce cycle. Renouvellement : '+e(caseMoment(b.marketAt))+'. Les contrats déjà signés se suivent dans « Livraisons et règlements ».</p>'+jump("gpu-results","Suivre mes livraisons");
+ else if(!hasMatch)contents='<p>Le marché contient des contrats, mais aucune baie ne remplit leurs conditions. Chaque offre indique pourquoi : mémoire, disponibilité, courant ou durée restante du bail.</p>'+jump("gpu-client-market","Lire les conditions des contrats");
+ else contents='<p>Au moins une baie répond aux conditions d’un contrat. Examine le délai, la mémoire et le risque électrique avant de signer.</p>'+jump("gpu-client-market","Voir les contrats à examiner");
+ return '<section id="gpu-start" class="tile" aria-labelledby="gpu-start-title"><h3 id="gpu-start-title">Prochaine action</h3>'+contents+'</section>';
+}
 function gpuPanel(g,b,hardwarePanel=""){
  if(!b)return "";
  const metric=(title,value,note)=>'<div><span>'+e(title)+'</span><strong>'+e(value)+'</strong><small>'+e(note)+'</small></div>';
@@ -133,15 +154,16 @@ function gpuPanel(g,b,hardwarePanel=""){
   ${row("État",e(gpuStatusLabel[q.status]??"Statut à vérifier"))}${q.contract?row("Contrat","Nº "+q.contract):""}${gpuOrderActions(q)}</article>`).join("");
  return `<section class=mine-portfolio id=gpu-compute aria-labelledby=gpu-title><header class=mine-portfolio-hero><div><p class=label>VOLT DOMINION / CALCUL PROFESSIONNEL</p><h2 id=gpu-title tabindex=-1>Calcul GPU · services aux entreprises</h2>
  <p>Installe une baie séparée du minage au siège. Une GPU·h, c’est une carte en calcul pendant une heure. Le client paie en euros quand tout le travail promis est livré.</p></div></header>
+ ${gpuStartPanel(g,b)}
  <div class=mine-portfolio-kpis>${metric("Puissance appelée",unit(b.power*1000,"kW",1),unit(b.imports*1000,"kW importés",1))}
  ${metric("Ventes encaissées",gpuEuros(b.totals.receipts),"Hors crypto et hors contrats en cours")}
  ${metric("Coûts directs et pénalités",gpuEuros(b.totals.direct+b.totals.penalties),"Énergie importée, service et retards")}
  ${metric("Dépenses de matériel",gpuEuros(b.totals.capex),"Achats et locations de baies")}
  ${metric("Solde d’activité encaissé",gpuEuros(b.totals.receipts-b.totals.direct-b.totals.penalties-b.totals.capex),"Avant électricité non exportée et charges de groupe")}</div>
- ${card("Contrats clients",`<p>Prochaines offres : ${e(caseMoment(b.marketAt))}. Un contrat actif par baie. Les clients du réseau électrique restent prioritaires sur le calcul.</p><div class=tiles>${offers||"<p>Aucune nouvelle offre ce cycle.</p>"}</div>`,"1 · MARCHÉ")}
+ <div id="gpu-client-market" tabindex="-1">${card("Contrats clients",`<p>Prochaines offres : ${e(caseMoment(b.marketAt))}. Un contrat actif par baie. Les clients du réseau électrique restent prioritaires sur le calcul.</p><div class=tiles>${offers||"<p>Aucune nouvelle offre ce cycle.</p>"}</div>`,"1 · MARCHÉ")}</div>
  ${orders?card("Suivi des devis GPU",`<p>Retrouve tes devis après un rechargement. Vérifier ne signe rien.</p><div class=tiles>${orders}</div>`):""}
- ${card("Tes baies GPU",`<p>« Surplus » utilise le courant restant après les usages prioritaires. Le mode import complète au plus jusqu’à 250 €/MWh et dans la limite d’interconnexion. Suspendre le courant n’arrête pas l’horloge du contrat.</p><div class=tiles>${racks||"<p>Aucune baie installée. Tu peux louer une première baie pour tester la demande.</p>"}</div>`,"2 · CAPACITÉ ET COURANT")}
- ${card("Livraisons et règlements",`<div class=tiles>${jobs||"<p>Aucun contrat signé. Les coûts et les règlements apparaîtront ici.</p>"}</div>`,"3 · RÉSULTATS")}
+ <div id="gpu-installed" tabindex="-1">${card("Tes baies GPU",`<p>« Surplus » utilise le courant restant après les usages prioritaires. Le mode import complète au plus jusqu’à 250 €/MWh et dans la limite d’interconnexion. Suspendre le courant n’arrête pas l’horloge du contrat.</p><div class=tiles>${racks||"<p>Aucune baie installée. Tu peux louer une première baie pour tester la demande.</p>"}</div>`,"2 · CAPACITÉ ET COURANT")}</div>
+ <div id="gpu-results" tabindex="-1">${card("Livraisons et règlements",`<div class=tiles>${jobs||"<p>Aucun contrat signé. Les coûts et les règlements apparaîtront ici.</p>"}</div>`,"3 · RÉSULTATS")}</div>
  ${hardwarePanel}
  ${card("Commander une baie",`<div class=tiles>${b.book.map(m=>`<article class=tile><h4>${e(m.label)}</h4>
  ${row("Mémoire par GPU",unit(m.vram,"Go",0))}${row("Puissance par GPU, auxiliaires inclus",unit(m.kw,"kW",2))}

@@ -1,0 +1,81 @@
+import assert from "node:assert/strict";
+import {DatabaseSync} from "node:sqlite";
+import {readFileSync} from "node:fs";
+import {pathToFileURL} from "node:url";
+import vm from "node:vm";
+import {randomUUID,createHmac} from "node:crypto";
+const worker=(await import(process.env.VOLT_WORKER?pathToFileURL(process.env.VOLT_WORKER):new URL("../../dist/server/index.js",import.meta.url))).default;
+const sqlite=new DatabaseSync(":memory:");
+sqlite.exec(readFileSync(new URL("../../drizzle/0000_player.sql",import.meta.url),"utf8"));
+const DB={prepare(sql){return {bind(...args){const st=sqlite.prepare(sql);return {first:async()=>st.get(...args)??null,run:async()=>st.run(...args),all:async()=>({results:st.all(...args)})}}}},async batch(q){sqlite.exec("BEGIN");try{const r=[];for(const x of q)r.push(await x.run());sqlite.exec("COMMIT");return r;}catch(e){sqlite.exec("ROLLBACK");throw e;}}};
+const env={DB,MEGAWATT_AUTH_KEY:"abcdef1234567890".repeat(4)};
+const origin="https://qa.invalid";
+let now=1796800000000;
+Date.now=()=>now;
+const cnt=Buffer.alloc(8);cnt.writeBigUInt64BE(BigInt(Math.floor(now/30000)));
+const h=createHmac("sha1","12345678901234567890").update(cnt).digest();
+const secret=String((h.readUInt32BE(h[19]&15)&0x7fffffff)%1000000).padStart(6,"0");
+let cookie="";
+async function req(path,data){
+ const r=await worker.fetch(new Request(origin+path,{
+  method:data===undefined?"GET":"POST",
+  headers:{Origin:origin,Cookie:cookie,...(data===undefined?{}:{"Content-Type":"application/json"})},
+  body:data===undefined?undefined:JSON.stringify(data)
+ }),env);
+ const body=await r.text();
+ return {status:r.status,headers:r.headers,body,json:r.headers.get("Content-Type")?.includes("application/json")?JSON.parse(body):null};
+}
+assert.equal((await req("/api/play",{op:"read",view:"overview"})).status,401);
+const setup=await req("/api/setup",{pin:"FixtureAudit!42Plan",code:secret,seed:"GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"});
+assert.equal(setup.status,200,setup.body);cookie=setup.headers.get("set-cookie").split(";")[0];
+const before=await req("/api/play",{op:"read",view:"overview"});
+assert.equal(before.json.game.hq,null);
+const play=(input)=>req("/api/play",input);
+const saved=()=>sqlite.prepare("SELECT game,rev,speed,clock_at,lease_until FROM mw_player WHERE id=1").get();
+const game=()=>JSON.parse(saved().game);
+const replace=(s,row=saved())=>sqlite.prepare("UPDATE mw_player SET game=?,rev=?,speed=0,clock_at=?,lease_until=0 WHERE id=1").run(JSON.stringify(s),row.rev,now);
+const read=(view,extra={})=>play({op:"read",view,...extra});
+const action=(view,a,commandId=randomUUID())=>play({op:"action",view,commandId,action:a});
+const approximately=(a,b,message)=>assert.ok(Math.abs(a-b)<1e-6,`${message}: ${a} != ${b}`);
+const start=await play({op:"hq",view:"mining",hub:"aix",level:"realistic",business:"producer",worldSeed:"AIX-2021",guide:false});
+assert.equal(start.status,200,start.body);
+const initial=game().cash, initialRow=saved();
+const draft=await play({op:"hardwareIssue",view:"mining",purchase:{type:"chiaOrder",k:"one"}});
+assert.equal(draft.status,200,draft.body);
+const q=draft.json.order;
+assert.equal(q.status,"issued");
+assert.equal(q.family,"chia");
+assert.deepEqual(q.tax,{ht:99,vat:19.8,ttc:118.8,country:"FR",rate:20});
+assert.equal(game().cash,initial);
+assert.equal(game().mining.chia,undefined);
+const direct=await action("mining",{type:"chiaOrder",k:"one"});
+assert.equal(direct.status,409);
+assert.equal(game().cash,initial);
+const first=await play({op:"hardwareConfirm",view:"mining",id:q.id});
+assert.equal(first.json.order.status,"completed");
+// Simulated loss to the client: the completed order can be read independently.
+const lookup=await req("/api/hardware/status",{id:q.id});
+assert.deepEqual(lookup.json.order,first.json.order);
+const again=await play({op:"hardwareConfirm",view:"mining",id:q.id});
+assert.deepEqual(again.json.order,lookup.json.order);
+assert.ok(Math.abs((initial-game().cash)*1000-118.8)<1e-8);
+const match=game().bankLedger.rows.filter(r=>r.label.includes("Matériel de farming Chia"));
+assert.equal(match.length,1);
+assert.ok(Math.abs(match[0].amount*1000+118.8)<1e-8);
+assert.equal(game().mining.chia.plots,0);
+assert.equal(game().t,JSON.parse(initialRow.game).t);
+console.log("PASS Worker : devis Chia, reçu stable, achat direct bloqué, débit unique, horloge inchangée.");
+assert.equal(first.json.order.assetId,1);
+let copy=game();copy.owned=[0,1];copy.linked=[0,1];replace(copy);
+const nextIssue=await play({op:"hardwareIssue",view:"mining",purchase:{type:"chiaOrder",k:"one",site:1}});
+const secondQuote=nextIssue.json.order;assert.equal(secondQuote.status,"issued");
+assert.equal(secondQuote.site,1);assert.notEqual(secondQuote.id,q.id);
+const signed=await play({op:"hardwareConfirm",view:"mining",id:secondQuote.id});
+assert.equal(signed.json.order.status,"completed");
+assert.equal(signed.json.order.assetId,2);
+assert.equal(game().mining.chiaAdditional[0].site,1);
+const persisted=saved();await read("mining");await read("overview");assert.deepEqual(saved(),persisted);
+const bad=await play({op:"hardwareIssue",view:"mining",purchase:{type:"chiaOrder",k:"one",site:2}});
+assert.equal(bad.json.order.status,"refused");
+assert.equal(signed.json.order.site,1);
+assert.ok(Math.abs((initial-game().cash)*1000-237.6)<1e-8);

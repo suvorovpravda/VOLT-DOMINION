@@ -13,7 +13,7 @@ const matrix={
  "network/flows":"ops connections arena/market",
  "network/stocks":"fuels/depot fuels/h2 fuels/trace fuels/materials",
  "assets/production":"plant",
- "assets/mining":"mining/fleet mining/configure mining/sites mining/wallet mining/networks mining/compute mining/room",
+ "assets/mining":"mining/fleet mining/configure mining/sites mining/wallet mining/networks mining/chia mining/compute mining/room",
  "assets/catalogue":"mining/market",
  "projects/sites":"projects/files projects/opportunities projects/mining projects/municipal",
  "projects/contracts":"tenders powerdesk",
