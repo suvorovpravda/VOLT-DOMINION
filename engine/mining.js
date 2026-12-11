@@ -418,6 +418,14 @@ function mineLedgerTrade(s,id,kind,units,cash,venue){
  led.recent.unshift({at:s.t,id,kind,units,cash,venue});
  led.recent.length=Math.min(led.recent.length,mineLedgerMax);
 }
+function chiaPortfolio(s){
+ return chiaFarms(s).reduce((a,f)=>{
+  const positive=n=>Number.isFinite(n)&&n>0?n:0;
+  a.balance+=positive(f.xch);a.pending+=positive(f.pendingXCH);
+  a.produced+=positive(f.mined);a.receiptsEUR+=positive(f.receiptsEUR);
+  return a;
+ },{balance:0,pending:0,produced:0,receiptsEUR:0});
+}
 function mineLedgerView(s,w){
  const m=s.mining, t=mineLedgerWith(m)??mineNewLedger(s.t,false);
  let value=0, unpriced=0, autoCash=0, manualCash=0, paid=0;
@@ -429,7 +437,11 @@ function mineLedgerView(s,w){
   autoCash+=b.autoCash??0;manualCash+=b.manualCash??0;paid+=b.paid??0;
   return {id:a.ticker,label:a.label,price,balance,side,legacy,value:priceValue,produced:(b.mined??0)+(id==="BTC"?(m.totalBTC??0):0),autoUnits:b.autoUnits??0,autoCash:b.autoCash??0,manualUnits:b.manualUnits??0,manualCash:b.manualCash??0,bought:b.bought??0,paid:b.paid??0};
  });
- return {assets,complete:t.complete,from:t.from,value,unpriced,autoCash,manualCash,paid,allReceipts:(m.totalFiat??0)+(m.fleetFiat??0),
+ const chia=chiaPortfolio(s), chiaValue=chia.balance*CHIA_PRICE/1000, chiaCash=chia.receiptsEUR/1000;
+ if(chiaFarms(s).length)assets.push({id:"XCH",label:"Chia",price:CHIA_PRICE,balance:chia.balance,side:chia.balance,
+  legacy:0,value:chiaValue,produced:chia.produced,pending:chia.pending,source:"chia"});
+ return {assets,complete:t.complete,from:t.from,value:value+chiaValue,unpriced,autoCash,manualCash,paid,chiaCash,
+  allReceipts:(m.totalFiat??0)+(m.fleetFiat??0)+chiaCash,
   recent:t.recent.slice(0,mineLedgerMax).map(({id,...row})=>({ticker:mineTicker(id),...row}))};
 }
 

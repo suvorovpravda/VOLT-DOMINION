@@ -2068,7 +2068,7 @@ function groupValue(s){
  const mines=s.mining.racks.length*miningUnit.capex*.72+(s.mining.buildings??[]).filter(b=>b.deal==="buy"&&b.stage!=="refused").reduce((v,b)=>v+warehouseContractSpec(b).buy*.7,0)+(s.mining.fleet??[]).filter(l=>l.deal==="buy").reduce((v,l)=>v+mineResale(l,s.t),0);
  const w=weather(s.t,s.archiveOffset,s.hq);
  const stakes=s.rivals.reduce((n,r)=>n+(r.acquired?0:sharePrice(s,r,w)*(s.stakes[r.i]??0)*10),0);
- const crypto=Object.entries(s.mining.sideWallet??{}).reduce((v,[k,n])=>v+(mineReprice(k,w)[0]??0)*n/1000,0)+s.mining.wallet*(w.btcEUR??0)/1000;
+ const crypto=Object.entries(s.mining.sideWallet??{}).reduce((v,[k,n])=>v+(mineReprice(k,w)[0]??0)*n/1000,0)+(s.mining.wallet*(w.btcEUR??0)+chiaPortfolio(s).balance*CHIA_PRICE)/1000;
  const buildingValue=hqPropertyValues(s)+(s.madridExclave?.solar?madridSolarAssetValue(s):0);
  const escrow=s.concessionBook?.transfer?.amount??0;
  const finance=(s.concessionBook?.funds??[]).reduce((total,f)=>total+(f.status==="active"?Math.min(f.amount*f.floor/100,s.rivals[f.i]?.cash??0):0),0);
@@ -4753,7 +4753,7 @@ case"fleetRdStart":case"fleetRdTest":case"fleetRdRetry":case"fleetRdOptimize":ca
 case"chiaOrder":{
  const q=chiaOffer(n,a.k,a.site??0);
  if(!q||!pay(q.ttc/1000,a.hardwareDebitRef))return[s,"Devis indisponible ou trésorerie insuffisante."];
- const id=chiaFarms(n).length+1,f={id,site:q.site,key:q.key,plots:0,progress:0,energyKWh:0,pendingKWh:0,pendingXCH:0,xch:0,mined:0,receiptsEUR:0,electricityEUR:0,costEUR:q.ttc,paused:false,autoSell:true};
+ const id=chiaFarms(n).length+1,f={id,site:q.site,key:q.key,plots:0,progress:0,energyKWh:0,pendingKWh:0,pendingXCH:0,xch:0,mined:0,receiptsEUR:0,electricityEUR:0,costEUR:q.ttc,paused:false,autoSell:a.settle!=="store"};
  if(n.mining.chia)(n.mining.chiaAdditional??=[]).push(f);else n.mining.chia=f;
  msg="Matériel de farming Chia nº "+id+" · "+q.tb+" To · "+q.ttc+" € TTC. Création des plots au rythme de la campagne.";break;}
 case"chiaControl":{

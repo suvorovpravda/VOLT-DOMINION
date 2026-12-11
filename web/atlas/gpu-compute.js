@@ -201,7 +201,7 @@ function hardwareOrderModal(q,bankView=false){
  <h2>${e(name)}</h2>${row(completed?"Débit enregistré":"Montant à confirmer",bankView?hardwareEurosExact(q.cost*1000):gpuEuros(q.cost))}
  ${bankView?row("Référence du reçu",e(q.id))+row("Date du débit",e(caseMoment(q.chargedAt))):""}
  ${tax?row("Prix HT",hardwareEurosExact(tax.ht))+row("TVA · "+e(tax.country)+" · "+unit(tax.rate,"%",1),hardwareEurosExact(tax.vat))+row("Total TTC",hardwareEurosExact(tax.ttc)):""}
- ${row("Implantation",e(q.supply))}${row(chia?"Création des plots, durée estimée":"Délai",unit(q.hours,"h simulées",1))}
+ ${row("Implantation",e(q.supply))}${chia?row("Récompenses",q.settle==="store"?"Conserver les XCH":"Vendre chaque jour"):""}${row(chia?"Création des plots, durée estimée":"Délai",unit(q.hours,"h simulées",1))}
  ${completed?(chia?row("Matériel installé",unit(q.capacityTB,"To",0)):row(gpu?"Baie créée":"Lot créé","Nº "+q.assetId)):""}
  <p role=status id=hardware-order-status>${e(q.message??(open?"Aucun débit avant confirmation. L’électricité et les frais d’exploitation restent séparés.":""))}</p>
  ${open?button("hardware-confirm","Confirmer la commande",`type="button" data-quote="${e(q.id)}"`,"primary"):""}

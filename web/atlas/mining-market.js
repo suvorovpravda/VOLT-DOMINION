@@ -128,7 +128,10 @@ function mineMarket(g,w){
  ${resalable.length?`<ul class=mm-resale>${resalable.slice(0,5).map(l=>`<li><div><strong>${e(modelIndex.get(l.machine)??"Matériel")} · Lot ${l.id}</strong><small>${e(mineMarketUnit(l.rigs,"machines",0))}</small></div><b>${e(mineMarketFee(l.resale))}</b>${button("mine-exit-review","Examiner la revente",`data-id="${l.id}"`,"ghost")}</li>`).join("")}</ul>`:"<p class=mm-empty>Un lot acheté peut avoir une cote de revente. Les machines louées ne se revendent pas.</p>"}
  <div class=group>${button("mine-tab","Ouvrir tout le parc",'data-k="fleet"',"primary")}${button("mine-tab","Portefeuille et vente d’actifs",'data-k="wallet"',"ghost")}</div></section>`;
  return `<section class=mm-desk aria-labelledby=mm-title><header class=mm-hero><div><div class=label>RÉSEAU D’APPROVISIONNEMENT / MINAGE</div><h2 id=mm-title>Marché du minage</h2><p>Compare le vrai coût du matériel, de l’électricité et de l’hébergement avant d’engager ton lot.</p></div><div class=mm-summary><strong>${machines.length} modèles</strong><span>${remote.length} hébergeurs externes · ${assets.length} actifs compatibles au catalogue</span></div></header>
- <nav class=mm-jump aria-label="Rubriques du marché">${[["stock","Arrivages"],["models","Matériel"],["providers","Hébergeurs"],["rivals","Concurrents"],["park","Parc et revente"]].map(([key,label])=>`<button type=button data-mine-market-jump="${key}">${label}</button>`).join("")}</nav>
+ <nav class=mm-jump aria-label="Rubriques du marché">${[["stock","Arrivages"],["models","Matériel"],...(w.chia?[["chia","Matériel Chia"]]:[]),["providers","Hébergeurs"],["rivals","Concurrents"],["park","Parc et revente"]].map(([key,label])=>`<button type=button data-mine-market-jump="${key}">${label}</button>`).join("")}</nav>
+ ${w.chia?`<section class=mm-panel aria-labelledby=mm-chia-heading><header><div class=label>FARMING SUR DISQUE</div><h3 id="mm-chia-heading" tabindex="-1">Matériel Chia (XCH)</h3><p>Choisis un kit et un site pour établir le devis. Le prix affiché n’est pas un débit ; un site non raccordé ne produira pas.</p></header>
+ ${mineChiaOfferCards(w.chia)}${hardwareOrderPanel({...w,hardwareOrders:(w.hardwareOrders??[]).filter(o=>o.family==="chia")})}
+ <div class=group>${button("mine-tab","Voir les fermes Chia",'data-k="chia" type="button"',"ghost")}${button("mine-tab","Voir les XCH dans le portefeuille",'data-k="wallet" type="button"',"ghost")}</div></section>`:""}
  ${mineStockDesk(g,w)}${mineMarketModels(w)}${mineHardwareBenchmarks()}${mineMarketProviders(w)}${mineMarketRivals(w)}${activity}</section>`;
 }
 if(typeof document!=="undefined"){document.addEventListener("change",ev=>{
@@ -138,7 +141,7 @@ if(typeof document!=="undefined"){document.addEventListener("change",ev=>{
 });
 document.addEventListener("click",ev=>{
  const key=ev.target.closest?.("[data-mine-market-jump]")?.dataset.mineMarketJump;
- if(!["stock","models","providers","rivals","park"].includes(key))return;
+ if(!["stock","models","chia","providers","rivals","park"].includes(key))return;
  const target=document.getElementById("mm-"+key+"-heading");
  target?.scrollIntoView({block:"start"});target?.focus({preventScroll:true});
 });}

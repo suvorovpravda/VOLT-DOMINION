@@ -193,7 +193,8 @@ function archiveView(g,u){
  const q=u.loc?.[zone]??{}, metrics=["Consommation PACA","Thermique régional","Solaire régional","Éolien terrestre","Hydraulique régional","Solde des échanges"];
  return `<div class=layout><div class=stack>${card("Rejouer les conditions de 2025",`<p class=muted>Choisir une date historique sans réinitialiser tes installations. L’archive boucle.</p><div class=group>${u.scenarios.map(x=>button("archive",e(x.name),`data-k="${x.key}"`)).join("")}</div>`+row("Date historique",e(g.archiveDate))+(u.regional?metrics.map((n,i)=>row(n,unit(u.regional[i],"MW",0))).join(""):row(e(u.loadRegion??"Référence de charge"),unit(u.loadReference,"MW",0)))+(u.gap?"<p>Point manquant : dernier relevé valide conservé.</p>":""))}${card("Prochaines heures du rejeu",u.look.map(x=>row("+"+x.h+" h · "+e(x.n),unit(x.price,"€/MWh",2))).join(""))}</div><aside>${card(e(u.zones[zone]?.name),`<div class=group>${u.zones.map(x=>button("zone",e(x.name),`data-z="${x.z}"`,x.z===zone?"primary":"")).join("")}</div>`+row("Conditions",e(q.n))+row("Vent à 100 m",unit(q.wind,"m/s"))+row("Rafales",unit(q.gust,"m/s"))+row("Irradiance",unit(q.ghi,"W/m²",0))+row("Nuages",unit(q.cloud,"%"))+row("Pluie",unit(q.precipitation,"mm"))+row("Température",unit(q.temp,"°C"))+row("Indice hydro modélisé",unit(q.flow==null?null:q.flow*100,"%"))+row("Demande simulée du secteur",unit(u.zones[zone]?.localDemand,"MW")))}</aside></div>`;
 }
-let mineLegacyOpen=false,mineStudy=null,mineTab="fleet";
+let mineLegacyOpen=false,mineStudy=null,mineTab="fleet",mineConfigureChia=false;
+const mineChiaDraft={kit:"one",site:"0",settle:"sell"};
 const minePick={asset:"ORV",machine:"nano6",host:"starter",term:"short",plan:"margin",deal:"lease",settle:"sell",seed:"NOVA",site:"0",source:"grid",building:"0",rigs:"4",cooling:"air",profile:"normal"};
 const warehousePick={region:"",site:"0",kind:"hall",deal:"rent"};
 function warehouses(g,v,concessions,madrid){
@@ -337,18 +338,18 @@ function minePortfolio(g,v){
  const displayWorth=(w.unpriced?"Au moins ":"")+minePortfolioCash(w.value);
  const kpi=(name,num,note)=>`<div><span>${e(name)}</span><strong>${e(num)}</strong><small>${e(note)}</small></div>`;
  const tracked=w.complete?"Depuis l’ouverture de la campagne":"Depuis "+minePortfolioDate(w.from);
- const detailed=(w.autoCash??0)+(w.manualCash??0),gap=Math.round(((w.allReceipts??0)-detailed)*1e5)/1e5;
+ const detailed=(w.autoCash??0)+(w.manualCash??0)+(w.chiaCash??0),gap=Math.round(((w.allReceipts??0)-detailed)*1e5)/1e5;
  let freeNet=0,pledgedGross=0,custodyGross=0,unpricedFree=false;
  const coins=w.assets.map(a=>{
   const pledge=Math.min(a.side,Math.max(0,v.pledged?.[a.id]??0)),free=Math.max(0,a.side-pledge),legacy=a.legacy??0;
   const custody=Math.min(free,Math.max(0,v.bankCustody?.[a.id]??0)),net=a.price==null?null:(free*.99+legacy)*a.price/1000;
   if(net!=null){freeNet+=net;pledgedGross+=pledge*a.price/1000;custodyGross+=custody*a.price/1000;}
   else if(free+legacy>1e-11)unpricedFree=true;
-  const amounts=`<strong>${qty(a.balance,a.id)}</strong>${custody>0?`<small>En garde bancaire, libre : ${qty(custody,a.id)}</small>`:""}${pledge>0?`<small>Nanti : ${qty(pledge,a.id)}</small>`:""}${a.legacy>0?`<small>Dont parc d’origine : ${qty(a.legacy,a.id)}</small>`:""}`;
+  const amounts=`<strong>${qty(a.balance,a.id)}</strong>${a.source==="chia"&&a.pending>0?`<small>${qty(a.pending,a.id)} en attente, hors solde</small>`:""}${custody>0?`<small>En garde bancaire, libre : ${qty(custody,a.id)}</small>`:""}${pledge>0?`<small>Nanti : ${qty(pledge,a.id)}</small>`:""}${a.legacy>0?`<small>Dont parc d’origine : ${qty(a.legacy,a.id)}</small>`:""}`;
   const price=a.price==null?"Non coté":unit(a.price,"€",a.price<1?6:2);
-  const sales=`<small>Vente automatique : ${qty(a.autoUnits,a.id)}</small><small>Manuelles : ${qty(a.manualUnits,a.id)}</small>`;
-  const choices=`${free>1e-11&&a.price!=null?button("fleetSell","Vendre tout le solde libre",`data-k="${e(a.id)}" type="button"`,"ghost"):""}${a.legacy>1e-11&&a.price!=null?button("mineSell","Vendre le solde d’origine",'type="button"',"ghost"):""}`;
-  return `<tr><th scope=row>${e(a.label)} <small>${e(a.id)}</small></th><td>${amounts}</td><td>${e(price)}</td><td>${moneyCell(a.value)}</td><td><strong>${qty(free+legacy,a.id)}</strong><small>${moneyCell(net)} net estimé</small></td><td>${qty(a.produced,a.id)}</td><td>${sales}</td><td>${qty(a.bought,a.id)}</td><td>${choices||"—"}</td></tr>`;
+  const sales=a.source==="chia"?"<small>Encaissements regroupés par ferme</small>":`<small>Vente automatique : ${qty(a.autoUnits,a.id)}</small><small>Manuelles : ${qty(a.manualUnits,a.id)}</small>`;
+  const choices=a.source==="chia"?button("mine-tab","Voir les fermes Chia",'data-k="chia" type="button"',"ghost"):`${free>1e-11&&a.price!=null?button("fleetSell","Vendre tout le solde libre",`data-k="${e(a.id)}" type="button"`,"ghost"):""}${a.legacy>1e-11&&a.price!=null?button("mineSell","Vendre le solde d’origine",'type="button"',"ghost"):""}`;
+  return `<tr><th scope=row>${e(a.label)} <small>${e(a.id)}</small></th><td>${amounts}</td><td>${e(price)}</td><td>${moneyCell(a.value)}</td><td><strong>${qty(free+legacy,a.id)}</strong><small>${moneyCell(net)} net estimé</small></td><td>${qty(a.produced,a.id)}</td><td>${sales}</td><td>${a.source==="chia"?"—":qty(a.bought,a.id)}</td><td>${choices||"—"}</td></tr>`;
  }).join("");
  const movements=w.recent.map(x=>`<tr><td>${e(minePortfolioDate(x.at))}</td><td>${x.kind==="buy"?"Achat":"Vente"}<small>${e(x.venue??"Portefeuille")}</small></td><td>${qty(x.units,x.ticker)}</td><td><b>${x.kind==="buy"?"−":"+"}${moneyCell(x.cash)}</b></td></tr>`).join("");
  const note=w.complete?"La production inclut les jetons revendus automatiquement, même s’ils ne sont jamais entrés dans le portefeuille.":"Les soldes et les encaissements globaux sont conservés. La production affichée inclut le parc d’origine (cumul conservé) et les lots suivis depuis "+minePortfolioDate(w.from)+". Aucun volume historique manquant n’est compté comme nul.";
@@ -359,11 +360,11 @@ function minePortfolio(g,v){
  <section class="card mine-portfolio-section" aria-labelledby="mine-receipts-title"><p class=label>02 · TES VENTES ET ACHATS</p><h3 id="mine-receipts-title">Ce qui est vraiment passé en caisse</h3>
  <div class=mine-portfolio-kpis>${kpi("Ventes encaissées cumulées",minePortfolioCash(w.allReceipts),"Ne mesure pas ton bénéfice : les coûts ne sont pas déduits")}${kpi("Total détaillé",minePortfolioCash(detailed),tracked)}${gap>0?kpi("Sans détail dans le relevé",minePortfolioCash(gap),"Inclus dans le cumul, pas dans le détail ci-dessous"):""}</div>
  ${gap<0?'<p class=alert>Le détail dépasse le cumul : les historiques ne concordent pas.</p>':""}
- <dl class=mine-portfolio-breakdown><div><dt>Ventes automatiques à la production</dt><dd>${moneyCell(w.autoCash)}</dd></div><div><dt>Ventes manuelles</dt><dd>${moneyCell(w.manualCash)}</dd></div><div><dt>Achats de jetons payés</dt><dd>${moneyCell(w.paid)}</dd></div></dl>
+ <dl class=mine-portfolio-breakdown><div><dt>Ventes automatiques à la production</dt><dd>${moneyCell(w.autoCash)}</dd></div><div><dt>Ventes manuelles</dt><dd>${moneyCell(w.manualCash)}</dd></div>${w.assets.some(a=>a.source==="chia")?`<div><dt>Ventes Chia · tous modes</dt><dd>${moneyCell(w.chiaCash)}</dd></div>`:""}<div><dt>Achats de jetons payés</dt><dd>${moneyCell(w.paid)}</dd></div></dl>
  <p class=meta>${e(tracked)} pour ce détail. L’achat de machines, les loyers, l’énergie et l’entretien ne sont pas des achats de jetons. Une vente manuelle peut porter sur des jetons minés ou achetés.</p></section>
  <div class=mine-portfolio-notice><strong>Comment lire les volumes</strong><p>${e(note)} Une unité minée ou détenue n’est pas un euro encaissé.</p></div>
- <section class="card mine-portfolio-section"><p class=label>03 · DÉTAIL PAR JETON</p><h3>Soldes, cours et production</h3><div class=mine-portfolio-scroll tabindex="0" aria-label="Tableau défilant des actifs"><table><thead><tr><th scope=col>Actif</th><th scope=col>Solde total</th><th scope=col>Cours par jeton</th><th scope=col>Valeur brute</th><th scope=col>Solde libre · vente nette</th><th scope=col>Production suivie</th><th scope=col>Quantités vendues</th><th scope=col>Achats suivis</th><th scope=col>Ordres</th></tr></thead><tbody>${coins}</tbody></table></div><p class=meta>La conversion de l’atelier applique 1 % de commission au solde libre des lots. Le parc d’origine conserve son règlement distinct. Le cours provient des données rejouées dans la partie.</p></section>
- <section class="card mine-portfolio-section"><h3>Derniers règlements manuels</h3>${movements?`<div class=mine-portfolio-scroll><table><thead><tr><th scope=col>Horloge</th><th scope=col>Opération</th><th scope=col>Quantité</th><th scope=col>Trésorerie</th></tr></thead><tbody>${movements}</tbody></table></div>`:"<p>Aucun achat ni vente manuelle n’a été enregistré depuis l’ouverture de ce relevé.</p>"}<p class=meta>Les ventes automatiques, plus fréquentes, sont additionnées et apparaissent dans le tableau plutôt qu’une ligne par production.</p></section></section>`;
+ <section class="card mine-portfolio-section"><p class=label>03 · DÉTAIL PAR JETON</p><h3>Soldes, cours et production</h3><div class=mine-portfolio-scroll tabindex="0" aria-label="Tableau défilant des actifs"><table><thead><tr><th scope=col>Actif</th><th scope=col>Solde total</th><th scope=col>Cours par jeton</th><th scope=col>Valeur brute</th><th scope=col>Solde libre · vente nette</th><th scope=col>Production suivie</th><th scope=col>Quantités vendues</th><th scope=col>Achats suivis</th><th scope=col>Ordres</th></tr></thead><tbody>${coins}</tbody></table></div><p class=meta>La conversion de l’atelier applique 1 % de commission au solde libre des lots. Le parc d’origine conserve son règlement distinct. Les cours sont issus des données rejouées ; Chia utilise le cours du farming de la partie. Seuls les XCH versés sont vendables.</p></section>
+ <section class="card mine-portfolio-section"><h3>Derniers règlements manuels</h3>${movements?`<div class=mine-portfolio-scroll><table><thead><tr><th scope=col>Horloge</th><th scope=col>Opération</th><th scope=col>Quantité</th><th scope=col>Trésorerie</th></tr></thead><tbody>${movements}</tbody></table></div>`:"<p>Aucun ordre détaillé n’apparaît dans ce relevé. Les ventes Chia sont regroupées par ferme.</p>"}<p class=meta>Les ventes automatiques, plus fréquentes, sont additionnées et apparaissent dans le tableau plutôt qu’une ligne par production.</p></section></section>`;
 }
 function mineWorkshop(g,u){
  const v=u.workshop;if(!v)return "";
@@ -389,7 +390,7 @@ function mineWorkshop(g,u){
  const allowedBuildings=v.buildings.filter(b=>b.z===Number(minePick.site)&&b.stage==="ready"&&(b.end===null||b.end>g.t));
  if(!allowedBuildings.some(b=>String(b.id)===minePick.building))minePick.building=String(allowedBuildings[0]?.id??0);
  const plans=h.id==="local"&&supply.id==="grid"?v.plans:v.plans.filter(x=>!["surplus","own"].includes(x.id));
- const select=(key,name,rows)=>`<label>${e(name)}<select data-mine="${key}">${rows.map(x=>`<option value="${e(x.id)}" ${x.id===minePick[key]?"selected":""} ${x.disabled?"disabled":""}>${e(x.label)}</option>`).join("")}</select></label>`;
+ const select=(key,name,rows,value=minePick[key])=>`<label>${e(name)}<select data-mine="${key}">${rows.map(x=>`<option value="${e(x.id)}" ${x.id===value?"selected":""} ${x.disabled?"disabled":""}>${e(x.label)}</option>`).join("")}</select></label>`;
  const currentStudy=!badStock&&mineStudy?.key===JSON.stringify(minePayload())?mineStudy.result:null;
  const selected=currentStudy?.main;
  const nominal=mineNominal(m),fleetKw=m.kw*Number(minePick.rigs);
@@ -405,8 +406,11 @@ function mineWorkshop(g,u){
  const moves=`<div class=mine-tabs aria-label="Espace Minage">${tabs.map(([k,title])=>button("mine-tab",title,`data-k="${k}" aria-pressed="${mineTab===k}"`,mineTab===k?"primary":"ghost")).join("")}</div>`;
  const legacy=u.racks?.length||u.wallet>0||u.earned>0?`<details class=mine-legacy ${mineLegacyOpen?"open":""}><summary>Parc historique</summary>${legacyMiningView(g,u)}</details>`:"";
  const plansSaved=v.savedPlans?.length?card("Configurations enregistrées", v.savedPlans.map(x=>row(e(find(v.machines,x.machine)?.label??"Matériel")+" × "+x.rigs+" · "+e(x.asset),button("mine-reuse","Reprendre",`data-id="${x.id}"`,"ghost"))).join("")):"";
+ const assetChoices=[...v.assets.map(x=>({...x,label:x.chain+" · "+x.id})),...(v.chia?.offers?.length?[{id:"XCH",label:"Chia (XCH) · farming sur disque"}]:[])];
  let body;
- if(mineTab==="room")body=mineRoomScreen(g,v,mineRoomId);
+ if(mineTab==="configure"&&mineConfigureChia&&v.chia?.offers?.length)body=card("Composer un lot Chia",
+  '<div class="mine-selects">'+select("asset","Blockchain / crypto",assetChoices,"XCH")+'</div>'+mineChiaInlineForm(v.chia,mineChiaDraft));
+ else if(mineTab==="room")body=mineRoomScreen(g,v,mineRoomId);
  else if(mineTab==="fleet")body=mineOperations(g,v)+hardwareOrderPanel(v);
  else if(mineTab==="market"&&typeof mineMarket==="function")body=(typeof mineResearchPanel==="function"?mineResearchPanel(g,v):"")+mineMarket(g,v);
  else if(mineTab==="sites")body=madridPanel(g,u.madrid)+warehouses(g,v,u.concessions,u.madrid);
@@ -423,7 +427,7 @@ function mineWorkshop(g,u){
  <div class=group aria-label="Façons de démarrer">${button("mine-starter","Essai · 4 mini-ASIC","","primary")}${button("mine-tab","Voir le stock et les offres",'data-k="market"',"ghost")}</div>
  <p class=meta>Essai en micro-hébergement : pas de hangar à acheter. Compare trois voies : louer un petit lot, acheter un lot en stock, ou commander au constructeur. Regarde le délai, les frais et la marge avant de signer. Si tu n’en veux pas, ne passe aucune commande.</p>
  <fieldset><legend>01 · Site et énergie</legend><div class=mine-selects>${select("host","Hébergement",v.hosts)}${h.id==="local"?select("site","Implantation",v.sites.map(x=>({...x,label:x.label+(x.linked?"":" · réseau non raccordé")})))+select("source","Alimentation",v.power)+select("building","Hangar aménagé",allowedBuildings.length?allowedBuildings.map(b=>({id:String(b.id),label:b.label+" "+b.id+" · "+unit(b.cap-b.used,"MW",2)+" libres"})):[{id:"0",label:"Aucun hangar prêt dans ce secteur"}]):""}</div></fieldset>
- <fieldset><legend>02 · Matériel</legend><div class=mine-selects>${select("asset","Blockchain / crypto",v.assets.map(x=>({...x,label:x.chain+" · "+x.id})))}${select("machine","Type de mineur",machines)}<div><label for=mine-rigs>Machines à installer</label><div class=volt-field-max><input id=mine-rigs type="number" data-mine="rigs" value="${e(minePick.rigs)}" min="1" max="${maxRigs}" step="1" inputmode="numeric">${button("fleetMax","Max",'type="button" title="Vérifier le maximum commandable"',"ghost")}</div></div>${select("profile","Profil de puissance",profileChoices)}${coolingChoices.length?select("cooling","Refroidissement",coolingChoices):'<label>Refroidissement<select data-mine=cooling disabled><option>Aucun mode compatible</option></select></label>'}</div></fieldset>
+ <fieldset><legend>02 · Matériel</legend><div class=mine-selects>${select("asset","Blockchain / crypto",assetChoices)}${select("machine","Type de mineur",machines)}<div><label for=mine-rigs>Machines à installer</label><div class=volt-field-max><input id=mine-rigs type="number" data-mine="rigs" value="${e(minePick.rigs)}" min="1" max="${maxRigs}" step="1" inputmode="numeric">${button("fleetMax","Max",'type="button" title="Vérifier le maximum commandable"',"ghost")}</div></div>${select("profile","Profil de puissance",profileChoices)}${coolingChoices.length?select("cooling","Refroidissement",coolingChoices):'<label>Refroidissement<select data-mine=cooling disabled><option>Aucun mode compatible</option></select></label>'}</div></fieldset>
  <fieldset><legend>03 · Contrat et conduite</legend><div class=mine-selects>${select("plan","Stratégie",plans)}${select("deal","Investissement",[{id:"lease",label:"Location prépayée"},{id:"buy",label:"Achat et revente possible"}])}${select("term","Horizon",v.terms.map(x=>({...x,label:x.label+" · "+x.days+" j"})))}${select("settle","Récompenses",[{id:"store",label:"Garder en portefeuille"},{id:"sell",label:"Vendre à la production"}])}</div></fieldset></div> <div class=mine-estimate><div>${row("Modèle et quantité",e(m.label)+" × "+e(minePick.rigs))}${row("Puissance par machine",unit(m.kw*1000,"W",1))}${nominal?row("Débit et efficacité par machine",unit(nominal.rate,nominal.scale+"/s",2)+" · "+unit(nominal.efficiency,"J/"+nominal.scale,2)):""}${row("Puissance du lot hors refroidissement, au nominal",unit(fleetKw,"kW",2))}${row("Électricité",h.id==="local"?e(supply.label):unit(h.rate,"€/MWh",0))}${coolingChoices.length&&!badStock?row("Délai de livraison estimé",unit(((minePick.deal==="buy"?288+(m.lead??0):12)+h.lead+cool.lead)/12,"h",0))+row("Prix estimé de la commande",mineQuoteMoney(cost)):row("Prix de la commande","Non chiffrable avec ce choix")}</div><div><p><b>Avantage :</b> ${e(m.plus)}<br><b>Limite :</b> ${e(m.minus)}</p><p>${e(h.id==="local"?supply.risk:h.risk)}</p><p class=meta>${e(cool?.desc)} ${e(profile?.desc)} <b>${e(mineHardwareType(m))} · ${e(m.algo)}.</b> ${e(mineHardwareProfile(m,minePick.cooling,h.cooling))}</p>${h.id==="local"?`<p class=meta>${e(site?.label)} · ${unit(site?.temp,"°C",1)}. ${supply.id==="grid"?"Raccordement et démarrage manuels.":"Le dépôt, le groupe et leurs raccordements sont à commander à part dans Énergie."}</p>`:""}<p class=muted>${minePick.deal==="lease"?"Prépayé : pas de remboursement en cas de pause ou de panne. Le lot s’arrête à l’échéance.":"Le matériel reste à toi. La revente est un choix ; sa valeur dépend de l’âge et de l’état."}</p><p class=muted><b>Conduite :</b> ${e(minePolicyNotes[minePick.plan])}</p></div></div>
  ${providerTerms}
  ${h.id==="local"?'<section id="mine-build-readiness" class="mine-build-plan" aria-label="Infrastructures du nouveau lot"><p class=meta>Vérification des infrastructures du lot…</p></section>':""}
@@ -758,7 +762,19 @@ document.addEventListener("change",ev=>{
   if(!curr)return;const source=Number(panel.querySelector('[data-battery-draft="source"]').value),policy=panel.querySelector('[data-battery-draft="policy"]').value;
   batteryDraft.set(id,{source,policy});panel.querySelector('[data-a="battery-priority"]').disabled=source===curr.source&&policy===curr.policy;return;
  }
- const sk=ev.target.dataset.setupField;if(sk&&Object.hasOwn(startPick,sk)){startPick[sk]=ev.target.value;if(snapshot)show(snapshot,true);return;}const wk=ev.target.dataset.warehouse;if(wk&&Object.hasOwn(warehousePick,wk)){warehousePick[wk]=ev.target.value;if(wk==="region")warehousePick.site="0";if(snapshot?.ui.workshop)show(snapshot,true);return;}const mk=ev.target.dataset.mine;if(mk&&Object.hasOwn(minePick,mk)){minePick[mk]=ev.target.value;if(snapshot?.ui.workshop)show(snapshot,true);return;}if(ev.target.id==="target"){zone=Number(ev.target.value);if(snapshot)show(snapshot,true);}});
+ const sk=ev.target.dataset.setupField;if(sk&&Object.hasOwn(startPick,sk)){startPick[sk]=ev.target.value;if(snapshot)show(snapshot,true);return;}const wk=ev.target.dataset.warehouse;if(wk&&Object.hasOwn(warehousePick,wk)){warehousePick[wk]=ev.target.value;if(wk==="region")warehousePick.site="0";if(snapshot?.ui.workshop)show(snapshot,true);return;}const mk=ev.target.dataset.mine;
+ if(mk==="asset"&&ev.target.value==="XCH"&&snapshot?.ui?.workshop?.chia?.offers?.length){
+  mineConfigureChia=true;show(snapshot,true);$("viewpanel")?.querySelector('[data-mine="asset"]')?.focus({preventScroll:true});return;
+ }
+ if(mk&&Object.hasOwn(minePick,mk)){
+  if(mk==="asset")mineConfigureChia=false;
+  minePick[mk]=ev.target.value;if(snapshot?.ui.workshop)show(snapshot,true);return;
+ }
+ const cx=ev.target.dataset.chiaDraft;
+ if(cx&&Object.hasOwn(mineChiaDraft,cx)){
+  mineChiaDraft[cx]=ev.target.value;if(snapshot?.ui?.workshop?.chia){show(snapshot,true);$("viewpanel")?.querySelector('[data-chia-draft="'+cx+'"]')?.focus({preventScroll:true});}return;
+ }
+ if(ev.target.id==="target"){zone=Number(ev.target.value);if(snapshot)show(snapshot,true);}});
 document.addEventListener("click",async ev=>{
  const b=ev.target.closest("[data-a]");if(!b||b.disabled)return;
  const a=b.dataset, type=a.a;
@@ -1679,6 +1695,11 @@ document.addEventListener("click",async ev=>{
    try{const result=await command({op:"action",action});if(result?.ok&&!result.rejected)$("modal").close();else mineResearchReview(snapshot?.game,snapshot?.ui?.workshop,a);}
    finally{b.disabled=false;}
   }return;
+ }
+ if(type==="chia-inline-quote"){
+  const form=b.closest("#chia-inline-form");if(!form)return;
+  const selected=k=>form.querySelector('[data-chia-draft="'+k+'"]').value;
+  await hardwareIssueUi({type:"chiaOrder",k:selected("kit"),site:Number(selected("site")),settle:selected("settle")});return;
  }
  if(type==="chia-order"){await hardwareIssueUi({type:"chiaOrder",k:a.k,site:Number(a.z)});return;}
  if(type==="chia-control"){
