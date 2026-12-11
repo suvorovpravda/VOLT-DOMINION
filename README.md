@@ -1,13 +1,25 @@
 # VOLT DOMINION
-Simulateur de stratégie économique et énergétique.
 
-Cette branche reprend les sources web publiées sur le site privé (build web 8fe06489, dépôt source 347a411b). L'identifiant du site privé n'est pas relié à ce dépôt. Le transfert n'a pas déclenché de déploiement et ne comprend ni sauvegarde, ni secrets, ni binaires générés.
+## [→ Voir la feuille de route complète](ROADMAP.md)
 
-## Construire
-- Python 3 et Node.js 24.
-- Compiler : `python3 scripts/build.py`.
-- Tester le menu Échap : `node scripts/smoke-roadmap.cjs`.
-- Le serveur utilise le binding D1 `DB`. Le fichier de migrations se trouve dans `drizzle/`.
-- Avant tout déploiement Sites, configurer un projet de destination dans `.openai/hosting.json` plutôt que d'écraser l'environnement en ligne.
+Du petit producteur local au groupe énergétique européen : produis, raccorde, stocke, finance et négocie dans une seule simulation. Les décisions changent le réseau, les marchés et la trésorerie, pas seulement un écran.
 
-Les prototypes ou correctifs en validation doivent rester distincts du code publié jusqu'à leur recette et leur mise en ligne. Voir `docs/feuille-de-route-publication.md`.
+| Livraisons | Où en est le jeu ? |
+|---|---|
+| **A. Partie stable et lisible** | Sauvegarde, pause et redressement en ligne. Agenda et reçus améliorés sur GitHub ; consulter le bilan avant de les considérer en ligne. |
+| **B. Réseau et industrie** | Le réseau est jouable. La pluralité Chia, le partage de puissance et le parcours initial GPU sont à valider dans le jeu publié. |
+| **C. Europe et prospection** | Carte et premières études présentes. Reste à relier chaque dossier à la décision, au terrain et au chantier réel. |
+| **D. Entreprises, banques et concurrents** | Systèmes présents ; activités concurrentes et équilibre sur campagne longue à vérifier. |
+| **E. Interface PC/Mac et 3D** | Refonte planifiée. Le secteur Aix sous Godot est un prototype, pas un client final. |
+| **F. Installation et modes définitifs** | Installation unique, mises à jour vérifiées, solo hors ligne et multijoueur : pas encore livrés. |
+
+La [roadmap](ROADMAP.md) contient les dépendances, les tests de sortie et les différences entre **en ligne**, **candidat**, **prototype** et **à faire**. La [carte des moteurs](docs/ETAT-TECHNIQUE.md) explique quoi garder, clarifier, optimiser ou refaire.
+
+## Travailler à plusieurs
+Un collaborateur autorisé peut modifier le code ou la roadmap sur une branche, puis ouvrir une PR. Ne pas déposer de sauvegarde, de mot de passe ou de secret. Une fusion GitHub ne prouve pas que le site du jeu a reçu le même build.
+
+- Moteur web : [engine/](engine/) ; [interface web](web/) ; [serveur de campagne](worker/).
+- Prototype natif : [Godot Aix](prototypes/godot-aix/) ; distinct du jeu web.
+- Compiler : `python3 scripts/build.py` avec Python 3 et Node.js 24.
+- Vérifier le menu Échap : `node scripts/smoke-roadmap.cjs`.
+- Le serveur utilise le binding D1 `DB`, migrations dans [drizzle/](drizzle/). Le jeu privé conserve son propre manifeste de destination.
