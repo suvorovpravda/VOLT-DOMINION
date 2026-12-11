@@ -12,13 +12,13 @@ Volt Dominion est un jeu de gestion d'entreprise énergétique. Le joueur commen
 | **À faire** | Pas de résultat de recette suffisant pour le déclarer jouable. |
 | **Bloqué** | Prérequis absent, test rouge ou décision nécessaire. |
 
-**Référence publiée :** web, socle V169 + feuille de route Échap, build `8fe06489`. Le moteur de la campagne reste sur le socle V169. [Détail des moteurs et décisions de reprise](docs/ETAT-TECHNIQUE.md) · [Dossier produit daté](docs/dossier-produit-2026-12-11.md).
+**Référence publiée :** build web privé `d9ab2296`. Mise en ligne manuelle à partir du code fusionné, après contrôle du paquet et d’une sauvegarde témoin ; feuille de route Échap mise à jour. [Détail des moteurs et décisions de reprise](docs/ETAT-TECHNIQUE.md) · [Dossier produit daté](docs/dossier-produit-2026-12-11.md).
 
 ## Vue des livraisons
 | Livraison | Priorité | Résultat que le joueur doit voir | Statut |
 |---|---:|---|---|
-| **A · Partie stable et lisible** | P0 | Reprendre une sauvegarde sans régression et comprendre où va l’argent ; voir les échéances et revenir au bon dossier. | Socle en ligne, correctifs candidats |
-| **B · Énergie réellement interconnectée** | P0 | Un déficit provoque un arbitrage visible entre client, stockage, industrie et minage ; aucun équipement ne consomme ou ne rapporte sans courant. | Réseau en ligne, Chia/GPU candidats, bilan transversal à valider |
+| **A · Partie stable et lisible** | P0 | Reprendre une sauvegarde sans régression et comprendre où va l’argent ; voir les échéances et revenir au bon dossier. | Socle et correctifs de parcours en ligne, recette élargie à faire |
+| **B · Énergie réellement interconnectée** | P0 | Un déficit provoque un arbitrage visible entre client, stockage, industrie et minage ; aucun équipement ne consomme ou ne rapporte sans courant. | Réseau et Chia/GPU en ligne, bilan transversal à valider |
 | **C · Europe jouable par la carte** | P1 | De la prospection au chantier, chaque clic utile donne un choix, un délai, un coût ou un refus expliqué. | Partiel en ligne, filières et territoires à étendre |
 | **D · Entreprise en mouvement** | P1 | Concurrents actifs, banques différentes, offres récurrentes, progression et crises lisibles sur une longue campagne. | Systèmes présents, équilibrage et recettes longues à faire |
 | **E · Interface et 3D de qualité PC/Mac** | P1 | Un bureau cohérent, des ouvrages reconnaissables en 3D, et une carte fluide qui reste utile après des dizaines d’heures. | Prototype Godot, refonte visuelle à faire |
@@ -26,7 +26,7 @@ Volt Dominion est un jeu de gestion d'entreprise énergétique. Le joueur commen
 
 ## A · Partie stable et lisible
 **En ligne :** sauvegarde serveur, pause, redressement et reprise de la gestion courante. La reprise n’est pas la majorité du capital et ne supprime pas le veto stratégique. Parc, raccordements et démarrage sont distincts.  
-**Candidats :** [#1 Reçu de raccordement → chantier](https://github.com/suvorovpravda/VOLT-DOMINION/pull/1), [#2 Agenda → contrôle exact](https://github.com/suvorovpravda/VOLT-DOMINION/pull/2), [#4 Moderniser les tests du serveur](https://github.com/suvorovpravda/VOLT-DOMINION/pull/4).
+**Intégrés au build `d9ab2296` :** [#1 Reçu de raccordement → chantier](https://github.com/suvorovpravda/VOLT-DOMINION/pull/1), [#2 Agenda → contrôle exact](https://github.com/suvorovpravda/VOLT-DOMINION/pull/2), [#4 Moderniser les tests du serveur](https://github.com/suvorovpravda/VOLT-DOMINION/pull/4) reste côté dépôt. Dans le jeu publié, le rappel hydraulique a ouvert la centrale nº 7 de la vraie campagne ; le reçu bancaire a été testé sur copie.
 
 - **Garder :** validation serveur, reçu immuable, séparation devis/ordre, horloge autoritative.
 - **Clarifier :** trésorerie disponible, fonds réservés, résultat d’exploitation, service de la dette, coût des échéances et droits de décision. Décomposer les opérations du redressement : apport, dette effacée, parts, veto, rachat des parts.
@@ -34,7 +34,7 @@ Volt Dominion est un jeu de gestion d'entreprise énergétique. Le joueur commen
 - **Sortie de livraison :** une campagne témoin récupérée avant et après mise à jour ; deux commandes de même montant, deux reçus distincts ; coupure réseau au moment du paiement sans double débit ; deux contrôles qui ouvrent chacun le bon ouvrage sans avancer le temps.
 
 ## B · Réseau, stockage et activités industrielles
-**En ligne :** raccordements, achats/imports, stockage, dépôts et centrales existent, mais tous les usages ne suivent pas encore les mêmes règles. [#3 Chia interconnecté et devis GPU lisible](https://github.com/suvorovpravda/VOLT-DOMINION/pull/3) est **candidat**, pas en ligne.
+**En ligne :** raccordements, achats/imports, stockage, dépôts et centrales existent, mais tous les usages ne suivent pas encore les mêmes règles. [#3 Chia interconnecté et devis GPU lisible](https://github.com/suvorovpravda/VOLT-DOMINION/pull/3) est **en ligne** dans `d9ab2296` ; les essais de coupure, de reçu et de deux sites ont été faits sur copie.
 
 - **Optimiser le moteur sans changer ses règles :** mesurer le temps de simulation et la mémoire sur une campagne longue ; profiler les calculs quotidiens, éviter de recalculer à chaque clic ce qui n’a pas changé, comparer les résultats à graine identique.
 - **Raccorder toutes les activités :** solaire, éolien, hydraulique, nucléaire, gaz, pétrole, hydrogène, batteries, ASIC, calcul GPU et farming. Un dépôt est livré puis raccordé ; un chantier ne fournit pas de puissance avant réception.
