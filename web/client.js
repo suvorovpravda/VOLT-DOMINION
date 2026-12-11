@@ -194,7 +194,7 @@ function archiveView(g,u){
  return `<div class=layout><div class=stack>${card("Rejouer les conditions de 2025",`<p class=muted>Choisir une date historique sans réinitialiser tes installations. L’archive boucle.</p><div class=group>${u.scenarios.map(x=>button("archive",e(x.name),`data-k="${x.key}"`)).join("")}</div>`+row("Date historique",e(g.archiveDate))+(u.regional?metrics.map((n,i)=>row(n,unit(u.regional[i],"MW",0))).join(""):row(e(u.loadRegion??"Référence de charge"),unit(u.loadReference,"MW",0)))+(u.gap?"<p>Point manquant : dernier relevé valide conservé.</p>":""))}${card("Prochaines heures du rejeu",u.look.map(x=>row("+"+x.h+" h · "+e(x.n),unit(x.price,"€/MWh",2))).join(""))}</div><aside>${card(e(u.zones[zone]?.name),`<div class=group>${u.zones.map(x=>button("zone",e(x.name),`data-z="${x.z}"`,x.z===zone?"primary":"")).join("")}</div>`+row("Conditions",e(q.n))+row("Vent à 100 m",unit(q.wind,"m/s"))+row("Rafales",unit(q.gust,"m/s"))+row("Irradiance",unit(q.ghi,"W/m²",0))+row("Nuages",unit(q.cloud,"%"))+row("Pluie",unit(q.precipitation,"mm"))+row("Température",unit(q.temp,"°C"))+row("Indice hydro modélisé",unit(q.flow==null?null:q.flow*100,"%"))+row("Demande simulée du secteur",unit(u.zones[zone]?.localDemand,"MW")))}</aside></div>`;
 }
 let mineLegacyOpen=false,mineStudy=null,mineTab="fleet",mineConfigureChia=false;
-const mineChiaDraft={kit:"one",site:"0",settle:"sell"};
+const mineChiaDraft={kit:"one",site:"0",settle:"sell",cpu:"compact",ram:"8",cooling:"air",media:"blank"};
 const minePick={asset:"ORV",machine:"nano6",host:"starter",term:"short",plan:"margin",deal:"lease",settle:"sell",seed:"NOVA",site:"0",source:"grid",building:"0",rigs:"4",cooling:"air",profile:"normal"};
 const warehousePick={region:"",site:"0",kind:"hall",deal:"rent"};
 function warehouses(g,v,concessions,madrid){
@@ -1699,9 +1699,19 @@ document.addEventListener("click",async ev=>{
  if(type==="chia-inline-quote"){
   const form=b.closest("#chia-inline-form");if(!form)return;
   const selected=k=>form.querySelector('[data-chia-draft="'+k+'"]').value;
-  await hardwareIssueUi({type:"chiaOrder",k:selected("kit"),site:Number(selected("site")),settle:selected("settle")});return;
+  const hw=form.querySelector('[data-chia-draft="cpu"]')?{cpu:selected("cpu"),ram:Number(selected("ram")),cooling:selected("cooling"),media:selected("media")}:null;
+  await hardwareIssueUi({type:"chiaOrder",k:selected("kit"),site:Number(selected("site")),settle:selected("settle"),...(hw?{hardware:hw}:{})});return;
  }
  if(type==="chia-order"){await hardwareIssueUi({type:"chiaOrder",k:a.k,site:Number(a.z)});return;}
+ if(type==="chia-service-review"){
+  const f=snapshot?.ui?.workshop?.chia?.farms.find(x=>x.id===Number(a.id)),q=f?.clientOffer;if(!q)return;
+  modal('<section class=tile><h2>Préparer des plots pour un client</h2>'+row("Ferme",e(f.siteName)+" · nº "+f.id)+row("Quantité",q.plots+" plots")+row("À la livraison",unit(q.payEUR,"€",2))+row("Délai maximal",unit(q.windowHours,"h simulées",0))+
+   '<p>L’atelier prépare les fichiers du client à la place de tes nouveaux plots. Le farming de tes disques existants peut continuer. Aucune somme versée si le délai est dépassé.</p><div class=group>'+
+   button("chia-service-confirm","Accepter la mission",'type="button" data-id="'+f.id+'" data-q="'+e(q.token)+'"',"primary")+button("close","Annuler",'type="button"',"ghost")+'</div></section>');return;
+ }
+ if(type==="chia-service-confirm"){
+  b.disabled=true;try{const result=await command({op:"action",action:{type:"chiaPlotService",id:Number(a.id),quote:a.q}});if(result?.ok&&!result.rejected)$("modal").close();}finally{if(b.isConnected)b.disabled=false;}return;
+ }
  if(type==="chia-control"){
   b.disabled=true;
   try{await command({op:"action",action:{type:"chiaControl",k:a.k,id:Number(a.id)}});}finally{b.disabled=false;}return;

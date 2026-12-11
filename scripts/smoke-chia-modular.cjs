@@ -1,0 +1,46 @@
+const A=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const js=[...fs.readFileSync('scripts/build.py','utf8').match(/^inputs=\[(.*)\]$/m)[1].matchAll(/root\/'([^']+)'/g)].map(x=>fs.readFileSync(x[1],'utf8')).join('\n');
+const {G,offer,dispatch,tick,view}=vm.runInNewContext(js+'\n({G:GRID,offer:chiaOffer,dispatch:chiaDispatch,tick:chiaTick,view:chiaView})');
+const s=G.configure(G.campaign(),'aix','easy','producer',{guide:false});
+const small={cpu:'compact',ram:8,cooling:'air',media:'blank'}, fast={cpu:'rack',ram:64,cooling:'liquid',media:'blank'};
+const low=offer(s,'sixteen',0,small), high=offer(s,'sixteen',0,fast);
+A.ok(low?.hardware&&high?.hardware,'Le calcul du devis doit recevoir la configuration matérielle');
+A.ok(high.ttc>low.ttc&&high.plotHours<low.plotHours);
+A.equal(low.plots,high.plots);
+A.equal(offer(s,'one',0,{...small,ram:7}),null);
+A.equal(offer(s,'one',0,{...small,cpu:'bad'}),null);
+const make=build=>{const [n,msg]=G.act(s,{type:'chiaOrder',k:'sixteen',site:0,settle:'store',hardware:build});A.notEqual(n,s,msg);return n;};
+const c=make(small), f=make(fast), ready=make({...small,media:'ready'});
+A.equal(c.mining.chia.plots,0);A.equal(f.mining.chia.plots,0);
+A.ok(ready.mining.chia.readyAt>ready.t);
+const d={spare:1,importRoom:0,siteRoom:()=>1,served:true,siteTemp:()=>42};
+const dc=dispatch(c,d), df=dispatch(f,d);
+A.ok(df.rows[0].kw!==dc.rows[0].kw&&df.rows[0].pace>dc.rows[0].pace);
+A.equal(dispatch(ready,d).rows[0].reason,'delivery');
+for(let i=0;i<48;i++){tick(c,1/12,()=>{},dc,0);tick(f,1/12,()=>{},df,0);c.t++;f.t++;}
+A.ok(f.mining.chia.plots>c.mining.chia.plots,'Le matériel change effectivement la production des plots');
+ready.t=ready.mining.chia.readyAt;tick(ready,1/12,()=>{},dispatch(ready,d),0);
+A.equal(ready.mining.chia.plots,146);
+A.equal(view(f,0,df,()=>null).farms[0].hardware.ram,64);
+console.log('PASS : coût, débit, watts, chaleur, stock vierge et plots préparés reflétés par le moteur.');
+const a=make(fast), site=a.mining.chia;
+A.equal(typeof G.chiaPlotServiceQuote,"function","Contrat d'atelier de plotting absent");
+const q=G.chiaPlotServiceQuote(a,1);
+A.ok(q&&q.plots>0&&q.payEUR>0);
+const [active]=G.act(a,{type:"chiaPlotService",id:1,quote:q.token});
+A.notEqual(active,a);
+A.equal(active.cash,a.cash,"pas d'encaissement avant livraison");
+A.equal(G.act(active,{type:"chiaPlotService",id:1,quote:q.token})[0],active,"pas de deuxième contrat");
+let fees=0;
+for(let i=0;i<1600&&!active.mining.chia.plotJob.paid;i++){
+ const powered=dispatch(active,d);tick(active,1/12,(_state,v,label)=>{if(label.includes("Plotting"))fees+=v;},powered,0);active.t++;
+}
+A.equal(active.mining.chia.plots,0,"le travail client ne crée pas des plots maison");
+A.ok(active.mining.chia.plotJob.paid);
+A.ok(Math.abs(fees-q.payEUR/1000)<1e-10);
+const finish=dispatch(active,d);tick(active,1/12,(_state,v,label)=>{if(label.includes("Plotting"))fees+=v;},finish,0);
+A.ok(Math.abs(fees-q.payEUR/1000)<1e-10);
+const paused=make(small);const qo=G.chiaPlotServiceQuote(paused,1);const [late]=G.act(paused,{type:"chiaPlotService",id:1,quote:qo.token});late.mining.chia.paused=true;late.t=late.mining.chia.plotJob.due;
+tick(late,1/12,()=>{throw Error("Aucun encaissement après échéance");},dispatch(late,d),0);
+A.equal(late.mining.chia.plotJob.status,"expired");
+console.log("PASS : contrat client, capacité de plotting partagée, délai, règlement unique à la livraison.");

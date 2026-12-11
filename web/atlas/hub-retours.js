@@ -32,7 +32,7 @@ function hubPause(g){
 }
 const vdRoadmap=[
  ["Disponible dans cette version web","online",[
-  ["Portefeuille et matériel Chia","Les XCH versés entrent dans la valorisation. Les XCH en attente restent à part. Marché du matériel : choisir un kit et un site, ouvrir le devis, puis suivre la ferme. Nouveau lot → Blockchain / crypto : le choix Chia (XCH) garde ce formulaire et permet de choisir le kit, le site et le devenir du XCH avant le devis. Testé sur copie."],
+  ["Portefeuille et matériel Chia","Les XCH versés entrent dans la valorisation. Les XCH en attente restent à part. Marché du matériel : choisir un kit et un site, ouvrir le devis, puis suivre la ferme. Nouveau lot → Blockchain / crypto : le choix Chia (XCH) garde ce formulaire et permet de choisir disques, processeur, RAM, refroidissement et traitement des XCH avant le devis. L’atelier prépare des plots pour des clients et est payé à la livraison. Testé sur copie."],
   ["Farming Chia","Plusieurs kits et sites, courant prélevé sur le réseau commun, pause locale quand le courant manque. Coupure, reprise et récupération du reçu testées sur une copie."],
   ["Calcul GPU","Le premier devis est visible sans baie. Création d’une baie témoin et délai de livraison vérifiés sur copie."],
   ["Agenda et contrôles","Chaque rappel réglementaire sélectionne la fiche de l’ouvrage concerné, dont le VD-N24. Deux ouvrages distincts vérifiés sur une copie, sans débit ni avance du temps."],
