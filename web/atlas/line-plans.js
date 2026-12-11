@@ -27,9 +27,13 @@ function lineSetPoint(p){
  lineDesign.points.push(rounded);lineClearQuote();lineDraw();
 }
 let lineDossierTarget=null,lineDossierJump=false,lineReceiptMemory=null,lineReceiptNote="",lineReceipt=null;
-function lineDossierOpen(z,at){
+function lineDossierOpen(z,at,fromBank=false){
  if(!Number.isSafeInteger(z)||z<1||!Number.isSafeInteger(at)||at<0)return;
- lineDossierTarget={z,at};lineDossierJump=true;workspaceGoto("connections");
+ if(fromBank){
+  const dialog=document.getElementById("modal");if(tab!=="market"||!dialog?.open)return;
+  dialog.close();
+ }
+ lineDossierTarget={z,at,fromBank};lineDossierJump=true;workspaceGoto("connections");
 }
 function lineDossierFocus(){
  if(!lineDossierJump||tab!=="connections"||snapshot?.view!=="connections")return;
@@ -47,7 +51,7 @@ function lineDossierPanel(g,u){
  ${row("État",e(state))}${row("Réception prévue",e(caseMoment(target.at)))}
  ${route?row("Tension",route.voltage==="high"?"Haute tension":"Standard")+row("Longueur",unit(route.distanceKm,"km",2))+row("Capacité",unit(route.capacityMW,"MW",1)):""}
  ${order?row("Débit enregistré",money(order.cost))+row("Reçu",e(order.id)):'<p class=meta>Aucun reçu associé à ce chantier historique.</p>'}
- ${button("line-close-dossier","Fermer le dossier","","ghost")}</section>`;
+ ${button("line-close-dossier",target.fromBank?"Revenir au relevé bancaire":"Fermer le dossier","","ghost")}</section>`;
 }
 function linePending(){
  try{return localStorage.getItem("vd.line.pending")??lineReceiptMemory;}catch{return lineReceiptMemory;}
@@ -186,8 +190,13 @@ async function lineBuild(){
 }
 function lineHandle(type,a,event){
  if(!["line-wire-review","line-wire-confirm","line-open","line-review","line-cancel","line-target","line-voltage","line-clear","line-map","line-input","line-remove","line-order","line-quote","line-build","line-dossier-open","line-close-dossier","line-receipt-status","line-receipt-retry"].includes(type))return false;
- if(type==="line-dossier-open"){lineDossierOpen(Number(a.z),Number(a.at));return true;}
- if(type==="line-close-dossier"){lineDossierTarget=null;lineDossierJump=false;lineDraw();return true;}
+ if(type==="line-dossier-open"){lineDossierOpen(Number(a.z),Number(a.at),a.from==="bank");return true;}
+ if(type==="line-close-dossier"){
+  const fromBank=lineDossierTarget?.fromBank===true;
+  lineDossierTarget=null;lineDossierJump=false;
+  if(fromBank)workspaceGoto("market","statement");else lineDraw();
+  return true;
+ }
  if(type==="line-receipt-status"){void lineStatus(a.id);return true;}
  if(type==="line-receipt-retry"){if(lineReceipt?.status==="issued")void lineConfirmOrder(lineReceipt.id);return true;}
  if(type==="line-wire-review"){

@@ -10,6 +10,10 @@ const u={offers:[],mineProjects:[],projects:[
 const g={t:12,speed:0};const html=ctx.view(g,u),i=html.indexOf('data-live-details="energy-project-archive"');
 a.ok(i>0);a.match(html.slice(0,i),/Offre nouvelle[\s\S]*Chantier ouvert/);a.doesNotMatch(html.slice(0,i),/Chantier (réceptionné|refusé|annulé)/);
 a.match(html.slice(i),/^data-live-details="energy-project-archive"><summary>Archives énergétiques · 2/);
-a.match(html.slice(i),/Chantier réceptionné[\s\S]*Commander le raccordement[\s\S]*Voir la télémétrie[\s\S]*Chantier refusé[\s\S]*Dossiers annulés · 1[\s\S]*Chantier annulé/);
+a.match(html.slice(i),/Chantier réceptionné[\s\S]*Voir le devis de raccordement[\s\S]*Voir la télémétrie[\s\S]*Chantier refusé[\s\S]*Dossiers annulés · 1[\s\S]*Chantier annulé/);
+const archive=html.slice(i);
+a.match(archive,/data-action=line-wire-review data-id="8" data-cost="12"/);
+a.match(archive,/data-action=asset-live data-id="8"/);
+a.doesNotMatch(archive,/data-action=(?:wirePlant|line-wire-confirm)/);
 ctx.liveDisclosures.add('energy-project-archive');a.match(ctx.view(g,u),/data-live-details="energy-project-archive" open>/);
 console.log('PASS : dossiers clos archivés automatiquement, pièces et raccordement manuel conservés.');
