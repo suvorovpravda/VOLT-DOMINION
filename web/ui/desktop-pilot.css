@@ -191,3 +191,42 @@ html[data-ui-shell=os] #main[data-desk-pilot=atlas] .eum:not(.eu-wide) .eum-stag
 #main[data-desk-pilot=atlas] .vd-atlas-vector-bar .meta{font-size:.72rem}
 #main[data-desk-pilot=atlas] .vd-atlas-vector-deck{padding:.4rem .55rem}
 #main[data-desk-pilot=markets] .mkt-scroll:has([aria-pressed]){max-height:420px;overflow:auto}
+#main[data-desk-pilot=markets] .vd-xch-head{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.35rem 0 .7rem;border-bottom:1px solid var(--pilot-border);margin-bottom:.65rem}
+.vd-xch-head :is(h2,p){margin:.16rem 0}.vd-xch-head h2{font-size:1.65rem}
+.vd-xch-course{display:grid;justify-items:end;white-space:nowrap;font-variant-numeric:tabular-nums}
+.vd-xch-course strong{font-size:1.4rem;color:#89dbe6}
+.vd-xch-farms{gap:.32rem;margin:.55rem 0}.vd-xch-farms .btn{padding:.35rem .5rem;min-height:30px}
+.vd-xch-columns{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(270px,1fr);gap:.65rem}
+.vd-xch-book{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.52rem}
+.vd-xch-book :is(th,td){white-space:nowrap;padding:.42rem;font-variant-numeric:tabular-nums}.vd-xch-book caption{text-align:left;color:#a0dce7;font-weight:700;margin:.4rem 0}
+#vd-xch-ticket{display:grid;gap:.4rem;margin-top:.5rem}#vd-xch-ticket label{display:grid;gap:.2rem}
+.vd-xch-plan{border-top:1px solid var(--pilot-border,#33475e);padding-top:.5rem}
+.vd-xch-plan :is(h4,p){margin:.2rem 0}.vd-xch-plan small{display:block;margin-block:.3rem}
+@media(max-width:900px){.vd-xch-columns{grid-template-columns:minmax(0,1fr)}}
+
+.vd-lot4-head{display:flex;align-items:flex-start;justify-content:space-between;gap:.65rem;margin-bottom:.6rem}
+.vd-lot4-head :is(h2,p){margin:.14rem 0}.vd-lot4-head h2{font-size:1.55rem}
+.vd-lot4-columns{display:grid;grid-template-columns:minmax(0,1.68fr) minmax(250px,1fr);gap:.6rem;align-items:start}
+.vd-lot4-columns .stack{min-width:0;gap:.55rem}
+.vd-maritime-map{height:clamp(245px,35dvh,460px);overflow:hidden;position:relative;background:radial-gradient(ellipse at 35% 90%,#135065,#102332 70%);border:1px solid #54718b;border-radius:9px}
+.vd-maritime-map svg{width:100%;height:100%;position:absolute;inset:0}
+.vd-maritime-map[data-scope=europe]{height:293px}
+.vd-maritime-water{position:absolute;inset:auto auto .25rem .6rem;color:#b7ecff;font-size:.65rem;letter-spacing:.11em;text-shadow:0 1px 2px #101a2a}
+.vd-maritime-pin{position:absolute;left:var(--map-x);top:var(--map-y);transform:translate(-50%,-50%);display:flex;align-items:center;gap:.32rem;background:#142b3a;color:#e5faff;border:1px solid #7bc4d0;border-radius:6px;cursor:pointer;padding:.32rem .42rem;font-size:.76rem;font-weight:650;white-space:nowrap}
+.vd-maritime-pin i{display:block;width:.55rem;height:.55rem;border-radius:50%;background:#8cdbdb}
+.vd-maritime-pin[aria-pressed=true]{background:#276371;z-index:1}
+.vd-maritime-map:not([data-scope=coast]) .vd-maritime-pin span{display:none}
+.vd-maritime-map:not([data-scope=coast]) .vd-maritime-pin:focus-visible span,.vd-maritime-map:not([data-scope=coast]) .vd-maritime-pin:hover span{display:block}
+.vd-lot4-form{display:grid;grid-template-columns:1fr .7fr;gap:.4rem;margin:.6rem 0}
+.vd-lot4-form label{display:grid;min-width:0;gap:.17rem;font-size:.78rem}.vd-lot4-form :is(select,input){min-width:0}
+.vd-lot4-switch{display:flex;justify-content:space-between;align-items:center;gap:.45rem}
+.vd-lot4-switch p{margin:.2rem 0}
+.vd-lot4-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.36rem;margin:.5rem 0}
+.vd-lot4-kpis>div{display:grid;padding:.55rem;border:1px solid var(--pilot-border,#506579);background:#112b36;border-radius:7px}
+.vd-lot4-kpis strong{color:#95e4e7;font-variant-numeric:tabular-nums}
+@media(max-width:1000px){.vd-lot4-columns{grid-template-columns:minmax(0,1fr)}}
+
+[data-ui-theme="atlas"] #viewpanel .vd-lot4-columns .mkt-table .primary{color:#0b2730;}
+
+/* Atlas's sticky status bar must not cover the private-link heading after a jump. */
+#main[data-desk-pilot="atlas"] #viewpanel #vd-atlas-private-links{padding-top:18px;scroll-margin-top:16px}

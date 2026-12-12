@@ -4,9 +4,9 @@ const pcShortcuts=[
 ];
 const pcGroups=[
  ["enterprise","Entreprise",["overview","market","advisory"]],
- ["network","Réseau",["map","ops","plant","connections","projects"]],
+ ["network","Réseau",["map","offshore","ops","plant","connections","projects"]],
  ["energy","Marchés énergie",["fuels","arena","powerdesk","carbon","marketref"]],
- ["assets","Actifs",["mining","cryptomarket","rivals"]],
+ ["assets","Actifs",["mining","cryptomarket","xchmarket","rivals"]],
  ["records","Suivi & aide",["tenders","log","archive","wiki","guide","agenda","operator","settings"]]
 ];
 const pcDepartments={

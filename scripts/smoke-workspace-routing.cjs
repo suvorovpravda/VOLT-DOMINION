@@ -9,9 +9,9 @@ const ctx={views:actualViews, pcParts:actualParts,pcDirectory:null,$:()=>null,sn
  pcGo:v=>moves.push(v),pcGoPart:(v,p)=>moves.push(v+"/"+p),workspaceInspect:(k,id)=>inspect.push([k,id]),workspaceCloseInspector:()=>false};
 const nav=vm.runInNewContext(read("web/atlas/workspace-nav.js")+"\n;({workspacePoles,workspaceChoose,workspaceRouteFor,workspaceMetric,workspaceKeyboard})",ctx);
 const matrix={
- "network/atlas":"map/europe map/france map/local",
+ "network/atlas":"map/europe map/france map/local offshore",
  "network/flows":"ops connections arena/market",
- "network/stocks":"fuels/depot fuels/h2 fuels/trace fuels/materials",
+ "network/stocks":"fuels/depot fuels/h2 fuels/trace fuels/materials upstream",
  "assets/production":"plant",
  "assets/mining":"mining/fleet mining/configure mining/sites mining/wallet mining/networks mining/chia mining/compute mining/room",
  "assets/catalogue":"mining/market",
@@ -19,7 +19,7 @@ const matrix={
  "projects/contracts":"tenders powerdesk",
  "finance/cash":"market/statement overview market/overview market/property market/people",
  "finance/loans":"market/rescue market/credit market/collateral market/providers market/inbox market/compliance advisory",
- "finance/markets":"fuels/spot rivals carbon cryptomarket arena/intelligence marketref",
+ "finance/markets":"fuels/spot rivals carbon cryptomarket xchmarket arena/intelligence marketref",
  "system/saves":"archive/saves",
  "system/journal":"log archive/records mining/history",
  "system/guide":"guide wiki sources"};
@@ -50,4 +50,4 @@ ctx.snapshot.game.commandBar.nextDue.at=2100;
 nav.workspaceMetric("due");assert.equal(moves.pop(),"market/statement");assert.deepEqual(inspect,[]);
 assert.equal(nav.workspaceKeyboard({altKey:true,code:"Digit5",preventDefault(){}}),true);
 assert.equal(moves.pop(),"archive/saves");
-console.log("PASS : 22 postes, sous-routes, anciens services, cinq pôles et liens financiers.");
+console.log("PASS : postes de travail, sous-routes, anciens services, cinq pôles et liens financiers.");

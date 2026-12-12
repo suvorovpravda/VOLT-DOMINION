@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "markets.xchmarket",
+  "appId": "markets",
+  "label": "Marché XCH",
+  "order": 45,
+  "route": {
+    "path": "/app/markets.xchmarket",
+    "aliases": ["#poste-xchmarket"]
+  },
+  "nav": {
+    "placement": "tab",
+    "keywords": ["xch", "chia", "farming", "carnet", "vente programmée"],
+    "shortcut": null
+  },
+  "legacy": {"view": "xchmarket"}
+}

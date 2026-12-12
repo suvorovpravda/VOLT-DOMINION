@@ -1,0 +1,1 @@
+{"schemaVersion":1,"id":"scada.upstream","appId":"scada","label":"Amont · pétrole et gaz","order":85,"route":{"path":"/app/scada.upstream","aliases":["#poste-upstream"]},"nav":{"placement":"tab","keywords":["extraction","pétrole","gaz","traitement","amont","aval"],"shortcut":null},"legacy":{"view":"upstream"}}

@@ -1,9 +1,9 @@
 // The workspace classifies existing routes. It never changes economic state or URL formats.
 const workspacePoles=[
  {id:"network",label:"Réseau & Carte",tabs:[
-  ["atlas","Atlas",[["map","europe","Europe"],["map","france","France"],["map","local","Mes secteurs"]]],
+  ["atlas","Atlas",[["map","europe","Europe"],["map","france","France"],["map","local","Mes secteurs"],["offshore","","Concessions maritimes"]]],
   ["flows","Flux & Postes",[["ops","","Conduite"],["connections","","Raccordements"],["arena","market","Interconnexions"]]],
-  ["stocks","Stocks",[["fuels","depot","Dépôts et livraisons"],["fuels","h2","Hydrogène"],["fuels","trace","Flux vers la caisse"],["fuels","materials","Acier & cuivre"]]]]},
+  ["stocks","Stocks",[["fuels","depot","Dépôts et livraisons"],["upstream","","Amont pétrole et gaz"],["fuels","h2","Hydrogène"],["fuels","trace","Flux vers la caisse"],["fuels","materials","Acier & cuivre"]]]]},
  {id:"assets",label:"Parc & Minage",tabs:[
   ["production","Production",[["plant","","Parc, contrôles et stockage"]]],
   ["mining","Minage",[["mining","fleet","Lots en exploitation"],["mining","configure","Nouveau lot"],["mining","sites","Implantations"],["mining","wallet","Portefeuille miné"],["mining","networks","Pools & calcul"],["mining","chia","Farming Chia"],["mining","compute","Calcul GPU"]]],
@@ -15,7 +15,7 @@ const workspacePoles=[
  {id:"finance",label:"Finance & Marchés",tabs:[
   ["cash","Comptes & administration",[["market","statement","Relevé et prévision"],["overview","","Tableau de bord"],["market","overview","Synthèse bancaire"],["market","property","Foncier et locaux"],["market","people","RH & TVA"]]],
   ["loans","Dettes & Crédits",[["market","rescue","Redressement et continuité"],["market","credit","Financements"],["market","collateral","Garanties crypto"],["market","providers","Établissements"],["market","inbox","Courriers"],["market","compliance","Conformité"],["advisory","","Conseil et audit"]]],
-  ["markets","Marchés",[["fuels","spot","Énergie"],["rivals","","Bourse des sociétés"],["carbon","","Quotas CO₂"],["cryptomarket","","Crypto"],["arena","intelligence","Veille concurrentielle"],["marketref","","Repères du marché"]]]]},
+  ["markets","Marchés",[["fuels","spot","Énergie"],["rivals","","Bourse des sociétés"],["carbon","","Quotas CO₂"],["cryptomarket","","Crypto"],["xchmarket","","Marché XCH"],["arena","intelligence","Veille concurrentielle"],["marketref","","Repères du marché"]]]]},
  {id:"system",label:"Système & Aide",tabs:[
   ["saves","Sauvegardes",[["archive","saves","Sauvegardes"],["operator","","Console opérateur"],["settings","","Réglages du jeu"]]],
   ["journal","Journaux",[["log","","Journal de campagne"],["archive","records","Archives"],["mining","history","Journal du minage"]]],

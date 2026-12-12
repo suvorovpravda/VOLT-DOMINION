@@ -13,12 +13,16 @@ const out=process.env.VD_OUT||'/tmp/volt-player/results';
 const capture=process.env.VD_CAPTURE||'';
 const pilot=process.env.VD_DESKTOP_PILOT==='1'||process.env.VD_DESKTOP_PILOT==='suite';
 const extension=process.env.VD_DESKTOP_PILOT==='suite';
+const lot4=process.env.VD_XCH_LOT4==='1';
+const industrial=process.env.VD_OFFSHORE_LOT4==='1', dedicated=process.env.VD_PRIVATE_LINKS, publication=process.env.VD_PUBLICATION_READONLY==='1';
+
 const origin='https://recette-volt-joueur.invalid';
 const input=process.env.VD_COPY;
 if(!input)throw Error('Export officiel requis');
 const original=readFileSync(input),envelope=JSON.parse(original),payload=envelope.gameJson,seed=JSON.parse(payload);
 assert.equal(envelope.format,'volt-campaign-copy/v2');
 assert.equal(envelope.bytes,Buffer.byteLength(payload));assert.equal(envelope.sha256,sha(payload));
+if(process.env.VD_EXPECTED_TICK!==undefined)assert.equal(seed.t,Number(process.env.VD_EXPECTED_TICK),'Mauvais point de sauvegarde');
 mkdirSync(out,{recursive:true});
 const txt=x=>String(x??'').replace(/\s+/g,' ').trim().slice(0,460);
 const log=(test,data={})=>console.log(JSON.stringify({test,...data}));
@@ -39,8 +43,9 @@ const nround=n=>Number.isFinite(n)?Math.round(n*1e6)/1e6:null;
   db.prepare('UPDATE mw_player SET game=?,speed=0,clock_at=?,lease_until=0 WHERE id=1').run(payload,ms);
   const row=()=>db.prepare('SELECT game,rev,speed FROM mw_player WHERE id=1').get(), game=()=>JSON.parse(row().game);
   assert.equal(row().game,payload);
+  const pristine=row();
   const isolatedFlags=[];
-  if(seed.shift||seed.autoContinue||seed.backgroundLease){
+  if(!publication&&(seed.shift||seed.autoContinue||seed.backgroundLease)){
    isolatedFlags.push(...['shift','autoContinue','backgroundLease'].filter(k=>seed[k]));
    const s={...seed,shift:null,autoContinue:false};delete s.backgroundLease;
    db.prepare('UPDATE mw_player SET game=? WHERE id=1').run(JSON.stringify(s));
@@ -48,8 +53,8 @@ const nround=n=>Number.isFinite(n)?Math.round(n*1e6)/1e6:null;
   const version=await worker.fetch(new Request(origin+'/api/version'),env);
   log('source',{build:(await version.json()).version,sha256:envelope.sha256,bytes:envelope.bytes,t:seed.t,cashKEUR:nround(seed.cash),owned:seed.owned,linked:seed.linked,batteries:seed.plants.filter(p=>p.k==='battery').length,isolatedFlags});
   Date.now=()=>ms;
-  browser=await chromium.launch({executablePath:process.env.CHROMIUM||'/tmp/chromium',headless:true,args:['--no-sandbox','--disable-dev-shm-usage',...(capture?['--disable-gpu']:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])]});
-  const ctx=await browser.newContext({viewport:{width:1440,height:pilot?900:1000},serviceWorkers:'block'});
+  browser=await chromium.launch({executablePath:process.env.CHROMIUM||'/tmp/chromium',headless:true,args:['--no-sandbox','--disable-dev-shm-usage',...((capture||lot4||industrial||dedicated||publication)?['--disable-gpu']:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])]});
+  const ctx=await browser.newContext({viewport:{width:1440,height:pilot||lot4||industrial||dedicated||publication?900:1000},serviceWorkers:'block'});
   await ctx.addInitScript(()=>localStorage.setItem('volt-ui-shell-v1','os'));
   await ctx.route('**/*',async route=>{
    const rq=route.request(),u=new URL(rq.url());
@@ -57,13 +62,14 @@ const nround=n=>Number.isFinite(n)?Math.round(n*1e6)/1e6:null;
    try{
     const a=rq.method()==='POST'?rq.postDataJSON():null;
     // Never leave this in-memory account or perform destructive account/campaign operations.
+    if(publication&&a?.op&&!['read','presence'].includes(a.op)){errors.push({type:'unexpected-mutation',op:a.op});return route.abort();}
     if(a&&((u.pathname==='/api/play'&&['reset','restore','hq','shift'].includes(a.op))||/pin|rotate|reset|restore|login|setup/i.test(u.pathname))){return route.abort();}
     const s=performance.now();
     const r=await worker.fetch(new Request(rq.url(),{method:rq.method(),headers:{...rq.headers(),Cookie:cookie},body:rq.postData()??undefined}),env);
     const raw=Buffer.from(await r.arrayBuffer()),dt=performance.now()-s;
     if(a&&u.pathname.startsWith('/api/')){
      let j={};try{j=JSON.parse(raw)}catch{}
-     if(cutNextCrypto&&a.action?.type==="cryptoBuy"){
+     if(cutNextCrypto&&["cryptoBuy","xchSell"].includes(a.action?.type)){
       cutNextCrypto=false;cryptoCut={action:a.action,receipt:j.marketReceipt};
       await Promise.race([new Promise(resolve=>{releaseCrypto=resolve;}),wait(5000)]);
       return route.abort("connectionreset");
@@ -81,7 +87,7 @@ const nround=n=>Number.isFinite(n)?Math.round(n*1e6)/1e6:null;
   });
   const page=await ctx.newPage();
   const watch=p=>{
-   p.on('pageerror',e=>errors.push({type:'js',error:txt(e.message)}));
+   p.on('pageerror',e=>{errors.push({type:'js',error:txt(e.message)});if(industrial||dedicated) console.error('Erreur interface :',e.message);});
    p.on('console',m=>{if(m.type()==='error')errors.push({type:'console',error:txt(m.text()).replace(/https?:\/\/[^\s]+/g,'[origine]')});});
   };watch(page);
   const tap=async(sel)=>{const b=page.locator(sel).filter({visible:true}).first();if(!await b.count()||!await b.isEnabled())return false;await b.evaluate(el=>el.click());return true};
@@ -122,8 +128,197 @@ const nround=n=>Number.isFinite(n)?Math.round(n*1e6)/1e6:null;
   async function escape(){if(await dialog.count()){await page.keyboard.press('Escape');await idle();}}
   const spot=()=>snapshots.get('ops')?.ui.sectorTransport??[];
   function currentFinancial(){const st=game();return {tick:st.t,cashKEUR:nround(st.cash),depot:(st.fuelInfrastructure??[]).length,co2:nround(st.co2Bank??st.quotas??NaN),assets:st.plants.length}}
-  await page.goto(origin+'/#poste-ops',{waitUntil:'domcontentloaded',timeout:45000});
-  await page.locator('#game[data-view="ops"] #vd-scada-sector').waitFor({timeout:45000});
+  await page.goto(origin+(industrial?'/#poste-offshore':dedicated?'/#poste-connections':'/#poste-ops'),{waitUntil:'domcontentloaded',timeout:45000});
+  await page.locator(industrial?'#game[data-view="offshore"] .vd-maritime-map':dedicated?'#vd-private-links':'#game[data-view="ops"] #vd-scada-sector').waitFor({timeout:industrial?20000:45000});
+  if(publication){
+   const checked=[];
+   const steps=[['mining','chia','.vd-chia-site-report','Farming Chia multi-sites'],
+    ['xchmarket',null,'#xch-book-title','Marché XCH'],
+    ['offshore',null,'.vd-maritime-map','Concessions maritimes'],
+    ['upstream',null,'.vd-lot4-head','Amont pétrole/gaz'],
+    ['connections',null,'#vd-private-links','Lignes privées'],
+    ['map','local','#vd-atlas-private-links','Atlas · marge du titre']];
+   for(const [view,part,marker,label] of steps){
+    await route(view,part,marker);
+    const box=await page.locator('#viewpanel').boundingBox();
+    assert(box&&box.width>400&&box.height>300,label+' panneau vide');
+    assert.strictEqual(game().t,seed.t);
+    if(view==='map'){
+     const t=page.locator('#vd-atlas-private-links-title');
+     await t.evaluate(el=>el.parentElement.scrollIntoView({block:'start',behavior:'instant'}));
+     const p=await t.evaluate(el=>{
+      const r=el.getBoundingClientRect();
+      const toolbar=document.querySelector('#vd-work-toolbar').getBoundingClientRect();
+      return {padding:Number.parseFloat(getComputedStyle(el.parentElement).paddingTop),titleTop:r.top,toolbarBottom:toolbar.bottom};
+     });
+     assert(p.padding>=18&&p.titleTop>=p.toolbarBottom,JSON.stringify(p));
+     log('atlas-clearance',p);
+    }
+    checked.push(label);
+   }
+   assert.deepEqual(errors,[]);
+   assert.deepEqual(row(),pristine,'SQLite : sauvegarde/révision/vitesse inchangées');
+   assert.equal(sha(readFileSync(input)),sha(original));
+   assert.equal(db.prepare('PRAGMA integrity_check').get().integrity_check,'ok');
+   log('publication-readonly',{checked,tick:seed.t,sourceHash:envelope.sha256,bytes:envelope.bytes,revision:pristine.rev,mutations:0,consoleErrors:0,sqlite:'ok'});
+   return;
+  }
+  if(dedicated){
+   const snap=async name=>page.screenshot({path:join(out,name+'.png'),animations:'disabled'});
+   await route('connections',null,'#vd-private-links');
+   const pane=page.locator('#vd-private-links');
+   if(dedicated==='order'){
+    await pane.locator('#vd-private-link-source').selectOption('plant:401');
+    await pane.locator('#vd-private-link-target').selectOption('chia:1');
+    await pane.locator('#vd-private-link-capacity').fill('0.190');
+    await pane.getByRole('button',{name:'Calculer le devis'}).click();
+    await dialog.getByText('Montant débité à la confirmation',{exact:true}).waitFor({timeout:7000});
+    assert.match(await dialog.innerText(),/215[\s ]452/);
+    await snap('01-Devis-ligne-privee');
+    await dialog.getByRole('button',{name:'Confirmer la construction'}).click();
+    await dialog.getByText('Référence',{exact:true}).waitFor({timeout:7000});
+    assert.equal(history.filter(h=>h.action==='privateLinkBuild'&&h.receipt?.status==='completed').length,1);
+    assert.equal(game().privateLinks.length,1);
+    log('private-order',{amountCents:game().privateLinks[0].amountCents,orderCount:game().privateLinks.length,errors});
+   }else{
+    const api=snapshots.get('connections').ui.privateLinks.links[0];
+    assert(api.active&&api.receivedMW>0);
+    await pane.locator('table').scrollIntoViewIfNeeded({timeout:6000});
+    await snap('02-Conduite-liaison-privee');
+    await route('map','local','#vd-atlas-private-links');
+    const atlas=page.locator('#vd-atlas-private-links');
+    await atlas.locator('summary').first().evaluate(el=>el.click(),undefined,{timeout:20000});
+    await atlas.scrollIntoViewIfNeeded();
+    assert.equal(snapshots.get('map').ui.privateLinks.links[0].receivedMW,api.receivedMW);
+    await snap('03-Atlas-trace-prive');
+    await route('mining','chia','#chia-farm-1');
+    const farm=page.locator('#chia-farm-1');
+    await farm.getByText('Alimentée par liaison privée',{exact:true}).waitFor();
+    assert.match(await farm.innerText(),/180[\s ]W/);
+    await farm.evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
+    await snap('04-Chia-puissance-privee');
+    log('private-powered',{sentMW:api.sentMW,receivedMW:api.receivedMW,lossMW:api.lossMW,plots:game().mining.chia.plots,xch:game().mining.chia.xch,errors});
+   }
+   assert.deepEqual(errors,[]);
+   return;
+  }
+  if(industrial){
+   const snap=async name=>page.screenshot({path:join(out,name+'.png'),animations:'disabled'});
+   await route('offshore',null,'.vd-maritime-map');
+   for(const k of ['europe','france','coast']){
+    assert(await tap('[data-a="lot4-sea-scope"][data-k="'+k+'"]'));
+    await page.locator('.vd-maritime-map[data-scope="'+k+'"]').waitFor();
+   }
+   assert(await tap('.vd-maritime-pin[data-site="var"]'));
+   await page.locator('#viewpanel').getByText('En service',{exact:true}).first().waitFor();
+   const offshore=snapshots.get('offshore').ui.offshore;
+   assert.equal(offshore.sites.find(x=>x.id==='var').depthM,92);
+   assert.equal(offshore.sites.find(x=>x.id==='var').km,51);
+   await snap('01-Atlas-maritime');
+   assert(await tap('.vd-maritime-pin[data-site="fos"]'));
+   assert(await tap('[data-a="lot4-quote"][data-site="fos"]'));
+   await dialog.getByText('Profondeur et fondations',{exact:true}).waitFor({timeout:7000});
+   assert.match(await dialog.innerText(),/Budget total prévu/);
+   await snap('02-Devis-concession');
+   assert(await tap('dialog[open] [data-a="market-order-confirm"]'));
+   await page.waitForFunction(()=>document.querySelector('dialog[open]')?.textContent.includes('Référence'),{timeout:8000});
+   assert.equal(history.filter(h=>h.action==='offshoreApply'&&h.receipt?.status==='completed').length,1);
+   await page.keyboard.press('Escape');
+   await route('connections',null,'[data-v=offshore]');
+   assert.match(await textView(),/raccordement offshore/i);
+   try{await route('fuels','depot','.vd-lot4-switch');}catch(ex){console.error(await page.evaluate(()=>({hash:location.hash,tab,part:pcPart(tab),snapshot:snapshot?.view,hubScreen,text:document.getElementById("viewpanel")?.innerText.slice(0,350)})),history.slice(-12),errors);throw ex;}
+   assert.match(await textView(),/Négoce, livraisons et dépôts/);
+   await snap('03-Depots-aval');
+   assert(await tap('.vd-lot4-switch [data-v=upstream]'));
+   await page.locator('#game[data-view=upstream] .vd-lot4-kpis').waitFor({timeout:12000});
+   assert.match(await textView(),/Brut non combustible/);
+   assert.match(await textView(),/Évacuation portuaire/i);
+   const upstream=snapshots.get('upstream').ui.upstream.assets[0];
+   assert.equal(upstream.raw,7200);
+   assert.equal(upstream.depot.stock,3.2);
+   await snap('04-Conduite-amont');
+   assert.deepEqual(errors.filter(x=>x.type==='js'||x.type==='route'),[]);
+   log('industrial',{scopes:3,offshoreDepthM:92,offshoreDistanceKm:51,upstreamRaw:upstream.raw/1000,depot:upstream.depot.stock,receipts:1,browserErrors:errors});
+   return;
+  }
+  if(lot4){
+   const cash=()=>Math.round(game().cash*100000);
+   const farmState=id=>[game().mining.chia,...(game().mining.chiaAdditional??[])].find((f,i)=>(f.id??i+1)===id);
+   await route("mining","chia",".vd-chia-fleet");
+   await page.locator("#main[data-desk-pilot=mining]").waitFor({state:"visible",timeout:15000});
+   const report=snapshots.get("mining").ui.workshop.chia;
+   const sites=report.report.sites;
+   assert(sites.length>=2,"Le relevé Worker doit exposer plusieurs sites");
+   await page.screenshot({path:join(out,"Lot4-Chia-multi-sites.png"),animations:"disabled"});
+   const farm=report.farms.find(f=>f.xch>=0.06),farmId=farm.id;
+   const siteLink='[data-a="xch-open-market"][data-id="'+farmId+'"]';
+   assert(await tap(siteLink),"Navigation du site vers le marché");
+   await page.locator("#main[data-desk-pilot=markets] #xch-book-title").waitFor({state:"visible",timeout:20000});
+   await page.waitForFunction(()=>snapshot?.view==="xchmarket",undefined,{timeout:15000});
+   const uiBefore=snapshots.get("xchmarket").ui.xchMarket;
+   assert(await page.locator("#vd-xch-ticket").getAttribute("data-farm")===String(farmId));
+   assert(await page.locator(".vd-xch-book table").count()===2);
+   await page.screenshot({path:join(out,"Lot4-Marche-XCH.png"),animations:"disabled"});
+   const before={cash:cash(),xch:farmState(farmId).xch};
+   await page.locator("[name=xch-quantity]").fill("0,06");
+   assert(await tap("[data-a=xch-quote]"));
+   await dialog.getByText("Net à encaisser",{exact:true}).waitFor({timeout:20000});
+   await page.screenshot({path:join(out,"Lot4-XCH-devis.png"),animations:"disabled"});
+   cutNextCrypto=true;
+   const confirm='dialog[open] [data-a=market-order-confirm][data-k=xchSell]';
+   assert(await tap(confirm));
+   await page.waitForFunction(()=>document.querySelector('dialog[open] [data-k=xchSell]')?.disabled,undefined,{timeout:15000});
+   const deadline=performance.now()+15000;
+   while(!cryptoCut&&performance.now()<deadline)await wait(25);
+   assert(cryptoCut?.receipt?.status==="completed",JSON.stringify(cryptoCut));
+   assert(await page.locator(confirm).isDisabled());
+   releaseCrypto();
+   await dialog.getByText("Reprendre la même référence",{exact:true}).waitFor({timeout:20000});
+   const after={cash:cash(),xch:farmState(farmId).xch};
+   const {receipt,action}=cryptoCut;
+   assert.equal(after.cash-before.cash,receipt.amountCents);
+   assert(Math.abs((before.xch-after.xch)-0.06)<1e-10);
+   assert.equal(game().mining.xchBookUse.xchAtoms,6000000);
+   const viewAfter=await worker.fetch(new Request(origin+"/api/play",{method:"POST",headers:{Origin:origin,"Content-Type":"application/json",Cookie:cookie},body:JSON.stringify({op:"read",view:"xchmarket"})}),env).then(r=>r.json());
+   assert.equal(uiBefore.book.bids.reduce((t,b)=>t+b.xchAtoms,0)-viewAfter.ui.xchMarket.book.bids.reduce((t,b)=>t+b.xchAtoms,0),6000000);
+   await page.reload({waitUntil:"domcontentloaded"});
+   await page.locator(".mkt-pending [data-a=market-order-status]").waitFor({timeout:25000});
+   assert(await tap(".mkt-pending [data-a=market-order-status]"));
+   await dialog.getByText("Ordre enregistré",{exact:true}).waitFor({timeout:20000});
+   assert((await dialog.innerText()).includes(receipt.id));
+   await page.screenshot({path:join(out,"Lot4-XCH-recu-apres-reprise.png"),animations:"disabled"});
+   assert.equal(cash(),after.cash);
+   await escape();
+   // Replay the identical command after the status read: compare-and-swap and
+   // the persisted receipt must still make it a no-op.
+   const call=payload=>worker.fetch(new Request(origin+"/api/play",{method:"POST",headers:{Origin:origin,"Content-Type":"application/json",Cookie:cookie},body:JSON.stringify(payload)}),env);
+   const replay=await call({op:"action",view:"xchmarket",action}).then(r=>r.json());
+   assert.deepEqual(replay.marketReceipt,receipt);
+   assert.equal(cash(),after.cash);
+   assert.equal(farmState(farmId).xch,after.xch);
+   assert.equal((await call({op:"action",view:"xchmarket",action:{...action,xchAtoms:6000001}})).status,409);
+   const other=uiBefore.farms.find(f=>f.siteId!==report.farms.find(f=>f.id===farmId).site);
+   assert(other);
+   assert(await tap('[data-a=xch-farm][data-id="'+other.farmId+'"]'));
+   await page.locator("[name=xch-quantity]").fill("0,03");
+   await page.locator("[name=xch-limit]").fill("25,00");
+   assert(await tap("[data-a=xch-plan-review]"));
+   await dialog.getByText("Confirmer la consigne",{exact:true}).waitFor({timeout:15000});
+   assert(await tap("[data-a=xch-plan-confirm]"));
+   await page.getByText("Active · 0,03 XCH",{exact:false}).waitFor({timeout:18000});
+   assert.equal(farmState(other.farmId).xchSchedule.xchAtoms,3000000);
+   assert.equal(farmState(other.farmId).xchSchedule.limitPriceCents,2500);
+   assert.equal(cash(),after.cash,"La programmation ne doit rien encaisser");
+   await page.locator(".vd-xch-plan").evaluate(el=>el.scrollIntoView({block:"nearest"}));
+   await page.screenshot({path:join(out,"Lot4-XCH-vente-programmee.png"),animations:"disabled"});
+   assert.equal(sha(readFileSync(input)),sha(original));
+   assert.equal(db.prepare("PRAGMA integrity_check").get().integrity_check,"ok");
+   assert.deepEqual([...blockedRemote],[]);
+   assert(!errors.some(x=>x.type==="js"||x.type==="route"),JSON.stringify(errors));
+   log("lot4-ui-worker-xch",{ok:true,tick:game().t,sites:sites.map(x=>({site:x.site,farms:x.farms,watts:x.powerW})),
+    pricedXchAtoms:6000000,amountCents:receipt.amountCents,replayed:true,replayCents:cash()-after.cash,orderFarmId:farmId,scheduledFarmId:other.farmId,scheduledAtoms:3000000,limitPriceCents:2500,sourceUnchanged:true,db:"ok"});
+   return;
+  }
   if(process.env.VD_CRYPTO_RECOVERY==="1"){
    await route('cryptomarket',null,'.mkt-terminal');
    const orv='[data-k="ORV"]';
