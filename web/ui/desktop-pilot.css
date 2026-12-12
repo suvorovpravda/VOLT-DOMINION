@@ -289,7 +289,7 @@ html[data-ui-shell="os"] #main[data-workspace="on"][data-desk-pilot][data-desk-v
 }
 #vd-desk-vitals{display:none}
 html[data-ui-shell="os"] #main[data-workspace="on"][data-desk-pilot][data-desk-vitals="on"][data-os-ready=yes]:not([data-os-window=desktop],[data-os-window=minimized])>#vd-desk-vitals{
- grid-area:2/1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,.94fr) minmax(0,1.36fr);align-items:stretch;
+ grid-area:2/1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.48fr) minmax(0,.94fr) minmax(0,1.08fr);align-items:stretch;
  min-width:0;box-sizing:border-box;height:34px;line-height:1.1;overflow:hidden;border-bottom:1px solid var(--pilot-border);
  background:var(--pilot-side);color:var(--pilot-ink);font-variant-numeric:tabular-nums;
 }
@@ -316,7 +316,7 @@ html[data-ui-shell="os"] #main[data-workspace="on"][data-desk-pilot][data-desk-v
 @media(max-width:1040px){
  #vd-desk-vitals .vd-vital-link{padding-inline:6px;gap:4px}
  #vd-desk-vitals .vd-vital-tag{padding:3px 4px}
- #vd-desk-vitals #vd-vital-market:has(.vd-vital-tag) .vd-vital-label{display:none}
+ #vd-desk-vitals :is(#vd-vital-network,#vd-vital-market):has(.vd-vital-tag) .vd-vital-label{display:none}
 }
 @media(max-width:780px){
  #vd-desk-vitals .vd-vital-label{display:none}
