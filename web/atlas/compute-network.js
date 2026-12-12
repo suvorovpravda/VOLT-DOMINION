@@ -139,12 +139,23 @@ function mineChiaOfferCards(model){
  <div class=group>${model.sites.map(s=>button("chia-order","Devis · "+s.name+(s.linked?"":" · non raccordé"),'data-k="'+q.key+'" data-z="'+s.z+'"',"primary")).join("")}</div>
  </section>`).join("")}</div>`;
 }
-function minePowerDeficit(model){
+function mineNetworkClock(game){
+ const c=game?.clock;
+ return c&&[c.day,c.hourInt,c.minute].every(Number.isFinite)?
+  " · J"+c.day+" · "+String(c.hourInt).padStart(2,"0")+":"+String(c.minute).padStart(2,"0"):"";
+}
+function mineNetworkDeficitMarkup(mw,game){
+ if(!Number.isFinite(mw)||mw<=1e-8)return "";
+ return '<p class="warn" role="status">Déficit après arbitrage : '+e(mineCalcFmt(mw,"MW",6)+mineNetworkClock(game))+
+  '. Il manque du courant pour les clients : un abonnement de minage ne crée pas cette puissance.</p>'+
+  button("view","Voir l’équilibre du réseau",'data-v="ops" type="button"',"ghost");
+}
+function minePowerDeficit(model,game){
  const network=model?.priorityShortageMW,local=model?.sectorPriorityShortageMW;
  if(!(network>1e-8))return "";
  const format=mw=>mineCalcFmt(mw,"MW",6)+" ("+mineCalcFmt(mw*1000,"kW",3)+")";
  const localText=Number.isFinite(local)?(local>1e-8?" Secteur choisi : "+format(local)+" non servis.":" Aucun déficit dans le secteur choisi."):"";
- return '<p class="warn">Signature indisponible : '+format(network)+' de demande prioritaire non servie sur le réseau après imports et stockage.'+localText+'</p>'+
+ return '<p class="warn">Signature indisponible : '+format(network)+' de demande prioritaire non servie sur le réseau après imports et stockage.'+localText+e(mineNetworkClock(game))+'</p>'+
   button("view","Voir la conduite du réseau",'type="button" data-v="ops"',"ghost");
 }
 function minePowerPanel(sites){
@@ -165,6 +176,7 @@ function minePowerPanel(sites){
 function mineChiaScreen(model,workshop,game={}){
  if(!model)return "<p>Farming indisponible pour le moment.</p>";
  const fmt=(n,u,p=2)=>mineCalcFmt(n,u,p);
+ const desk=typeof $==="function"&&$("main")?.dataset?.deskPilot==="mining";
  const reason={paused:"En pause",disconnected:"Site non raccordé",capacity:"Pas assez de courant disponible pour cette ferme",delivery:"Disques préparés en livraison","network-first":"Coupure réseau : clients prioritaires"};
  const clientMarkets=new Map((model.clientMarkets??[]).map(m=>[m.z,m]));
  const render=f=>{
@@ -180,7 +192,7 @@ function mineChiaScreen(model,workshop,game={}){
   const plotting=f.why==="delivery"&&Number.isFinite(f.readyAt)?row("Livraison des disques",e(caseMoment(f.readyAt))):
    work&&(f.plots<f.target||f.plotJob?.status==="active")?row("Travail accumulé sur le prochain plot",e(work)+(stopped||f.kw<=0?" · ne progresse pas en ce moment":"")):"";
   const ctl=(k,label)=>button("chia-control",label,'data-k="'+k+'" data-id="'+f.id+'"',"ghost");
-  return `<section class=mine-contract><h3>Ferme nº ${f.id} · ${e(f.siteName??"Siège")}</h3>
+  return `<section class=mine-contract id="chia-farm-${f.id}"><h3>Ferme nº ${f.id} · ${e(f.siteName??"Siège")}</h3>
  ${row("État",e(title))}${plotting}${f.hardware?row("Serveur et mémoire",e(f.hardware.cpuName)+" · "+f.hardware.ram+" Go")+row("Refroidissement",e(f.hardware.coolingName)):""}${row("Capacité installée",fmt(f.tb,"To",0))}${row("Plots terminés",f.plots+" / "+f.target)}
  ${row("Puissance réellement fournie",fmt(f.kw*1000,"W",0)+" / "+fmt(f.requestedKW*1000,"W",0))}${row("Énergie consommée depuis le début",fmt(f.energyKWh,"kWh",3))}
  ${row("Part des achats d’électricité déjà incluse au relevé",fmt(f.gridImportEUR??0,"€"))}${f.electricityEUR?row("Anciennes factures hors réseau",fmt(f.electricityEUR,"€")):""}${row("Acquisitions TTC",fmt(f.costEUR,"€"))}
@@ -196,9 +208,15 @@ function mineChiaScreen(model,workshop,game={}){
  ${f.clientOffer?row("Prochaine mission",f.clientOffer.plots+" plots · "+fmt(f.clientOffer.payEUR,"€")+" à la livraison")+" "+button("chia-service-review","Examiner l’offre client",'type="button" data-id="'+f.id+'"',"primary"):""}</div>
  <div class=group>${f.paused?ctl("resume","Reprendre"):ctl("pause","Mettre en pause")}${ctl("auto",f.autoSell?"Conserver les XCH":"Vendre automatiquement")}${f.xch>0?ctl("sell","Vendre le solde XCH"):""}</div></section>`;
  };
+ const fleetSummary=desk?'<section class="card vd-chia-fleet" aria-label="Relevé des fermes Chia"><h3>Fermes Chia · dernier relevé</h3>'+
+  '<div class=mkt-scroll role=region tabindex=0 aria-label="Plots, puissance et soldes Chia"><table class=mkt-table><thead><tr><th scope=col>Ferme</th><th scope=col>État</th><th scope=col>Plots</th><th scope=col>Puissance</th><th scope=col>XCH versés</th><th scope=col>En attente</th></tr></thead><tbody>'+
+  (model.farms.length?model.farms.map(f=>'<tr><th scope=row><button class="btn ghost" type=button data-desk-local="chia" data-id="'+f.id+'">nº '+f.id+' · '+e(f.siteName??"Siège")+'</button></th>'+
+   '<td><span class="chip '+(f.kw>0?'good':'warn')+'">'+e(f.bottleneck==="line"?"Ligne saturée":reason[f.why]??(f.kw>0?"Alimentée":"Non alimentée"))+'</span></td>'+
+   '<td>'+f.plots+' / '+f.target+'</td><td>'+fmt(f.kw*1000,"W",0)+'</td><td>'+fmt(f.xch,"XCH",8)+'</td><td>'+fmt(f.pendingXCH,"XCH",8)+'</td></tr>').join(""):'<tr><td colspan=6>Aucune ferme en portefeuille.</td></tr>')+'</tbody></table></div></section>':"";
  return `<section id="chia-farming-main" class=mine-contract><h2>Chia (XCH) · Farming sur disque</h2>
- ${hardwareOrderPanel({...workshop,hardwareOrders:workshop?.hardwareOrders?.filter(q=>q.family==="chia")??[]})}
  ${game.speed===0&&!game.shift?'<p class="warn" role="status">Horloge en pause : ni les plots ni les livraisons n’avancent.</p>':""}
+ ${fleetSummary}
+ ${hardwareOrderPanel({...workshop,hardwareOrders:workshop?.hardwareOrders?.filter(q=>q.family==="chia")??[]})}
  <div class=group>${button("view","Vérifier l’alimentation",'data-v="ops" type="button"',"ghost")}${button("mine-tab","Revenir à Nouveau lot",'data-k="configure" type="button"',"ghost")}${button("mine-tab","Marché du matériel",'data-k="market" type="button"',"ghost")}${button("mine-tab","Voir le portefeuille",'data-k="wallet" type="button"',"ghost")}</div>
  <p>Un plot k32 non compressé occupe environ 101,4 Gio. Tu peux consulter les offres sans rien engager. Chaque ferme installée partage le réseau et la trésorerie du groupe, que cette page soit ouverte ou non. Sans raccordement ou sans puissance disponible, ses plots et son farming se mettent en attente.</p>
  <p class=meta>Prix, difficulté et rendement calibrés pour le jeu. Quand le groupe achète de l’électricité au comptant, cette charge apparaît une seule fois dans le relevé. La production sur place utilise le surplus du groupe avant son export. Les clients et les usages déjà servis restent prioritaires.</p>

@@ -26,13 +26,14 @@ function vdAgendaDesk(g,u){
    group.map(x=>'<li><div><strong>'+e(x.title)+'</strong><p>'+e(caseMoment(x.at))+' · '+e(vdAgendaTypes[x.kind])+(x.seen?" · Lu":"")+'</p><p>'+e(x.note)+(x.amount!=null?" · "+money(Math.abs(x.amount)):"")+'</p></div>'+
     button("agenda-detail","Voir le détail",`data-key="${e(x.key)}" aria-label="Voir le détail : ${e(x.title)}"`,"primary")+'</li>').join("")+'</ul></section>';
  }).join("");
+ const desktop=$("main")?.dataset?.deskPilot==="agenda";
  const chips=(op,list,active)=>Object.entries({all:"Tous",...list}).map(([k,n])=>button(op,n,`data-k="${k}" aria-pressed="${active===k}"`,active===k?"primary":"ghost")).join("");
  return '<section class=card aria-labelledby=vd-agenda-title><div class=label>SUIVI DE CAMPAGNE</div><h2 id=vd-agenda-title>Agenda et calendrier</h2><p>Échéances de jeu : dossiers, chantiers, réseau et comptes. Les comptes sont projetés sur 30 jours de jeu. En pause, ces dates n’avancent pas. Aucun rappel ne lance de commande.</p>'+
   '<div class=group>'+button("agenda-week","Semaine précédente",'data-k="prev" '+(vdAgendaWeek<=-8?"disabled":""),"ghost")+button("agenda-week","Aujourd’hui",'data-k="today"',"ghost")+
    button("agenda-week","Semaine suivante",'data-k="next" '+(vdAgendaWeek>=24?"disabled":""),"ghost")+'</div><ol class=vd-agenda-calendar aria-label="Calendrier de campagne">'+cal+'</ol>'+
    '<p class=meta>J'+start+' à J'+end+(vdAgendaDay!=null?' · Affichage : J'+vdAgendaDay:' · Tous les jours affichés')+'</p>'+
-   '<h3>Type</h3><div class=group aria-label="Filtrer par type">'+chips("agenda-type",vdAgendaTypes,vdAgendaType)+'</div><h3>Urgence</h3><div class=group aria-label="Filtrer par urgence">'+chips("agenda-priority",vdAgendaPriority,vdAgendaUrgency)+'</div>'+
-   '<div class=group>'+button("agenda-read-filter",vdAgendaSeen?"Masquer les rappels lus":"Afficher aussi les rappels lus",`aria-pressed="${vdAgendaSeen}"`,"ghost")+'</div></section>'+
+   (desktop?'<details class=vd-desk-secondary data-live-details=agenda-filters><summary>Filtres des rappels</summary>':'')+'<h3>Type</h3><div class=group aria-label="Filtrer par type">'+chips("agenda-type",vdAgendaTypes,vdAgendaType)+'</div><h3>Urgence</h3><div class=group aria-label="Filtrer par urgence">'+chips("agenda-priority",vdAgendaPriority,vdAgendaUrgency)+'</div>'+
+   '<div class=group>'+button("agenda-read-filter",vdAgendaSeen?"Masquer les rappels lus":"Afficher aussi les rappels lus",`aria-pressed="${vdAgendaSeen}"`,"ghost")+'</div>'+(desktop?'</details>':'')+'</section>'+
    (rows||'<section class=card><h3>Aucun événement dans cette sélection</h3><p>Change de semaine ou retire un filtre. Les retards non résolus restent visibles dans la semaine actuelle.</p></section>');
 }
 function vdAgendaDetail(q,now){

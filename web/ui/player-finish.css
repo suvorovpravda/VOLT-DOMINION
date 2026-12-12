@@ -1,0 +1,188 @@
+/* V182 UI review. All changes are scoped to the modular OS, not the fallback. */
+html[data-ui-shell="os"] #main[data-workspace="on"][data-os-ready="yes"]:not([data-os-window="desktop"],[data-os-window="minimized"],[data-os-window="max"]){
+ max-inline-size:1440px;
+}
+html[data-ui-shell="os"][data-theme="mac"] #main[data-workspace="on"][data-os-ready="yes"]:not([data-os-window="desktop"],[data-os-window="minimized"]) > .os-window-bar{
+ min-block-size:35px;
+ color:#17263b;
+ border-color:#bfd0e2;
+ background:linear-gradient(180deg,#f8fbfff5,#d9e4f2f2);
+ box-shadow:0 1px 0 #fff9 inset;
+ backdrop-filter:blur(14px);
+}
+html[data-ui-shell="os"][data-theme="mac"] .os-window-bar #os-window-name{font-weight:730;letter-spacing:.02em}
+html[data-ui-shell="os"][data-theme="mac"] .os-window-controls button{
+ box-shadow:inset 0 0 0 1px #11182740;
+}
+html[data-ui-shell="os"] #main[data-workspace="on"] #game{
+ padding-block-end:max(96px,calc(var(--vd-ui-dock-space,92px) + env(safe-area-inset-bottom,0px)));
+}
+html[data-ui-shell="os"] {scroll-padding-block-end:calc(96px + env(safe-area-inset-bottom,0px))}
+html[data-ui-shell="os"] #game #vd-campaign-status{
+ display:flex;align-items:center;flex-wrap:wrap;gap:.35rem .85rem;margin:.4rem 0 .65rem;padding:.25rem .55rem;
+ border:1px solid var(--vd-ui-border);border-radius:.65rem;background:var(--vd-ui-panel);color:var(--vd-ui-ink);min-width:0;
+}
+html[data-ui-shell="os"] #game #vd-campaign-status > #alarms{
+ margin:0!important;gap:.25rem;min-height:0;flex:0 1 auto;
+}
+#vd-campaign-status #vd-campaign-alerts{flex:1 1 10rem;margin:0;min-width:0}
+#vd-campaign-status #vd-campaign-alerts > summary{
+ cursor:pointer;font-size:.82rem;font-weight:700;padding:.3rem .4rem;color:inherit;
+}
+#vd-campaign-status.vd-campaign-critical #vd-campaign-alerts > summary{font-weight:800}
+#vd-campaign-status:has(#vd-campaign-alerts[open]) #vd-campaign-alerts{flex-basis:100%}
+#vd-campaign-status .vd-alert-body{display:grid;gap:.4rem;padding:.35rem .15rem .2rem}
+#vd-campaign-status .vd-alert-body > :empty{display:none}
+#vd-campaign-status :is(.brief,.consult-banner,.vd-agenda-banner,.shiftdeck){
+ margin:0;padding:.55rem .75rem;border-radius:.55rem;min-block-size:0;
+}
+#vd-campaign-status :is(.brief h2,.shiftdeck h2){font-size:1rem;margin:.12rem 0}
+#vd-campaign-status :is(.brief p,.shiftdeck p){font-size:.8rem;margin:.15rem 0}
+html[data-ui-shell="os"] #game #post-room .volt-post-room{
+ padding:clamp(.65rem,1.4vw,1rem);margin-block:.5rem;border-radius:.75rem;
+}
+html[data-ui-shell="os"] #game #post-room .volt-post-room :is(h1,h2){font-size:clamp(1.05rem,2.3vw,1.6rem);line-height:1.15;margin:.15rem 0}
+html[data-ui-shell="os"] #game #post-room :is(.volt-post-head p,.volt-post-room > p){margin:.22rem 0;font-size:.84rem}
+html[data-ui-shell="os"] #game #post-room .volt-post-facts{margin:.35rem 0;gap:.35rem}
+html[data-ui-shell="os"] #game #post-room .volt-post-facts > div{padding:.5rem .65rem;min-block-size:0}
+html[data-ui-shell="os"] #game #post-room .volt-post-facts dd{font-size:1.18rem}
+html[data-ui-shell="os"] #game #post-room :is(.volt-post-links,.volt-post-help){margin:.35rem 0 0}
+html[data-ui-shell="os"] #game #post-room .volt-post-room .btn{padding:.3rem .55rem;min-height:32px}
+html[data-ui-shell="os"] #game[data-view="map"]{display:flex;flex-direction:column}
+html[data-ui-shell="os"] #game[data-view="map"]>#vd-work-sections{order:0}
+html[data-ui-shell="os"] #game[data-view="map"]>#vd-campaign-status{order:1}
+html[data-ui-shell="os"] #game[data-view="map"]>#viewpanel{order:2;margin-block-start:.18rem}
+html[data-ui-shell="os"] #game[data-view="map"]>#post-room{order:3}
+html[data-ui-shell="os"] #game[data-view="map"]>#agency-panel{order:4}
+html[data-ui-shell="os"] #game[data-view="map"] .eum-layout .eum-card{padding:.55rem .65rem;border-radius:.75rem}
+html[data-ui-shell="os"] #game[data-view="map"] :is(.maphead h2,.vd-atlas-head h2){margin:.12rem 0;font-size:1.15rem}
+html[data-ui-shell="os"] #game[data-view="map"] .atlas-scope-guide{padding:.4rem .55rem;margin:.35rem 0}
+html[data-ui-shell="os"] #game[data-view="map"] .eum-toolbar:has(.vd-atlas-head){padding:.4rem .65rem;gap:.38rem}
+html[data-ui-shell="os"] #game[data-view="map"] :is(.vd-atlas-head,.vd-atlas-control,.vd-map-control) > p{margin:0}
+html[data-ui-shell="os"] #game[data-view="map"] .vd-map-control .btn{min-height:29px;padding:.24rem .48rem}
+html[data-ui-shell="os"] #game[data-view="map"] .vd-atlas-vector-deck{padding:.35rem .65rem}
+
+html[data-ui-shell="os"]:is([data-ui-theme="bank"],[data-ui-theme="admin"]) #main[data-workspace="on"][data-os-ready="yes"]:not([data-os-window="desktop"],[data-os-window="minimized"]){
+ background:#F5F7FA;border-color:#D8E1EC;color:#132238;
+}
+html[data-ui-shell="os"][data-ui-theme="admin"] #main[data-workspace="on"][data-os-ready="yes"]:not([data-os-window="desktop"],[data-os-window="minimized"]){background:#F5F7FB}
+html[data-ui-shell="os"]:is([data-ui-theme="bank"],[data-ui-theme="admin"]) #game{
+ --vd-ui-panel:#FFFFFF;--vd-ui-raised:#EBF2F9;--vd-ui-border:#D8E1EC;--vd-ui-trim:#5982AC;
+ --vd-ui-ink:#132238;--vd-ui-muted:#44546A;--vd-ui-accent:#174B82;--vd-ui-focus:#174B82;
+ --txt:#132238;--muted:#44546A;--panel:#FFFFFF;--edge:#D8E1EC;
+ --green:#176654;--good:#176654;--warn:#88511D;--warning:#88511D;
+ color:#132238;color-scheme:light;
+}
+html[data-ui-shell="os"][data-ui-theme="admin"] #game{--vd-ui-accent:#1D4E9B;--vd-ui-focus:#1D4E9B}
+html[data-ui-shell="os"]:is([data-ui-theme="bank"],[data-ui-theme="admin"]) #game :is(.card,.tile,.volt-post-fact,.vd-admin-brief,.vd-admin-timeline,.mkt-scroll,.vd-work-segments,.vd-bank-statement){
+ background:#FFF;color:#132238;border-color:#D8E1EC;
+}
+html[data-ui-shell="os"]:is([data-ui-theme="bank"],[data-ui-theme="admin"]) #game :is(h1,h2,h3,h4,h5,th,td,summary,.row strong,.volt-post-fact strong){color:#132238}
+html[data-ui-shell="os"]:is([data-ui-theme="bank"],[data-ui-theme="admin"]) #game :is(.meta,.muted,.row span,.pc-kpi small,.volt-post-fact p){color:#44546A}
+html[data-ui-shell="os"]:is([data-ui-theme="bank"],[data-ui-theme="admin"]) #game :is(.label,.volt-post-kicker,a:not(.btn)){color:var(--vd-ui-accent)}
+html[data-ui-shell="os"]:is([data-ui-theme="bank"],[data-ui-theme="admin"]) #game :is(.btn,.vd-work-segments button,.vd-lot2-tabs button,.vd-lot2-tabs a){
+ background:#F2F6FB;color:#174B82;border-color:#C5D4E5;
+}
+html[data-ui-shell="os"]:is([data-ui-theme="bank"],[data-ui-theme="admin"]) #game :is(.btn.primary,.vd-lot2-tabs button[aria-current],.vd-lot2-tabs button[aria-selected=true],.vd-work-segments button[aria-pressed=true]){
+ color:#FFF;background:var(--vd-ui-accent);border-color:var(--vd-ui-accent);
+}
+html[data-ui-shell="os"]:is([data-ui-theme="bank"],[data-ui-theme="admin"]) #game :is(.btn.danger,.warn,.bad){color:#922A29}
+html[data-ui-shell="os"]:is([data-ui-theme="bank"],[data-ui-theme="admin"]) #game .btn.danger{background:#FDEEEE;border-color:#E4B6B3}
+html[data-ui-shell="os"]:is([data-ui-theme="bank"],[data-ui-theme="admin"]) #game :is(input:not([type=range]),select,textarea){background:#FFF;color:#132238;border-color:#AEBFD2}
+html[data-ui-shell="os"]:is([data-ui-theme="bank"],[data-ui-theme="admin"]) #game :focus-visible{outline-color:var(--vd-ui-focus)}
+html[data-ui-shell="os"]:is([data-ui-theme="bank"],[data-ui-theme="admin"]) #game :is(.brief,.vd-agenda-banner,.consult-banner,.credit-risk){
+ color:#132238;background:#EFF4FA;border-color:#CBD9E8;
+}
+html[data-ui-shell="os"][data-ui-theme="bank"] #game .vd-bank{
+ --bp-bg:#F5F7FA;--bp-panel:#FFFFFF;--bp-ink:#132238;--bp-muted:#44546A;
+ --bp-edge:#D8E1EC;--bp-accent:#174B82;--bp-button:#EAF1F8;
+ background:#F5F7FA;color:#132238;font-variant-numeric:tabular-nums;
+}
+html[data-ui-shell="os"][data-ui-theme="bank"] #game .vd-bank-head{
+ min-height:0;padding:clamp(.9rem,2.4vw,1.75rem);margin-block-end:.65rem;
+ background:linear-gradient(115deg,#FFF 28%,#EAF1FA);border:1px solid #D8E1EC;border-top:3px solid #174B82;
+ border-radius:.85rem;box-shadow:0 1px 2px #13223816;
+}
+html[data-ui-shell="os"][data-ui-theme="bank"] #game .vd-bank-brand h2{font-size:clamp(1.45rem,4.4vw,3rem);color:#132238}
+html[data-ui-shell="os"][data-ui-theme="bank"] #game .vd-bank-deco{opacity:.22}
+html[data-ui-shell="os"][data-ui-theme="bank"] #game :is(.vd-bank-mascot b,.vd-bank-mascot span){color:#44546A}
+html[data-ui-shell="os"][data-ui-theme="bank"] #game :is(.vd-bank-statement thead,.vd-bank-metrics div,.vd-collateral-grid article){background:#F2F6FA;color:#132238}
+html[data-ui-shell="os"][data-ui-theme="bank"] #game :is(.vd-bank-statement .bank-credit,.quote-up){color:#176654}
+html[data-ui-shell="os"][data-ui-theme="bank"] #game :is(.vd-bank-statement .bank-debit,.quote-down){color:#9B3528}
+html[data-ui-shell="os"][data-ui-theme="admin"] #game .vd-admin-brief{
+ background:linear-gradient(115deg,#FFF,#EBF2FF);border:1px solid #D8E1EC;border-block-start:3px solid #1D4E9B;
+ padding:.85rem 1.1rem;box-shadow:0 1px 2px #13223812;
+}
+html[data-ui-shell="os"][data-ui-theme="admin"] #game .vd-admin-timeline :is(ol,ul){padding-inline-start:1.15rem}
+html[data-ui-shell="os"][data-ui-theme="admin"] #game .vd-admin-timeline li{padding:.4rem .5rem;background:#F0F5FC;border-bottom:1px solid #D8E1EC}
+html[data-ui-shell="os"]:is([data-ui-theme="scada"],[data-ui-theme="mining"],[data-ui-theme="atlas"]) #viewpanel :is(.card,.tile,.vd-scada-sector,.eum){
+ border-color:#496177;box-shadow:0 1px 2px #050b16aa;
+}
+html[data-ui-shell="os"][data-ui-theme="scada"] #viewpanel .vd-scada-sector{
+ background:linear-gradient(140deg,#132631,#101b29);font-variant-numeric:tabular-nums;
+}
+@media(max-width:640px){
+ html[data-ui-shell="os"] #game #post-room .volt-post-room{padding:.6rem}
+ html[data-ui-shell="os"] #game[data-view="map"] .eum-toolbar:has(.vd-atlas-head){padding:.35rem .5rem}
+ html[data-ui-shell="os"] #game #vd-campaign-status{gap:.2rem .45rem;padding:.2rem .35rem}
+}
+@media(forced-colors:active){
+ html[data-ui-shell="os"][data-theme="mac"] #main .os-window-bar{color:CanvasText;border-color:CanvasText;background:Canvas}
+}
+html[data-ui-shell="os"][data-ui-theme="admin"] .vd-admin-stage-guide{
+ list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:.22rem;padding:0;margin:.45rem 0 0;
+}
+html[data-ui-shell="os"][data-ui-theme="admin"] .vd-admin-stage-guide li{
+ display:flex;align-items:center;gap:.22rem;color:#1D4E9B;font-weight:650;font-size:.76rem;
+ background:#EAF2FF;border:1px solid #CDDCF2;border-radius:.35rem;padding:.19rem .4rem;
+}
+html[data-ui-shell="os"][data-ui-theme="admin"] .vd-admin-stage-guide li:not(:first-child)::before{content:"›";color:#5A7092}
+
+@media(min-width:1500px){
+ html[data-ui-shell="os"] #main[data-workspace="on"][data-os-ready="yes"]:not([data-os-window="desktop"],[data-os-window="minimized"],[data-os-window="max"]):not(:has(> #vd-work-inspector:not([hidden]))){
+  width:min(1440px,calc(100% - 32px));margin-inline:auto;
+ }
+}
+
+/* Legacy post-room and bank accents have their own colors, independent of tokens. */
+html[data-ui-shell="os"]:is([data-ui-theme="bank"],[data-ui-theme="admin"]) #main #game #post-room :is(.volt-post-facts>div,.volt-post-case){
+ background:#F2F6FA;border-color:#D8E1EC;box-shadow:none;
+}
+html[data-ui-shell="os"]:is([data-ui-theme="bank"],[data-ui-theme="admin"]) #main #game #post-room :is(.volt-post-facts dt,.volt-post-facts small,.volt-post-case span,.volt-post-links span){
+ color:#44546A;
+}
+html[data-ui-shell="os"][data-ui-theme="bank"] #main #game .vd-bank-head .vd-bank-brand .label{color:#174B82}
+html[data-ui-shell="os"]:is([data-ui-theme="bank"],[data-ui-theme="admin"]) #main #game #vd-campaign-status .chip{
+ background:#EAF1F8;color:#174B82;border-color:#C5D4E5;
+}
+html[data-ui-shell="os"]:is([data-ui-theme="bank"],[data-ui-theme="admin"]) #main #game #vd-campaign-status .chip.bad{
+ background:#FDEEEE;color:#922A29;border-color:#E4B6B3;
+}
+html[data-ui-shell="os"]:is([data-ui-theme="bank"],[data-ui-theme="admin"]) #main #game #vd-campaign-status .chip.warn{
+ background:#FFF4E5;color:#88511D;border-color:#EDD1A3;
+}
+
+html[data-ui-shell="os"] #game[data-view="map"] .eum-toolbar:has(.vd-atlas-head){
+ display:flex;align-items:flex-start;flex-wrap:wrap;justify-content:space-between;
+}
+html[data-ui-shell="os"] #game[data-view="map"] .vd-atlas-head{flex:0 0 auto;align-items:center}
+html[data-ui-shell="os"] #game[data-view="map"] .vd-atlas-head > div{display:none}
+html[data-ui-shell="os"] #game[data-view="map"] .vd-atlas-controllers{flex:1 1 38rem;gap:.32rem .8rem}
+html[data-ui-shell="os"] #game[data-view="map"] .vd-map-control{gap:.15rem}
+html[data-ui-shell="os"] #game[data-view="map"] .vd-map-control :is(.btn,.eum-sector-preview){min-height:27px}
+
+/* Keep legacy administrative heroes and expandable archives in the light palette. */
+html[data-ui-shell="os"][data-ui-theme="admin"] #main #game #viewpanel .market-hero{
+ background:linear-gradient(115deg,#FFFFFF,#EAF1FD);color:#132238;border:1px solid #D8E1EC;
+ border-inline-start:3px solid #1D4E9B;padding:.85rem 1.1rem;box-shadow:none;
+}
+html[data-ui-shell="os"][data-ui-theme="admin"] #main #game #viewpanel .market-hero :is(p,h2){color:#132238}
+html[data-ui-shell="os"][data-ui-theme="admin"] #main #game #viewpanel :is(.project-cancel-archive,.mine-project-archive){
+ background:#F2F6FC;color:#132238;border:1px solid #D8E1EC;border-radius:.6rem;
+}
+html[data-ui-shell="os"][data-ui-theme="admin"] #main #game #viewpanel :is(.project-cancel-archive,.mine-project-archive)>summary{
+ color:#1D4E9B;
+}
+html[data-ui-shell="os"][data-ui-theme="admin"] #main #game #viewpanel :is(.market-hero,.vd-admin-brief) .label{
+ color:#1D4E9B;
+}

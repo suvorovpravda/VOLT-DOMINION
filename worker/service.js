@@ -262,7 +262,7 @@ function commandBarView(s,p,runway,credit){
 function viewState(s,p,v,speed){
  const game={rule:s.rule,hq:s.hq,business:s.business,level:GRID.levelOf(s).label,reading:p.w.loadRegion,listing:GRID.playerListing(s),tutorial:GRID.tutorialState(s),worth:GRID.groupValue(s),cash:s.cash,rep:s.rep,t:s.t,carbon:s.generated?Math.round(s.em*1000/s.generated):0,cover:s.demand?100*s.sold/s.demand:100,speed,...summary(p),incident:!!s.incident};
  game.miningPowerAlerts=miningPowerAlerts(s,p);
- if(v==="rivals"||v==="carbon")game.marketOrderScope=marketScope(s);
+ if(["rivals","carbon","cryptomarket"].includes(v))game.marketOrderScope=marketScope(s);
  game.safety=s.safeFlag??null;game.clockPolicy=s.clockPolicy??"protect";game.clockNotice=s.clockNotice&&s.t-s.clockNotice.at<288?s.clockNotice:null;game.shift=s.shift?{until:s.shift.until,hours:s.shift.hours??12}:null;game.shiftPreference=shiftHours(s);game.checkpointAt=s.manualSavedAt??null;game.releve=s.releve??null;
  const projectsPending=s.projects.filter(q=>["approved","blocked"].includes(q.stage)).length, wirePending=s.plants.filter(p=>p.readyAt<=s.t&&(!GRID.wired(p,s.t)||p.wireAt!==undefined&&!p.on)).length;
  const cityPending=s.mining.buildings.filter(b=>["question","approved","hearing"].includes(b.stage)||b.sideDeal?.state==="offer").length;
@@ -483,13 +483,16 @@ const minePowerToken=x=>typeof x==="string"&&x.length<=100&&/^mp:\d+:[0-3]:(comm
 // Receipts share the same compare-and-swap as the cash and positions. Never
 // evict a reference into an executable one; reject new orders if full.
 const marketOrderRef=id=>typeof id==="string"&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(id);
-const directMarketType=type=>["block","blockSell","carbonBuy","carbonSell"].includes(type);
+const marketCryptoType=type=>type==="cryptoBuy"||type==="cryptoSell";
+const directMarketType=type=>marketCryptoType(type)||["block","blockSell","carbonBuy","carbonSell"].includes(type);
+const marketTarget=action=>marketCryptoType(action.type)?action.k:action.id??null;
+const marketCryptoTicket=action=>[action.quote,action.amount??action.percent];
 const marketOrderLimit=1500;
 const marketScope=s=>s.marketOrderEpoch??"legacy";
 const marketOrderBook=s=>s.marketOrderReceipts??{};
 const marketOrderPublic=(id,r)=>({id,type:r.type,...(r.target===null?{}:{target:r.target}),status:r.rejected?"refused":"completed",at:r.at,
- amountCents:r.amountCents,quantity:r.quantity,unit:r.target===null?"quotas":"actions",message:r.message});
-const marketPosition=(s,action)=>action.id===undefined?s.carbon.bank:(s.stakes?.[action.id]??0)*10000;
+ amountCents:r.amountCents,quantity:r.quantity,unit:marketCryptoType(r.type)?mineTicker(r.target):r.target===null?"quotas":"actions",message:r.message});
+const marketPosition=(s,action)=>marketCryptoType(action.type)?s.mining?.sideWallet?.[action.k]??0:action.id===undefined?s.carbon.bank:(s.stakes?.[action.id]??0)*10000;
 function allowedAction(input){
  const k=typeof input.k==="string"&&input.k.length<20?input.k:"", z=Number.isInteger(input.z)&&input.z>=0&&input.z<=3?input.z:-1, id=Number.isInteger(input.id)&&input.id>=1&&input.id<2000000000?input.id:-1;
  const rivalIndex=Number.isInteger(input.id)&&input.id>=0?input.id:-1;
@@ -625,10 +628,10 @@ function allowedAction(input){
   case "fleetSavePlan":case "fleetDropPlan":case "fleetWire":case "fleetPause":case "fleetExit":case "fleetSettle":return id>=1?{type:input.type,id}:null;
   case "cryptoVenue":return ["atlantic","liberty","aurora"].includes(k)?{type:input.type,k}:null;
   case "cryptoSell":case "cryptoBuy":{
-   const buy=input.type==="cryptoBuy",selection=buy?input.amount:(input.percent??100),quote=input.quote??null;
-   if(!mineId(k)||!(buy?[10,50,200]:[25,50,100]).includes(selection)||(!buy&&selection!==100&&quote===null)||
-    (quote!==null&&(typeof quote!=="string"||!quote.startsWith("ct:")||quote.length>180)))return null;
-   return {type:input.type,k:mineId(k),...(buy?{amount:selection}:{percent:selection}),...(quote===null?{}:{quote})};
+   const buy=input.type==="cryptoBuy",selection=buy?input.amount:input.percent,quote=input.quote;
+   if(!mineId(k)||!(buy?[10,50,200]:[25,50,100]).includes(selection)||
+    typeof quote!=="string"||!quote.startsWith("ct:")||quote.length>180||!marketOrderRef(input.requestRef))return null;
+   return {type:input.type,k:mineId(k),...(buy?{amount:selection}:{percent:selection}),quote,requestRef:input.requestRef};
   }
   case "fleetSell":return mineId(k)?{type:input.type,k:mineId(k)}:null;
   case "fleetSeed":return ["NOVA","MISTRAL","ONYX"].includes(k)?{type:input.type,ref:"SIM-"+k+"-"+hex(rnd(6)).toUpperCase()}:null;
@@ -1097,7 +1100,7 @@ async function play(db,input,now){
   const savedMarket=protectedMarket?marketOrderBook(parsed)[action.requestRef]:null;
   if(protectedMarket){
    if(input.action.scope!==undefined&&input.action.scope!==marketScope(parsed))return failure("La campagne a changé. Cet ordre ne sera pas rejoué.",409);
-   if(savedMarket&&(savedMarket.type!==action.type||savedMarket.target!==(action.id??null)))return failure("Référence déjà utilisée pour un autre ordre.",409);
+   if(savedMarket&&(savedMarket.type!==action.type||savedMarket.target!==marketTarget(action)||marketCryptoType(action.type)&&JSON.stringify(savedMarket.ticket)!==JSON.stringify(marketCryptoTicket(action))))return failure("Référence déjà utilisée pour un autre ordre.",409);
    if(!savedMarket&&Object.keys(marketOrderBook(parsed)).length>=marketOrderLimit)return failure("Registre des ordres plein. Aucune nouvelle opération n’a été exécutée.",409);
   }
   const c=clockStep(row,GRID.enrich(parsed),now);
@@ -1134,7 +1137,7 @@ async function play(db,input,now){
     }
    }else rejected=true;
    if(protectedMarket){
-    const receipt={type:action.type,target:action.id??null,rejected,at:c.s.t,
+    const receipt={type:action.type,target:marketTarget(action),...(marketCryptoType(action.type)?{ticket:marketCryptoTicket(action)}:{}),rejected,at:c.s.t,
      amountCents:Math.round((c.s.cash-marketCash)*100000),quantity:marketPosition(c.s,action)-position,message:note};
     (c.s.marketOrderReceipts??={})[action.requestRef]=receipt;
     c.changed=true;

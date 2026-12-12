@@ -63,7 +63,8 @@ function uiShellSpeed(g){
   '</span><div class=vd-lot2-speed role=group aria-label="Vitesse de simulation">'+
   [[0,"Pause"],[1,"×1"],[4,"×4"],[16,"×16"]].map(([k,label])=>button("speed",label,
     'data-k="'+k+'" aria-pressed="'+String(!g.shift&&k===speed)+'"',"ghost")).join("")+
-  '</div><button type=button data-os=launcher aria-controls=os-launch aria-expanded=false>Spotlight <kbd>⌘K / Ctrl+K</kbd></button></div>';
+  '</div><button type=button data-os=launcher aria-controls=os-launch aria-expanded=false>Spotlight <kbd>⌘K / Ctrl+K</kbd></button>'+
+  '<button type=button id=vd-desk-alerts data-desk-toggle=show aria-controls=vd-desk-drawer aria-expanded="'+String($("vd-desk-drawer")?.hidden===false)+'"'+($("vd-desktop-layout")?"":" hidden")+'>Alertes <span aria-hidden=true>●</span></button></div>';
 }
 function uiShellRefresh(g,view){
  if(!uiVisibleShell()||!g?.hq)return;
@@ -72,7 +73,7 @@ function uiShellRefresh(g,view){
  const pane=$("viewpanel");if(pane){pane.dataset.uiTheme=app.theme;pane.dataset.uiApp=app.id;}
  const bar=$("vd-work-toolbar"),tabs=$("vd-work-sections");
  if(bar)uiPatchMarkup(bar,uiShellSpeed(g));
- if(tabs)uiPatchMarkup(tabs,uiShellTabsMarkup(app.id,module?.id));
+ if(tabs)uiPatchMarkup(tabs,!pcDirectory&&uiDeskApps.has(app.id)?uiDeskNavigation(app,module?.id):uiShellTabsMarkup(app.id,module?.id));
  for(const b of document.querySelectorAll("[data-ui-app]"))b.toggleAttribute("aria-current",b.dataset.uiApp===app.id);
  for(const id of ["os-active","os-window-name"]){const info=$(id);if(info&&info.textContent!==app.label)info.textContent=app.label;}
 }
@@ -136,6 +137,8 @@ function uiShellKeyboard(ev){
  if(!uiVisibleShell()||ev.repeat||ev.isComposing)return false;
  const panel=$("modal");
  if(ev.key==="Escape"&&!panel?.open){
+  const drawer=$("vd-desk-drawer");
+  if(drawer&&!drawer.hidden){drawer.hidden=true;const trigger=$("vd-desk-alerts");trigger?.setAttribute("aria-expanded","false");trigger?.focus();ev.preventDefault();return true;}
   const menu=document.querySelector?.("#os-top details[open]");
   if(menu){menu.open=false;menu.querySelector("summary")?.focus();ev.preventDefault();return true;}
  }
@@ -151,3 +154,152 @@ function uiShellKeyboard(ev){
  }
  return false;
 }
+
+// Keep all existing live alert targets and actions. In the OS they share one
+// disclosure; the legacy shell gets its original flat nodes back.
+function uiCampaignStatus(g){
+ const ids=["alarms","briefpanel","advisory-rail","agenda-rail"],nodes=ids.map(id=>document.getElementById(id));
+ if(nodes.some(n=>!n))return;
+ let host=document.getElementById("vd-campaign-status");
+ const index=document.getElementById("post-section-index"),pane=document.getElementById("viewpanel");
+ const tabs=document.getElementById("vd-work-sections"),area=document.getElementById("game");
+ if(!uiVisibleShell()){
+  if(host){(index??host).before(...nodes);host.remove();if(index&&pane&&index.nextElementSibling!==pane)index.after(pane);}
+  return;
+ }
+ if(!host){
+  host=document.createElement("section");host.id="vd-campaign-status";host.setAttribute("aria-label","Situation de la campagne");
+  host.innerHTML='<details id="vd-campaign-alerts"><summary><span data-vd-alert-label>Alertes et suivi</span></summary><div class="vd-alert-body"></div></details>';
+  nodes[0].before(host);host.prepend(nodes[0]);host.querySelector(".vd-alert-body").append(...nodes.slice(1));
+ }
+ // The business pane precedes secondary summaries in visual and keyboard order.
+ const paneFirst=["map","market","projects","mining","ops","connections","rivals","cryptomarket","carbon","fuels","powerdesk"].includes(area?.dataset.view);
+ if(pane?.parentElement?.id==="vd-desk-work"){/* already mounted in the work surface */}
+ else if(paneFirst&&tabs&&pane){
+  if(tabs.nextElementSibling!==host)tabs.after(host);
+  if(host.nextElementSibling!==pane)host.after(pane);
+ }else if(index&&pane){
+  if(index.previousElementSibling!==host)index.before(host);
+  if(index.nextElementSibling!==pane)index.after(pane);
+ }
+ const label=host.querySelector("[data-vd-alert-label]"),count=g.agenda?.unread??0;
+ const text=g.safety?"Pause de sécurité · "+(g.safety.heading??"Une décision t’attend"):
+  count?"Alertes et suivi · "+count+(count===1?" rappel":" rappels"):"Alertes et suivi";
+ if(label.textContent!==text)label.textContent=text;
+ host.classList.toggle("vd-campaign-critical",Boolean(g.safety));
+}
+
+// The desktop pilot mounts one fixed window with an independently scrollable
+// work surface. Move the live nodes, rather than cloning data or controls.
+const uiDeskApps=new Set(["home","bank","admin","scada","atlas","mining","markets","agenda"]);
+const uiDeskSubtitle={
+ home:["DIRECTION DU GROUPE","Tableau de bord","Décisions et situation de la campagne"],
+ bank:["SERVICES FINANCIERS","Espace entreprise","Comptes, écritures et financements"],
+ admin:["SERVICES PUBLICS","Registre des projets","Dossiers, aides et autorisations"],
+ scada:["TÉLÉCONDUITE","Conduite du réseau","Mesures et flux du dernier relevé serveur"],
+ atlas:["CARTOGRAPHIE","Atlas","Secteurs et implantations"],
+ mining:["INFRASTRUCTURE NUMÉRIQUE","Minage","Lots, calcul et farming"],
+ markets:["NÉGOCIATION","Marchés","Places et actifs de campagne"],
+ agenda:["SUIVI","Agenda","Échéances et rappels"]
+};
+const uiDeskLabels={
+ "home.overview":"Vue d’ensemble","bank.market-overview":"Synthèse","bank.market-statement":"Relevé & écritures",
+ "bank.market-credit":"Prêts & lignes","bank.market-collateral":"Garanties","admin.projects-files":"Dossiers actifs",
+ "scada.ops":"Synoptique réseau","scada.connections":"Secteurs & liaisons","scada.plant":"Production & stockage",
+ "scada.fuels-depot":"Carburants"
+};
+function uiDeskNavigation(app,current){
+ const draw=(m,i,label)=>'<button type=button data-ui-module="'+e(m.id)+'"'+(m.id===current?' aria-current="page"':"")+
+  '><span aria-hidden=true class=vd-desk-nav-mark>'+["▦","≡","◇","◈"][i%4]+'</span>'+e(label??uiDeskLabels[m.id]??m.label)+'</button>';
+ const tabs=uiRegistry.tabs(app.id),b=(label,key,mark)=>'<button type=button data-desk-local="'+key+'"><span aria-hidden=true class=vd-desk-nav-mark>'+mark+'</span>'+label+'</button>';
+ const homeLinks=app.id==="home"?uiRegistry.apps.filter(a=>["scada","admin","bank","atlas"].includes(a.id)).map((a,i)=>draw(uiRegistry.module(a.defaultRoute),i+1,a.label)).join(""):"";
+ const locals=app.id==="admin"?b("Aides & subventions","aids","◇")+b("Archives","archives","≡"):"";
+ const related=app.id==="markets"?[["scada.arena-market","Interconnexions"],["scada.powerdesk","Contrats de puissance"]].map(([id,label],i)=>draw(uiRegistry.module(id),i,label)).join(""):"";
+ const agenda=app.id==="agenda"?'<p class=vd-desk-nav-caption>SUIVI RAPIDE</p>'+[["agenda-week","Aujourd’hui",'data-k="today"'],["agenda-read-filter","Rappels lus / non lus",""]].map(([action,label,attr])=>button(action,label,attr,"ghost")).join(""):"";
+ return '<div class=vd-desk-sidebar-intro><span class=vd-desk-sidebar-icon aria-hidden=true>'+voltAppIcon(app.icon)+'</span><div><small>APPLICATION</small><strong>'+e(app.label)+'</strong></div></div>'+
+ '<nav class=vd-lot2-tabs aria-label="'+e(app.label)+' · sections"><p class=vd-desk-nav-caption>ESPACE DE TRAVAIL</p>'+tabs.map((m,i)=>draw(m,i)).join("")+locals+
+ (homeLinks||related?'<p class=vd-desk-nav-caption>POSTES LIÉS</p>'+homeLinks+related:"")+agenda+'</nav>';
+}
+function uiDeskKpis(app,g,u){
+ const val=(n,format)=>Number.isFinite(n)?format(n):"—", mw=n=>unit(n,"MW"), euro=n=>money(n);
+ if(app==="scada")return [
+  ["Production",val(g.output,mw),"Puissance injectée"],["Demande",val(g.demand,mw),"Réseau et clients"],
+  ["Déficit",val(g.shortage,n=>unit(n,"MW",3)),"Demande non servie",g.shortage>0?"warning":"success"],
+  ["Prix appliqué",val(g.price,n=>unit(n,"€/MWh",2)),"Dernier relevé"]
+ ];
+ if(app==="admin"&&Array.isArray(u.projects)){
+  const count=pred=>String(u.projects.filter(pred).length), closed=p=>["cancelled","done","refused"].includes(p.stage);
+  return [["Dossiers actifs",count(p=>!closed(p)),"En cours d’instruction ou de travaux"],
+   ["Archives",count(p=>p.stage==="done"||p.stage==="refused"),"Livrés ou refusés"],
+   ["Annulés",count(p=>p.stage==="cancelled"),"Dossiers clos"],
+   ["Collectivités",val(u.offers?.length,String),"Situations territoriales"]];
+ }
+ if(app==="bank"&&pcPart(tab)!=="overview"&&pcPart(tab)!=null){
+  return [["Caisse",val(g.cash,euro),"Solde disponible"],["Crédit",val(u.credit?.available,euro),"Mobilisable"],
+   ["Espèces réservées",val(u.cashRunway?.reserved,euro),"Déjà affectées"]];
+ }
+ return [];
+}
+function uiDeskPilot(g,u){
+ const main=$("main"),game=$("game"),pane=$("viewpanel"),sections=$("vd-work-sections");
+ if(!main||!game||!pane||!sections)return;
+ const module=uiShellCurrent(tab,pcPart(tab),pcDirectory), app=uiRegistry.app(module?.appId??"home");
+ const enabled=uiVisibleShell()&&!pcDirectory&&uiDeskApps.has(app.id);
+ let layout=$("vd-desktop-layout");
+ if(!enabled){
+  delete main.dataset.deskPilot;
+  if($("vd-desk-alerts"))$("vd-desk-alerts").hidden=true;
+  if(layout){
+   const index=$("post-section-index");
+   game.prepend(sections);
+   if(index)index.after(pane);else game.append(pane);
+   const guide=$("vd-desk-context");
+   for(const node of [...(guide?.children??[])]){if(node.id==="post-room")sections.after(node);else game.append(node);}
+   layout.remove();
+  }
+  return;
+ }
+ main.dataset.deskPilot=app.id;
+ if(!layout){
+  layout=document.createElement("section");layout.id="vd-desktop-layout";layout.setAttribute("aria-label","Fenêtre métier");
+  layout.innerHTML='<div id=vd-desk-work><div id=vd-desk-kpis></div></div><aside id=vd-desk-drawer aria-label="Alertes et conseillère Fury" hidden><header><div><small>CENTRE DE SUIVI</small><h2>Alertes et suivi</h2></div><button type=button data-desk-toggle="close" aria-label="Fermer le tiroir">×</button></header><div id=vd-desk-context></div></aside>';
+  game.prepend(layout);layout.prepend(sections);
+  $("vd-desk-work").append(pane);
+  const context=$("vd-desk-context");
+  for(const id of ["post-room","agency-panel"]){const n=$(id);if(n)context.append(n);}
+ }
+ uiPatchMarkup(sections,uiDeskNavigation(app,module?.id));
+ const context=$("vd-desk-context"),target=$("vd-campaign-status");
+ if(target&&target.parentNode!==context)context.prepend(target);
+ const top=$("vd-desk-kpis"),[eyebrow,title,note]=uiDeskSubtitle[app.id],kpis=uiDeskKpis(app.id,g,u);
+ const showHeading=app.id==="scada";
+ uiPatchMarkup(top,(showHeading?'<header class=vd-desk-summary><div><p>'+eyebrow+'</p><h1>'+title+'</h1></div><span>'+note+'</span></header>':"")+
+  (kpis.length?'<dl class=vd-desk-kpi-grid>'+kpis.map(([label,value,sub,tone])=>'<div'+(tone?' data-tone="'+tone+'"':"")+'><dt>'+e(label)+'</dt><dd>'+e(value)+'</dd><small>'+e(sub)+'</small></div>').join("")+'</dl>':""));
+ top.hidden=!showHeading&&!kpis.length;
+ const route=module?.id??app.id,work=$("vd-desk-work"),drawer=$("vd-desk-drawer");
+ const activator=$("vd-desk-alerts");
+ if(work.dataset.route!==route){work.dataset.route=route;work.scrollTop=0;drawer.hidden=true;}
+ if(activator){activator.hidden=false;activator.setAttribute("aria-expanded",String(!drawer.hidden));
+  const active=g.shortage>.05||!!g.safety||Boolean(g.agenda?.unread);
+  activator.classList.toggle("vd-desk-alert-active",active);}
+}
+function uiDeskClick(ev){
+ const key=ev.target.closest?.("[data-desk-toggle],[data-desk-local]");if(!key)return;
+ const toggle=key.dataset.deskToggle,drawer=$("vd-desk-drawer"),open=$("vd-desk-alerts");
+ if(toggle&&drawer){
+  drawer.hidden=toggle==="close"||!drawer.hidden;
+  open?.setAttribute("aria-expanded",String(!drawer.hidden));
+  if(drawer.hidden)open?.focus();else drawer.querySelector("button")?.focus();
+ }
+ const local=key.dataset.deskLocal;
+ if(local==="chia"&&/^\d+$/.test(key.dataset.id??"")){const dest=$("chia-farm-"+key.dataset.id);dest?.scrollIntoView({block:"start"});const h=dest?.querySelector("h3");if(h){h.tabIndex=-1;h.focus({preventScroll:true});}}
+ if(local==="archives"||local==="aids"){
+  if(tab!=="projects"||pcPart(tab)!==(local==="aids"?"municipal":"files"))pcGoPart("projects",local==="aids"?"municipal":"files");
+  requestAnimationFrame(()=>{
+   const dest=document.querySelector(local==="aids"?"#vd-admin-collectivities .card":".energy-project-archive");
+   if(dest?.matches("details"))dest.open=true;
+   if(dest){dest.scrollIntoView({block:"nearest"});const next=dest.querySelector("summary,h2,h3");if(next){if(!next.matches("summary"))next.tabIndex=-1;next.focus({preventScroll:true});}}
+  });
+ }
+}
+if(typeof document!=="undefined")document.addEventListener("click",uiDeskClick);

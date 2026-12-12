@@ -472,12 +472,14 @@ function atlasDashboard(g,u){
  const ownScope=mapscope!=="france"||u.home?.country==="France";
  const sideRivals=euroLayer==="rivals"?atlasRivalPanel(g,rivals)+(ownScope?atlasOwnedPanel(u):""):"";
  const lots=local?(u.mineSites??[]).filter(l=>l.z===q.z):[];
+ const uiAtlasMapFirst=typeof uiVisibleShell==="function"&&uiVisibleShell();
+ const atlasDesk=$("main")?.dataset?.deskPilot==="atlas";
  const map=euroAtlas({vector:typeof atlasVectorWanted!=="undefined"&&atlasVectorWanted&&uiVisibleShell(),key:"game-"+mapscope+"-"+g.hq,scope:mapscope,items:sites,selected:local?q.z:chosen.id,ignKey:local?g.hq:mapscope==="france"?"france":null,rivals,locks:u.storageLines,assets:u.mapAssets,routes:u.routes,assetSites:ownScope?u.zones:[],mineSites:ownScope?u.mineSites:[]});
  return `<div class=eum-layout><div class=stack>
  <section class="card mapcard eum-card"><div class=maphead><div><div class=label>VOLT / ATLAS OPÉRATIONNEL</div><h2>${local?e(u.home?.name)+" · Réseau local":mapscope==="france"?"France":"Europe"}</h2></div><div class=group role=group aria-label="Périmètre de l’Atlas">${[["europe","Europe"],["france","France"],["local","Mes secteurs"]].map(([k,n])=>button("atlas-scope",n,`data-k="${k}" aria-pressed="${k===mapscope}"`,k===mapscope?"primary":"ghost")).join("")}</div></div>
- ${atlasScopeGuide(mapscope,g,eoMode)}${eoToolbar()}${map}<div class="group eum-sitebar" role=group aria-label="Sites dans ce périmètre">${selection}${local?"":button("atlas-implant-notebook","Mes études","","ghost")}</div></section>
+ ${uiAtlasMapFirst?map:""}${atlasScopeGuide(mapscope,g,eoMode)}${eoToolbar()}${uiAtlasMapFirst?"":map}<div class="group eum-sitebar" role=group aria-label="Sites dans ce périmètre">${selection}${local?"":button("atlas-implant-notebook","Mes études","","ghost")}</div></section>
  ${local?atlasSectorActions(g,q,(u.mapAssets??[]).filter(a=>a.k!=="chia"),u.mineSites??[],rivals,state,euroCompare.includes(pickKey)):atlasRegionActions(g,u,chosen)}${comparison}${gridTraces(u)}${chart?card("Couverture horaire",chart,"Historique d’exploitation"):""}
- </div><aside class=stack>${atlasCompetitionDesk(g,u)}${eoPointPanel(local,local?q:chosen)}${sideRivals}${inspect}${!local&&chosen.id==="madrid"?madridPanel(g,u.madrid,true):""}${concessionAtlas(g,u,q,chosen,local)}${local?atlasAssets(g,u,q)+atlasChiaSector(u,q)+atlasStudy(q,u.zones[0]):""}${activeLines.length?card("Flux nets des liaisons",activeLines.join(""),"RÉSEAU · DERNIER RELEVÉ DE CAMPAGNE"):""}${lots.length?card("Fermes dans le secteur",lots.map(l=>row("Lot "+l.id+" · "+e(l.asset),e(l.state))).join("")):""}</aside></div>`;
+ </div><aside class=stack aria-label="Fiche du site et données du territoire">${atlasDesk?inspect:""}${atlasCompetitionDesk(g,u)}${eoPointPanel(local,local?q:chosen)}${sideRivals}${atlasDesk?"":inspect}${!local&&chosen.id==="madrid"?madridPanel(g,u.madrid,true):""}${concessionAtlas(g,u,q,chosen,local)}${local?atlasAssets(g,u,q)+atlasChiaSector(u,q)+atlasStudy(q,u.zones[0]):""}${activeLines.length?card("Flux nets des liaisons",activeLines.join(""),"RÉSEAU · DERNIER RELEVÉ DE CAMPAGNE"):""}${lots.length?card("Fermes dans le secteur",lots.map(l=>row("Lot "+l.id+" · "+e(l.asset),e(l.state))).join("")):""}</aside></div>`;
 }
 const maxBar=n=>Math.max(3,Math.min(100,n));
 let shiftChoice=null;

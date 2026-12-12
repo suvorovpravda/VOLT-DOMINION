@@ -1,5 +1,5 @@
 const a=require("node:assert/strict"),vm=require("node:vm"),fs=require("node:fs");
-const G=vm.runInNewContext(["hubs.js","mining.js","campaign-setup.js","grid.js"].map(n=>fs.readFileSync("engine/"+n,"utf8")).join("\n")+"\nGRID");
+const G=require('./load-grid-for-aid.cjs');
 const read=s=>G.publicProjects(s).projects.find(p=>p.seq===1);
 const s=G.fresh();s.cash=90000;
 for(let day=0;day<60;day++){
@@ -26,5 +26,5 @@ normal.t=before.at-1;fast.t=before.at-1;G.tick(normal);G.tick(fast);
 a.equal(read(fast).aids.department.status,read(normal).aids.department.status,"le paiement ne change pas la décision");
 const ui=vm.runInNewContext(fs.readFileSync("web/atlas/project-dossier.js","utf8")+"\n({dossierAidCards})",{e:String,button:(action,label)=>action+":"+label,row:()=>"",money:String,liveDisclosures:new Set()});
 const html=ui.dossierAidCards({seq:7,aidOptions:[{key:"department",open:false,reopensAt:288,reason:"Guichet fermé."},{key:"state",open:true,reason:"Filière exclue",availability:"criteria"}]}, {t:0});
-a.match(html,/Aucun dépôt possible maintenant/);a.match(html,/Rouvre dans 1 j/);a.match(html,/Voir les aides non accessibles/);
+a.match(html,/Aucun dépôt possible maintenant/);a.match(html,/Rouvre dans 1 j/);a.match(html,/Guichet fermé/);a.match(html,/Filière exclue/);a.doesNotMatch(html,/<details/);
 console.log("PASS : rotation, fermeture réduite, diagnostic lisible, accélération payante sans changement de décision.");

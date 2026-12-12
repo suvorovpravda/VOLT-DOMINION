@@ -273,8 +273,8 @@ function euroAtlas({key,scope,items,selected,ignKey,rivals=[],locks=[],assets=[]
  const mapPoint=!local&&euroGeoPicked?.pt?euProject(euroGeoPicked.pt):null;
  const dot=(os?`<span class=eo-probe-dot data-eu-point data-x="${os[0]}" data-y="${os[1]}" aria-hidden=true></span>`:"")+
  (mapPoint?`<span class=eo-probe-dot data-eu-point data-x="${mapPoint[0]}" data-y="${mapPoint[1]}" aria-hidden=true></span>`:"");
- return `<section class="eum${euWide?" eu-wide":""}" data-eu-map="${e(key)}">
-  <div class="eum-toolbar">
+ const desk=!euWide&&$("main")?.dataset?.deskPilot==="atlas";
+ const controls=`  <div class="eum-toolbar">
    <div class="vd-atlas-head"><div><p class="vd-atlas-kicker">CARTOGRAPHIE · VOLT DOMINION</p><h2>${local?"Mes secteurs":scope==="france"?"Carte de France":"Atlas européen"}</h2></div>
     <p class="vd-atlas-source">${useIgn?"Plan IGN · zone détaillée":"Relief · Natural Earth"}</p></div>
    <div class="vd-atlas-controllers">
@@ -287,7 +287,9 @@ function euroAtlas({key,scope,items,selected,ignKey,rivals=[],locks=[],assets=[]
      <a class="eum-sector-preview" href="/banc/secteur-aix" target="_blank" rel="noopener" aria-label="Visite 3D Aix : secteur témoin, sans ta partie">Aix 3D · secteur témoin</a>
      ${snapshot?.game?.hq?'<a class="eum-sector-preview" href="/banc/secteur-aix?vue=campagne" target="_blank" rel="noopener" aria-label="Mon parc 3D Aix : lecture de la sauvegarde, champ d’Aix seulement">Mon parc 3D · Aix</a>':""}</div></div>
    </div>
-  </div>
+  </div>`;
+ return `<section class="eum${euWide?" eu-wide":""}" data-eu-map="${e(key)}">
+  ${desk?"":controls}
   <div id=euro-stage class="eum-stage ${useIgn?"eum-ign":""} ${eoPointArmed?"eum-probing":""}" tabindex=0 aria-label="Atlas interactif. Flèches pour déplacer. Plus, moins ou molette pour zoomer. Début pour recentrer.">
    <svg id=euro-base-svg aria-hidden=true width="${euBaseW}" height="${euBaseH}" viewBox="${euBaseX} ${euBaseY} ${euBaseW} ${euBaseH}"><g id=euro-base></g></svg>
    <svg id=euro-svg viewBox="${bx} ${by} ${bw} ${bh}" preserveAspectRatio="none" aria-hidden=true>
@@ -298,7 +300,7 @@ function euroAtlas({key,scope,items,selected,ignKey,rivals=[],locks=[],assets=[]
    <div class=eum-compass aria-hidden=true>N<br>▲</div><div class=eum-map-footer><span id=euro-scale></span><span id=euro-coordinates></span><span>${useIgn?"© IGN · Plan IGN v2":"Natural Earth · relief et tracés"} </span></div>
   ${euroSelectionPanel(snapshot?.game,local?items.find(x=>x.z===Number(selected)):null,rivals,plants,mineSites)}
   ${(euWide||eoPointArmed||eoPendingPoint||eoPoint?.point||eoCampaignPoint?.point)&&snapshot?.game?.hq&&tab==="map"?`<div id=euro-wide-readout>${eoMiniReading()}</div>`:""}
-  </div><div class=eum-caption><div><b>${e(hint[0])}</b> <span>${e(hint[1])}</span></div><small>${useIgn?"Le plan IGN est limité à sa zone détaillée. Pour dézoomer plus loin, choisis Relief.":"Molette ou pincement : zoom · Glisser : déplacer"}</small></div>${ownership&&snapshot?.game?.hq?atlasOwnershipLegend():""}${showAssets&&farms.some(a=>(local?items:assetSites).some(z=>z.z===a.z))?'<p class="meta eu-chia-legend">XCH : ferme Chia du groupe (emplacement indicatif). Le repère ouvre le poste Chia.</p>':""}</section>`;
+  </div>${desk?controls:""}<div class=eum-caption><div><b>${e(hint[0])}</b> <span>${e(hint[1])}</span></div><small>${useIgn?"Le plan IGN est limité à sa zone détaillée. Pour dézoomer plus loin, choisis Relief.":"Molette ou pincement : zoom · Glisser : déplacer"}</small></div>${ownership&&snapshot?.game?.hq?atlasOwnershipLegend():""}${showAssets&&farms.some(a=>(local?items:assetSites).some(z=>z.z===a.z))?'<p class="meta eu-chia-legend">XCH : ferme Chia du groupe (emplacement indicatif). Le repère ouvre le poste Chia.</p>':""}</section>`;
 }
 function euCamera(){return euroActive&&euroCams.get(euroActive.cameraKey);}
 // Pan input can arrive much faster than the display. Draw at most once per frame
