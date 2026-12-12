@@ -371,6 +371,32 @@ function projectMaterialsDetails(q,locked=false){
  row("Écart au prix de référence",money(m.delta))+row("Autres coûts constructeur",money(m.other))+
  (locked?"":'<p class=meta>Cotation fictive valable jusqu’au '+e(caseMoment(m.until))+". Le prix est figé au dépôt du dossier. Aucun achat séparé de matières.</p>")+" </section>";
 }
+function projectDepositIntent(quote,offer=""){
+ if(!/^mat:[a-z]+:\d{1,2}:[a-z]+:[a-z0-9_]+:\d{1,10}:\d{1,6}:\d{1,6}$/.test(quote??""))return null;
+ const scope=quote.split(":").slice(0,5).join(":");
+ const key="volt.project.pending."+scope+"."+offer, prefix="volt.project.intent."+scope+":", suffix="."+offer;
+ const validRef=ref=>typeof ref==="string"&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(ref);
+ try{
+  const raw=localStorage.getItem(key);
+  if(raw){
+   const kept=JSON.parse(raw);
+   if(validRef(kept?.requestRef)&&kept.quote?.startsWith(scope+":")&&Array.isArray(kept.aid)&&["cash","credit"].includes(kept.finance))return {key,pending:kept,raw};
+   return {key,unavailable:true};
+  }
+  const found=[];
+  for(let i=0;i<localStorage.length;i++){
+   const k=localStorage.key(i);
+   if(k?.startsWith(prefix)&&k.endsWith(suffix)){
+    const requestRef=localStorage.getItem(k);
+    if(validRef(requestRef))found.push({k,requestRef});
+   }
+  }
+  // Never choose arbitrarily among several unresolved deposits of the same proposal.
+  if(found.length>1)return {key,ambiguous:true};
+  const old=found[0];
+  return old?{key,migratedKey:old.k,pending:{requestRef:old.requestRef,quote:old.k.slice("volt.project.intent.".length,-suffix.length)}}:{key};
+ }catch{return {key,unavailable:true};}
+}
 function openProjectBudget(k,z,g,u,model="",opportunity=null){
  const type=u?.catalog?.find(a=>catalogueKey(a,k,model)),q=type?.quotes?.[z],site=u?.owned?.find(x=>x.z===z);
  if(!type||!q||!site)return;
@@ -384,6 +410,16 @@ function openProjectBudget(k,z,g,u,model="",opportunity=null){
   catalogueModelTech(type)+catalogueStats([...catalogueSpecs(type),...catalogueQuoteFacts(type,q)])+
   (q.allowed!==false&&catalogueConstraint(q)?'<p class=catalogue-constraint>'+(q.needsHighVoltage?"Haute tension · ":"")+e(catalogueConstraint(q))+'</p>':'');
  const cost=row("Budget total, transport compris",money(q.cost))+(Number.isFinite(q.transport)?row("Dont transport et accès",money(q.transport)):"");
+ const intent=projectDepositIntent(q.materials?.token,opportunity?.id??"");
+ if(intent?.pending||intent?.ambiguous||intent?.unavailable){
+  const data='data-k="'+e(k)+'" data-model="'+e(model)+'" data-z="'+z+'" data-quote="'+e(q.materials?.token??"")+'" '+(opportunity?'data-opportunity="'+e(opportunity.id)+'"':'');
+  const hint=intent.pending?"Le précédent dépôt n’a pas été confirmé. La reprise utilise sa référence et sa cotation d’origine, pas le nouveau prix.":
+   intent.ambiguous?"Plusieurs confirmations manquent pour ce projet. Consulte Projets avant tout nouveau dépôt.":"Ce navigateur ne peut pas mémoriser le dépôt. Aucun nouvel acompte ne peut être confirmé.";
+  modal(spec+'<p class=warn>'+hint+'</p><div class=group>'+
+   (intent.pending?button("project-budget-confirm","Reprendre le dépôt précédent",data,"primary"):"")+
+   button("close","Revenir au catalogue","","ghost")+'</div>');
+  return;
+ }
  if(q.allowed===false){
   modal(spec+cost+'<p class=warn><strong>Implantation non admissible.</strong> '+e(q.reason??"Cette installation ne peut pas être déposée sur ce secteur.")+'</p>'+
    '<p>Choisis un autre territoire ou un modèle compatible. Aucun montant débité.</p><div class=group>'+button("close","Revenir au catalogue","","primary")+'</div>');

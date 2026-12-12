@@ -32,6 +32,7 @@ function hubPause(g){
 }
 const vdRoadmap=[
  ["Disponible dans cette version web","online",[
+  ["Acompte de chantier après une coupure","Si la réponse au dépôt n’arrive pas, le même navigateur propose de reprendre le devis d’origine même si le prix a changé. Un paiement déjà enregistré renvoie le même dossier sans nouveau débit. Vérifié sur copie ; ne restaure pas une référence effacée du navigateur."],
   ["Valorisation de DMW et décision bancaire","Bourse et Banque montrent la valeur de départ, les dates et l’écart en euros. Les nouveaux relevés quotidiens permettent de ventiler la variation et de retrouver le poste concerné. Les anciens relevés restent utilisables sans ventilation inventée. En cas de blocage lié à la valeur, affiche l’objectif bancaire, les euros à regagner et les décisions à examiner selon le poste en baisse. La règle du prêt ne change pas. Vérifié sur copie."],
   ["Crédit garanti par les cryptos","Plusieurs contrats possibles avec les jetons libres. Le montant dépend aussi de la valeur nette de l’entreprise et du plafond bancaire global de 2 M€. Une baisse de valeur d’au moins 10 % sur 7 jours bloque les nouveaux crédits, pas le remboursement. Émission et refus testés sur copie."],
   ["Bourse des sociétés","Accès depuis Applications et Marchés. Une cotation en cours de chargement ne s’affiche plus comme un marché sans sociétés. La valorisation de DMW reste interne : ce n’est pas un cours auquel acheter ou vendre une action."],

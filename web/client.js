@@ -1194,18 +1194,28 @@ document.addEventListener("click",async ev=>{
  }
  if(type==="project-budget"){openProjectBudget(a.k,Number(a.z),snapshot?.game,snapshot?.ui,a.model??"");return;}
  if(type==="project-budget-confirm"){
-  const z=Number(a.z), model=a.model??"", picked=snapshot?.ui.catalog?.find(x=>catalogueKey(x,a.k,model)), actual=picked?.quotes?.[z];
-  if(!actual||actual.allowed===false){toast(actual?.reason??"Le devis n’est plus disponible. Rouvre le catalogue.");return;}
-  if(!a.quote||a.quote!==actual.materials?.token){toast("La cotation a changé. Annule puis rouvre le devis ; rien n’a été débité.");return;}
-  const intentKey="volt.project.intent."+a.quote+"."+(a.opportunity??"");
-  let ref=crypto.randomUUID();
-  try{const kept=localStorage.getItem(intentKey);if(kept)ref=kept;else localStorage.setItem(intentKey,ref);}catch{}
-  if(snapshot.game.cash<actual.deposit){toast("Trésorerie insuffisante pour l’acompte.");return;}
-  const dialog=$("modal"), aid=[...dialog.querySelectorAll('input[name="project-aid"]:checked')].map(x=>x.value);
-  const finance=dialog.querySelector('input[name="project-finance"]:checked')?.value??"cash";
-  const r=await command({op:"action",action:{type:"build",k:a.k,...(model?{model:a.model}:{}),z,aid,finance,quote:a.quote,requestRef:ref,...(a.opportunity?{opportunity:a.opportunity}:{})}},true);
-  if(r?.ok&&(!r.rejected||r.msg?.startsWith("Ce dépôt a déjà été enregistré"))){
-   try{if(localStorage.getItem(intentKey)===ref)localStorage.removeItem(intentKey);}catch{}
+  if(busy)return;
+  const z=Number(a.z), model=a.model??"", offer=a.opportunity??"", intent=projectDepositIntent(a.quote,offer);
+  if(!intent||intent.unavailable||intent.ambiguous){toast("Vérifie le dossier dans Projets avant tout nouvel acompte.");return;}
+  const pending=intent.pending;
+  const picked=snapshot?.ui.catalog?.find(x=>catalogueKey(x,a.k,model)), actual=picked?.quotes?.[z];
+  if(!pending&&(!actual||actual.allowed===false)){toast(actual?.reason??"Le devis n’est plus disponible. Rouvre le catalogue.");return;}
+  if(!pending&&a.quote!==actual.materials?.token){toast("La cotation a changé. Annule puis rouvre le devis ; aucun nouvel acompte.");return;}
+  if(!pending&&snapshot.game.cash<actual.deposit){toast("Trésorerie insuffisante pour l’acompte.");return;}
+  const dialog=$("modal");
+  const aid=pending?(pending.aid??[]):[...dialog.querySelectorAll('input[name="project-aid"]:checked')].map(x=>x.value);
+  const finance=pending?(pending.finance??"cash"):(dialog.querySelector('input[name="project-finance"]:checked')?.value??"cash");
+  const ref=pending?.requestRef??crypto.randomUUID(), quote=pending?.quote??a.quote;
+  const raw=JSON.stringify({requestRef:ref,quote,aid,finance});
+  try{
+   localStorage.setItem(intent.key,raw);
+   if(intent.migratedKey&&localStorage.getItem(intent.migratedKey)===ref)localStorage.removeItem(intent.migratedKey);
+  }catch{toast("Impossible de garder la référence du dépôt. Aucun nouvel acompte.");return;}
+  const r=await command({op:"action",action:{type:"build",k:a.k,...(model?{model:a.model}:{}),z,aid,finance,quote,requestRef:ref,...(offer?{opportunity:offer}:{})}},true);
+  const acknowledged=r?.ok&&(!r.rejected||r.msg?.startsWith("Ce dépôt a déjà été enregistré"));
+  const expired=r?.ok&&r.rejected&&r.msg?.startsWith("Le devis acier/cuivre a changé.");
+  if(acknowledged||expired){
+   try{if(localStorage.getItem(intent.key)===raw)localStorage.removeItem(intent.key);}catch{}
    if(dialog.open)dialog.close();
   }return;}
  if(type==="crypto-sweep-toggle"){await command({op:"action",action:{type:"cryptoSweep",k:a.k}});return;}
