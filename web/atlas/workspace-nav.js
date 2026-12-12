@@ -136,7 +136,8 @@ function workspaceUpdate(g,view){
   el.vdWorkspaceMarkup=markup;
   if(old?.a)Array.from(el.querySelectorAll("button[data-a]")).find(b=>["a","v","pole","k"].every(key=>b.dataset[key]===old[key]))?.focus({preventScroll:true});
  };
- patch(bar,workspaceToolbarMarkup(g));patch(nav,workspaceSidebarMarkup(view,g));patch(section,workspaceSegmentsMarkup(view));
+ if(typeof uiVisibleShell==="function"&&uiVisibleShell()){bar.vdWorkspaceMarkup=null;if(section)section.vdWorkspaceMarkup=null;uiShellRefresh(g,view);}
+ else {patch(bar,workspaceToolbarMarkup(g));patch(nav,workspaceSidebarMarkup(view,g));patch(section,workspaceSegmentsMarkup(view));}
  if(tools){
   const isSaves=view==="archive"&&pcPart(view)==="saves";
   tools.hidden=!isSaves;

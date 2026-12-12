@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "system.legacy-enterprise",
+  "appId": "system",
+  "label": "Entreprise",
+  "order": 999,
+  "route": {
+    "path": "/app/system.legacy-enterprise",
+    "aliases": [
+      "#service-enterprise"
+    ]
+  },
+  "nav": {
+    "placement": "hidden",
+    "keywords": []
+  },
+  "legacy": {
+    "view": "overview",
+    "directory": "enterprise"
+  }
+}

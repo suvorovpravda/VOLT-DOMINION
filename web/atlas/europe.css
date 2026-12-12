@@ -64,3 +64,6 @@ button.eu-rival-dot.eu-rival-labelled[hidden]{display:none}
 #euro-lines .eu-line-locked{stroke-width:3}
 
 .eum-sector-preview{display:inline-flex;align-items:center;min-height:32px;padding:5px 10px;border:1px solid #6f9c975e;border-radius:7px;color:inherit;font-size:.83rem;text-decoration:none}.eum-sector-preview:hover,.eum-sector-preview:focus-visible{border-color:#91cfbc;text-decoration:underline}
+
+/* Chia keeps its own visual key; no generator symbol or power-production status. */
+.eu-asset-pin.eu-chia-pin{width:auto;min-width:34px;padding:0 5px;font-size:9px;color:#c6ffd7;background:#173d30;border-color:#85d9a1}

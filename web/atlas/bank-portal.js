@@ -700,18 +700,19 @@ function vdCashLedger(u){
  <p class=meta>${b.clipped?"Fenêtre glissante du relevé. ":""}L’exploitation ventilée n’est pas un bénéfice comptable. Ne comprend pas toutes les écritures ponctuelles, la revente ou l’amortissement.${b.reconciled===false?" Écart à rapprocher : "+eur(b.gapCents)+".":""}</p></section>`;
 }
 const vdBankLineFamilies={cable:"Câble simple",line:"Liaison de secteur",turnkey:"Forfait clé en main"};
-async function vdBankLineReceipt(id,ref){
+async function vdBankLineReceipt(id,ref,opener){
  const r=snapshot?.ui?.bankStatement?.rows?.find(x=>String(x.id)===String(id)&&x.lineReceiptRef===ref);
  if(!r||!/^ln-[0-9a-f]{32}$/.test(ref??""))return;
+ const intent=voltBeginDialogIntent(opener);
  try{
   const x=await api("/api/line/status",{id:ref}),q=x.order;
-  if(tab!=="market")return;
+  if(tab!=="market"||!voltDialogIsCurrent(intent))return;
   const expectedAsset=r.lineReceiptFamily==="line"?r.lineReceiptZone:r.lineReceiptAssetId;
   if(q?.id!==ref||q.family!==r.lineReceiptFamily||!Object.hasOwn(vdBankLineFamilies,q.family)||q.status!=="completed"||
      q.z!==r.lineReceiptZone||q.assetId!==expectedAsset||!Number.isFinite(q.cost)||Math.round(q.cost*100000)!==Math.round(-r.amount*100000)){
    toast("Le reçu de raccordement n’est pas disponible. Le relevé n’a pas changé.");return;
   }
-  modal('<section class="tile"><p class="label">BANQUE · REÇU DE RACCORDEMENT</p><h2>'+e(vdBankLineFamilies[q.family])+'</h2>'+
+  voltUseDialogIntent(intent,()=>modal('<section class="tile"><p class="label">BANQUE · REÇU DE RACCORDEMENT</p><h2>'+e(vdBankLineFamilies[q.family])+'</h2>'+
    row("Référence",e(q.id))+row("Secteur",e(r.lineReceiptSector))+
    (q.family==="line"?"":row("Ouvrage",e(q.model)+" · nº "+e(q.assetId)))+
    row("Débit enregistré",e(vdStatementMoney(q.cost)))+
@@ -719,126 +720,151 @@ async function vdBankLineReceipt(id,ref){
    '<div class="group">'+
    (q.family==="line"&&Number.isSafeInteger(q.z)&&q.z>0&&Number.isSafeInteger(q.at)&&q.at>=0?
     button("line-dossier-open","Ouvrir le dossier du chantier",`data-z="${q.z}" data-at="${q.at}" data-from="bank"`,"primary"):"")+
-   button("close","Fermer","","ghost")+'</div></section>');
- }catch{toast("Le reçu de raccordement n’a pas pu être lu. Aucun ordre envoyé.");}
+   button("close","Fermer","","ghost")+'</div></section>'));
+ }catch{if(voltDialogIsCurrent(intent))toast("Le reçu de raccordement n’a pas pu être lu. Aucun ordre envoyé.");}
 }
-async function vdBankSupplyReceipt(id,ref){
+async function vdBankSupplyReceipt(id,ref,opener){
  const r=snapshot?.ui?.bankStatement?.rows?.find(x=>String(x.id)===String(id)&&x.supplyReceiptRef===ref);
  if(!r||!/^sc-[0-9a-f]{32}$/.test(ref??""))return;
+ const intent=voltBeginDialogIntent(opener);
  try{
   const x=await api("/api/supply/status",{id:ref}),q=x.order,st=x.settlement;
-  if(tab!=="market")return;
+  if(tab!=="market"||!voltDialogIsCurrent(intent))return;
   if(q?.id!==ref||q.family!=="supply"||q.status!=="completed"||st?.status!=="paid"||
      !Number.isSafeInteger(r.supplyReceiptCents)||r.supplyReceiptCents<=0||st.paidCents!==r.supplyReceiptCents||
      Math.round(q.reward*100000)!==r.supplyReceiptCents||Math.round(r.amount*100000)!==r.supplyReceiptCents||st.at!==r.at){
    toast("Le règlement de cette écriture n’a pas pu être confirmé. Le relevé n’a pas changé.");return;
   }
-  modal('<section class="tile"><p class="label">BANQUE · REÇU DE FOURNITURE</p><h2>'+e(q.model)+'</h2>'+
+  voltUseDialogIntent(intent,()=>modal('<section class="tile"><p class="label">BANQUE · REÇU DE FOURNITURE</p><h2>'+e(q.model)+'</h2>'+
    row("Référence du contrat",e(q.id))+row("Prime encaissée",e(vdStatementMoney(st.paidCents/100000)))+
    row("Date d’encaissement",e(caseMoment(st.at)))+
    (Number.isFinite(st.cover)?row("Taux servi",e(unit(st.cover,"%",5))):'<p class=meta>Taux servi non disponible dans le registre visible.</p>')+
-   '<div class="group">'+button("close","Fermer","","primary")+'</div></section>');
- }catch{toast("Le reçu de fourniture n’a pas pu être lu. Aucun ordre envoyé.");}
+   '<div class="group">'+button("close","Fermer","","primary")+'</div></section>'));
+ }catch{if(voltDialogIsCurrent(intent))toast("Le reçu de fourniture n’a pas pu être lu. Aucun ordre envoyé.");}
 }
-async function vdBankDeliveryReceipt(id,ref){
+async function vdBankDeliveryReceipt(id,ref,opener){
  const r=snapshot?.ui?.bankStatement?.rows?.find(x=>String(x.id)===String(id)&&x.deliveryReceiptRef===ref);
  if(!r||!/^gm-[0-9a-f]{32}$/.test(ref??""))return;
+ const intent=voltBeginDialogIntent(opener);
  try{
   const x=await api("/api/gas-market/status",{id:ref}),q=x.order;
-  if(tab!=="market")return;
+  if(tab!=="market"||!voltDialogIsCurrent(intent))return;
   if(q?.id!==ref||q.status!=="completed"||q.family!==r.deliveryReceiptFamily||!["gas-market","gas-stock"].includes(q.family)||
      q.assetId!==r.deliveryReceiptAssetId||q.z!==r.deliveryReceiptZone||q.fuel!==r.deliveryReceiptFuel||q.unit!==r.deliveryReceiptUnit||
      !Number.isSafeInteger(q.chargedAt)||q.chargedAt!==r.at||
      !Number.isSafeInteger(q.totalCents)||q.totalCents<=0||q.totalCents!==r.deliveryReceiptCents||q.totalCents!==Math.round(-r.amount*100000)){
    toast("Le reçu de cette livraison n’est pas disponible. Le relevé n’a pas changé.");return;
   }
-  gasMarketPanel(q,null,false,{state:r.deliveryReceiptState,at:r.deliveryReceiptAt});
- }catch{toast("Le reçu de cette livraison n’a pas pu être lu. Aucun ordre envoyé.");}
+  voltUseDialogIntent(intent,()=>{
+   if(x.fulfillment)gasMarketServerReceipt(q,x.fulfillment);
+   else gasMarketPanel(q,null,false,{state:r.deliveryReceiptState,at:r.deliveryReceiptAt});
+  });
+ }catch{if(voltDialogIsCurrent(intent))toast("Le reçu de cette livraison n’a pas pu être lu. Aucun ordre envoyé.");}
 }
-async function vdBankLeaseReceipt(id,ref){
+async function vdBankLeaseReceipt(id,ref,opener){
  const r=snapshot?.ui?.bankStatement?.rows?.find(x=>String(x.id)===String(id)&&x.leaseReceiptRef===ref);
  if(!r||!/^gm-[0-9a-f]{32}$/.test(ref??""))return;
+ const intent=voltBeginDialogIntent(opener);
  try{
   const x=await api("/api/gas-market/status",{id:ref}),q=x.order;
-  if(tab!=="market")return;
+  if(tab!=="market"||!voltDialogIsCurrent(intent))return;
   if(q?.id!==ref||q.status!=="completed"||q.family!==r.leaseReceiptFamily||!["gas-renew","gas-extend"].includes(q.family)||
      q.assetId!==r.leaseReceiptAssetId||q.z!==r.leaseReceiptZone||q.unit!==r.leaseReceiptUnit||
      !Number.isSafeInteger(q.chargedAt)||q.chargedAt!==r.at||!Number.isSafeInteger(q.totalCents)||q.totalCents<=0||
      q.totalCents!==r.leaseReceiptCents||q.totalCents!==Math.round(-r.amount*100000)){
    toast("Le reçu de cette dépense n’est pas disponible. Le relevé n’a pas changé.");return;
   }
-  if(q.family==="gas-renew")gasRenewPanel(q,true);
-  else gasExtendReceiptPanel(q,{state:r.leaseReceiptState,at:r.leaseReceiptAt});
- }catch{toast("Le reçu de cette dépense n’a pas pu être lu. Aucun ordre envoyé.");}
+  voltUseDialogIntent(intent,()=>{
+   if(q.family==="gas-renew")gasRenewPanel(q,true);
+   else gasExtendReceiptPanel(q,{state:r.leaseReceiptState,at:r.leaseReceiptAt});
+  });
+ }catch{if(voltDialogIsCurrent(intent))toast("Le reçu de cette dépense n’a pas pu être lu. Aucun ordre envoyé.");}
 }
-async function vdBankGpuReceipt(id,ref){
+async function vdBankGpuReceipt(id,ref,opener){
  const r=snapshot?.ui?.bankStatement?.rows?.find(x=>String(x.id)===String(id)&&x.gpuReceiptRef===ref);
  if(!r||!/^gq-[0-9a-f]{32}$/.test(ref??""))return;
+ const intent=voltBeginDialogIntent(opener);
  try{
   const x=await api("/api/gpu/status",{id:ref}),q=x.order,st=x.settlement;
-  if(tab!=="market")return;
+  if(tab!=="market"||!voltDialogIsCurrent(intent))return;
   const kind=r.amount>0?"paid":"penalty";
   if(q?.id!==ref||q.status!=="signed"||q.rack!==r.gpuReceiptRack||q.contract!==r.gpuReceiptJob||st?.status!==kind||
      kind!==r.gpuReceiptKind||st.at!==r.at||!Number.isSafeInteger(st.cents)||st.cents<=0||
      st.cents!==r.gpuReceiptCents||st.cents!==Math.round(Math.abs(r.amount)*100000)){
    toast("Le règlement de ce contrat n’a pas pu être confirmé. Le relevé n’a pas changé.");return;
   }
-  modal('<section class="tile"><p class="label">BANQUE · REÇU DE CONTRAT GPU</p><h2>'+e(q.client)+'</h2>'+
+  voltUseDialogIntent(intent,()=>modal('<section class="tile"><p class="label">BANQUE · REÇU DE CONTRAT GPU</p><h2>'+e(q.client)+'</h2>'+
    row("Référence du contrat",e(q.id))+row("Baie GPU","Nº "+e(q.rack))+row("Prestation",e(q.task))+
    row("État",kind==="paid"?"Livré et réglé":"Échéance dépassée · pénalité appliquée")+
    row(kind==="paid"?"Montant encaissé":"Pénalité débitée",e(vdStatementMoney(st.cents/100000)))+
    row("Date d’écriture",e(caseMoment(st.at)))+
-   '<div class="group">'+button("close","Fermer","","primary")+'</div></section>');
- }catch{toast("Le reçu de contrat GPU n’a pas pu être lu. Aucun ordre envoyé.");}
+   '<div class="group">'+button("close","Fermer","","primary")+'</div></section>'));
+ }catch{if(voltDialogIsCurrent(intent))toast("Le reçu de contrat GPU n’a pas pu être lu. Aucun ordre envoyé.");}
 }
-async function vdBankHedgeReceipt(id,ref){
+async function vdBankHedgeReceipt(id,ref,opener){
  const r=snapshot?.ui?.bankStatement?.rows?.find(x=>String(x.id)===String(id)&&x.hedgeReceiptRef===ref);
  if(!r||!/^hg-[0-9a-f]{32}$/.test(ref??""))return;
+ const intent=voltBeginDialogIntent(opener);
  try{
   const x=await api("/api/hedge/status",{id:ref}),q=x.order,status=x.coverage?.status;
-  if(tab!=="market")return;
+  if(tab!=="market"||!voltDialogIsCurrent(intent))return;
   if(q?.id!==ref||q.family!=="hedge"||q.status!=="completed"||!Number.isSafeInteger(q.chargedAt)||q.chargedAt!==r.at||
      q.at!==r.hedgeReceiptEnd||!Number.isSafeInteger(r.hedgeReceiptCents)||r.hedgeReceiptCents<=0||
      Math.round(q.cost*100000)!==r.hedgeReceiptCents||Math.round(-r.amount*100000)!==r.hedgeReceiptCents){
    toast("Le reçu de couverture n’est pas disponible. Le relevé n’a pas changé.");return;
   }
   const state=status==="active"?"Active":status==="ended"?"Terminée · reçu conservé":"État non confirmé";
-  modal('<section class="tile"><p class="label">BANQUE · REÇU DE COUVERTURE</p><h2>'+e(q.model)+'</h2>'+
+  voltUseDialogIntent(intent,()=>modal('<section class="tile"><p class="label">BANQUE · REÇU DE COUVERTURE</p><h2>'+e(q.model)+'</h2>'+
    row("Référence du reçu",e(q.id))+row("État au dernier relevé",e(state))+
    row("Frais débités",e(vdStatementMoney(q.cost)))+row("Date du débit",e(caseMoment(q.chargedAt)))+
    row("Fin de couverture",e(caseMoment(q.at)))+row("Prix plafond",e(unit(q.rate,"€/MWh",2)))+
    row("Puissance importée couverte au maximum",e(unit(q.mw,"MW",0)))+
    '<p>Aucune capacité n’est réservée. Si le prix au comptant est inférieur, il reste appliqué.</p>'+
-   '<div class="group">'+button("close","Fermer","","primary")+'</div></section>');
- }catch{toast("Le reçu de couverture n’a pas pu être lu. Aucun ordre envoyé.");}
+   '<div class="group">'+button("close","Fermer","","primary")+'</div></section>'));
+ }catch{if(voltDialogIsCurrent(intent))toast("Le reçu de couverture n’a pas pu être lu. Aucun ordre envoyé.");}
 }
-async function vdBankHardwareReceipt(id,ref){
+async function vdBankHardwareReceipt(id,ref,opener){
  const r=snapshot?.ui?.bankStatement?.rows?.find(x=>String(x.id)===String(id)&&x.hardwareReceiptRef===ref);
  if(!r||!/^hw-[0-9a-f]{32}$/.test(ref??""))return;
+ const intent=voltBeginDialogIntent(opener);
  try{
   const x=await api("/api/hardware/status",{id:ref}),q=x.order;
-  if(tab!=="market")return;
+  if(tab!=="market"||!voltDialogIsCurrent(intent))return;
   if(q?.id!==ref||q.status!=="completed"||q.family!==r.hardwareReceiptFamily||!["asic","gpu","chia"].includes(q.family)||
      q.assetId!==r.hardwareReceiptAssetId||!Number.isSafeInteger(q.chargedAt)||q.chargedAt!==r.at||
      !Number.isSafeInteger(r.hardwareReceiptCents)||r.hardwareReceiptCents<=0||
      Math.round(q.cost*100000)!==r.hardwareReceiptCents||Math.round(-r.amount*100000)!==r.hardwareReceiptCents){
    toast("Le reçu de matériel n’est pas disponible. Le relevé n’a pas changé.");return;
   }
-  hardwareOrderModal(q,true);
- }catch{toast("Le reçu de matériel n’a pas pu être lu. Aucun ordre envoyé.");}
+  voltUseDialogIntent(intent,()=>hardwareOrderModal(q,true));
+ }catch{if(voltDialogIsCurrent(intent))toast("Le reçu de matériel n’a pas pu être lu. Aucun ordre envoyé.");}
 }
-async function vdBankFuelSaleReceipt(id,ref){
+async function vdBankFuelSaleReceipt(id,ref,opener){
  const r=snapshot?.ui?.bankStatement?.rows?.find(x=>String(x.id)===String(id)&&x.receiptRef===ref);
  if(!r||!/^gm-[0-9a-f]{32}$/.test(ref??""))return;
+ const intent=voltBeginDialogIntent(opener);
  try{
   const x=await api("/api/gas-market/status",{id:ref}),q=x.order;
-  if(tab!=="market")return;
+  if(tab!=="market"||!voltDialogIsCurrent(intent))return;
   if(q?.id!==ref||q.family!=="gas-sale"||q.status!=="completed"||q.assetId!==r.receiptAssetId||(r.amount<0?q.freightCents:q.proceedsCents)!==Math.round(Math.abs(r.amount)*100000)){
    toast("Le reçu de cette écriture n’est pas disponible. Le relevé n’a pas changé.");return;
   }
-  if(r.amount>0||Number.isSafeInteger(r.receiptSettlementAt))gasMarketPanel(q,{at:r.receiptSettlementAt??r.at,amountCents:q.proceedsCents});
-  else gasMarketPanel(q,null,!r.receiptInTransit);
- }catch{toast("Le reçu de cette écriture n’a pas pu être lu. Aucun ordre envoyé.");}
+  voltUseDialogIntent(intent,()=>{
+   if(x.fulfillment)gasMarketServerReceipt(q,x.fulfillment);
+   else if(r.amount>0||Number.isSafeInteger(r.receiptSettlementAt))gasMarketPanel(q,{at:r.receiptSettlementAt??r.at,amountCents:q.proceedsCents});
+   else gasMarketPanel(q,null,!r.receiptInTransit);
+  });
+ }catch{if(voltDialogIsCurrent(intent))toast("Le reçu de cette écriture n’a pas pu être lu. Aucun ordre envoyé.");}
+}
+function vdBankPilotReceiptState(r){
+ if(r.receiptRef){
+  if(r.amount>0||Number.isSafeInteger(r.receiptSettlementAt))return "Payé · encaissement enregistré";
+  return r.receiptInTransit?"Expédié · en attente de paiement":"Paiement non confirmé";
+ }
+ if(r.deliveryReceiptRef)return r.deliveryReceiptState==="received"?"Payé · livraison reçue":
+    r.deliveryReceiptState==="pending"?"Payé · livraison en attente":"Réception non confirmée";
+ if([r.lineReceiptRef,r.supplyReceiptRef,r.leaseReceiptRef,r.hardwareReceiptRef,r.hedgeReceiptRef,r.gpuReceiptRef].some(Boolean))return "Reçu lié à cette écriture";
+ return "Absent · aucun reçu associé";
 }
 function vdBankStatement(g,u){
  const statement=u.bankStatement;
@@ -858,8 +884,21 @@ function vdBankStatement(g,u){
  const hardwareLink=r=>r.hardwareReceiptRef?'<br><small>'+e(r.hardwareReceiptName)+(r.hardwareReceiptAssetId===null?"":" · nº "+e(r.hardwareReceiptAssetId))+'</small><br>'+button("bank-hardware-receipt","Voir le reçu de matériel",'data-id="'+e(r.id)+'" data-ref="'+e(r.hardwareReceiptRef)+'"',"ghost"):"";
  const hedgeLink=r=>r.hedgeReceiptRef?'<br>'+button("bank-hedge-receipt","Voir le reçu de couverture",'data-id="'+e(r.id)+'" data-ref="'+e(r.hedgeReceiptRef)+'"',"ghost"):"";
  const gpuLink=r=>r.gpuReceiptRef?'<br><small>'+e(r.gpuReceiptClient)+" · baie nº "+e(r.gpuReceiptRack)+'</small><br>'+button("bank-gpu-receipt","Voir le reçu de contrat GPU",'data-id="'+e(r.id)+'" data-ref="'+e(r.gpuReceiptRef)+'"',"ghost"):"";
- const detail=r=>r.flows&&r.id===vdStatementDetail?`<tr class=vd-bank-statement-detail><td colspan="5"><ul>${Object.entries(r.flows).map(([k,v])=>`<li><span>${e(labels[k]??k)}</span><strong>${e(vdStatementSigned(v))}</strong></li>`).join("")}</ul><p class=meta>Variation nette : ${e(vdStatementSigned(r.amount))}</p></td></tr>`:"";
- return `<section class="vd-bank-statement" aria-labelledby="bank-statement-title"><p class=label>COMPTE COURANT ENTREPRISE</p><h3 id="bank-statement-title">Relevé du compte</h3>
+ const osPilot=typeof document!=="undefined"&&document.documentElement?.dataset?.uiShell==="os";
+ const links=r=>saleLink(r)+networkLink(r)+supplyLink(r)+deliveryLink(r)+leaseLink(r)+hardwareLink(r)+hedgeLink(r)+gpuLink(r);
+ const selected=osPilot?list.find(r=>r.id===vdStatementDetail):null;
+ const breakdown=r=>r.flows?`<ul>${Object.entries(r.flows).map(([k,v])=>`<li><span>${e(labels[k]??k)}</span><strong>${e(vdStatementSigned(v))}</strong></li>`).join("")}</ul><p class=meta>Variation nette : ${e(vdStatementSigned(r.amount))}</p>`:"";
+ const detail=r=>!osPilot&&r.flows&&r.id===vdStatementDetail?`<tr class=vd-bank-statement-detail><td colspan="5">${breakdown(r)}</td></tr>`:"";
+ const trigger=r=>{
+  const open=r.id===vdStatementDetail;
+  return osPilot||r.flows?`<br>${button("bank-statement-detail",open?"Masquer le détail":"Voir le détail",`data-id="${e(r.id)}" aria-expanded="${open}"${osPilot&&open?' aria-controls="vd-bank-operation-detail"':''}`,"ghost")}`:"";
+ };
+ const drawer=selected?`<section class="tile vd-bank-statement-detail vd-lot2-bank-detail" id="vd-bank-operation-detail" aria-labelledby="vd-bank-operation-title">
+  <h4 id="vd-bank-operation-title" tabindex="-1">${e(selected.label)}</h4>${row("Date de jeu",e(caseMoment(selected.at)))}
+  ${row("Mouvement net",e(vdStatementSigned(selected.amount)))}${row("Solde après",e(vdStatementMoney(selected.balance)))}
+  ${row("État du reçu",e(vdBankPilotReceiptState(selected)))}
+  ${breakdown(selected)}${links(selected)}${button("bank-statement-detail","Fermer le détail",'data-id="'+e(selected.id)+'" data-close-drawer="true"',"ghost")}</section>`:"";
+ return `<section class="vd-bank-statement" data-bank-layout="${osPilot?"os":"legacy"}" aria-labelledby="bank-statement-title"><p class=label>COMPTE COURANT ENTREPRISE</p><h3 id="bank-statement-title">Relevé du compte</h3>
  ${vdStatementSummary(g,u,{...statement,rows},income,expense)}
  ${vdCashLedger(u)}
  ${button("pc-part","Voir le détail du passage énergie → caisse",'data-v="fuels" data-k="trace"',"ghost")}
@@ -867,10 +906,11 @@ function vdBankStatement(g,u){
  ${vdCashRunway(g,u)}
  <details class=bank-refi-option data-live-details="bank-statement-operations" ${typeof liveDisclosures!=="undefined"&&liveDisclosures.has("bank-statement-operations")?"open":""}><summary>Détail des opérations</summary>
  <p>Les opérations ponctuelles restent séparées. Les flux d’exploitation sont regroupés par heure de jeu.</p>
- <p class=meta>${clipped?"Historique glissant · 400 dernières lignes. Solde au début du relevé visible :":"Première date suivie : "+e(caseMoment(since))+". Solde de départ :"} <strong>${e(vdStatementMoney(opening))}</strong>. Les opérations antérieures ne sont pas reconstituées.</p>
+ <p class=meta>${clipped?(osPilot?"Historique ancien incomplet · 400 dernières lignes. Solde au début du relevé visible :":"Historique glissant · 400 dernières lignes. Solde au début du relevé visible :"):"Première date suivie : "+e(caseMoment(since))+". Solde de départ :"} <strong>${e(vdStatementMoney(opening))}</strong>. Les opérations antérieures ne sont pas reconstituées.</p>
  <div class="group vd-bank-statement-filters" role="group" aria-label="Filtrer les mouvements">${nav}</div>
- ${list.length?`<div class="vd-bank-statement-scroll" tabindex="0" aria-label="Mouvements du compte"><table><thead><tr><th scope=col>Date de jeu</th><th scope=col>Opération</th><th scope=col>Entrée</th><th scope=col>Sortie</th><th scope=col>Solde après</th></tr></thead><tbody>${list.map(r=>`<tr><td>${e(caseMoment(r.at))}</td><th scope=row>${e(r.label)}${saleLink(r)}${networkLink(r)}${supplyLink(r)}${deliveryLink(r)}${leaseLink(r)}${hardwareLink(r)}${hedgeLink(r)}${gpuLink(r)}${r.flows?`<br>${button("bank-statement-detail",r.id===vdStatementDetail?"Masquer le détail":"Voir le détail",'data-id="'+r.id+'" aria-expanded="'+String(r.id===vdStatementDetail)+'"',"ghost")}`:""}</th>
+ ${list.length?`<div class="vd-bank-statement-scroll" tabindex="0" aria-label="Mouvements du compte"><table><thead><tr><th scope=col>Date de jeu</th><th scope=col>Opération</th><th scope=col>Entrée</th><th scope=col>Sortie</th><th scope=col>Solde après</th></tr></thead><tbody>${list.map(r=>`<tr><td>${e(caseMoment(r.at))}</td><th scope=row>${e(r.label)}${osPilot?"":links(r)}${trigger(r)}</th>
  <td class=bank-credit>${income(r)>0?e(vdStatementSigned(income(r))):"—"}</td><td class=bank-debit>${expense(r)>0?e(vdStatementSigned(-expense(r))):"—"}</td><td>${e(vdStatementMoney(r.balance))}</td></tr>${detail(r)}`).join("")}</tbody></table></div>`:"<p>Aucune opération dans cette sélection.</p>"}
+ ${drawer}
  ${pages>1?`<div class="group vd-bank-statement-pages">${button("bank-statement-page","Précédent",'data-k="prev" '+(vdStatementPage===0?"disabled":""),"ghost")}<span>Page ${vdStatementPage+1} / ${pages}</span>${button("bank-statement-page","Suivant",'data-k="next" '+(vdStatementPage===pages-1?"disabled":""),"ghost")}</div>`:""}</details>${u.closing?.length?`<details class=bank-refi-option data-live-details="bank-monthly" ${typeof liveDisclosures!=="undefined"&&liveDisclosures.has("bank-monthly")?"open":""}><summary>Clôtures mensuelles</summary>${vdBankPortalHistory({...u,closing:vdBankUnique(u.closing,r=>r.month)},"Relevés du groupe")}</details>`:""}</section>`;
 }
 function vdPeopleDesk(g,u){

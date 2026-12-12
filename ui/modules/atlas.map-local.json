@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "atlas.map-local",
+  "appId": "atlas",
+  "label": "Mes secteurs",
+  "order": 30,
+  "route": {
+    "path": "/app/atlas.map-local",
+    "aliases": [
+      "#poste-map/local"
+    ]
+  },
+  "nav": {
+    "placement": "tab",
+    "keywords": [],
+    "shortcut": null
+  },
+  "legacy": {
+    "view": "map",
+    "part": "local"
+  }
+}

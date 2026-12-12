@@ -16,19 +16,9 @@
 .volt-system-items{position:absolute;z-index:74;right:0;top:calc(100% + 4px);width:max-content;max-width:calc(100vw - 28px);display:grid;gap:2px;padding:5px;border:1px solid var(--os-border,#68778d);border-radius:9px;background:var(--os-menu,#222632);box-shadow:0 12px 28px #0009}
 .volt-system-items .btn{text-align:left;min-height:34px;white-space:normal}
 #main>#nav.nav:not([hidden]){grid-template-columns:minmax(0,1fr);padding:0}
-#main #nav .pc-nav-line{min-width:0;flex-wrap:nowrap;gap:.2rem;padding:.38rem .48rem}
-#main #nav .pc-nav-categories{min-width:0;flex-wrap:wrap;gap:.18rem}
-#main #nav .pc-nav-categories button{white-space:normal;text-align:left;font-size:.86rem;line-height:1.25;padding:.4rem .62rem}
-#main #nav .pc-nav-categories [data-active-group]{box-shadow:none;border-color:#9bbaea6a;background:#a7c8ff22}
-:root[data-theme=ubuntu] #main #nav .pc-nav-categories [data-active-group]{border-color:#ef9f7c70;background:#ef825429}
-#main #nav .pc-nav-tools{flex:none}
-#main #nav .pc-nav-tools button{min-height:32px}
 #main #nav .pc-nav-pages{gap:.22rem;padding:.35rem .48rem;min-width:0}
 #main #nav .pc-nav-pages button{white-space:normal;text-align:left;line-height:1.22}
 #main #nav .pc-nav-pages button svg{flex:none}
-#main #nav .pc-nav-lower{padding:.28rem .48rem}
-#main #nav .pc-nav-local{margin-left:0;gap:.3rem}
-#main #nav .pc-nav-local button{white-space:normal;text-align:left;line-height:1.17}
 .os-reading-settings{margin:.75rem 0;padding:.56rem;border:1px solid var(--edge);border-radius:8px;min-width:0}
 .os-reading-settings legend{padding:0 .3rem;font-weight:700}
 .os-size-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(89px,1fr));gap:.35rem}
@@ -42,7 +32,6 @@
 .vd-radio-tools .btn{min-height:36px;font-size:.79rem;padding:.3rem .6rem}
 @media(max-width:770px){.os-top .os-settings-label{display:none}}
 @media(max-width:570px){
- #main #nav .pc-nav-categories button{padding:.32rem .38rem}
  #main[data-os-ready=yes] > .os-top{padding-inline:5px;column-gap:4px}
  .os-top .os-text-size span,.os-top .os-mac-menu:not(:first-child){display:none}
 }

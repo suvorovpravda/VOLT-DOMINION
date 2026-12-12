@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "system.wiki",
+  "appId": "system",
+  "label": "Wiki",
+  "order": 50,
+  "route": {
+    "path": "/app/system.wiki",
+    "aliases": [
+      "#poste-wiki"
+    ]
+  },
+  "nav": {
+    "placement": "tab",
+    "keywords": [],
+    "shortcut": null
+  },
+  "legacy": {
+    "view": "wiki"
+  }
+}

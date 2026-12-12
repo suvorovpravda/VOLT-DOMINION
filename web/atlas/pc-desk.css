@@ -1,26 +1,15 @@
 #nav.nav:not([hidden]){display:grid;position:relative;gap:0;margin:0 0 .9rem;padding:0;border:1px solid var(--edge,#3c5266);border-radius:12px;background:var(--panel,#142231);overflow:hidden;color:var(--txt,#e8f4fa)}
-.pc-nav-line,.pc-nav-lower{display:flex;align-items:center;justify-content:space-between;gap:.7rem;padding:.48rem .7rem}
-.pc-nav-line{border-bottom:1px solid var(--edge,#3c5266)}
-.pc-nav-categories,.pc-nav-tools,.pc-nav-pages,.pc-nav-local{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem}
-.pc-nav-categories button,.pc-nav-pages button,.pc-nav-local button,.pc-nav-tools button{border:1px solid transparent;border-radius:7px;background:transparent;color:inherit;font-size:.86rem;font-weight:620;margin:0;min-height:34px;padding:.35rem .6rem;white-space:nowrap}
-.pc-nav-categories button{font-size:.92rem;font-weight:700;padding-inline:.78rem}
-.pc-nav-categories [aria-expanded=true],.pc-nav-categories button:hover,.pc-nav-pages button:hover,.pc-nav-local button:hover,.pc-nav-tools button:hover{background:color-mix(in srgb,var(--txt,#ecf4fb) 10%,var(--panel,#182638));border-color:var(--edge,#52697b)}
-.pc-nav-categories [data-active-group]{box-shadow:inset 0 -2px var(--green,#9de3d5)}
-.pc-nav-tools{margin-left:auto}
-.pc-nav-tools button{font-size:.78rem}
+.pc-nav-pages{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem}
+.pc-nav-pages button{border:1px solid transparent;border-radius:7px;background:transparent;color:inherit;font-size:.86rem;font-weight:620;margin:0;min-height:34px;padding:.35rem .6rem;white-space:nowrap}
+.pc-nav-pages button:hover{background:color-mix(in srgb,var(--txt,#ecf4fb) 10%,var(--panel,#182638));border-color:var(--edge,#52697b)}
 .pc-nav-pages{padding:.48rem .7rem}
 .pc-nav-pages button{display:inline-flex;gap:.38rem;align-items:center}
 .pc-nav-pages button svg{width:15px;height:15px}
-.pc-nav-pages [aria-current=page],.pc-nav-local [aria-current=location]{background:color-mix(in srgb,var(--green,#9de3d5) 19%,var(--panel,#142231));border-color:var(--green,#9de3d5);color:var(--txt,#e8f4fa)}
-.pc-nav-lower{justify-content:flex-start;flex-wrap:wrap;border-top:1px solid var(--edge,#3c5266);background:color-mix(in srgb,var(--txt,#ecf4fb) 6%,var(--panel,#182638))}
-.pc-nav-path{display:flex;align-items:center;gap:.42rem;min-height:27px;flex-wrap:wrap;font-size:.75rem;color:var(--muted,#b5cedc)}
-.pc-nav-path strong{color:var(--txt,#e8f4fa)}
-.pc-nav-local{gap:.25rem;margin-left:auto}
-.pc-nav-local button{font-weight:580;min-height:30px;font-size:.77rem;padding:.3rem .52rem;border-color:var(--edge,#3c5266)}
+.pc-nav-pages [aria-current=page]{background:color-mix(in srgb,var(--green,#9de3d5) 19%,var(--panel,#142231));border-color:var(--green,#9de3d5);color:var(--txt,#e8f4fa)}
 .pc-nav-pages kbd,.pc-help kbd{font:650 .68rem ui-monospace,monospace;border:1px solid var(--edge,#517088);color:var(--muted,#bedbe7);border-radius:4px;padding:.1rem .24rem;background:var(--panel,#111e2e)}
 #physical-fuels,#gas-electrolysers,.mkt-energy .card,#game[data-view=projects] #viewpanel .card{scroll-margin-top:1rem}
-@media(max-width:780px){.pc-nav-line{align-items:flex-start;flex-wrap:wrap}.pc-nav-tools,.pc-nav-local{margin-left:0}.pc-nav-categories button,.pc-nav-pages button{min-height:36px;padding:.32rem .5rem}}
-#nav[hidden]{display:none!important}.pc-nav-line button:focus-visible,.pc-nav-pages button:focus-visible,.pc-nav-local button:focus-visible{outline:2px solid var(--green,#9de3d5);outline-offset:2px}
+@media(max-width:780px){.pc-nav-pages button{min-height:36px;padding:.32rem .5rem}}
+#nav[hidden]{display:none!important}.pc-nav-pages button:focus-visible{outline:2px solid var(--green,#9de3d5);outline-offset:2px}
 .pc-help ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.35rem .75rem;padding:0;list-style:none}
 .pc-help li{display:flex;align-items:center;justify-content:space-between;padding:.4rem;border-bottom:1px solid #3c5774;color:#dfedf7;gap:.3rem}.pc-help li kbd{margin-inline:.07rem}
 .pc-desk{display:grid;gap:1rem;min-width:0}
@@ -66,7 +55,6 @@
 .station:has(.station-exchange[hidden]) .station-role{margin:.12rem 0}
 
 /* Full department pages, with one visual system and a different landmark for each service. */
-.pc-nav-categories [aria-pressed=true]{background:color-mix(in srgb,var(--green,#9de3d5) 15%,var(--panel,#142231));border-color:var(--edge,#52697b)}
 .pc-directory{--dept-accent:#8fe2ce;--dept-dark:#13333a;--dept-ink:#121f2a;display:grid;gap:1.15rem;min-width:0;margin-block:0 1.3rem}
 .pc-directory--enterprise{--dept-accent:#ffa99d;--dept-dark:#512734;--dept-ink:#281c2c}
 .pc-directory--network{--dept-accent:#93e6ff;--dept-dark:#123f55;--dept-ink:#112a3b}
@@ -117,8 +105,6 @@
 .os-section-results>button span{display:block;font-size:.84em;opacity:.82}
 .os-top .os-find{white-space:nowrap}
 .shell[data-os-window=desktop] #pc-mining-alert,.shell[data-os-window=minimized] #pc-mining-alert{display:none}
-.pc-location{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem;color:var(--muted,#adc0cf);font-size:.86rem;padding:.22rem .7rem .32rem}
-.pc-location strong,.pc-location b{color:var(--text,#eef4fa)}
 .os-top .os-find{border:1px solid #b7d7ff68;background:#b7d7ff22;font-weight:710}
 .mine-guided-advice{padding:.7rem .85rem;margin:.7rem 0;border:1px solid #b88a4b;border-radius:.75rem;background:#9a681825}
 .mine-guided-advice h4{margin:.2rem 0 .45rem}.mine-guided-advice p{margin:.2rem 0 .55rem}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "scada",
+  "label": "Conduite",
+  "icon": "ops",
+  "theme": "scada",
+  "color": "#d99950",
+  "order": 10,
+  "defaultRoute": "scada.ops",
+  "dock": "pinned-default",
+  "keywords": [
+    "réseau",
+    "énergie",
+    "synoptique",
+    "courant"
+  ]
+}

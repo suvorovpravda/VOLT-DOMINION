@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "agenda.agenda",
+  "appId": "agenda",
+  "label": "Agenda",
+  "order": 10,
+  "route": {
+    "path": "/app/agenda.agenda",
+    "aliases": [
+      "#poste-agenda"
+    ]
+  },
+  "nav": {
+    "placement": "tab",
+    "keywords": [],
+    "shortcut": null
+  },
+  "legacy": {
+    "view": "agenda"
+  }
+}

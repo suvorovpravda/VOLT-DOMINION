@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "scada.ops",
+  "appId": "scada",
+  "label": "Synoptique",
+  "order": 10,
+  "route": {
+    "path": "/app/scada.ops",
+    "aliases": [
+      "#poste-ops"
+    ]
+  },
+  "nav": {
+    "placement": "tab",
+    "keywords": [],
+    "shortcut": "F4"
+  },
+  "legacy": {
+    "view": "ops"
+  }
+}

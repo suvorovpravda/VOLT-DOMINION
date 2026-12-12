@@ -43,6 +43,14 @@ assert.equal((await play({op:"minePowerQuote",quote:{...params,kw:20001}})).stat
 assert.equal(await q({z:2}),null);
 mutate(s=>{s.plants=[];s.marketOn=false;s.supplyHome=true;});
 const cash=state().cash;
+const outage=await q();
+const powerRead=await play({op:"read"});
+assert.equal(outage.priorityShortageMW,powerRead.j.game.shortage);
+assert.ok(outage.priorityShortageMW>0);
+assert.equal(outage.sectorPriorityShortageMW,powerRead.j.ui.workshop.powerContracts[0].sectorPriorityShortageMW);
+assert.ok(outage.sectorPriorityShortageMW===null||outage.sectorPriorityShortageMW>0);
+if(process.env.VOLT_EXPECT_SECTOR_TRANSPORT==="1")assert.ok(Number.isFinite(outage.sectorPriorityShortageMW)&&outage.sectorPriorityShortageMW>0);
+assert.equal(outage.token,first.token,"Le déficit n’altère pas les conditions contractuelles du devis.");
 assert.equal((await act({type:"minePowerSign",...params,quote:first.token})).j.rejected,true,"L’abonnement ne peut pas être signé en coupure clients");
 assert.equal(state().cash,cash);
 mutate(s=>{s.supplyHome=false;});

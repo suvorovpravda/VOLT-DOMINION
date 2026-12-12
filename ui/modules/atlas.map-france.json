@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "atlas.map-france",
+  "appId": "atlas",
+  "label": "France",
+  "order": 20,
+  "route": {
+    "path": "/app/atlas.map-france",
+    "aliases": [
+      "#poste-map/france"
+    ]
+  },
+  "nav": {
+    "placement": "tab",
+    "keywords": [],
+    "shortcut": null
+  },
+  "legacy": {
+    "view": "map",
+    "part": "france"
+  }
+}

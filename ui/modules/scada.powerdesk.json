@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "scada.powerdesk",
+  "appId": "scada",
+  "label": "Contrats",
+  "order": 80,
+  "route": {
+    "path": "/app/scada.powerdesk",
+    "aliases": [
+      "#poste-powerdesk"
+    ]
+  },
+  "nav": {
+    "placement": "tab",
+    "keywords": [],
+    "shortcut": null
+  },
+  "legacy": {
+    "view": "powerdesk"
+  }
+}

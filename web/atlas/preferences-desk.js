@@ -40,11 +40,14 @@ function voltShowMarketBrief(view){
  return ["overview","map","ops","plant","projects","market","fuels","arena","mining","powerdesk","tenders","carbon","rivals","cryptomarket"].includes(view);
 }
 function voltPreferencesDesk(){
+ const modern=document.documentElement?.dataset?.uiShell==="os";
  const mode=document.documentElement?.dataset?.theme??"mac",reading=document.documentElement?.dataset?.reading??"standard";
  const themes=Object.entries(voltThemes).map(([key,[label,detail]])=>`<label class="volt-theme-card appearance-card appearance-${key}"><input name="volt-appearance" type=radio value="${key}" ${key===mode?"checked":""}><span class=volt-theme-preview aria-hidden=true><i></i><i></i><i></i></span><span><strong>${e(label)}</strong><small>${e(detail)}</small></span></label>`).join("");
  const labels=typeof voltReadingLabels!=="undefined"?voltReadingLabels:{standard:["Standard","100 %"],comfort:["Confort","112,5 %"],large:["Grand texte","125 %"]};
  return '<div class=volt-preferences><section class="card volt-pref-sheet"><p class=label>INTERFACE / PRÉFÉRENCES LOCALES</p><h2>Apparence et affichage</h2><p>Ces choix restent dans ce navigateur. Ils ne modifient pas ta partie.</p>'+
-  '<fieldset class="appearance-options volt-theme-picker"><legend>Thème</legend>'+themes+'</fieldset>'+
+  '<div class="group"><button type=button class="btn ghost vd-shell-preference" data-ui-shell-choice="'+(modern?"legacy":"os")+'">'+
+  (modern?"Revenir à l’interface précédente":"Activer le nouveau bureau")+'</button></div>'+
+  (modern?'<p class=meta>Le bureau garde une navigation unique. Chaque application a sa propre charte.</p>':'<fieldset class="appearance-options volt-theme-picker"><legend>Apparence de l’ancienne interface</legend>'+themes+'</fieldset>')+
   '<div class=volt-pref-rows>'+voltPreferenceRow("volt-reading-mode","Taille du texte","Agrandit le texte des postes et des fenêtres.",labels,reading)+voltPreferenceControls("density")+voltPreferenceControls("motion")+'</div></section>'+
   '<section class="card volt-pref-sheet"><h2>Navigation et rappels</h2><p>Le Dock change de poste ; le sommaire navigue dans le poste ouvert.</p><div class=volt-pref-rows>'+
   voltPreferenceControls("chrome")+voltPreferenceControls("outline")+voltPreferenceControls("dock")+voltPreferenceControls("reminders")+'</div></section>'+

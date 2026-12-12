@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "bank.market-compliance",
+  "appId": "bank",
+  "label": "Conformité",
+  "order": 70,
+  "route": {
+    "path": "/app/bank.market-compliance",
+    "aliases": [
+      "#poste-market/compliance"
+    ]
+  },
+  "nav": {
+    "placement": "tab",
+    "keywords": [],
+    "shortcut": null
+  },
+  "legacy": {
+    "view": "market",
+    "part": "compliance"
+  }
+}

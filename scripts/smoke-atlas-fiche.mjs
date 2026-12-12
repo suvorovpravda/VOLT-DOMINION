@@ -9,13 +9,16 @@ const bundle=await asset.text();
 
 const handlers={};
 let selection=null, pins=[], openedPause=0;
-const dialog={open:false,addEventListener(){}};
+const dialog={open:false,addEventListener(){},querySelector(){return null;}};
 const stub={addEventListener(){}};
 const stage={id:"euro-stage",contains:node=>pins.includes(node),querySelector:s=>s==="#euro-selection"?selection:null,querySelectorAll:s=>s==="#euro-pins button"?pins:[],
  getBoundingClientRect:()=>({left:0,top:0,right:500,bottom:400}),focus(){document.activeElement=this;},closest:s=>s==="#euro-stage"?stage:null};
 const document={
+ documentElement:{dataset:{}},
+ querySelectorAll(){return [];},
+ querySelector:sel=>sel==="dialog[open]"&&dialog.open?dialog:null,
  addEventListener(name,fn){(handlers[name]??=[]).push(fn);}, activeElement:null,
- getElementById(id){return id==="euro-stage"?stage:id==="euro-selection"?selection:id==="modal"?dialog:stub;},
+ getElementById(id){return id==="euro-stage"?stage:id==="euro-selection"?selection:id==="modal"?dialog:id==="vd-roadmap"?null:stub;},
 };
 const button=(dataset,{inFiche=false,onMap=true,left=10,hidden=false,group=false}={})=>({
  dataset,isConnected:true,

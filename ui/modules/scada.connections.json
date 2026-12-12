@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "scada.connections",
+  "appId": "scada",
+  "label": "Raccordements",
+  "order": 30,
+  "route": {
+    "path": "/app/scada.connections",
+    "aliases": [
+      "#poste-connections"
+    ]
+  },
+  "nav": {
+    "placement": "tab",
+    "keywords": [],
+    "shortcut": null
+  },
+  "legacy": {
+    "view": "connections"
+  }
+}

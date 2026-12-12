@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "markets.arena-intelligence",
+  "appId": "markets",
+  "label": "Veille concurrentielle",
+  "order": 30,
+  "route": {
+    "path": "/app/markets.arena-intelligence",
+    "aliases": [
+      "#poste-arena/intelligence"
+    ]
+  },
+  "nav": {
+    "placement": "tab",
+    "keywords": [],
+    "shortcut": null
+  },
+  "legacy": {
+    "view": "arena",
+    "part": "intelligence"
+  }
+}

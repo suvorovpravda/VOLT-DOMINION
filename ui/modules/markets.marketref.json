@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "markets.marketref",
+  "appId": "markets",
+  "label": "Repères du marché",
+  "order": 70,
+  "route": {
+    "path": "/app/markets.marketref",
+    "aliases": [
+      "#poste-marketref"
+    ]
+  },
+  "nav": {
+    "placement": "tab",
+    "keywords": [],
+    "shortcut": "F12"
+  },
+  "legacy": {
+    "view": "marketref"
+  }
+}

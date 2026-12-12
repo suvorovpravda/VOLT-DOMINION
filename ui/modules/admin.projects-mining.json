@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "admin.projects-mining",
+  "appId": "admin",
+  "label": "Projets de minage",
+  "order": 30,
+  "route": {
+    "path": "/app/admin.projects-mining",
+    "aliases": [
+      "#poste-projects/mining"
+    ]
+  },
+  "nav": {
+    "placement": "tab",
+    "keywords": [],
+    "shortcut": null
+  },
+  "legacy": {
+    "view": "projects",
+    "part": "mining"
+  }
+}

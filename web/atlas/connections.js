@@ -42,8 +42,11 @@ function connectionsDesk(g,u){
    <small>Option : déléguer le raccordement au prestataire. ${money(q.total)} au total · surcoût ${money(q.total-q.manual)}${q.at>now?" · "+e(remain(q.at,now)):""}.</small></div>`:"";
   return `<tr><th scope=row>${e(a.name)}</th><td>${e(a.place??s?.name??"—")}</td><td>${state}</td><td>${action}${receipt}${turnkey}${button("workspace-inspect","Inspecter l’installation",`type="button" data-k="asset" data-id="${a.id}" aria-label="Inspecter ${e(a.name)}"`,"ghost")}</td></tr>`;
  }).join("");
+ const scada=typeof scadaSectorPanel==="function"&&uiVisibleShell();
  const reserved=u.storageLines??[];
- const storage=reserved.length?reserved.map(l=>row(e(l.place??byZone.get(l.z)?.name??"Secteur"),unit(l.mw,"MW",2))).join(""):"<p>Aucune puissance réservée au stockage sur les lignes intersectorielles.</p>";
+ const storage=reserved.length?reserved.map(l=>row(e(l.place??byZone.get(l.z)?.name??"Secteur"),lineNetLabel(l))).join(""):"<p>Aucune réservation de stockage enregistrée sur une liaison.</p>";
+ const balances=(u.sectorTransport??[]).filter(q=>q.z===0||q.capacityPowerMW>0);
+ const detail=balances.length?'<ul>'+balances.map(q=>'<li>'+e(q.place)+': '+unit(q.deficitPowerMW,"MW",6)+' non servis · '+unit(q.curtailedPowerMW,"MW",6)+' écrêtés</li>').join("")+'</ul>':"";
  const table=(heads,body,caption)=>`<div class=connection-scroll tabindex="0" role="region" aria-label="${caption}"><table class=connection-table><thead><tr>${heads.map(h=>`<th scope=col>${h}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table></div>`;
  return `<section class="connection-hero">
   <div><div class=label>INFRASTRUCTURES · CADASTRE DU RÉSEAU</div><h2>Raccordements</h2><p>Commande les liaisons entre secteurs, puis raccorde chaque installation au réseau de son secteur. Les travaux commencent après validation de ta part. Le clé en main est une option sur devis : rien n’est lancé automatiquement.</p></div>
@@ -51,6 +54,7 @@ function connectionsDesk(g,u){
  </section>
  <div class=connection-kpis>${meters("Secteurs raccordés",sectors.filter(s=>s.linked).length+"/"+sectors.filter(s=>s.owned||s.linked).length)}${meters("Installations raccordées",assets.filter(a=>a.wired).length+"/"+assets.length)}${meters("Trésorerie disponible",money(funds))}</div>
  ${acquisitionGridOptions(g,sectors,acquisitionGridName)}
+ ${scada?scadaSectorPanel(g,u):""}
  ${(u.heatNetworks??[]).length?'<section class=card><h2>Réseaux de chaleur du groupe</h2><p>Interconnexions thermiques locales, distinctes du réseau électrique du siège.</p><div class=tiles>'+u.heatNetworks.map(q=>{
   const w=q.infrastructure;
   return '<article class=tile><h3>'+e(q.name)+'</h3><p>Suède · '+unit(q.distance,"km",1)+' · '+(w.phase==="online"?"En service":w.due?"Travaux en cours · "+e(remain(w.due,g.t)):"Prochaine étape : "+e(w.next?.title))+'</p>'+
@@ -63,7 +67,7 @@ function connectionsDesk(g,u){
  ${card("Liaisons entre secteurs",sectors.length?table(["Secteur","État","Puissance affichée","Action ou échéance"],sectorLines,"Liaisons entre secteurs"):"<p>Aucun secteur à afficher.</p>")}
  ${card("Câbles des installations",assets.length?table(["Installation","Secteur","État","Action ou échéance"],assetLines,"Câbles des installations"):"<p>Aucune installation enregistrée. Les chantiers apparaissent ici dès leur lancement.</p>")}
  </div><aside class=stack>
- ${card("Occupation par le stockage",row("Charge",unit(u.charging??0,"MW",2))+row("Décharge",unit(u.discharging??0,"MW",2))+storage)}
+ ${scada?card("Réservations de stockage",storage):card("Flux nets et bilan sectoriel",row("Charge",unit(u.charging??0,"MW",2))+row("Décharge",unit(u.discharging??0,"MW",2))+storage+detail)}
  ${card("Ordre des opérations",`<ol class=connection-steps><li>Obtenir une concession et construire sa liaison au réseau.</li><li>Attendre la fin du chantier de l’installation, puis poser son câble.</li><li>Une fois le raccordement achevé, mettre l’installation en service depuis Installations.</li></ol><p class=meta>Les câbles relient une installation à son secteur. Les liaisons directes entre deux installations ne sont pas disponibles.</p>`)}
  </aside></div>`;
 }
@@ -186,6 +190,10 @@ function storageSafetyMarkup(g,u,all){
   '<p class=meta>Le surplus peut aussi alimenter d’autres usages. L’export du groupe n’est pas un revenu attribué à la batterie seule.</p></div></div>':"";
  return routing+(alerts.length?'<ul aria-label="Alertes stockage et trésorerie">'+alerts.map(label=>'<li class=warn>'+e(label)+'</li>').join("")+'</ul>':"");
 }
+function lineNetLabel(l){
+ const direction=!Number.isFinite(l.netMW)?"":Math.abs(l.netMW)<1e-9?" · aucun échange":l.netMW>0?" · vers le siège":" · depuis le siège";
+ return unit(l.mw,"MW",3)+" / "+unit(l.capacity,"MW",3)+direction;
+}
 function storageDesk(g,u){
  const all=u.batteries??[], live=all.filter(x=>x.available), own=all.filter(x=>x.mode!=="inherit").length;
  const running=u.charging>.001||u.discharging>.001, current=u.storageLines??[];
@@ -195,7 +203,7 @@ function storageDesk(g,u){
   running?"Les mesures ci-dessous montrent les entrées et les sorties séparément.":
   live.every(x=>x.effective==="stop")?"Toutes les batteries disponibles sont à l’arrêt.":
   "Une consigne est active, mais aucun transfert n’est possible à cet instant. Les fiches ci-dessous expliquent pourquoi.";
- const lines=current.length?current.map(l=>row(e(l.place??"Secteur"),liveValue(l.mw,"MW",2)+" / "+liveValue(l.capacity,"MW",2)+" sur la liaison")).join(""):'<p class=meta>Aucune ligne entre secteurs occupée par le stockage à cet instant.</p>';
+ const lines=current.length?current.map(l=>row(e(l.place??"Secteur"),lineNetLabel(l))).join(""):'<p class=meta>Aucun relevé de liaison intersectorielle à cet instant.</p>';
  return `<section class=storage-desk><header><div class=label>RÉSEAU / STOCKAGE</div><h3>Stockage du réseau</h3><p>${e(why)}</p></header>
  <div class=storage-desk-readout><div><small>Énergie stockée</small><strong>${pct===null?"Aucune batterie livrée":liveValue(u.charge,"MWh")+" / "+liveValue(u.capacity,"MWh")}</strong>${pct===null?"":`<meter min="0" max="${u.capacity}" value="${Math.min(u.capacity,u.charge)}" aria-label="Réserve du parc"></meter><small>${pct} % de la capacité livrée</small>`}</div>
  <div><small>Charge · vers les batteries</small><strong>${liveValue(u.charging,"MW")}</strong><small>Puissance reçue</small></div>
@@ -203,7 +211,7 @@ function storageDesk(g,u){
  ${storageSafetyMarkup(g,u,all)}
  ${all.length?`<div class=storage-common><div><h4>Consigne commune</h4><p class=meta>${all.length-own} sur ${all.length} la suivent. Elle ne remplace pas les consignes individuelles.</p></div>
  <div class=group aria-label="Consigne commune">${[["auto","Activer Auto"],["stop","Arrêter le groupe"],["charge","Charger le groupe"],["discharge","Décharger le groupe"],["emergency","Armer le secours réseau"]].map(([k,n])=>button("storageMode",n,'data-k="'+k+'" aria-pressed="'+(u.storageMode===k)+'"',u.storageMode===k?"primary":"ghost")).join("")}</div></div>`:""}
- <details class=storage-lines data-live-details="storage-lines"${liveDisclosures.has("storage-lines")?" open":""}><summary>Lignes réservées par le stockage · ${current.length}</summary>${lines}
+ <details class=storage-lines data-live-details="storage-lines"${liveDisclosures.has("storage-lines")?" open":""}><summary>Flux nets des liaisons · ${current.length}</summary>${lines}
  ${button("view","Voir les raccordements",'data-v="connections"',"ghost")}</details>
  ${all.length?`<div class=live-battery-grid>${liveBatteryCards(g,u)}</div>`:""}
  <p class=meta>Les MW mesurent le débit à cet instant, les MWh la réserve. Le rendement dépend du modèle. ${u.storageArbitrage?"Réserve de 20 % protégée ; seul le secours réseau explicite peut la franchir, sans vendre. Charge plafonnée à 90 %. En Auto, achat au plus à 20 €/MWh ; vente si le prix couvre la recharge de référence (20 €/MWh), les pertes et 10 €/MWh d’usure estimée.":"Les consignes enregistrées restent inchangées jusqu’à l’activation d’Auto ou du secours réseau. Auto protège 20 % de réserve et limite la charge à 90 %."}</p></section>`;
@@ -309,6 +317,8 @@ function liveBatteryCards(g,u){
  return (u.batteries??[]).map(b=>{
   const x=u.plants.find(a=>a.id===b.id);if(!x)return "";
   const draft=batteryDraft.get(b.id)??{source:b.source,policy:b.policy};
+  const sources=(u.chargeSources??[]).filter(a=>a.z===b.z||a.z==null);
+  const distant=b.source&&!sources.some(a=>a.id===b.source);
   const held= b.capacity>0?liveValue(b.stored,"MWh")+" / "+liveValue(b.capacity,"MWh"):"En construction";
   const fill=b.capacity>0?100*b.stored/b.capacity:0, reserve=(u.liveHistory??[]).map(x=>[x.t,x.storage?.[b.id]]);
   const source=b.sources.length?b.sources.map(r=>row(e(r.label),liveValue(r.mw,"MW"))).join(""):"<p class=meta>Aucune source n’alimente cette batterie à cet instant.</p>";
@@ -325,7 +335,8 @@ function liveBatteryCards(g,u){
     button("plant-disposal","Céder cette batterie",`data-id="${b.id}"`,"primary"):""}
   ${button("workspace-inspect","Inspecter la batterie",`type="button" data-k="asset" data-id="${b.id}" aria-label="Inspecter la batterie nº ${b.id}"`,"ghost")}<h5>Qui recharge maintenant ?</h5>${source}
   <details data-live-details="battery-${b.id}"${liveDisclosures.has("battery-"+b.id)?" open":""}><summary>Priorité de recharge et historique</summary>
-  <div class=live-battery-config><label>Installation prioritaire<select data-battery-draft="source"><option value=0>Pas de préférence</option>${(u.chargeSources??[]).map(a=>`<option value="${a.id}"${draft.source===a.id?" selected":""}>${e(a.label)}</option>`).join("")}</select></label>
+  <div class=live-battery-config><label>Installation prioritaire du secteur<select data-battery-draft="source"><option value=0>Pas de préférence</option>${distant?'<option '+(draft.source===b.source?'selected ':'')+'disabled value="'+b.source+'">Ancienne source hors secteur</option>':""}${sources.map(a=>`<option value="${a.id}"${draft.source===a.id?" selected":""}>${e(a.label)}</option>`).join("")}</select></label>
+  ${distant?'<p class=meta>L’ancienne source est conservée mais ne peut plus être affectée directement à cette batterie. Le surplus du réseau reste utilisable dans la limite de la liaison.</p>':""}
   <label>Si le surplus local ne suffit pas<select data-battery-draft="policy"><option value=market${draft.policy==="market"?" selected":""}>Autoriser l’import au comptant</option><option value=surplus${draft.policy==="surplus"?" selected":""}>Ne pas acheter au réseau</option></select></label>
   ${button("battery-priority","Enregistrer la priorité",`data-id="${b.id}" ${differ?"":"disabled"}`,"primary")}</div>
   <p class=meta>La demande du réseau passe en premier. Les autres moyens de production de base peuvent compléter le surplus. La priorité ne démarre ni la charge ni une centrale thermique.</p>

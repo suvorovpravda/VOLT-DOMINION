@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "markets.carbon",
+  "appId": "markets",
+  "label": "CO₂",
+  "order": 60,
+  "route": {
+    "path": "/app/markets.carbon",
+    "aliases": [
+      "#poste-carbon"
+    ]
+  },
+  "nav": {
+    "placement": "tab",
+    "keywords": [],
+    "shortcut": null
+  },
+  "legacy": {
+    "view": "carbon"
+  }
+}

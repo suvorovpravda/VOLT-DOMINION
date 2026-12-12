@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "home.overview",
+  "appId": "home",
+  "label": "Tableau de bord",
+  "order": 10,
+  "route": {
+    "path": "/app/home.overview",
+    "aliases": [
+      "#poste-overview"
+    ]
+  },
+  "nav": {
+    "placement": "tab",
+    "keywords": [],
+    "shortcut": "F2"
+  },
+  "legacy": {
+    "view": "overview"
+  }
+}

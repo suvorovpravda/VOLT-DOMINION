@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "bank.market-collateral",
+  "appId": "bank",
+  "label": "Garanties crypto",
+  "order": 50,
+  "route": {
+    "path": "/app/bank.market-collateral",
+    "aliases": [
+      "#poste-market/collateral"
+    ]
+  },
+  "nav": {
+    "placement": "tab",
+    "keywords": [
+      "nantissement",
+      "garantie",
+      "prêts"
+    ],
+    "shortcut": null
+  },
+  "legacy": {
+    "view": "market",
+    "part": "collateral"
+  }
+}

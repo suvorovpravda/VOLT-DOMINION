@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "system.guide",
+  "appId": "system",
+  "label": "Tutoriel",
+  "order": 40,
+  "route": {
+    "path": "/app/system.guide",
+    "aliases": [
+      "#poste-guide"
+    ]
+  },
+  "nav": {
+    "placement": "tab",
+    "keywords": [],
+    "shortcut": null
+  },
+  "legacy": {
+    "view": "guide"
+  }
+}

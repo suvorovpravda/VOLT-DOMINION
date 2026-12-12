@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "mining.mining-configure",
+  "appId": "mining",
+  "label": "Nouveau lot",
+  "order": 20,
+  "route": {
+    "path": "/app/mining.mining-configure",
+    "aliases": [
+      "#poste-mining/configure"
+    ]
+  },
+  "nav": {
+    "placement": "tab",
+    "keywords": [],
+    "shortcut": null
+  },
+  "legacy": {
+    "view": "mining",
+    "part": "configure"
+  }
+}

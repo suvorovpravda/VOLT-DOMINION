@@ -59,17 +59,20 @@ function worldMarkup(scope,list,selected,act,settings={}){
  <div class="atlas-controls"><span></span><div class=atlas-zoom>${button("world-zoom","+","data-k=in aria-label='Zoom avant'")}${button("world-zoom","−","data-k=out aria-label='Zoom arrière'")}${button("world-reset","Vue entière","")}</div></div>${pins}<span class=world-caption>${captions}</span></div>`;
 }
 function campaignView(x){return opening(x);}
-function euroComparePanel(all,base,selection){
+function euroComparePanel(all,base,selection,scope=mapscope){
  if(!base)return "";
- const reference={...base,mark:"Ton implantation"};
+ const reference={...base,mark:all.some(x=>x.key===base.key)?"Référence de ton groupe":"Référence hors périmètre"};
  const selected=selection&&selection.key!==base.key?{...selection,mark:"Site affiché"}:null;
  const chosen=[reference,...(selected?[selected]:[])];
+ const offScope=euroCompare.filter(k=>!all.some(x=>x.key===k)).length;
  for(const k of euroCompare){
   const item=all.find(x=>x.key===k);if(item&&!chosen.some(q=>q.key===item.key)&&chosen.length<4)chosen.push({...item,mark:"Épinglé"});
  }
+ if(chosen.length===1&&!selected&&!offScope)return card("Comparatif d’implantation",
+  "<p>Choisis un autre "+(scope==="local"?"secteur":"pôle")+" pour le comparer à la référence. Aucun autre site n’est sélectionné.</p>","ATLAS · COMPARER");
  const labels=[...new Set(chosen.flatMap(c=>c.rows.map(([l])=>l)))];
  const cell=(c,l)=>e(c.rows.find(([k])=>k===l)?.[1]??"—");
- return card("Comparatif d’implantation",`<p class=meta>Ton implantation reste la référence. Sélectionne un autre site pour le comparer sans l’épingler.</p><div class=atlas-comparison-scroll><table class=atlas-comparison><thead><tr><th scope=col>Indicateur</th>${chosen.map(c=>`<th scope=col><small>${e(c.mark)}</small>${e(c.name)}</th>`).join("")}</tr></thead><tbody>${labels.map(l=>`<tr><th scope=row>${e(l)}</th>${chosen.map(c=>`<td>${cell(c,l)}</td>`).join("")}</tr>`).join("")}</tbody><tfoot><tr><td></td>${chosen.map(c=>`<td>${c.mark==="Épinglé"?button("eu-compare","Retirer",`data-k="${c.key}"`,"ghost"):""}</td>`).join("")}</tr></tfoot></table></div>`,"Comparatif automatique");
+ return card("Comparatif d’implantation",`<p class=meta>Le site affiché entre dans le tableau sans être épinglé. Les épingles sont conservées quand tu changes de vue.</p>${offScope?`<p class=meta>${offScope} site${offScope>1?"s":""} épinglé${offScope>1?"s":""} hors périmètre, non affiché${offScope>1?"s":""} dans ce tableau.</p>`:""}<div class=atlas-comparison-scroll tabindex="0" role="region" aria-label="Tableau de comparaison défilant"><table class=atlas-comparison><thead><tr><th scope=col>Indicateur</th>${chosen.map(c=>`<th scope=col><small>${e(c.mark)}</small>${e(c.name)}</th>`).join("")}</tr></thead><tbody>${labels.map(l=>`<tr><th scope=row>${e(l)}</th>${chosen.map(c=>`<td>${cell(c,l)}</td>`).join("")}</tr>`).join("")}</tbody><tfoot><tr><td></td>${chosen.map(c=>`<td>${c.mark==="Épinglé"?button("eu-compare","Retirer",`data-k="${c.key}"`,"ghost"):""}</td>`).join("")}</tr></tfoot></table></div>`,"ATLAS · COMPARER");
 }
 function euroHubDetail(h){
  const cl=h.climate??{};
@@ -98,7 +101,7 @@ function atlasStudy(q,home){
   +`<p class=meta>${atlasStudyHints[k]}</p><p class=meta>Les mesures réelles ont leur propre horloge. Les concessions disponibles sont indiquées par les repères. Les parcs offshore et l’extraction ne sont pas ouverts à la construction.</p>`,"Réseau, ressources et coûts");
 }
 function atlasAssets(g,u,q){
- const list=(u.mapAssets??[]).filter(a=>a.z===q.z).sort((a,b)=>Number(b.id===euAssetId)-Number(a.id===euAssetId));
+ const list=(u.mapAssets??[]).filter(a=>a.k!=="chia"&&a.z===q.z).sort((a,b)=>Number(b.id===euAssetId)-Number(a.id===euAssetId));
  return list.length?card("Ouvrages du secteur",`<div class=atlas-asset-list>${list.map(a=>{
   const catalog=typeof voltModels!=="undefined"&&Object.hasOwn(voltModels.catalog,a.k);
   const art=catalog?`<img alt="" loading="lazy" decoding="async" width="72" height="52" src="/assets/installations/${a.k}.webp?v=${VOLT_CLIENT_VERSION}">`:`<i class="state-${a.ready}" aria-hidden=true>${assetMapSymbol[a.k]??"■"}</i>`;
@@ -116,7 +119,7 @@ function atlasRivalPanel(g,rivals){
 }
 function atlasOwnedPanel(u){
  const entries=u.zones.map(z=>{
-  const assets=(u.mapAssets??[]).filter(a=>a.z===z.z);
+  const assets=(u.mapAssets??[]).filter(a=>a.k!=="chia"&&a.z===z.z);
   const lots=(u.mineSites??[]).filter(l=>l.z===z.z);
   if(!assets.length&&!lots.length)return "";
   const status=assets.filter(a=>a.ready==="on").length;
@@ -140,8 +143,35 @@ function atlasCompetitionDesk(g,u){
  (events?'<ol class=intel-live-items data-atlas-activity>'+events+'</ol>':"<p>Aucun mouvement publié dans ce périmètre sur les 10 derniers jours de jeu.</p>")+
  '<p class=meta>Actions publiques de la campagne, pas de données privées ni de mouvements inventés. Les événements sans lieu établi restent dans le fil.</p>',"ATLAS · VEILLE DE CAMPAGNE");
 }
+const atlasSectorAuthority=q=>{
+ if(q.owned&&q.linked)return {label:"Exploitable",detail:"Secteur tenu et raccordé. Les projets gardent leurs propres conditions de permis, financement et raccordement."};
+ if(q.owned&&q.link)return {label:"Raccordement en cours",detail:"Le secteur est tenu. Attends la fin de la liaison avant d’exploiter."};
+ if(q.owned)return {label:"À raccorder",detail:"Secteur tenu, mais pas encore disponible pour l’exploitation sur le réseau."};
+ if(q.bid)return {label:"Offre en instruction",detail:"L’enchère ne donne aucun droit d’exploitation tant que la concession n’est pas attribuée."};
+ return {label:"Non exploitable par ton groupe",detail:q.auction?"Concession tenue temporairement par un rival. Aucun chantier de ton groupe ne peut y être engagé.":"Le secteur reste consultable. Il faut d’abord obtenir la concession."};
+};
+function atlasScopeGuide(scope,g,observation=false){
+ const label=scope==="local"?"Exploitation":scope==="france"?"Pôles du jeu en France":"Prospection";
+ const copy=scope==="local"?"Lis l’état de tes secteurs, du parc et des liaisons. Pour exploiter, il faut un secteur raccordé et les autorisations du dossier.":
+  scope==="france"?"Compare les pôles français modélisés. Un repère ou une mesure ne donne ni concession ni droit de construire.":
+  "Compare les pôles européens et prépare une étude. Un clic sur le terrain n’est ni un devis à la parcelle ni une autorisation.";
+ const clock=Number.isInteger(g.t)?caseMoment(g.t):"Non consignée";
+ const source=observation?"Horodatage propre aux sources · consultatif":"Rejeu de campagne · aucun relevé externe affiché";
+ return '<div class=atlas-scope-guide data-atlas-scope="'+scope+'"><p><strong>'+e(label)+'</strong> · '+e(copy)+'</p>'+
+  '<dl><div><dt>Horloge simulée</dt><dd>'+e(clock)+'</dd></div>'+
+  '<div><dt>Observatoire externe</dt><dd>'+e(source)+'</dd></div></dl></div>';
+}
+function atlasChiaSector(u,q){
+ const farms=(u.mapAssets??[]).filter(a=>atlasIsChia(a)&&a.z===q.z);
+ if(!farms.length)return "";
+ return card("Fermes Chia du secteur",'<ul class=atlas-chia-list>'+farms.map(a=>{
+  const load=Number.isFinite(a.loadMW)?unit(a.loadMW*1e6,"W",1):"Non renseignée";
+  return '<li><strong>Ferme n° '+e(a.id)+'</strong><span>'+e(load)+' · charge soutirée au relevé</span></li>';
+ }).join("")+'</ul><p class=meta>Charge électrique du farming sur ce secteur, pas une production de centrale.</p>'+
+  button("workspace-target","Ouvrir les fermes Chia",'data-v="mining" data-k="chia"',"ghost"),"MINAGE · XCH");
+}
 function atlasSectorActions(g,q,assets,mineSites,rivals,state,pinned){
- const group=assets.filter(a=>a.z===q.z), mines=mineSites.filter(a=>a.z===q.z);
+ const group=assets.filter(a=>a.z===q.z), mines=mineSites.filter(a=>a.z===q.z),authority=atlasSectorAuthority(q);
  const rivalGroups=[...new Map(rivals.filter(x=>x.z===q.z).map(x=>[x.i,x])).values()];
  const badge=(Number.isFinite(q.localDemand)?unit(q.localDemand,"MW",1)+" de demande · ":"")+group.length+" ouvrage(s) du groupe";
  const buttons=button("eu-focus","Centrer sur ce secteur",'data-scroll-map="1"',"ghost")+
@@ -149,7 +179,7 @@ function atlasSectorActions(g,q,assets,mineSites,rivals,state,pinned){
   (group.length?button("eu-asset","Voir les ouvrages",`data-z="${q.z}" data-id="-1" data-scroll-map="1"`,"ghost"):"")+
   (mines.length?button("eu-asset","Voir le minage local",`data-z="${q.z}" data-id="0" data-scroll-map="1"`,"ghost"):"")+
   button("view","Ouvrir les appels d’offres",'data-v="tenders"',"ghost");
- return '<section id=atlas-sector-actions class=card aria-labelledby=atlas-sector-actions-title><div class=label>OPTIONS DU SECTEUR</div><h2 id=atlas-sector-actions-title>Options du secteur · '+e(q.name)+'</h2><p><strong>'+e(q.status)+'</strong> · '+e(badge)+'</p>'+
+ return '<section id=atlas-sector-actions class=card aria-labelledby=atlas-sector-actions-title><div class=label>OPTIONS DU SECTEUR</div><h2 id=atlas-sector-actions-title>Options du secteur · '+e(q.name)+'</h2><p><strong>'+e(q.status)+'</strong> · '+e(badge)+'</p><p class=atlas-authority><strong>'+e(authority.label)+'</strong> · '+e(authority.detail)+'</p>'+
   '<div class=atlas-sector-primary>'+state+'</div><div class=group>'+buttons+'</div>'+
   (rivalGroups.length?'<h3>Concurrents présents</h3><div class=group>'+rivalGroups.map(x=>button("view","Dossier de "+e(x.name),`data-v="arena" data-atlas-rival="${x.i}" data-scope="local"`,"ghost")).join("")+'</div>':
    '<p class=meta>Aucune implantation rivale recensée dans ce secteur.</p>')+'</section>';
@@ -435,20 +465,19 @@ function atlasDashboard(g,u){
  else if(q.bid)state=row("Enchère en cours",remain(q.bid,g.t));
  else state=`<label for=bidamount>Offre de concession (k€)</label><div class=volt-field-max><input id=bidamount type=number min="${q.fee}" max=99999 value="${q.fee}" step=1>${voltMaxButton("bidamount","bid")}</div>${button("bid","Déposer une offre",`data-z="${q.z}"`,"primary")}`;
  const base=local?euroZoneDetail(u.zones[0]):euroHubDetail(u.home??hubs[0]);
- const all=local?u.zones.map(euroZoneDetail):hubs.map(euroHubDetail);
- const initial=all.find(s=>s.key!==base.key&&(local||visibleHubs.some(h=>"hub-"+h.id===s.key)))??null;
- const comparison=euroComparePanel(all,base,pickKey===base.key?initial:detail);
- const activeLines=(u.storageLines??[]).map(l=>row(e(u.zones[l.z]?.name),unit(l.mw,"MW",2)+" réservés"));
- const inspect=card(e(detail.name),`<div class=atlas-inspect-head><span class="chip">${e(local?q.status:current?"Siège du groupe":"Implantation de départ")}</span><small>${e(euCoordLabel(local?q.geo:chosen.geo))}</small></div><div class=eum-inspector-rows>${detail.rows.map(([l,v])=>`<div class="atlas-kpi"><span>${e(l)}</span><strong>${e(v)}</strong></div>`).join("")}</div><div class=atlas-inspect-actions>${local?"":state}</div><div class=group>${button("eu-focus","Centrer et zoomer","","ghost")}${button("eu-compare",euroCompare.includes(pickKey)?"Retirer du comparatif":"Épingler au comparatif",`data-k="${pickKey}"`,"ghost")}</div>`,"Inspecteur d’implantation");
+ const all=local?u.zones.map(euroZoneDetail):visibleHubs.map(euroHubDetail);
+ const comparison=euroComparePanel(all,base,detail,mapscope);
+ const activeLines=(u.storageLines??[]).map(l=>row(e(u.zones[l.z]?.name),lineNetLabel(l)));
+ const inspect=card(e(detail.name),`<div class=atlas-inspect-head><span class="chip">${e(local?atlasSectorAuthority(q).label:current?"Siège du groupe":"Pôle consultable")}</span><small>${e(euCoordLabel(local?q.geo:chosen.geo))}</small></div><div class=eum-inspector-rows>${detail.rows.map(([l,v])=>`<div class="atlas-kpi"><span>${e(l)}</span><strong>${e(v)}</strong></div>`).join("")}</div><div class=atlas-inspect-actions>${local?"":state}</div><div class=group>${button("eu-focus","Centrer et zoomer","","ghost")}${button("eu-compare",euroCompare.includes(pickKey)?"Retirer du comparatif":"Épingler au comparatif",`data-k="${pickKey}"`,"ghost")}</div>`,"Inspecteur d’implantation");
  const ownScope=mapscope!=="france"||u.home?.country==="France";
  const sideRivals=euroLayer==="rivals"?atlasRivalPanel(g,rivals)+(ownScope?atlasOwnedPanel(u):""):"";
  const lots=local?(u.mineSites??[]).filter(l=>l.z===q.z):[];
- const map=euroAtlas({key:"game-"+mapscope+"-"+g.hq,scope:mapscope,items:sites,selected:local?q.z:chosen.id,ignKey:local?g.hq:mapscope==="france"?"france":null,rivals,locks:u.storageLines,assets:u.mapAssets,routes:u.routes,assetSites:ownScope?u.zones:[],mineSites:ownScope?u.mineSites:[]});
+ const map=euroAtlas({vector:typeof atlasVectorWanted!=="undefined"&&atlasVectorWanted&&uiVisibleShell(),key:"game-"+mapscope+"-"+g.hq,scope:mapscope,items:sites,selected:local?q.z:chosen.id,ignKey:local?g.hq:mapscope==="france"?"france":null,rivals,locks:u.storageLines,assets:u.mapAssets,routes:u.routes,assetSites:ownScope?u.zones:[],mineSites:ownScope?u.mineSites:[]});
  return `<div class=eum-layout><div class=stack>
- <section class="card mapcard eum-card"><div class=maphead><div><div class=label>VOLT / ATLAS OPÉRATIONNEL</div><h2>${local?e(u.home?.name)+" · Réseau local":mapscope==="france"?"France":"Europe"}</h2></div><div class=group>${[["europe","Europe"],["france","France"],["local","Mes secteurs"]].map(([k,n])=>button("atlas-scope",n,`data-k="${k}" aria-pressed="${k===mapscope}"`,k===mapscope?"primary":"ghost")).join("")}</div></div>
- ${eoToolbar()}${map}<div class="group eum-sitebar">${selection}${local?"":button("atlas-implant-notebook","Mes études","","ghost")}</div></section>
- ${local?atlasSectorActions(g,q,u.mapAssets??[],u.mineSites??[],rivals,state,euroCompare.includes(pickKey)):atlasRegionActions(g,u,chosen)}${comparison}${gridTraces(u)}${chart?card("Couverture horaire",chart,"Historique d’exploitation"):""}
- </div><aside class=stack>${atlasCompetitionDesk(g,u)}${eoPointPanel(local,local?q:chosen)}${sideRivals}${inspect}${!local&&chosen.id==="madrid"?madridPanel(g,u.madrid,true):""}${concessionAtlas(g,u,q,chosen,local)}${local?atlasAssets(g,u,q)+atlasStudy(q,u.zones[0]):""}${activeLines.length?card("Lignes réservées",activeLines.join("")):""}${lots.length?card("Fermes dans le secteur",lots.map(l=>row("Lot "+l.id+" · "+e(l.asset),e(l.state))).join("")):""}</aside></div>`;
+ <section class="card mapcard eum-card"><div class=maphead><div><div class=label>VOLT / ATLAS OPÉRATIONNEL</div><h2>${local?e(u.home?.name)+" · Réseau local":mapscope==="france"?"France":"Europe"}</h2></div><div class=group role=group aria-label="Périmètre de l’Atlas">${[["europe","Europe"],["france","France"],["local","Mes secteurs"]].map(([k,n])=>button("atlas-scope",n,`data-k="${k}" aria-pressed="${k===mapscope}"`,k===mapscope?"primary":"ghost")).join("")}</div></div>
+ ${atlasScopeGuide(mapscope,g,eoMode)}${eoToolbar()}${map}<div class="group eum-sitebar" role=group aria-label="Sites dans ce périmètre">${selection}${local?"":button("atlas-implant-notebook","Mes études","","ghost")}</div></section>
+ ${local?atlasSectorActions(g,q,(u.mapAssets??[]).filter(a=>a.k!=="chia"),u.mineSites??[],rivals,state,euroCompare.includes(pickKey)):atlasRegionActions(g,u,chosen)}${comparison}${gridTraces(u)}${chart?card("Couverture horaire",chart,"Historique d’exploitation"):""}
+ </div><aside class=stack>${atlasCompetitionDesk(g,u)}${eoPointPanel(local,local?q:chosen)}${sideRivals}${inspect}${!local&&chosen.id==="madrid"?madridPanel(g,u.madrid,true):""}${concessionAtlas(g,u,q,chosen,local)}${local?atlasAssets(g,u,q)+atlasChiaSector(u,q)+atlasStudy(q,u.zones[0]):""}${activeLines.length?card("Flux nets des liaisons",activeLines.join(""),"RÉSEAU · DERNIER RELEVÉ DE CAMPAGNE"):""}${lots.length?card("Fermes dans le secteur",lots.map(l=>row("Lot "+l.id+" · "+e(l.asset),e(l.state))).join("")):""}</aside></div>`;
 }
 const maxBar=n=>Math.max(3,Math.min(100,n));
 let shiftChoice=null;
@@ -501,16 +530,19 @@ function companyMarket(g,u){return venue("Bourse des sociétés","Compare capita
 function openOpa(r){
  modal(`<section><div class=label>Opération de rachat</div><h2>OPA · ${e(r.name)}</h2><p>Tu détiens ${unit(r.owned,"%",0)}. Fais une offre sur le solde : prévoir une prime au-dessus de la valeur. Les frais de 350 k€ restent dus en cas de refus.</p><label for=opa-amount>Offre en k€</label><div class=volt-field-max><input id=opa-amount type=number value="${Math.ceil(r.floor*1.14)}" min=1000 max=500000 step=1>${voltMaxButton("opa-amount","opa")}</div><div class=group>${button("opa","Déposer l’offre",`data-id="${r.i}"`,"primary")}${button("close","Annuler","","ghost")}</div></section>`);
 }
-function exchangeView(g,u){
- const h2Reasons={producing:"Production en cours : "+unit((u.h2Made??0)*12,"kg/h",1)+".", "not-ready":"Aucun électrolyseur démarré avec une sortie opérationnelle vers le dépôt.", stopped:"La consigne générale est à l’arrêt, même si les modules sont démarrés.", "storage-full":"Aucune place disponible dans le dépôt, livraisons réservées comprises.", "network-first":"Pas de production : le réseau doit d’abord servir ses clients.", "no-surplus":"Aucun surplus disponible pour l’électrolyse : les clients, le minage et les ventes prioritaires passent avant.", "import-unprofitable":"Pas de surplus disponible, et acheter du courant coûterait plus que la valeur de l’hydrogène produit.", "no-import-capacity":"Pas de surplus disponible ni de capacité d’import restante pour l’électrolyse."};
+function hydrogenOperations(g,u,serverOnly=false){
+ const h2Reasons={producing:"Production en cours.", "not-ready":"Aucun électrolyseur démarré avec une sortie opérationnelle vers le dépôt.", stopped:"La consigne générale est à l’arrêt, même si les modules sont démarrés.", "storage-full":"Aucune place disponible dans le dépôt, livraisons réservées comprises.", "network-first":"Pas de production : le réseau doit d’abord servir ses clients.", "no-surplus":"Aucun surplus disponible pour l’électrolyse : les clients, le minage et les ventes prioritaires passent avant.", "import-unprofitable":"Pas de surplus disponible, et acheter du courant coûterait plus que la valeur de l’hydrogène produit.", "no-import-capacity":"Pas de surplus disponible ni de capacité d’import restante pour l’électrolyse."};
  const readings=u.h2Telemetry??[], lastReading=readings.at(-1), h2Meter=lastReading?
   row("Dernier pas simulé · électricité consommée",unit(lastReading.energyKWh,"kWh",2))+
-  row("Dernier pas simulé · hydrogène produit",unit(lastReading.output,"kg",2))+
-  row("Dernier pas simulé · consommation spécifique",lastReading.output>0?unit(lastReading.energyKWh/lastReading.output,"kWh/kg",1):"—"):"";
+  row("Dernier pas simulé · hydrogène produit",unit(lastReading.output,"kg",2))+(serverOnly?"":
+  row("Dernier pas simulé · consommation spécifique",lastReading.output>0?unit(lastReading.energyKWh/lastReading.output,"kWh/kg",1):"—")):"";
  const h2BuildButtons=(u.h2Sites??[{z:0,label:"Siège",linked:true}]).map(x=>button("h2Build","Construire à "+e(x.label)+" · "+money(u.limits.h2Plant),'data-z="'+x.z+'"',"primary")).join("");
  const h2Live=(u.h2Units??[]).map(x=>`<div class=tile><b>Électrolyseur ${x.id}</b>${x.place?" · "+e(x.place):""}${x.legacy?" · Site existant":x.at>g.t?" · Chantier : "+remain(x.at,g.t):x.wireAt===null?button("h2Wire","Raccorder · 60 k€",`data-id="${x.id}"`):x.wireAt>g.t?" · Essais : "+remain(x.wireAt,g.t):button("h2Toggle",x.on?"Arrêter":"Démarrer",`data-id="${x.id}"`)}${typeof gasH2PlantControls==="function"?gasH2PlantControls(g,u,x):""}</div>`).join("");
+ return card("Électrolyse",`<p>Les clients et le minage passent avant l’électrolyse. L’eau et les pertes sont intégrées au coût simulé ; 54 kWh électriques donnent environ 1 kg fictif.</p>`+row("Modules prêts à produire",u.h2Ready)+h2Meter+(h2Reasons[u.h2Issue]?'<p class=meta><strong>À cet instant :</strong> '+e(h2Reasons[u.h2Issue])+'</p>':"")+row("Puissance absorbée",unit(u.h2MW,"MW"))+row("Import pour l’électrolyse",unit(u.h2Import,"MW"))+row("Marge théorique sur achat",unit(u.h2Margin,"€/MWh",2))+`<div class=group>${[["off","Arrêt"],["surplus","Surplus seul"],["market","Surplus + marché"]].map(([k,name])=>button("h2Mode",name,`data-k="${k}"`,k===u.inventory.h2Mode?"primary":"")).join("")}</div><div id="gas-electrolysers" tabindex="-1">${(typeof gasH2DepotLink==="function"?'<div class="group">'+gasH2DepotLink()+'</div>':"")+h2Live+'<div class="group">'+h2BuildButtons+'</div>'}</div>`+u.inventory.h2Plants.filter(x=>x>g.t).slice(0,4).map(at=>row("Chantier",remain(at,g.t))).join(""),"Hydrogène marchand");
+}
+function exchangeView(g,u){
  const t=[["gas","Gaz naturel","€/MWh PCI","MWh PCI",u.limits.sizeGas],["oil","Pétrole","€/baril","barils",u.limits.sizeOil],["h2","Hydrogène","€/kg","kg",u.limits.sizeH2]];
- return venue("Bourse de l’énergie","Marché régional, combustibles et inventaires. Les prix d’achat incluent leurs frais.","energy","PLACE DE L’ÉNERGIE")+ `<div class=layout><div class=stack>${card("Bourse de l’énergie",row("Électricité · chambre "+e(u.market),unit(u.spot,"€/MWh",2))+row("Archive historique",unit(u.referenceSpot,"€/MWh",2))+row("Effet des concurrents",unit(g.aiPriceDelta,"€/MWh",2))+row("Prix d’achat avec frais",unit(u.spotBuy,"€/MWh",2))+`<p>Gaz et pétrole influent sur les coûts de production. Le prix de zone intègre la météo, l’indisponibilité du réseau et l’activité des concurrents.</p>`+button("view","Gérer l’électricité et la couverture",'data-v="powerdesk"',"primary")+`<div class=tiles style="margin-top:10px">${t.map(([k,n,priceUnit,stockUnit,vol])=>`<article class=tile><h3>${n}</h3>${row("Repère",unit(u.prices[k],priceUnit,2))}${row("Achat (+5 %)",k==="h2"?"Non proposé":unit(u.prices[k]*1.05,priceUnit,2))}${row("Vente (−5 %)",unit(u.prices[k]*.95,priceUnit,2))}${u.gasInfra?row("Garde de marché",unit(u.gasInfra.custody?.[k],stockUnit,2)):row("Stock",unit(u.inventory[k],stockUnit,2))}${u.gasInfra?'<p class=meta>Pour acheter, transférer ou vendre, utilise le comptoir des dépôts ci-dessus.</p>':`<div class=group>${k==="h2"?"":button("fuelBuy","Acheter "+f(vol,0),`data-k="${k}"`)}${button("fuelSell","Vendre "+(k==="h2"?"jusqu’à ":"")+f(vol,0),`data-k="${k}"`,"ghost")}</div>`}</article>`).join("")}</div>`,"Électricité, gaz, baril et hydrogène")}${carbonPanel(g,u)}</div><aside class=stack>${card("Électrolyse",`<p>Les clients et le minage passent avant l’électrolyse. L’eau et les pertes sont intégrées au coût simulé ; 54 kWh électriques donnent environ 1 kg fictif.</p>`+row("Modules prêts à produire",u.h2Ready)+h2Meter+(h2Reasons[u.h2Issue]?'<p class=meta><strong>À cet instant :</strong> '+e(h2Reasons[u.h2Issue])+'</p>':"")+row("Puissance absorbée",unit(u.h2MW,"MW"))+row("Import pour l’électrolyse",unit(u.h2Import,"MW"))+row("Marge théorique sur achat",unit(u.h2Margin,"€/MWh",2))+`<div class=group>${[["off","Arrêt"],["surplus","Surplus seul"],["market","Surplus + marché"]].map(([k,name])=>button("h2Mode",name,`data-k="${k}"`,k===u.inventory.h2Mode?"primary":"")).join("")}</div><div id="gas-electrolysers" tabindex="-1">${(typeof gasH2DepotLink==="function"?'<div class="group">'+gasH2DepotLink()+'</div>':"")+h2Live+'<div class="group">'+h2BuildButtons+'</div>'}</div>`+u.inventory.h2Plants.filter(x=>x>g.t).slice(0,4).map(at=>row("Chantier",remain(at,g.t))).join(""),"Hydrogène marchand")}</aside></div>`;
+ return venue("Bourse de l’énergie","Marché régional, combustibles et inventaires. Les prix d’achat incluent leurs frais.","energy","PLACE DE L’ÉNERGIE")+ `<div class=layout><div class=stack>${card("Bourse de l’énergie",row("Électricité · chambre "+e(u.market),unit(u.spot,"€/MWh",2))+row("Archive historique",unit(u.referenceSpot,"€/MWh",2))+row("Effet des concurrents",unit(g.aiPriceDelta,"€/MWh",2))+row("Prix d’achat avec frais",unit(u.spotBuy,"€/MWh",2))+`<p>Gaz et pétrole influent sur les coûts de production. Le prix de zone intègre la météo, l’indisponibilité du réseau et l’activité des concurrents.</p>`+button("view","Gérer l’électricité et la couverture",'data-v="powerdesk"',"primary")+`<div class=tiles style="margin-top:10px">${t.map(([k,n,priceUnit,stockUnit,vol])=>`<article class=tile><h3>${n}</h3>${row("Repère",unit(u.prices[k],priceUnit,2))}${row("Achat (+5 %)",k==="h2"?"Non proposé":unit(u.prices[k]*1.05,priceUnit,2))}${row("Vente (−5 %)",unit(u.prices[k]*.95,priceUnit,2))}${u.gasInfra?row("Garde de marché",unit(u.gasInfra.custody?.[k],stockUnit,2)):row("Stock",unit(u.inventory[k],stockUnit,2))}${u.gasInfra?'<p class=meta>Pour acheter, transférer ou vendre, utilise le comptoir des dépôts ci-dessus.</p>':`<div class=group>${k==="h2"?"":button("fuelBuy","Acheter "+f(vol,0),`data-k="${k}"`)}${button("fuelSell","Vendre "+(k==="h2"?"jusqu’à ":"")+f(vol,0),`data-k="${k}"`,"ghost")}</div>`}</article>`).join("")}</div>`,"Électricité, gaz, baril et hydrogène")}${carbonPanel(g,u)}</div><aside class=stack>${hydrogenOperations(g,u)}</aside></div>`;
 }
 function tenderRouteFacts(x){
  return (Number.isFinite(x.maxMW)&&x.maxMW>0?row("Capacité réservée",unit(x.maxMW,"MW",2)):"")

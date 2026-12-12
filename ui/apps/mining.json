@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "mining",
+  "label": "Minage",
+  "icon": "mining",
+  "theme": "mining",
+  "color": "#745fd3",
+  "order": 50,
+  "defaultRoute": "mining.mining-fleet",
+  "dock": "pinned-default",
+  "keywords": [
+    "crypto",
+    "asic",
+    "xch",
+    "gpu",
+    "hangar"
+  ]
+}

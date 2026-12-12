@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "bank.advisory",
+  "appId": "bank",
+  "label": "Conseil",
+  "order": 90,
+  "route": {
+    "path": "/app/bank.advisory",
+    "aliases": [
+      "#poste-advisory"
+    ]
+  },
+  "nav": {
+    "placement": "tab",
+    "keywords": [],
+    "shortcut": null
+  },
+  "legacy": {
+    "view": "advisory"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "mining.mining-networks",
+  "appId": "mining",
+  "label": "Pools & calcul",
+  "order": 60,
+  "route": {
+    "path": "/app/mining.mining-networks",
+    "aliases": [
+      "#poste-mining/networks"
+    ]
+  },
+  "nav": {
+    "placement": "tab",
+    "keywords": [],
+    "shortcut": null
+  },
+  "legacy": {
+    "view": "mining",
+    "part": "networks"
+  }
+}

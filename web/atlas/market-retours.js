@@ -16,8 +16,18 @@ function vdMarketPlot(points,currency,format=f){
  const path=xy.map(p=>p.map(n=>n.toFixed(2)).join(",")).join(" "), last=xy.at(-1);
  return `<div class=mkt-plot><div class=mkt-axis><span>${e(format(top))} ${e(currency)}</span><span>${e(format(bottom))} ${e(currency)}</span></div><svg viewBox="0 0 320 84" role="img" aria-label="Historique des cotations"><path d="M8 18H312 M8 47H312 M8 76H312" class="mkt-gridline"/><polygon points="8,80 ${path} 312,80" class="mkt-area"/><polyline points="${path}" class="mkt-line"/><path d="M${last[0]} 11V80" class=mkt-crosshair/><circle cx="${last[0]}" cy="${last[1]}" r="3.6" class="mkt-dot"><title>Dernier cours : ${e(format(values.at(-1)))} ${e(currency)}</title></circle></svg></div>`;
 }
+function vdMarketReadBrief(key){
+ if(typeof uiVisibleShell!=="function"||!uiVisibleShell())return "";
+ const a={
+  energy:["Cotations · Énergie","Le produit coté fixe l’unité. Paiement, livraison et encaissement sont des états distincts."],
+  equity:["Cotations · Actions","Les cours s’affichent en euros par action. Tes ordres directs passent au cours du moteur au moment de l’exécution."],
+  crypto:["Cotations · Crypto","Le cours de référence n’est pas le cours d’exécution. Le ticket confirmé est lié au jeton du serveur."],
+  carbon:["Registre · CO₂","Le cours de référence s’exprime en €/t. Tes ordres directs passent aux conditions du moteur au moment de l’exécution."]
+ }[key];
+ return a?'<section class="tile mkt-read-brief" aria-label="'+e(a[0])+'"><h3>'+e(a[0])+'</h3><p>'+e(a[1])+'</p></section>':"";
+}
 function vdMarketHeader(k,label,title,caption,chip,amount){
- return `<header class="mkt-head mkt-head--${k}"><span class=mkt-banner-id aria-hidden=true>${({equity:"01",crypto:"02",energy:"03",contracts:"04",reference:"05"})[k]??"VD"}</span><div><div class=label>${label}</div><h2>${title}</h2><p>${caption}</p></div><div class=mkt-board-chip><small>${chip}</small><strong>${amount}</strong></div></header>`;
+ return `<header class="mkt-head mkt-head--${k}"><span class=mkt-banner-id aria-hidden=true>${({equity:"01",crypto:"02",energy:"03",contracts:"04",reference:"05"})[k]??"VD"}</span><div><div class=label>${label}</div><h2>${title}</h2><p>${caption}</p></div><div class=mkt-board-chip><small>${chip}</small><strong>${amount}</strong></div></header>`+vdMarketReadBrief(k);
 }
 const vdValuationParts={
  cash:["Trésorerie","Ouvrir le relevé bancaire",'data-v="market" data-k="statement"'],
@@ -306,6 +316,12 @@ function constructionMaterialsPanel(m){
 function energyRetours(g,u){
  if(typeof pcPart==="function"&&pcPart("fuels")==="trace")return energyCashTracePanel(u.energyCashTrace);
  if(typeof pcPart==="function"&&pcPart("fuels")==="materials")return constructionMaterialsPanel(u.constructionMaterials);
+ if(typeof scadaBrief==="function"&&uiVisibleShell()){
+  const k=pcPart("fuels");
+  if(k==="depot")return gasInfrastructureDesk(g,u.gasInfra?{...u.gasInfra,agenda:u.fuelAgenda}:null)||'<p>Projection des dépôts non disponible.</p>';
+  if(k==="h2")return hydrogenOperations(g,u,true);
+ }
+
  return marketOperatorNav("fuels")+geoBulletin(u)+`<section class="mkt-terminal mkt-energy">${vdMarketHeader("energy","COMPTOIR PHYSIQUE / STOCKS & LIVRAISON","Bourse de l’énergie","Prix de campagne. Compare les coûts de livraison et de production avant de passer un ordre.","Zone de négociation",e(u.market??"—"))}<div class="mkt-operator-note"><strong>Comptant, stock et livraison</strong><p>Le spot règle tes échanges au poste d’interconnexion. Le gaz et le pétrole sont livrés dans un dépôt. L’hydrogène passe par un dépôt raccordé à l’électrolyseur. Les ventes prélèvent le stock effectivement livré. Les prix ci-dessous n’incluent ni la conversion électrique ni les quotas.</p><div class=group>${button("view","Comparer les zones de prix",'data-v="arena"')}${button("view","Ouvrir le registre des quotas",'data-v="carbon"')+button("pc-part","Suivre les flux vers la caisse",'data-v="fuels" data-k="trace"',"primary")}</div></div>${gasInfrastructureDesk(g,u.gasInfra?{...u.gasInfra,agenda:u.fuelAgenda}:null)}${exchangeView(g,u)}</section>`;
 }
 
@@ -439,4 +455,91 @@ function geoBulletin(u){
  const q=u.geo;if(!q)return "";
  const effects=[Math.abs(q.gas)>.01?"Gaz "+vdSigned(q.gas,n=>unit(n,"€/MWh thermique",1)):"",Math.abs(q.oil)>.01?"Pétrole "+vdSigned(q.oil,n=>unit(n,"€/baril",1)):"",Math.abs(q.power)>.01?"Électricité "+vdSigned(q.power,n=>unit(n,"€/MWh",1)):"",q.capacity>.001?"Capacité commerciale −"+unit(q.capacity*100,"%",1):""].filter(Boolean);
  return `<section class="mkt-operator-note geo-bulletin"><div class=label>BULLETIN DE CAMPAGNE · ${e(q.category)}</div><strong>${e(q.title)}</strong><p>${e(q.news)}</p><p class=meta>${effects.map(e).join(" · ")} · Effets calculés pour ta zone.</p></section>`;
+}
+
+// The browser holds one unresolved direct market order across tabs/reloads.
+// A lost response can only reopen that reference, never make up a new one.
+const marketPendingKey="volt.market.request.v1", marketPendingLock="volt-market-request";
+let marketOrderBusy=false;
+const marketIsRef=x=>typeof x==="string"&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(x);
+const marketActionLabels={
+ block:"Achat d’un bloc d’actions",blockSell:"Vente d’un bloc d’actions",
+ carbonBuy:"Achat de 500 quotas CO₂",carbonSell:"Vente de 500 quotas CO₂"
+};
+function marketPending(){
+ try{
+  const raw=localStorage.getItem(marketPendingKey);if(raw===null)return null;
+  const q=JSON.parse(raw);
+  if(!Object.hasOwn(marketActionLabels,q.type)||!marketIsRef(q.requestRef)||!(q.scope==="legacy"||marketIsRef(q.scope)))return {invalid:true};
+  if(q.type.startsWith("block")&&(!Number.isSafeInteger(q.id)||q.id<0))return {invalid:true};
+  return q;
+ }catch{return {invalid:true};}
+}
+function marketPendingPanel(tab){
+ if(!["rivals","carbon"].includes(tab))return "";
+ const p=marketPending();
+ return !p?"":p.invalid?'<p class=warn>La référence locale est illisible. Aucun nouvel ordre direct ne sera envoyé depuis ce navigateur.</p>':
+  '<div class="tile mkt-pending" role=status><strong>Ordre direct à vérifier</strong><p>'+e(marketActionLabels[p.type])+'</p>'+
+  button("market-order-status","Vérifier le même reçu","","primary")+'</div>';
+}
+function marketPendingModal(q,msg="Aucun nouvel ordre n’est envoyé par la lecture du reçu."){
+ modal('<div class=label>MARCHÉS / COMMANDE À VÉRIFIER</div><h2>'+e(marketActionLabels[q.type])+'</h2>'+
+  row("Référence",e(q.requestRef))+'<p>'+e(msg)+'</p><div class=group>'+button("market-order-status","Vérifier le reçu","","primary")+
+  button("market-order-retry","Reprendre la même référence","","ghost")+button("close","Fermer","","ghost")+'</div>');
+}
+function marketReviewDirect(type,id){
+ const p=marketPending();
+ if(p?.invalid){toast("Référence locale indisponible. Aucun ordre envoyé.");return;}
+ if(p&&p.scope===snapshot?.game?.marketOrderScope){marketPendingModal(p);return;}
+ if(!snapshot?.game?.marketOrderScope||!Object.hasOwn(marketActionLabels,type))return;
+ const rival=type.startsWith("block")?snapshot.ui.rivals?.find(r=>r.i===id):null;
+ if(type.startsWith("block")&&!rival)return;
+ modal('<div class=label>MARCHÉS / ORDRE DIRECT</div><h2>'+e(marketActionLabels[type])+'</h2>'+
+  (rival?row("Société",e(rival.name))+row("Volume","50 000 actions"):row("Volume","500 quotas"))+
+  '<p>Le moteur fixe le prix à l’exécution. La confirmation crée une référence unique : en cas de coupure, vérifie le reçu avant de continuer.</p><div class=group>'+
+  button("market-order-confirm","Confirmer l’ordre",'data-k="'+type+'"'+(rival?' data-id="'+id+'"':''),"primary")+
+  button("close","Annuler","","ghost")+'</div>');
+}
+function marketRenderReceipt(q){
+ modal('<div class=label>MARCHÉS / REÇU SERVEUR</div><h2>'+e(q.status==="completed"?"Ordre enregistré":"Ordre refusé")+'</h2>'+
+  row("Référence",e(q.id))+row("Heure simulée",e(caseMoment(q.at)))+
+  row("Mouvement de caisse",e(new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR",signDisplay:"exceptZero"}).format(q.amountCents/100)))+
+  row("Variation de position",e(new Intl.NumberFormat("fr-FR",{signDisplay:"exceptZero"}).format(q.quantity))+' '+e(q.unit))+
+  '<p>'+e(q.message)+'</p>'+button("close","Fermer","","ghost"));
+}
+async function marketOrderUi(kind,btn,pick){
+ if(marketOrderBusy||busy||btn?.disabled)return;
+ const intent=voltBeginDialogIntent(btn),scope=snapshot?.game?.marketOrderScope;
+ if(!scope)return;
+ marketOrderBusy=true;if(btn)btn.disabled=true;
+ const run=async()=>{
+  let q=marketPending();
+  if(q?.invalid){toast("Référence locale indisponible. Aucun ordre envoyé.");return;}
+  if(q&&q.scope!==scope){
+   if(kind!=="confirm"){toast("Cette référence appartient à une autre campagne. Elle ne sera pas rejouée.");return;}
+   q=null;
+  }
+  if(kind==="confirm"&&q){voltUseDialogIntent(intent,()=>marketPendingModal(q));return;}
+  if(kind==="confirm"){
+   if(!Object.hasOwn(marketActionLabels,pick.k)||pick.k.startsWith("block")&&(!Number.isSafeInteger(Number(pick.id))||pick.id===""))return;
+   q={type:pick.k,...(pick.k.startsWith("block")?{id:Number(pick.id)}:{}),requestRef:crypto.randomUUID(),scope};
+   try{localStorage.setItem(marketPendingKey,JSON.stringify(q));}
+   catch{toast("Impossible de conserver la référence. Aucun ordre envoyé.");return;}
+  }
+  if(!q)return;
+  const route=q.type.startsWith("block")?"rivals":"carbon";
+  const x=kind==="status"?await api("/api/market-order/status",{id:q.requestRef,scope}):
+   await api("/api/play",{op:"action",view:route,action:q});
+  const receipt=x?.marketReceipt;
+  if(receipt?.id===q.requestRef){
+   try{if(marketPending()?.requestRef===q.requestRef)localStorage.removeItem(marketPendingKey);}catch{}
+   if(typeof read==="function"&&tab===route)void read();
+   if(!voltUseDialogIntent(intent,()=>marketRenderReceipt(receipt)))toast(receipt.status==="completed"?"Ordre enregistré. Le relevé sera actualisé.":"Ordre refusé. Aucun mouvement pour cette référence.");
+   return;
+  }
+  voltUseDialogIntent(intent,()=>marketPendingModal(q,x?.error??"Aucun reçu ne confirme encore cet ordre. Tu peux reprendre cette référence, sans générer un nouvel ordre."));
+ };
+ try{if(navigator.locks?.request)await navigator.locks.request(marketPendingLock,run);else await run();}
+ catch{const pending=marketPending();if(pending&&!pending.invalid)voltUseDialogIntent(intent,()=>marketPendingModal(pending,"Réponse interrompue. Vérifie le reçu ou reprends strictement cette référence."));}
+ finally{marketOrderBusy=false;if(btn?.isConnected)btn.disabled=false;}
 }

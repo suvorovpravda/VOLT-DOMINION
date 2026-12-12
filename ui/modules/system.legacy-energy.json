@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "system.legacy-energy",
+  "appId": "system",
+  "label": "Marchés énergie",
+  "order": 999,
+  "route": {
+    "path": "/app/system.legacy-energy",
+    "aliases": [
+      "#service-energy"
+    ]
+  },
+  "nav": {
+    "placement": "hidden",
+    "keywords": []
+  },
+  "legacy": {
+    "view": "fuels",
+    "directory": "energy"
+  }
+}

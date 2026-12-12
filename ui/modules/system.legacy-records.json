@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "system.legacy-records",
+  "appId": "system",
+  "label": "Suivi & aide",
+  "order": 999,
+  "route": {
+    "path": "/app/system.legacy-records",
+    "aliases": [
+      "#service-records"
+    ]
+  },
+  "nav": {
+    "placement": "hidden",
+    "keywords": []
+  },
+  "legacy": {
+    "view": "tenders",
+    "directory": "records"
+  }
+}

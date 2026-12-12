@@ -120,3 +120,11 @@
 .mine-profit-panel details summary{cursor:pointer;font-weight:650}
 .mine-profit-panel details[open] summary{margin-bottom:.55rem}
 .mine-profit-panel a{overflow-wrap:anywhere}
+
+/* Registered mining windows. The legacy atelier retains its original navigation and theme. */
+html[data-ui-shell="os"] #viewpanel[data-ui-app="mining"] .mine-os-page {
+ background:linear-gradient(120deg,var(--vd-ui-raised),var(--vd-ui-panel));
+ color:var(--vd-ui-ink);border:1px solid var(--vd-ui-border);
+}
+html[data-ui-shell="os"] #viewpanel[data-ui-app="mining"] .mine-os-page .label {color:var(--vd-ui-accent)}
+html[data-ui-shell="os"] #viewpanel[data-ui-app="mining"] .mine-os-page .meta {color:var(--vd-ui-muted)}

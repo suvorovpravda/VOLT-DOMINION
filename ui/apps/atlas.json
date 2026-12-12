@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "atlas",
+  "label": "Atlas",
+  "icon": "map",
+  "theme": "atlas",
+  "color": "#219b77",
+  "order": 20,
+  "defaultRoute": "atlas.map-europe",
+  "dock": "pinned-default",
+  "keywords": [
+    "carte",
+    "secteurs",
+    "localisation"
+  ]
+}

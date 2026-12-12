@@ -1,0 +1,316 @@
+/* New shell only. Remove data-ui-shell="os" to restore the unmodified legacy cascade. */
+html[data-ui-shell="os"] {
+ --vd-ui-back:#080c14;
+ --vd-ui-panel:#121d2d;
+ --vd-ui-raised:#1a283d;
+ --vd-ui-ink:#f1f6ff;
+ --vd-ui-muted:#bdcadb;
+ --vd-ui-accent:#a8d5ff;
+ --vd-ui-trim:#547eac;
+ --vd-ui-border:#53677f;
+ --vd-ui-focus:#b8eaff;
+ --vd-ui-chrome:#172235;
+ --vd-ui-dock-space:92px;
+ --vd-ui-menu-space:34px;
+}
+html[data-ui-shell="os"][data-ui-theme="home"],html[data-ui-shell="os"] [data-ui-theme="home"] {
+ --vd-ui-panel:#121e31; --vd-ui-raised:#1c2e49; --vd-ui-accent:#b3d5ff; --vd-ui-trim:#547eac;
+}
+html[data-ui-shell="os"][data-ui-theme="bank"],html[data-ui-shell="os"] [data-ui-theme="bank"] {
+ --vd-ui-panel:#122420; --vd-ui-raised:#1b342d; --vd-ui-accent:#afe9c6; --vd-ui-trim:#589977;
+}
+html[data-ui-shell="os"][data-ui-theme="admin"],html[data-ui-shell="os"] [data-ui-theme="admin"] {
+ --vd-ui-panel:#28211b; --vd-ui-raised:#382e24; --vd-ui-accent:#f7d5ab; --vd-ui-trim:#a48866;
+}
+html[data-ui-shell="os"][data-ui-theme="scada"],html[data-ui-shell="os"] [data-ui-theme="scada"] {
+ --vd-ui-panel:#11242b; --vd-ui-raised:#16343e; --vd-ui-accent:#9cebed; --vd-ui-trim:#559ea1;
+}
+html[data-ui-shell="os"][data-ui-theme="mining"],html[data-ui-shell="os"] [data-ui-theme="mining"] {
+ --vd-ui-panel:#211d30; --vd-ui-raised:#302746; --vd-ui-accent:#e1cbff; --vd-ui-trim:#977db8;
+}
+html[data-ui-shell="os"][data-ui-theme="markets"],html[data-ui-shell="os"] [data-ui-theme="markets"] {
+ --vd-ui-panel:#232332; --vd-ui-raised:#33334a; --vd-ui-accent:#efdd9e; --vd-ui-trim:#a29762;
+}
+html[data-ui-shell="os"][data-ui-theme="atlas"],html[data-ui-shell="os"] [data-ui-theme="atlas"] {
+ --vd-ui-panel:#122626; --vd-ui-raised:#1c3437; --vd-ui-accent:#a9e5d6; --vd-ui-trim:#619d95;
+}
+html[data-ui-shell="os"][data-ui-theme="agenda"],html[data-ui-shell="os"] [data-ui-theme="agenda"] {
+ --vd-ui-panel:#2b1d26; --vd-ui-raised:#3e2b38; --vd-ui-accent:#ffcce2; --vd-ui-trim:#ab7696;
+}
+html[data-ui-shell="os"][data-ui-theme="system"],html[data-ui-shell="os"] [data-ui-theme="system"] {
+ --vd-ui-panel:#1e2630; --vd-ui-raised:#303b48; --vd-ui-accent:#cfe3fb; --vd-ui-trim:#7a95b6;
+}
+/* Color is supplementary: the actual post title, statuses and icons still carry meaning. */
+html[data-ui-shell="os"] body:has(#main[data-os-ready="yes"]:not([hidden])) {
+ background:radial-gradient(ellipse at 76% 0%,#233956 0%,transparent 57%),linear-gradient(145deg,#101a31,var(--vd-ui-back) 72%) fixed;
+}
+html[data-ui-shell="os"] #main[data-workspace="on"][data-os-ready="yes"]:not([data-os-window="desktop"],[data-os-window="minimized"]) {
+ --vd-top:calc(var(--vd-ui-menu-space) + 48px);
+ --vd-left:0px;
+ --os-bottom:var(--vd-ui-dock-space);
+ background:var(--vd-ui-panel);
+ border-color:var(--vd-ui-border);
+ border-radius:14px;
+ color:var(--vd-ui-ink);
+ margin-block-end:calc(var(--vd-ui-dock-space) + env(safe-area-inset-bottom,0px));
+}
+html[data-ui-shell="os"] #main[data-workspace="on"][data-os-window="max"] {border-radius:0}
+html[data-ui-shell="os"] #main[data-workspace="on"][data-os-ready="yes"] > .os-top {
+ display:grid!important;
+ min-block-size:var(--vd-ui-menu-space);
+ color:var(--vd-ui-ink);
+ background:color-mix(in srgb,var(--vd-ui-chrome) 96%,transparent);
+ border-block-end:1px solid var(--vd-ui-border);
+}
+html[data-ui-shell="os"] #main[data-workspace="on"] > #vd-work-toolbar:not([hidden]) {
+ top:var(--vd-ui-menu-space);
+ min-block-size:48px;
+ block-size:auto;
+ background:var(--vd-ui-chrome);
+ color:var(--vd-ui-ink);
+ border-color:var(--vd-ui-border);
+ padding:.25rem .65rem;
+}
+html[data-ui-shell="os"] #main[data-workspace="on"] :is(.vd-lot2-toolbar,.vd-work-controls,.vd-work-tools) {
+ gap:.35rem;
+}
+html[data-ui-shell="os"] #main[data-workspace="on"] #vd-work-toolbar button {
+ min-block-size:36px;
+ padding-inline:.5rem;
+ font-size:.76rem;
+}
+html[data-ui-shell="os"] #main[data-workspace="on"] > :is(#nav.nav,#vd-work-inspector):not([hidden]) {
+ top:var(--vd-top);
+ bottom:calc(var(--vd-ui-dock-space) + env(safe-area-inset-bottom,0px));
+ background:var(--vd-ui-chrome);
+ color:var(--vd-ui-ink);
+ border-color:var(--vd-ui-border);
+}
+html[data-ui-shell="os"] #main[data-workspace="on"] > .os-window-bar {
+ background:var(--vd-ui-raised);
+ color:var(--vd-ui-ink);
+ border-color:var(--vd-ui-border);
+}
+html[data-ui-shell="os"] #main[data-workspace="on"] :is(.os-window-controls,.vd-work-controls) button:focus-visible {
+ outline-offset:2px;
+}
+/* One interactive Dock, bottom-center in all macOS X posts, with a persistent app launcher. */
+html[data-ui-shell="os"] #main[data-os-ready="yes"] > .os-dock {
+ display:flex!important;
+ flex-direction:row;
+ position:fixed;
+ inset:auto auto max(8px,env(safe-area-inset-bottom,0px)) 50%;
+ translate:-50% 0;
+ inline-size:max-content;
+ width:max-content;
+ max-inline-size:calc(100vw - 16px);
+ box-sizing:border-box;
+ z-index:86;
+ border:1px solid var(--vd-ui-border);
+ border-radius:16px;
+ gap:4px;
+ padding:4px 6px;
+ overflow:visible;
+ background:color-mix(in srgb,var(--vd-ui-chrome) 96%,transparent);
+ box-shadow:0 8px 24px #03070e9e;
+}
+html[data-ui-shell="os"] .os-dock #os-favorites {
+ display:flex;
+ flex-direction:row;
+ align-items:stretch;
+ gap:3px;
+ overflow-x:auto;
+ max-inline-size:100%;
+ flex:1 1 auto;
+ padding:3px;
+ scrollbar-width:thin;
+ overscroll-behavior-inline:contain;
+ scroll-padding-inline:3px;
+}
+html[data-ui-shell="os"] .os-dock .os-app {
+ flex:0 0 auto;
+ gap:3px;
+ min-inline-size:48px;
+ min-block-size:48px;
+ padding:3px 5px;
+ color:var(--vd-ui-ink);
+ border:1px solid transparent;
+}
+html[data-ui-shell="os"] .os-dock .os-app-icon {
+ inline-size:33px;
+ block-size:33px;
+ border-radius:9px;
+ transform:none;
+}
+html[data-ui-shell="os"] .os-dock .os-app-label {
+ display:block;
+ position:static;
+ visibility:visible;
+ width:auto;
+ max-inline-size:8ch;
+ min-width:0;
+ padding:0 .1rem;
+ overflow:hidden;
+ text-overflow:ellipsis;
+ white-space:nowrap;
+ color:var(--vd-ui-muted);
+ background:none;
+ border:0;
+ font-size:.64rem;
+ line-height:1.24;
+}
+html[data-ui-shell="os"][data-volt-dock="hover"] .os-dock .os-app:not(:hover,:focus-visible,[aria-current]) .os-app-label {
+ /* Keep the row stable when a label appears. */
+ visibility:hidden;
+}
+html[data-ui-shell="os"] .os-dock .os-app[aria-current] {
+ border-color:var(--vd-ui-accent);
+ background:var(--vd-ui-raised);
+}
+html[data-ui-shell="os"] .os-dock .os-app[aria-current]::after {
+ inset:auto auto 1px calc(50% - 2px);
+ background:var(--vd-ui-accent);
+}
+html[data-ui-shell="os"] .os-dock .os-apps-toggle {
+ flex:none;
+ align-self:stretch;
+ margin:3px;
+ border-inline-start:1px solid var(--vd-ui-border);
+}
+html[data-ui-shell="os"] #main[data-os-ready="yes"] > #os-launch:not([hidden]) {
+ z-index:87;
+ inset:var(--vd-ui-menu-space) 0 calc(var(--vd-ui-dock-space) + env(safe-area-inset-bottom,0px));
+ background:color-mix(in srgb,var(--vd-ui-back) 86%,transparent);
+}
+/* The nine skins change the material and data hierarchy, never share state or semantics. */
+html[data-ui-shell="os"] #game :is(#post-room .volt-post-room,[data-ui-role="hero"],#viewpanel .eum) {
+ background:linear-gradient(140deg,var(--vd-ui-raised),var(--vd-ui-panel) 68%);
+ color:var(--vd-ui-ink);
+ border-color:var(--vd-ui-border);
+ border-inline-start:3px solid var(--vd-ui-trim);
+}
+html[data-ui-shell="os"] #game :is([data-ui-role="hero"],.volt-post-room) :is(h1,h2,.volt-post-kicker,.label) {
+ color:var(--vd-ui-accent);
+}
+html[data-ui-shell="os"] #game :is(#viewpanel > .card,#viewpanel [data-ui-role="panel"],#vd-work-sections .vd-work-segments) {
+ background-color:var(--vd-ui-panel);
+ color:var(--vd-ui-ink);
+ border-color:color-mix(in srgb,var(--vd-ui-border) 72%,var(--vd-ui-panel));
+}
+html[data-ui-shell="os"] #vd-work-sections .vd-lot2-tabs {
+ display:flex;
+ align-items:stretch;
+ gap:.3rem;
+ min-width:0;
+ padding:.28rem .3rem;
+ overflow:auto;
+ scrollbar-width:thin;
+ overscroll-behavior-inline:contain;
+ border:1px solid var(--vd-ui-border);
+ border-radius:11px;
+ background:var(--vd-ui-panel);
+}
+html[data-ui-shell="os"] #vd-work-sections .vd-lot2-tabs :is(a,button) {
+ flex:none;
+ min-block-size:36px;
+ padding:.4rem .65rem;
+ border:1px solid transparent;
+ border-radius:8px;
+ color:var(--vd-ui-muted);
+ white-space:nowrap;
+}
+html[data-ui-shell="os"] #vd-work-sections .vd-lot2-tabs :is(a,button):is([aria-current],[aria-selected="true"],[aria-pressed="true"]) {
+ color:var(--vd-ui-accent);
+ border-color:var(--vd-ui-accent);
+ background:var(--vd-ui-raised);
+}
+html[data-ui-shell="os"] #vd-work-sections .vd-lot2-tabs :is(a,button):focus-visible {
+ outline-offset:-2px;
+}
+html[data-ui-shell="os"] #game :is(#post-room,#viewpanel) :is(h1,h2,p,dl,li,[role="status"]) {overflow-wrap:anywhere}
+html[data-ui-shell="os"] #game :is(#post-room .volt-post-facts,#vd-work-sections,.vd-lot2-toolbar) {
+ font-variant-numeric:tabular-nums;
+}
+html[data-ui-shell="os"] #main :is(button,summary,a,select,input,[tabindex]):focus-visible {
+ outline:2px solid var(--vd-ui-focus);
+ outline-offset:2px;
+}
+html[data-ui-shell="os"] #game :is(#viewpanel,#post-room,#vd-work-sections,[id^="post-section-"]) {
+ scroll-margin-block-start:calc(var(--vd-top,82px) + .65rem);
+ scroll-margin-block-end:calc(var(--vd-ui-dock-space) + .65rem);
+}
+
+@media(max-width:640px) {
+ html[data-ui-shell="os"] {--vd-ui-dock-space:83px;--vd-ui-menu-space:32px}
+ html[data-ui-shell="os"] #main[data-workspace="on"][data-os-ready="yes"] {--vd-top:calc(var(--vd-ui-menu-space) + 80px)}
+ html[data-ui-shell="os"] #main[data-workspace="on"] > #vd-work-toolbar:not([hidden]) {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  grid-template-rows:auto auto;
+  min-block-size:80px;
+  padding:3px 5px;
+ }
+ html[data-ui-shell="os"] #vd-work-toolbar :is(.vd-work-controls,.vd-work-tools) {
+  grid-column:1;
+  justify-content:flex-start;
+  overflow-x:auto;
+  overscroll-behavior-inline:contain;
+ }
+ html[data-ui-shell="os"] #vd-work-toolbar .vd-work-tools {grid-row:2}
+ html[data-ui-shell="os"] #vd-work-toolbar .vd-work-controls {grid-row:1}
+ html[data-ui-shell="os"] #vd-work-toolbar .vd-work-metrics {grid-row:3}
+ html[data-ui-shell="os"][data-volt-chrome="full"] #main[data-workspace="on"][data-os-ready="yes"] {--vd-top:calc(var(--vd-ui-menu-space) + 112px)}
+ html[data-ui-shell="os"] .os-dock .os-app-icon {inline-size:29px;block-size:29px}
+ html[data-ui-shell="os"] .os-dock .os-app-label {max-inline-size:7ch}
+ html[data-ui-shell="os"][data-volt-dock="hover"] .os-dock .os-app .os-app-label {visibility:visible}
+}
+@media(pointer:coarse) {
+ html[data-ui-shell="os"] #main[data-workspace="on"] #vd-work-toolbar button {min-inline-size:44px;min-block-size:44px}
+ html[data-ui-shell="os"] .os-dock .os-app {min-inline-size:44px;min-block-size:44px}
+ html[data-ui-shell="os"] #vd-work-sections .vd-lot2-tabs :is(a,button) {min-block-size:44px}
+}
+@media(prefers-reduced-transparency:reduce) {
+ html[data-ui-shell="os"] #main :is(.os-top,.os-dock,.os-launch,.vd-lot2-toolbar) {
+  backdrop-filter:none;
+  background:var(--vd-ui-chrome);
+ }
+}
+@media(prefers-reduced-motion:reduce) {
+ html[data-ui-shell="os"] #main :is(.os-app,.os-app-icon,.os-top,#vd-work-toolbar,.vd-lot2-toolbar) {
+  animation:none!important;
+  transition:none!important;
+  transform:none!important;
+ }
+}
+@media(prefers-contrast:more) {
+ html[data-ui-shell="os"] {--vd-ui-border:#d4e3f4;--vd-ui-focus:#ffda93;--vd-ui-muted:#e5edf8}
+ html[data-ui-shell="os"] #main :is(.os-top,.os-dock,.os-launch) {backdrop-filter:none;background:var(--vd-ui-chrome)}
+}
+@media(forced-colors:active) {
+ html[data-ui-shell="os"] #main :is(.os-dock,.os-top,#vd-work-toolbar,[data-ui-role="hero"],[data-ui-role="panel"]) {
+  background:Canvas;
+  color:CanvasText;
+  border-color:CanvasText;
+ }
+ html[data-ui-shell="os"] #main :is(button,summary,a,select,input,[tabindex]):focus-visible {outline-color:Highlight}
+ html[data-ui-shell="os"] .os-dock .os-app[aria-current] {border-color:Highlight}
+}
+
+html[data-ui-shell="os"][data-volt-motion="reduced"] #main :is(.os-app,.os-app-icon,.os-top,#vd-work-toolbar,.vd-lot2-toolbar) {
+ animation:none!important;
+ transition:none!important;
+ transform:none!important;
+}
+html[data-ui-shell="os"] #main[data-workspace="on"] > :is(#nav,.mast),
+html[data-ui-shell="os"] #main[data-workspace="on"] :is(#os-time,#os-top .os-find,#os-top .os-ubuntu-activities,#game .intro .hub-speed,#game .vd-bank-nav,#post-section-index) {display:none!important}
+html[data-ui-shell="os"] #main[data-workspace="on"] .vd-lot2-toolbar {display:flex; flex-wrap:wrap; width:100%; align-items:center; gap:.35rem .7rem; font-variant-numeric:tabular-nums}
+html[data-ui-shell="os"] .vd-lot2-toolbar .vd-lot2-speed {display:flex; gap:.2rem; flex-wrap:wrap}
+html[data-ui-shell="os"] [data-ui-shell-choice="legacy"] {display:block}
+html[data-ui-shell="os"] [data-ui-theme="bank"] .vd-bank-statement[data-bank-layout="os"] {
+ color:#132238; background:#f5f7fa; padding:clamp(.75rem,3vw,1.75rem);
+ border:1px solid #b7c7d8; border-radius:.65rem; font-variant-numeric:tabular-nums;
+}
+html[data-ui-shell="os"] [data-ui-theme="bank"] .vd-bank-statement[data-bank-layout="os"] :is(h3,h4,summary,.meta,.label,td,th,p) {color:#132238}
+html[data-ui-shell="os"] [data-ui-theme="bank"] .vd-bank-statement[data-bank-layout="os"] :is(.vd-lot2-bank-detail,.bank-refi-option,table,.bank-credit,.bank-debit) {background:#edf3fa;color:#132238;border-color:#b7c7d8}
+html[data-ui-shell="os"] [data-ui-theme="bank"] .vd-bank-statement[data-bank-layout="os"] :is(.btn.ghost,a) {color:#174b82;background:#f5f7fa;border-color:#7894b2}
+html[data-ui-shell="os"] [data-ui-theme="bank"] .vd-bank-statement[data-bank-layout="os"] :focus-visible {outline-color:#174b82}

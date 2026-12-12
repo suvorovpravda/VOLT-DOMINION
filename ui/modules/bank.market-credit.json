@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "bank.market-credit",
+  "appId": "bank",
+  "label": "Financements",
+  "order": 30,
+  "route": {
+    "path": "/app/bank.market-credit",
+    "aliases": [
+      "#poste-market/credit"
+    ]
+  },
+  "nav": {
+    "placement": "tab",
+    "keywords": [],
+    "shortcut": null
+  },
+  "legacy": {
+    "view": "market",
+    "part": "credit"
+  }
+}
