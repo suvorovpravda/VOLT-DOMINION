@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "mining.room",
+  "appId": "mining",
+  "label": "Salle du lot",
+  "order": 999,
+  "route": {
+    "path": "/app/mining.room/:id",
+    "aliases": [
+      "#poste-mining/room/:id"
+    ],
+    "entity": {
+      "param": "id",
+      "kind": "lot",
+      "codec": "positive-safe-id"
+    }
+  },
+  "nav": {
+    "placement": "detail",
+    "keywords": []
+  },
+  "legacy": {
+    "view": "mining",
+    "part": "room"
+  }
+}

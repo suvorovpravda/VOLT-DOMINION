@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "bank",
+  "label": "Banque",
+  "icon": "market",
+  "theme": "bank",
+  "color": "#526bc3",
+  "order": 40,
+  "defaultRoute": "bank.market-overview",
+  "dock": "pinned-default",
+  "keywords": [
+    "crédit",
+    "relevé",
+    "comptes",
+    "argent",
+    "trésorerie"
+  ]
+}

@@ -1,5 +1,6 @@
 const a=require("node:assert/strict"),vm=require("node:vm"),fs=require("node:fs");
-const G=vm.runInNewContext(["hubs.js","mining.js","campaign-setup.js","line-plans.js","grid.js"].map(n=>fs.readFileSync("engine/"+n,"utf8")).join("\n")+"\nGRID");
+const inputs=[...fs.readFileSync("scripts/build.py","utf8").match(/^inputs=\[(.*)\]$/m)[1].matchAll(/root\/'([^']+)'/g)].map(m=>m[1]);
+const G=vm.runInNewContext(inputs.map(x=>fs.readFileSync(x,"utf8")).join("\n")+"\nGRID",{structuredClone});
 const ok=(s,x)=>{const [n,msg]=G.act(s,x);a.notEqual(n,s,msg);return n;};
 let s=G.fresh();
 a.equal(G.act(s,{type:"fuelBuy",k:"gas"})[0],s);

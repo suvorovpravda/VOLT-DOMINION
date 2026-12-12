@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "admin",
+  "label": "Administration",
+  "icon": "projects",
+  "theme": "admin",
+  "color": "#b58b35",
+  "order": 30,
+  "defaultRoute": "admin.projects-files",
+  "dock": "pinned-default",
+  "keywords": [
+    "mairie",
+    "région",
+    "dossier",
+    "aide",
+    "chantier"
+  ]
+}

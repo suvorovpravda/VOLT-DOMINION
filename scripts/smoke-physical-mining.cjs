@@ -1,7 +1,7 @@
 "use strict";
 const a=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
-const files=["history-2025","hubs","region-archive","mining-history","mining","climate-2025","campaign-setup","line-plans","grid"];
-const G=vm.runInNewContext(files.map(x=>fs.readFileSync("engine/"+x+".js","utf8")).join("\n")+"\nGRID;");
+const inputs=[...fs.readFileSync("scripts/build.py","utf8").match(/^inputs=\[(.*)\]$/m)[1].matchAll(/root\/'([^']+)'/g)].map(m=>m[1]);
+const G=vm.runInNewContext(inputs.map(x=>fs.readFileSync(x,"utf8")).join("\n")+"\nGRID",{structuredClone});
 const pass=(s,action)=>{const [n,msg]=G.act(s,action);a.notEqual(n,s,msg);return n;};
 const blocked=(s,action)=>a.equal(G.act(s,action)[0],s);
 const cfg={type:"fleetOrder",asset:"BTC",machine:"pro",host:"local",source:"gas",site:0,building:1,rigs:20,term:"short",deal:"buy",plan:"growth",settle:"store",cooling:"air",profile:"normal"};

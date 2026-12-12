@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "scada.fuels-trace",
+  "appId": "scada",
+  "label": "Flux vers la caisse",
+  "order": 60,
+  "route": {
+    "path": "/app/scada.fuels-trace",
+    "aliases": [
+      "#poste-fuels/trace"
+    ]
+  },
+  "nav": {
+    "placement": "tab",
+    "keywords": [],
+    "shortcut": null
+  },
+  "legacy": {
+    "view": "fuels",
+    "part": "trace"
+  }
+}

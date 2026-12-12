@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "bank.market-rescue",
+  "appId": "bank",
+  "label": "Redressement",
+  "order": 40,
+  "route": {
+    "path": "/app/bank.market-rescue",
+    "aliases": [
+      "#poste-market/rescue"
+    ]
+  },
+  "nav": {
+    "placement": "tab",
+    "keywords": [],
+    "shortcut": null
+  },
+  "legacy": {
+    "view": "market",
+    "part": "rescue"
+  }
+}

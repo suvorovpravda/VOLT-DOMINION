@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "scada.plant",
+  "appId": "scada",
+  "label": "Installations",
+  "order": 20,
+  "route": {
+    "path": "/app/scada.plant",
+    "aliases": [
+      "#poste-plant"
+    ]
+  },
+  "nav": {
+    "placement": "tab",
+    "keywords": [],
+    "shortcut": "F5"
+  },
+  "legacy": {
+    "view": "plant"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "system.archive-records",
+  "appId": "system",
+  "label": "Archives",
+  "order": 10,
+  "route": {
+    "path": "/app/system.archive-records",
+    "aliases": [
+      "#poste-archive",
+      "#poste-archive/records"
+    ]
+  },
+  "nav": {
+    "placement": "tab",
+    "keywords": [],
+    "shortcut": null
+  },
+  "legacy": {
+    "view": "archive",
+    "part": "records"
+  }
+}

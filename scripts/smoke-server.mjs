@@ -385,7 +385,8 @@ try{
 }finally{globalThis.fetch=originalFetch;}
 const script=await call("/assets/client.js");
 const sandbox=vm.createContext({document:{addEventListener(){},getElementById(){return {addEventListener(){}}}},window:{addEventListener(){}},Intl,URL,Set,setInterval(){},setTimeout(){}});
-const render=vm.runInContext(script.text.replace("void boot();","").replace("mountSpotifyPanel();","")+";({wikiView,mineWorkshop,opening,guideView,bankHome,bankPortal,bankPortalSelect,cryptoScreen,carbonRegistry,atlasDashboard,euProject,EURO_DATA,euBasemap,arenaScreen,advisoryScreen,projectBoard,chooseProjectPhase,keepProjectDisclosures})",sandbox);
+// This VM checks pure render projections; real Shell startup is exercised in Chromium.
+const render=vm.runInContext(script.text.replace("void boot();","").replace("mountSpotifyPanel();","").replace(/^uiShellInit\(\);$/m,"")+";({wikiView,mineWorkshop,opening,guideView,bankHome,bankPortal,bankPortalSelect,cryptoScreen,carbonRegistry,atlasDashboard,euProject,EURO_DATA,euBasemap,arenaScreen,advisoryScreen,projectBoard,chooseProjectPhase,keepProjectDisclosures})",sandbox);
 assert.match(render.wikiView(),/Wiki interne/);
 assert.match(render.opening(first.j),/Nouvelle campagne/);
 const px=await play({op:"read"},"projects");const seq=px.j.ui.projects.find(p=>p.seq>0).seq;

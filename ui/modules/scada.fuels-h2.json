@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "scada.fuels-h2",
+  "appId": "scada",
+  "label": "Hydrogène",
+  "order": 50,
+  "route": {
+    "path": "/app/scada.fuels-h2",
+    "aliases": [
+      "#poste-fuels/h2"
+    ]
+  },
+  "nav": {
+    "placement": "tab",
+    "keywords": [],
+    "shortcut": null
+  },
+  "legacy": {
+    "view": "fuels",
+    "part": "h2"
+  }
+}

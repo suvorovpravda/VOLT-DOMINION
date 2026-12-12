@@ -8,7 +8,7 @@ const TILE_SIZE=128,TILE_KM=1.18;
 const initial=[-.9,0,0],eye=norm([18,68,63]),right=norm(cross([0,1,0],eye)),up=cross(eye,right);
 const ownPark=document.documentElement.dataset.aixMode==="campagne";
 let sites=ownPark?[]:AIX.sites,routes=ownPark?[]:AIX.routes,catalog=[...sites,...routes];
-let drawnSignature="",lastRevision=-1,lastTick=-1,lastFeed=false,isStale=false;
+let drawnSignature="",lastRevision=-1,lastTick=-1,lastFeed=false,isStale=false,parkReadAt=null;
 let detailEnabled=true;
 const palette={steel:[.57,.67,.70,.57],wire:[.80,.83,.78,.58],selected:[.37,.97,.83,1],wide:[.98,.73,.35,1]};
 const vSource=`#version 300 es
@@ -461,15 +461,18 @@ function refreshMeshes(){
 const WSTATUS={on:"En service",off:"À l’arrêt",build:"En construction",repair:"Maintenance",unwired:"Non raccordée",inspection:"Sous contrôle"};
 const num=new Intl.NumberFormat("fr-FR",{maximumFractionDigits:3});
 const pad=x=>String(x).padStart(2,"0");
+const parkClock=new Intl.DateTimeFormat("fr-FR",{dateStyle:"short",timeStyle:"medium"});
+const parkReadStamp=()=>parkReadAt!==null?parkClock.format(parkReadAt)+" (heure locale)":"";
+const parkCount=n=>Number.isSafeInteger(n)&&n>0?n:0;
 export function setParkStatus(message,{clear=false,stale=false}={}){
- $("feed-status").textContent=message;
- if(clear){sites=[];catalog=[];drawnSignature="";lastRevision=lastTick=-1;lastFeed=false;isStale=false;refreshMeshes();updateCatalogue();select("");}
+ $("feed-status").textContent=message+(stale&&!clear&&parkReadAt!==null?" · Dernière lecture réussie le "+parkReadStamp()+".":"");
+ if(clear){sites=[];catalog=[];drawnSignature="";lastRevision=lastTick=-1;parkReadAt=null;lastFeed=false;isStale=false;refreshMeshes();updateCatalogue();select("");}
  else if(stale&&lastFeed){isStale=true;if(selected)select(selected);}
 }
-export function applyCampaign(data){
+export function applyCampaign(data,readAt=Date.now()){
  if(!ownPark||!data?.ok||data.version!==1||!Number.isSafeInteger(data.revision)||!Number.isSafeInteger(data.tick)||!Array.isArray(data.sites)||data.sites.length>18)
   throw Error("Relevé incompatible.");
- if(data.revision<lastRevision||data.revision===lastRevision&&data.tick<lastTick)return;
+ if(data.revision<lastRevision||data.revision===lastRevision&&data.tick<lastTick)return false;
  const assets=[];
  for(const a of data.sites){
   if(!Number.isSafeInteger(a.id)||a.id<1||!Object.hasOwn(voltModels.catalog,a.kind)||typeof a.label!=="string"||typeof a.zone!=="string"||
@@ -486,18 +489,20 @@ export function applyCampaign(data){
   assets.push({id:String(a.id),kind:a.kind,point:[x,y,z],label:a.label+" · #"+a.id,detail:[a.zone,WSTATUS[a.status],...output].join(" · ")});
  }
  const sig=JSON.stringify(assets.map(a=>[a.id,a.kind,a.point,a.label]));
- sites=assets;catalog=assets;lastRevision=data.revision;lastTick=data.tick;lastFeed=true;isStale=false;
+ sites=assets;catalog=assets;lastRevision=data.revision;lastTick=data.tick;lastFeed=true;isStale=false;parkReadAt=readAt;
  if(sig!==drawnSignature){drawnSignature=sig;refreshMeshes();updateCatalogue();}
  select(selected);
  const c=data.clock??{},counts=[assets.length+" ouvrage"+(assets.length!==1?"s":"")+" visible"+(assets.length!==1?"s":"")];
- if(data.outside)counts.push(data.outside+" hors secteur");
- if(data.unsupported)counts.push(data.unsupported+" sans modèle");
- if(data.more)counts.push(data.more+" non affiché"+(data.more>1?"s":"")+" (limite de la vue)");
- setParkStatus("État enregistré · J"+c.day+" "+pad(c.hour)+":"+pad(c.minute)+" · "+counts.join(" · "));
+ const outside=parkCount(data.outside),unsupported=parkCount(data.unsupported),more=parkCount(data.more);
+ if(outside)counts.push(outside+" hors champ d’Aix");
+ if(unsupported)counts.push(unsupported+" sans modèle 3D");
+ if(more)counts.push(more+" masqué"+(more>1?"s":"")+" par le plafond");
+ setParkStatus("Sauvegarde · J"+c.day+" "+pad(c.hour)+":"+pad(c.minute)+" · "+counts.join(" · ")+" · Lecture réussie le "+parkReadStamp()+".");
+ return true;
 }
 if(ownPark){
  $("page-title").textContent="Mon parc · Aix";
- $("page-note").textContent="Installations de ta campagne et données calculées par le moteur. Emplacements indicatifs dans leur secteur. Aucun ordre, aucune avance de l’horloge.";
+ $("page-note").textContent="Vue limitée au champ d’Aix et à 18 ouvrages compatibles. Emplacements indicatifs. Relecture de la sauvegarde toutes les 12 s tant que cette page est visible. Elle n’avance pas l’horloge et ne passe aucun ordre.";
  $("catalog-title").textContent="Installations de la campagne";
  $("feed-status").hidden=false;
  $("refresh-park").hidden=false;

@@ -7,7 +7,7 @@ const ctx=vm.createContext(env);vm.runInContext(html,ctx);
 const pause=vm.runInContext('hubPause({clock:{},speed:0})',ctx);
 assert.match(pause,/data-a="hub-roadmap"[^>]*>Feuille de route/);
 const roadmap=vm.runInContext('hubRoadmap()',ctx);
-for(const s of ['Feuille de route','Disponible dans cette version web','Portefeuille et matériel Chia','version-','11 décembre 2026','Testé sur copie','non publié','À faire','Chia','VD-N24','Godot','hub-roadmap-back'])assert.ok(roadmap.includes(s),s);
+for(const s of ['Feuille de route','Disponible dans cette version web','Portefeuille et matériel Chia','version-','12 décembre 2026','Testé sur copie','non publié','À faire','Chia','VD-N24','Godot','hub-roadmap-back'])assert.ok(roadmap.includes(s),s);
 for(const type of ['hub-roadmap','hub-roadmap-back']){
  const start=js.indexOf('if(type==="'+type+'")');
  assert.ok(start>=0,type);

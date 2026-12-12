@@ -94,6 +94,7 @@ const ctx=vm.createContext({
  snapshot:{ui:{bankStatement:{rows}}},tab:"market",
  e:x=>String(x),row:(k,v)=>k+": "+v,button:(id,label,attrs="")=>`<button data-a="${id}" ${attrs}>${label}</button>`,caseMoment:t=>"J "+t,
  modal:html=>dialogs.push(html),toast:msg=>assert.fail(msg),
+ voltBeginDialogIntent:()=>({}),voltDialogIsCurrent:()=>true,voltUseDialogIntent:(_intent,render)=>render(),
  api:async(path,input)=>{calls.push(path);return (await req(path,input)).json;}
 });
 vm.runInContext(readFileSync(new URL("../../web/atlas/bank-portal.js",import.meta.url),"utf8"),ctx);

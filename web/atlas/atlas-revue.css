@@ -1,4 +1,6 @@
-.eum-stage.eum-ign #euro-base>g{visibility:hidden}
+#euro-base-svg{position:absolute;inset:0 auto auto 0;max-width:none;transform-origin:0 0;overflow:visible;pointer-events:none}
+.eum-stage.eum-ign #euro-base-svg{visibility:hidden}
+.eum-stage{contain:layout paint}
 .eum-stage .eu-pin:not(.eu-dot-mode)>span{transition:none}
 .eum-stage .eu-pin[data-label-side=west]>span,.eum-stage .eu-pin[data-label-side=north]>span,.eum-stage .eu-pin[data-label-side=south]>span{position:absolute;top:50%;right:100%;transform:translate(-1px,-50%);width:max-content;max-width:155px;pointer-events:none}
 .eum-stage .eu-pin[data-label-side=north]>span{top:auto;bottom:100%;left:0;right:auto;transform:translate(-40%,-2px)}
@@ -13,3 +15,37 @@
 .atlas-inspect-actions{border-block:1px solid #4f798741;padding:.5rem 0}
 .atlas-comparison-scroll{overflow:auto}.atlas-comparison{border-collapse:collapse;width:100%;min-width:320px;text-align:left}.atlas-comparison th,.atlas-comparison td{border-bottom:1px solid #49657863;padding:.55rem .65rem;font-size:.85rem;vertical-align:top}.atlas-comparison th small{display:block;font-size:.72rem;font-weight:650;color:#9ee1d0}.atlas-comparison thead{background:#1b3447}.atlas-comparison td:nth-child(2){background:#1b413b54;color:#e1fcf1;font-weight:650}
 .eu-built-route{fill:none}.eu-line-post{fill:#c3ffdd;stroke:#203942;stroke-width:.35}
+
+/* Atlas scope: permissions and time sources stay readable next to the map. */
+.atlas-scope-guide {
+ display:grid;
+ grid-template-columns:minmax(0,1fr) minmax(210px,.85fr);
+ gap:.6rem 1rem;
+ align-items:center;
+ margin:.4rem 0 .7rem;
+ padding:.6rem .75rem;
+ border:1px solid var(--edge,#496578);
+ border-radius:8px;
+ background:var(--panel,#142231);
+}
+.atlas-scope-guide p,.atlas-scope-guide dl,.atlas-scope-guide dd {margin:0}
+.atlas-scope-guide dl {display:grid;gap:.35rem;grid-template-columns:repeat(2,minmax(0,1fr))}
+.atlas-scope-guide dl div {min-width:0}
+.atlas-scope-guide dt {font-size:.75rem;color:var(--muted,#bdcadb)}
+.atlas-scope-guide dd {font-size:.8rem;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.atlas-authority {border-inline-start:3px solid var(--green,#9de3d5);padding-inline-start:.6rem}
+.atlas-chia-list {display:grid;gap:.3rem;padding:0;list-style:none}
+.atlas-chia-list li {display:flex;flex-wrap:wrap;justify-content:space-between;gap:.4rem;padding:.3rem 0;border-block-end:1px solid var(--edge,#496578)}
+.atlas-chia-list span {font-variant-numeric:tabular-nums}
+.atlas-comparison-scroll:focus-visible {outline:2px solid var(--green,#9de3d5);outline-offset:2px}
+@media(max-width:680px) {
+ .atlas-scope-guide {grid-template-columns:minmax(0,1fr)}
+}
+
+/* Keep the desktop inspector clear of the cockpit status rail. */
+@media(min-width:1141px) {
+ .eum-layout > aside.stack {padding-block-start:1rem;scroll-margin-block-start:6rem}
+}
+
+.eum-vector-details:not(:empty){padding:1rem}
+.eum-vector-details #euro-selection{position:static;width:auto;max-height:none}

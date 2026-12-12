@@ -37,42 +37,70 @@ function gpuOrderModal(q,allowConfirm=false){
   ${issue&&allowConfirm?gpuContinuityDetails(q.continuity)+(blocked?button("view","Ouvrir la conduite réseau",'type="button" data-v="ops"',"primary"):button("gpu-client-confirm","Signer ce devis",`type="button" data-quote="${e(q.id)}"${high?" disabled":""}`,"primary")):""}
   ${gpuOrderActions(q)}${button("close","Fermer",'type="button"',"ghost")}</section>`);
 }
-async function gpuIssueUi(a){
- if(gpuUiBusy)return;gpuUiBusy=true;
+const gpuValidRef=id=>typeof id==="string"&&/^gq-[0-9a-f]{32}$/.test(id);
+const gpuPendingKey="vd.gpu.pending";
+let gpuPendingMemory=null;
+function gpuPending(){
+ try{const id=sessionStorage.getItem(gpuPendingKey);if(gpuValidRef(id))return id;}catch{}
+ return gpuPendingMemory;
+}
+function gpuRemember(id){
+ gpuPendingMemory=id;
+ try{if(id)sessionStorage.setItem(gpuPendingKey,id);else sessionStorage.removeItem(gpuPendingKey);}catch{}
+}
+const gpuTerminal=status=>["signed","refused","expired"].includes(status);
+async function gpuIssueUi(a,opener){
+ if(gpuUiBusy)return;
+ const pending=gpuPending();
+ if(pending){await gpuStatusUi(pending,opener);return;}
+ const intent=voltBeginDialogIntent(opener);gpuUiBusy=true;
  try{
-  const result=await api("/api/play",{op:"gpuIssue",view:"mining",id:Number(a.id),offer:Number(a.offer)});
-  const q=result?.order;
-  if(q?.status==="issued"&&q.id){
-   if(tab==="mining"&&mineTab==="compute")gpuOrderModal(q,true);
-  }else toast(q?.message??result?.error??"Aucun devis émis. Aucune signature envoyée.");
- }catch{toast("Devis indisponible. Aucune signature envoyée.");}
+  const result=await api("/api/play",{op:"gpuIssue",view:"mining",id:Number(a.id),offer:Number(a.offer)}),q=result?.order;
+  if(!voltDialogIsCurrent(intent))return;
+  if(q?.status==="issued"&&gpuValidRef(q.id)&&tab==="mining"&&mineTab==="compute")
+   voltUseDialogIntent(intent,()=>gpuOrderModal(q,true));
+  else toast(q?.message??result?.error??"Aucun devis émis. Aucune signature envoyée.");
+ }catch{if(voltDialogIsCurrent(intent))toast("Devis indisponible. Aucune signature envoyée.");}
  finally{gpuUiBusy=false;}
 }
 async function gpuConfirmUi(control){
- if(gpuUiBusy)return;gpuUiBusy=true;control.disabled=true;
- const id=control.dataset.quote,ack=$("gpu-power-risk-ack")?.checked===true;
+ if(gpuUiBusy)return;
+ const id=control.dataset.quote, ack=$("gpu-power-risk-ack")?.checked===true,previous=gpuPending();
+ if(!gpuValidRef(id))return;
+ if(previous&&previous!==id){await gpuStatusUi(previous,control);return;}
+ const intent=voltBeginDialogIntent(control);
+ gpuUiBusy=true;control.disabled=true;gpuRemember(id);
+ const unknown=()=>{
+  if(!voltDialogIsCurrent(intent))return;
+  if(control.isConnected&&$("gpu-order-status"))$("gpu-order-status").textContent="Statut à vérifier. Reprends cette référence dans le suivi avant toute nouvelle signature.";
+  toast("Statut à vérifier. Reprends le même devis.");
+ };
  try{
-  const r=await api("/api/play",{op:"gpuConfirm",view:"mining",id,acceptPowerRisk:ack});
-  const q=r?.order;
-  if(q?.id===id&&["signed","refused","expired"].includes(q.status)){
-   if(control.isConnected)gpuOrderModal(q);
-   toast(q.message??gpuStatusLabel[q.status]);
-  }else{
-   if(control.isConnected&&$("gpu-order-status"))$("gpu-order-status").textContent="Statut à vérifier. Reprends ce devis dans le suivi si tu fermes la fenêtre.";
-   toast("Statut à vérifier.");
-  }
- }catch{
-  if(control.isConnected&&$("gpu-order-status"))$("gpu-order-status").textContent="Statut à vérifier. Reprends ce devis dans le suivi si tu fermes la fenêtre.";
-  toast("Statut à vérifier.");
- }finally{gpuUiBusy=false;if(!busy)void read();}
+  const r=await api("/api/play",{op:"gpuConfirm",view:"mining",id,acceptPowerRisk:ack}),q=r?.order;
+  if(!voltDialogSameSession(intent))return;
+  if(q?.id===id&&gpuTerminal(q.status)){
+   if(gpuPending()===id)gpuRemember(null);
+   if(voltUseDialogIntent(intent,()=>gpuOrderModal(q)))toast(q.message??gpuStatusLabel[q.status]);
+  }else unknown();
+ }catch{unknown();}
+ finally{
+  gpuUiBusy=false;
+  if(control.isConnected&&voltDialogIsCurrent(intent))control.disabled=false;
+  if(!busy&&voltDialogSameSession(intent))void read();
+ }
 }
-async function gpuStatusUi(id){
- if(gpuUiBusy)return;gpuUiBusy=true;
+async function gpuStatusUi(id,opener){
+ if(gpuUiBusy||!gpuValidRef(id))return;
+ const intent=voltBeginDialogIntent(opener);gpuUiBusy=true;
  try{
   const r=await api("/api/gpu/status",{id}),q=r?.order;
-  if(q?.id===id&&tab==="mining"&&mineTab==="compute")gpuOrderModal(q,false);
+  if(!voltDialogSameSession(intent))return;
+  if(q?.id===id&&gpuTerminal(q.status)&&gpuPending()===id)gpuRemember(null);
+  if(!voltDialogIsCurrent(intent))return;
+  if(q?.id===id&&tab==="mining"&&mineTab==="compute")
+   voltUseDialogIntent(intent,()=>gpuOrderModal(q,q.status==="issued"&&gpuPending()===id));
   else toast(q?.message??"Statut à vérifier. Aucun nouvel ordre envoyé.");
- }catch{toast("Statut à vérifier. Aucun nouvel ordre envoyé.");}
+ }catch{if(voltDialogIsCurrent(intent))toast("Statut à vérifier. Aucun nouvel ordre envoyé.");}
  finally{gpuUiBusy=false;}
 }
 const gpuDomKey=n=>n.nodeType===1?(n.dataset.gpuKey??(n.dataset.a?JSON.stringify([n.dataset.a,n.dataset.k,n.dataset.id,n.dataset.offer,n.dataset.quote,n.dataset.deal,n.dataset.count]):null)):null;
@@ -126,6 +154,7 @@ function gpuStartPanel(g,b){
 }
 function gpuPanel(g,b,hardwarePanel=""){
  if(!b)return "";
+ const pending=gpuPending(), resume=pending?'<section class=tile aria-label="Suivi de la signature GPU"><p class=meta>Vérifie le même devis avant de signer un autre contrat.</p>'+button("gpu-status","Reprendre la vérification GPU",'type="button" data-quote="'+e(pending)+'"',"ghost")+'</section>':"";
  const metric=(title,value,note)=>'<div><span>'+e(title)+'</span><strong>'+e(value)+'</strong><small>'+e(note)+'</small></div>';
  const racks=b.racks.map(r=>{
   const current=b.jobs.find(j=>j.rack===r.id&&j.status==="running"),expired=r.end!=null&&r.end<=g.t;
@@ -164,7 +193,7 @@ function gpuPanel(g,b,hardwarePanel=""){
  ${orders?card("Suivi des devis GPU",`<p>Retrouve tes devis après un rechargement. Vérifier ne signe rien.</p><div class=tiles>${orders}</div>`):""}
  <div id="gpu-installed" tabindex="-1">${card("Tes baies GPU",`<p>« Surplus » utilise le courant restant après les usages prioritaires. Le mode import complète au plus jusqu’à 250 €/MWh et dans la limite d’interconnexion. Suspendre le courant n’arrête pas l’horloge du contrat.</p><div class=tiles>${racks||"<p>Aucune baie installée. Tu peux louer une première baie pour tester la demande.</p>"}</div>`,"2 · CAPACITÉ ET COURANT")}</div>
  <div id="gpu-results" tabindex="-1">${card("Livraisons et règlements",`<div class=tiles>${jobs||"<p>Aucun contrat signé. Les coûts et les règlements apparaîtront ici.</p>"}</div>`,"3 · RÉSULTATS")}</div>
- ${hardwarePanel}
+ ${resume}${hardwarePanel}
  ${card("Commander une baie",`<div class=tiles>${b.book.map(m=>`<article class=tile><h4>${e(m.label)}</h4>
  ${row("Mémoire par GPU",unit(m.vram,"Go",0))}${row("Puissance par GPU, auxiliaires inclus",unit(m.kw,"kW",2))}
  <div class=group>${m.quotes.map(q=>button("gpu-order-review",(q.deal==="buy"?"Acheter ":"Louer ")+q.count+" · "+money(q.cost),`type="button" data-k="${e(m.key)}" data-count="${q.count}" data-deal="${q.deal}"`,"ghost")).join("")}</div></article>`).join("")}</div>`,"4 · MATÉRIEL")}
@@ -209,50 +238,59 @@ function hardwareOrderModal(q,bankView=false){
  ${open?button("hardware-confirm","Confirmer la commande",`type="button" data-quote="${e(q.id)}"`,"primary"):""}
  ${bankView?"":hardwareStatusButton(q.id)}${button("close","Fermer",'type="button"',"ghost")}</section>`);
 }
-async function hardwareIssueUi(purchase){
+const hardwareTerminal=status=>["completed","refused","expired"].includes(status);
+async function hardwareIssueUi(purchase,opener){
  if(hardwareBusy)return;
  const pending=hardwarePending();
- if(pending){await hardwareStatusUi(pending);return;}
- hardwareBusy=true;
+ if(pending){await hardwareStatusUi(pending,opener);return;}
+ const intent=voltBeginDialogIntent(opener);hardwareBusy=true;
  try{
   const x=await api("/api/play",{op:"hardwareIssue",view:"mining",purchase}),q=x?.order;
-  if(q?.id&&tab==="mining")hardwareOrderModal(q);else toast(q?.message??x?.error??"Aucun devis émis. Aucune commande envoyée.");
- }catch{toast("Le devis n’a pas été reçu. Aucune commande n’a été envoyée.");}
- finally{hardwareBusy=false;if(!busy)void read();}
+  if(!voltDialogIsCurrent(intent))return;
+  if(q?.id&&tab==="mining")voltUseDialogIntent(intent,()=>hardwareOrderModal(q));
+  else toast(q?.message??x?.error??"Aucun devis émis. Aucune commande envoyée.");
+ }catch{if(voltDialogIsCurrent(intent))toast("Le devis n’a pas été reçu. Aucune commande n’a été envoyée.");}
+ finally{hardwareBusy=false;if(!busy&&voltDialogSameSession(intent))void read();}
 }
-async function hardwareStatusUi(id){
- if(hardwareBusy)return;hardwareBusy=true;
+async function hardwareStatusUi(id,opener){
+ if(hardwareBusy)return;
+ const intent=voltBeginDialogIntent(opener);hardwareBusy=true;
  try{
   const q=(await api("/api/hardware/status",{id}))?.order;
-  if(q?.id===id){
-   if(q.status!=="issued"&&hardwarePending()===id)hardwareRemember(null);
-   if(tab==="mining")hardwareOrderModal(q);
-  }else if(q?.status==="missing"){
-   if(hardwarePending()===id)hardwareRemember(null);
-   toast(q.message);
-  }else toast("Statut indisponible. Aucune nouvelle commande envoyée.");
- }catch{toast("Statut indisponible. Aucune nouvelle commande envoyée.");}
- finally{hardwareBusy=false;if(!busy)void read();}
+  if(!voltDialogSameSession(intent))return;
+  if(q?.id===id&&hardwareTerminal(q.status)&&hardwarePending()===id)hardwareRemember(null);
+  if(!voltDialogIsCurrent(intent))return;
+  if(q?.id===id&&tab==="mining")voltUseDialogIntent(intent,()=>hardwareOrderModal(q));
+  else toast(q?.message??"Statut indisponible. Aucun nouvel ordre envoyé.");
+ }catch{if(voltDialogIsCurrent(intent))toast("Statut indisponible. Aucune nouvelle commande envoyée.");}
+ finally{hardwareBusy=false;if(!busy&&voltDialogSameSession(intent))void read();}
 }
 async function hardwareConfirmUi(control){
  if(hardwareBusy)return;
  const id=control.dataset.quote,previous=hardwarePending();
- if(previous&&previous!==id){await hardwareStatusUi(previous);return;}
+ if(!/^hw-[0-9a-f]{32}$/.test(id??""))return;
+ if(previous&&previous!==id){await hardwareStatusUi(previous,control);return;}
+ const intent=voltBeginDialogIntent(control);
  hardwareBusy=true;control.disabled=true;hardwareRemember(id);
  function unknown(){
+  if(!voltDialogIsCurrent(intent))return;
   const m=$("hardware-order-status");
   if(control.isConnected&&m)m.textContent="Statut inconnu. Vérifie ce reçu avant de repasser commande.";
   toast("Statut inconnu. Vérifie le même reçu.");
  }
  try{
   const q=(await api("/api/play",{op:"hardwareConfirm",view:"mining",id}))?.order;
-  if(q?.id===id&&["completed","refused","expired"].includes(q.status)){
+  if(!voltDialogSameSession(intent))return;
+  if(q?.id===id&&hardwareTerminal(q.status)){
    if(hardwarePending()===id)hardwareRemember(null);
-   if(control.isConnected)hardwareOrderModal(q);
-   toast(q.message??hardwareOrderLabel[q.status]);
+   if(voltUseDialogIntent(intent,()=>hardwareOrderModal(q)))toast(q.message??hardwareOrderLabel[q.status]);
   }else unknown();
  }catch{unknown();}
- finally{hardwareBusy=false;if(!busy)void read();}
+ finally{
+  hardwareBusy=false;
+  if(control.isConnected&&voltDialogIsCurrent(intent))control.disabled=false;
+  if(!busy&&voltDialogSameSession(intent))void read();
+ }
 }
 function gpuReview(g,b,kind,a){
  const no=()=>toast("Ce devis n’est plus disponible. Consulte le dernier relevé.");

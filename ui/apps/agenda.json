@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "agenda",
+  "label": "Agenda",
+  "icon": "agenda",
+  "theme": "agenda",
+  "color": "#bb5268",
+  "order": 70,
+  "defaultRoute": "agenda.agenda",
+  "dock": "pinned-default",
+  "keywords": [
+    "échéances",
+    "calendrier",
+    "rappels"
+  ]
+}

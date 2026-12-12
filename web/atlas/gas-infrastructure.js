@@ -9,6 +9,7 @@ let gasAgendaJump=false,gasAgendaContext=null;
 function gasAgendaOpen(q){
  const t=q.target;
  if(!Number.isSafeInteger(t.id)||!Number.isSafeInteger(t.z)||!Object.hasOwn(gasFuels,t.fuel))return;
+ if(typeof voltInvalidateDialogRoute==="function")voltInvalidateDialogRoute();
  gasFocus=t.fuel;gasTerritory=t.z;gasAgendaContext=q;gasAgendaJump=true;
  workspaceGoto("fuels","depot");
 }
@@ -79,30 +80,37 @@ function gasMarketPanel(q,settlement=null,settlementUnknown=false,delivery=null)
  modal('<div class=label>INSTALLATIONS / '+(sale?"VENTE":stock?"TRANSFERT":"ACHAT")+' · '+e(gasFuels[fuel]?.name??"Combustible")+'</div><h2>'+e(heading)+'</h2>'+
   row("Référence",e(q.id))+row("Dépôt",e(q.model)+" · nº "+e(q.assetId))+row("Quantité",gasAmount(q.quantity,q.unit))+moneyRows+
   (delivery?.state==="received"&&Number.isSafeInteger(delivery.at)?row("Réception enregistrée",e(caseMoment(delivery.at))):
-   row(settlement?"Encaissement enregistré":finished?(sale?"Livraison prévue au reçu":delivery?"Arrivage prévu au reçu":"Arrivage prévu"):"Délai après confirmation",settlement?e(caseMoment(settlement.at)):finished?e(caseMoment(q.at)):unit(q.hours,"h simulées",1)))+
+   row(settlement?"Encaissement enregistré":finished?(settlementUnknown||delivery?.state==="unknown"?"Date annoncée sur le reçu":sale?"Livraison prévue au reçu":delivery?"Arrivage prévu au reçu":"Arrivage prévu"):"Délai après confirmation",settlement?e(caseMoment(settlement.at)):finished?e(caseMoment(q.at)):unit(q.hours,"h simulées",1)))+
   (delivery?.state==="pending"?'<p class=meta>Livraison en attente de réception.</p>':delivery?.state==="unknown"?'<p class=meta>Réception non confirmée dans l’historique visible.</p>':"")+
   (issued?row("Devis valable jusqu’à",e(caseMoment(q.expires)))+(sale?"<p>Le stock quitte le dépôt à l’expédition. Le fret est débité maintenant, le produit de la vente sera versé à la livraison.</p>":"<p>Le stock ne sera utilisable qu’à réception.</p>"):delivery?row("Date du débit",e(caseMoment(q.chargedAt))):"<p>"+e(q.message??"")+"</p>")+
+  (finished&&sale&&Number.isSafeInteger(q.chargedAt)?row("Expédition et débit du fret",e(caseMoment(q.chargedAt))):"")+
   (settlementUnknown?"<p>Encaissement non confirmé dans le relevé visible.</p>":"")+
   '<div class=group>'+(issued?gasCmd("market-confirm",sale?"Expédier et payer le fret":stock?"Transférer et payer le fret":"Confirmer et payer",{id:q.id},true):"")+button("close","Fermer","","ghost")+'</div>');
 }
-async function gasResolveReceipt(id,confirm=false){
+function gasMarketServerReceipt(q,f){
+ const state=f?.state;
+ if(q.status==="completed"&&q.family==="gas-sale"){
+  const paid=state==="settled"&&Number.isSafeInteger(f.at)&&f.amountCents===q.proceedsCents;
+  gasMarketPanel(q,paid?{at:f.at,amountCents:f.amountCents}:null,!paid&&state!=="pending");
+ }else if(q.status==="completed"&&["gas-market","gas-stock"].includes(q.family)){
+  const received=state==="received"&&Number.isSafeInteger(f.at);
+  gasMarketPanel(q,null,false,{state:received?"received":state==="pending"?"pending":"unknown",at:received?f.at:null});
+ }else gasMarketPanel(q);
+}
+async function gasResolveReceipt(id,confirm=false,opener){
  if(gasMarketBusy||!gasValidReceipt(id)||(confirm&&gasPending()&&gasPending()!==id))return;
+ const intent=voltBeginDialogIntent(opener);
  if(confirm)gasRemember(id);
  gasMarketBusy=true;
  try{
   const x=await api(confirm?"/api/play":"/api/gas-market/status",confirm?{op:"gasMarketConfirm",view:"fuels",id}:{id}),q=x.order;
   if(q?.id!==id||!["issued","completed","refused","expired"].includes(q.status))throw Error("statut inconnu");
+  if(!voltDialogSameSession(intent))return;
   if(q.status!=="issued"&&gasPending()===id)gasRemember(null);
-  if(q.status==="completed"){try{await read(true);}catch{}}
-  const f=x.fulfillment, state=f?.state;
-  if(q.status==="completed"&&q.family==="gas-sale"){
-   const paid=state==="settled"&&Number.isSafeInteger(f.at)&&f.amountCents===q.proceedsCents;
-   gasMarketPanel(q,paid?{at:f.at,amountCents:f.amountCents}:null,!paid&&state!=="pending");
-  }else if(q.status==="completed"&&["gas-market","gas-stock"].includes(q.family)){
-   const received=state==="received"&&Number.isSafeInteger(f.at);
-   gasMarketPanel(q,null,false,{state:received?"received":state==="pending"?"pending":"unknown",at:received?f.at:null});
-  }else gasMarketPanel(q);
+  if(q.status==="completed"&&tab==="fuels"){try{await read(true);}catch{}}
+  voltUseDialogIntent(intent,()=>gasMarketServerReceipt(q,x.fulfillment));
  }catch{
+  if(!voltDialogIsCurrent(intent))return;
   toast("Statut indisponible : vérifie la même référence, sans repasser commande.");
   if(gasPending()===id){
    if($("modal")?.open)$("modal").close();
@@ -110,16 +118,18 @@ async function gasResolveReceipt(id,confirm=false){
   }
  }finally{gasMarketBusy=false;}
 }
-async function gasIssueMarket(id,amount,kind){
+async function gasIssueMarket(id,amount,kind,opener){
  const pending=gasPending();
- if(pending){await gasResolveReceipt(pending);return;}
+ if(pending){await gasResolveReceipt(pending,false,opener);return;}
  if(gasMarketBusy)return;
+ const intent=voltBeginDialogIntent(opener);
  gasMarketBusy=true;
  try{
   const x=await api("/api/play",{op:kind==="extend"?"gasExtendIssue":kind==="renew"?"gasRenewIssue":kind==="sale"?"gasSaleIssue":kind==="stock"?"gasStockIssue":"gasMarketIssue",view:"fuels",id,...(kind==="extend"?{tier:amount}:kind==="renew"?{}:{amount})}),q=x.order;
-  if(q?.status==="issued"&&gasValidReceipt(q.id))gasMarketPanel(q);
+  if(!voltDialogIsCurrent(intent))return;
+  if(q?.status==="issued"&&gasValidReceipt(q.id))voltUseDialogIntent(intent,()=>gasMarketPanel(q));
   else toast(q?.message??"Le devis de gaz est indisponible. Aucun débit.");
- }catch{toast("Le devis n’a pas pu être affiché. Aucun paiement demandé.");}
+ }catch{if(voltDialogIsCurrent(intent))toast("Le devis n’a pas pu être affiché. Aucun paiement demandé.");}
  finally{gasMarketBusy=false;}
 }
 const gasDraftKey=(name,k,id)=>[name,k??"",id].join(":");
@@ -281,6 +291,7 @@ function gasSiteDesk(g,infra,s,fuel){
   ${c.group?gasStatus(p?.name??pNew?.name??"Groupe",p,g,p?.telemetry&&gasLive(p,g)?p.telemetry.outputMW>0?"En production":"Démarré · sans charge":null):'<h4>Réception de l’hydrogène</h4>'}${gasAgendaNotice(infra,p??{id:null})}${groupUI}</article></div></section>`;
 }
 function gasInfrastructureDesk(g,infra){
+ const os=typeof scadaBrief==="function"&&uiVisibleShell();
  if(!infra?.design||!Array.isArray(infra.sites))return "";
  const c=gasFuels[gasFocus], found=infra.sites.find(x=>x.z===gasTerritory);
  const target=gasAgendaContext?.target, site=target?found:found??infra.sites[0];
@@ -288,12 +299,12 @@ function gasInfrastructureDesk(g,infra){
  const selectors=Object.entries(gasFuels).map(([k,v])=>gasCmd("fuel",v.name,{k},k===gasFocus)).join("");
  const places=infra.sites.map(s=>gasCmd("territory",s.label,{z:s.z},site?.z===s.z)).join("");
  const custody=gasVolume(infra,"custody",gasFocus), price=gasVolume(infra,"price",gasFocus);
- const depots=infra.sites.reduce((n,s)=>n+(s[c.depot]?.stock??0),0);
+ const depots=os?site?.[c.depot]?.stock:infra.sites.reduce((n,s)=>n+(s[c.depot]?.stock??0),0);
  const dispatches=(infra.sales??[]).filter(x=>x.key===gasFocus);
  const sales=dispatches.length?`<div class=gas-order><h4>Ventes en cours de transport</h4><ul class=gas-incoming>${dispatches.map(x=>`<li>${gasAmount(x.amount,c.unit)} · ${gasMoney(x.proceeds)} à recevoir ${x.at>g.t?"dans "+e(remain(x.at,g.t)):"à la prochaine relève"}</li>`).join("")}</ul></div>`:"";
  return `<section class="gas-hub" id="physical-fuels"><header><div class=label>APPROVISIONNEMENT / INSTALLATIONS PHYSIQUES</div><h3>Dépôts et livraisons</h3><p>Le combustible en garde n’est pas encore sur site. Pour qu’il soit utilisé ou vendu, il doit arriver dans un dépôt du secteur. Chaque liaison et mise en service se commande séparément.</p></header>
  <div class="gas-select group" aria-label="Combustible">${selectors}</div>
- <div class=gas-summary><div><small>Garde de marché · non utilisable sur site</small><strong>${gasAmount(custody,c.unit)}</strong></div><div><small>Stock physique livré · tous secteurs</small><strong>${gasAmount(depots,c.unit)}</strong></div><div><small>Dernier prix de référence</small><strong>${unit(price,c.priceUnit,2)}</strong></div></div>
+ <div class=gas-summary><div><small>Garde de marché · non utilisable sur site</small><strong>${gasAmount(custody,c.unit)}</strong></div><div><small>Stock physique livré · ${os?e(site?.label??"secteur non sélectionné"):"tous secteurs"}</small><strong>${Number.isFinite(depots)?gasAmount(depots,c.unit):"Non disponible"}</strong></div><div><small>Dernier prix de référence</small><strong>${unit(price,c.priceUnit,2)}</strong></div></div>
  <div class="gas-select group" aria-label="Secteur de construction">${places}</div>
  ${gasPending()?`<p role=status>Une opération de combustible est en attente de vérification. ${gasCmd("market-status","Vérifier le même reçu",{id:gasPending()},true)}</p>`:""}
  ${missing?gasAgendaNotice(infra,null):site?gasSiteDesk(g,infra,site,gasFocus):"<p>Aucun secteur détenu.</p>"}${sales}
@@ -403,8 +414,9 @@ document.addEventListener("submit",async ev=>{
   const f=new FormData(form), k=String(f.get("mode")), battery=Number(f.get("battery")), threshold=Number(f.get("threshold"));
   if(k==="store"&&!battery){toast("Choisis d’abord une batterie opérationnelle dans ce secteur.");return;}
   const btn=form.querySelector('button[type="submit"]');if(btn)btn.disabled=true;
+  const intent=voltBeginDialogIntent(btn);
   try{const r=await command({op:"action",action:{type:"gasSurplusPolicy",id:Number(form.dataset.gasId),k,battery,threshold}},true);
-   if(r?.ok&&!r.rejected&&$("modal")?.open)$("modal").close();
+   if(r?.ok&&!r.rejected&&voltDialogIsCurrent(intent)&&$("modal")?.open)$("modal").close();
   }finally{if(btn)btn.disabled=false;}
   return;
  }
@@ -414,28 +426,28 @@ document.addEventListener("submit",async ev=>{
  if(!infra||!input)return;
  const d={...form.dataset,gasAmount:input.value}, q=gasResolve(snapshot.game,infra,d,snapshot.ui.h2Units??[]);
  if(!q){toast("Devis indisponible : revérifie la quantité autorisée, le stock et les prix du dépôt.");return;}
- if(["gasFill","gasSell"].includes(q.action.type)&&gasSiteMatch(infra,q.action.id,Object.values(gasFuels).map(c=>c.depot))){await gasIssueMarket(q.action.id,q.action.amount,q.action.type==="gasSell"?"sale":q.action.k);return;}
+ if(["gasFill","gasSell"].includes(q.action.type)&&gasSiteMatch(infra,q.action.id,Object.values(gasFuels).map(c=>c.depot))){await gasIssueMarket(q.action.id,q.action.amount,q.action.type==="gasSell"?"sale":q.action.k,ev.submitter??input);return;}
  openGasOrder(q,d);
 });
 document.addEventListener("click",async ev=>{
  const b=ev.target.closest("[data-gas-act]");if(!b||b.disabled||!snapshot?.ui?.gasInfra)return;
  const d=b.dataset, {game:g,ui:{gasInfra:infra}}=snapshot;
  if(d.gasAct==="agenda-close"){gasAgendaContext=null;show(snapshot,true);return;}
- if(d.gasAct==="market-status"||d.gasAct==="market-confirm"){await gasResolveReceipt(d.gasId,d.gasAct==="market-confirm");return;}
+ if(d.gasAct==="market-status"||d.gasAct==="market-confirm"){await gasResolveReceipt(d.gasId,d.gasAct==="market-confirm",b);return;}
  if(d.gasAct==="surplus-settings"){openGasSurplusSettings(gasSiteMatch(infra,Number(d.gasId),["group"])?.group);return;}
  if(d.gasAct==="maximum"){
   const input=$(d.gasFor);if(!input)return;
   const fd=input.form?.dataset;if(!fd)return;
   input.value=input.max;gasDrafts.set(gasDraftKey(fd.gasName,fd.gasK,fd.gasId),input.value);input.focus();return;
  }
- if(d.gasAct==="h2-depot"){const z=Number(d.gasZ??0);if(!infra.sites.some(x=>x.z===z))return;gasFocus="h2";gasTerritory=z;pcGoPart("fuels","depot");return;}
- if(d.gasAct==="electrolysis"){const panel=$("gas-electrolysers");panel?.scrollIntoView?.({block:"start"});panel?.focus?.({preventScroll:true});return;}
- if(d.gasAct==="fuel"){if(!Object.hasOwn(gasFuels,d.gasK))return;gasAgendaContext=null;gasFocus=d.gasK;show(snapshot,true);return;}
- if(d.gasAct==="territory"){const z=Number(d.gasZ);if(!infra.sites.some(x=>x.z===z))return;gasAgendaContext=null;gasTerritory=z;show(snapshot,true);return;}
+ if(d.gasAct==="h2-depot"){const z=Number(d.gasZ??0);if(!infra.sites.some(x=>x.z===z))return;voltInvalidateDialogRoute();gasAgendaContext=null;gasFocus="h2";gasTerritory=z;pcGoPart("fuels","depot");return;}
+ if(d.gasAct==="electrolysis"){const panel=$("gas-electrolysers");if(panel){panel.scrollIntoView({block:"start"});panel.focus({preventScroll:true});}else pcGoPart("fuels","h2");return;}
+ if(d.gasAct==="fuel"){if(!Object.hasOwn(gasFuels,d.gasK))return;voltInvalidateDialogRoute();gasAgendaContext=null;gasFocus=d.gasK;show(snapshot,true);return;}
+ if(d.gasAct==="territory"){const z=Number(d.gasZ);if(!infra.sites.some(x=>x.z===z))return;voltInvalidateDialogRoute();gasAgendaContext=null;gasTerritory=z;show(snapshot,true);return;}
  const q=gasResolve(g,infra,d,snapshot.ui.h2Units??[]);
  if(!q){toast("Ce projet ou ce volume n’est plus disponible. Vérifie le dépôt, la capacité et la trésorerie.");return;}
- if(q.action.type==="gasExtend"){await gasIssueMarket(q.action.id,q.action.tier,"extend");return;}
- if(q.action.type==="gasRenew"){await gasIssueMarket(q.action.id,null,"renew");return;}
+ if(q.action.type==="gasExtend"){await gasIssueMarket(q.action.id,q.action.tier,"extend",b);return;}
+ if(q.action.type==="gasRenew"){await gasIssueMarket(q.action.id,null,"renew",b);return;}
  if(q.immediate){await command({op:"action",action:q.action},true);return;}
  const key=JSON.stringify(q.action);
  if(d.gasAct==="confirm"){
@@ -444,8 +456,9 @@ document.addEventListener("click",async ev=>{
   if(Number.isFinite(q.maxCost)&&q.maxCost>cap){toast("Le prix a augmenté. Rouvre le récapitulatif avant de confirmer.");return;}
   gasReviewKey="";gasReviewCap=null;
   const action=Number.isFinite(cap)?{...q.action,maxCost:cap}:q.action;
+  const intent=voltBeginDialogIntent(b);
   const r=await command({op:"action",action},true);
-  if(r?.ok&&!r.rejected&&$("modal")?.open)$("modal").close();
+  if(r?.ok&&!r.rejected&&voltDialogIsCurrent(intent)&&$("modal")?.open)$("modal").close();
   return;
  }
  openGasOrder(q,d);

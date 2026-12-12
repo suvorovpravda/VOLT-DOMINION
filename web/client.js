@@ -99,12 +99,15 @@ document.addEventListener("click",ev=>{
  if(ev.target.closest("#volt-update-dismiss"))dismissVoltUpdate();
 });
 function authentication(isSetup){
+ if(typeof scadaChartStop==="function")scadaChartStop();
+ if(typeof atlasVectorStop==="function")atlasVectorStop();
  active=false;hubScreen="home";pcDirectory=null;pcMiningGuide=null;$("main").hidden=true;$("auth").hidden=false;
  if(isSetup)setupSeed??=seed();else setupSeed=null;
  const setup=isSetup?`<p>Dans ton appli d’authentification, choisis <b>Ajouter un compte</b> puis <b>Scanner un QR code</b>. Ensuite, saisis le code à six chiffres qu’elle affiche.</p>${qrMarkup(setupSeed)}<p><small>Ne partage ni le QR ni la clé. Il n’y a pas de récupération par e-mail.</small></p>`:"<p>Saisis ton mot de passe (ou ton ancien PIN) et le code à usage unique de ton application d’authentification.</p>";
  $("auth").innerHTML=authHeader+setup+`<form id="credentials" data-setup="${isSetup}">${isSetup?newPass("pin","Mot de passe personnel")+newPass("again","Confirme ton mot de passe")+passHelp:pinInput}${codeInput}<button class="btn primary" type="submit">${isSetup?"Valider et entrer":"Entrer dans le centre"}</button><p class="act-error" id="auth-error" role="status"></p></form>`;
 }
 async function boot(){
+ voltDialogNewSession();
  try{
   const x=await api("/api/status");if(!x.ok){$("auth").innerHTML=authHeader+'<p class="act-error">Poste sécurisé indisponible. Recharge la page dans un instant.</p>';return;}
   if(x.authenticated){
@@ -178,10 +181,10 @@ function plantView(g,u){
 }
 function operations(g,u){
  const groups=[["critical","Services prioritaires", "Hôpitaux et services essentiels"],["domestic","Habitations et commerces","Prioritaires sur l’industrie"],["industry","Industrie","Charge modulable par accord"]];
- const entries=groups.map(([k,n,desc])=>{const x=u.client[k];const cover=x.requested?100*x.served/x.requested:100;
- return `<article class=tile><div class=label>${desc}</div><h3>${n}</h3>${row("Demande après effacement",unit(x.requested,"MW"))}${row("Alimentée",unit(x.served,"MW"))}${row("Non desservie",unit(x.unserved,"MW"))}<div class=meter><i class="${cover<100?"alert":""}" style="width:${cover}%"></i></div></article>`;}).join("");
+ const entries=groups.map(([k,n,desc])=>{const x=u.client[k];
+ return `<article class=tile><div class=label>${desc}</div><h3>${n}</h3>${row("Demande après effacement",unit(x.requested,"MW"))}${row("Alimentée",unit(x.served,"MW"))}${row("Non desservie",unit(x.unserved,"MW"))}</article>`;}).join("");
  const incident=u.incident?`<p class=warn><b>${u.incident.exercise?"Exercice en cours":"Incident simulé en cours"}</b> · rétablissement dans ${remain(u.incident.at,g.t)}.</p>${button("intervene","Intervention prioritaire · "+money(u.repairCost),u.incident.expedite||u.incident.at-g.t<=36?"disabled":"","primary")}`:`<p>Aucun incident actif.</p>${button("exercise","Lancer un exercice",g.t<u.exerciseAt?"disabled":"","ghost")}${g.t<u.exerciseAt?`<p class=meta>Prochain exercice dans ${remain(u.exerciseAt,g.t)}.</p>`:""}`;
- return operationsAlert(g,u)+operationsReadout(g,u)+inspectionDesk(g,u.inspections,"ops")+`<div class=layout><div class=stack>${gridTraces(u)}${card("Priorités de fourniture",`<p>En cas de déficit, le réseau maintient d’abord les services essentiels, puis les habitations. Le minage ne consomme rien si la demande réseau est déjà en défaut.</p><div class=tiles>${entries}</div>`+row("Demande brute",unit(u.originalDemand,"MW"))+row("Énergie cumulée non desservie aux prioritaires",unit(u.criticalEnergy,"MWh")),"Conduite du réseau")}${card("Effacement industriel",`<p>Une partie des sites industriels accepte de réduire sa demande en cas de manque. Maximum 2 h par jour simulé. La réduction est rémunérée, pas comptée comme une coupure.</p>`+row("Demande réduite maintenant",unit(g.flex,"MW"))+row("Temps utilisé aujourd’hui",unit(u.flexUsed,"min",0)+" / "+unit(u.flexCapacity,"min",0))+row("Indemnité",unit(u.flexRate,"€/MWh",0))+row("Énergie totale effacée",unit(u.flexEnergy,"MWh"))+button("flex",u.flexOn?"Désactiver l’effacement":"Autoriser l’effacement","","primary"))}</div><aside class=stack>${plantEventCard(g,u.plantEvent)}${card("Interconnexion",row("Capacité disponible",unit(u.available,"MW"))+row("Capacité nominale",unit(u.normal,"MW"))+incident+"<p class=meta>Incidents et délais de réparation simulés. Le vent est issu des archives.</p>","Astreinte")}</aside></div>`;
+ return operationsAlert(g,u)+operationsReadout(g,u)+(typeof scadaSectorPanel==="function"&&uiVisibleShell()?scadaSectorPanel(g,u):"")+inspectionDesk(g,u.inspections,"ops")+`<div class=layout><div class=stack>${gridTraces(u)}${card("Priorités de fourniture",`<p>En cas de déficit, le réseau maintient d’abord les services essentiels, puis les habitations. Le minage ne consomme rien si la demande réseau est déjà en défaut.</p><div class=tiles>${entries}</div>`+row("Demande brute",unit(u.originalDemand,"MW"))+row("Énergie cumulée non desservie aux prioritaires",unit(u.criticalEnergy,"MWh")),"Conduite du réseau")}${card("Effacement industriel",`<p>Une partie des sites industriels accepte de réduire sa demande en cas de manque. Maximum 2 h par jour simulé. La réduction est rémunérée, pas comptée comme une coupure.</p>`+row("Demande réduite maintenant",unit(g.flex,"MW"))+row("Temps utilisé aujourd’hui",unit(u.flexUsed,"min",0)+" / "+unit(u.flexCapacity,"min",0))+row("Indemnité",unit(u.flexRate,"€/MWh",0))+row("Énergie totale effacée",unit(u.flexEnergy,"MWh"))+button("flex",u.flexOn?"Désactiver l’effacement":"Autoriser l’effacement","","primary"))}</div><aside class=stack>${plantEventCard(g,u.plantEvent)}${card("Interconnexion",row("Capacité disponible",unit(u.available,"MW"))+row("Capacité nominale",unit(u.normal,"MW"))+incident+"<p class=meta>Incidents et délais de réparation simulés. Le vent est issu des archives.</p>","Astreinte")}</aside></div>`;
 }
 function marketView(g,u){
  const o=u.offer;
@@ -367,7 +370,8 @@ function minePortfolio(g,v){
  <section class="card mine-portfolio-section"><h3>Derniers règlements manuels</h3>${movements?`<div class=mine-portfolio-scroll><table><thead><tr><th scope=col>Horloge</th><th scope=col>Opération</th><th scope=col>Quantité</th><th scope=col>Trésorerie</th></tr></thead><tbody>${movements}</tbody></table></div>`:"<p>Aucun ordre détaillé n’apparaît dans ce relevé. Les ventes Chia sont regroupées par ferme.</p>"}<p class=meta>Les ventes automatiques, plus fréquentes, sont additionnées et apparaissent dans le tableau plutôt qu’une ligne par production.</p></section></section>`;
 }
 function mineWorkshop(g,u){
- const v=u.workshop;if(!v)return "";
+ const os=typeof uiVisibleShell==="function"&&uiVisibleShell();
+ const v=u.workshop;if(!v)return os?mineOSHeading(g,mineTab)+'<p class=meta>Relevé Minage indisponible.</p>':"";
  const find=(rows,id)=>rows.find(x=>x.id===id);
  const asset=find(v.assets,minePick.asset)??v.assets[0], machines=v.machines.filter(x=>x.algo===asset.algo);
  const m=find(machines,minePick.machine)??machines[0],h=find(v.hosts,minePick.host)??v.hosts[0],t=find(v.terms,minePick.term);
@@ -437,6 +441,7 @@ function mineWorkshop(g,u){
  ${selected?.canOrder&&selected.cost>g.cash?"<p class=warn>Trésorerie insuffisante pour cette commande.</p>":""}
  <details class=mine-catalog data-live-details="mine-catalog"${liveDisclosures.has("mine-catalog")?" open":""}><summary>Comparer les ${machines.length} modèles pour ${e(asset.label??asset.id)}</summary><p class=meta>Un ASIC est spécialisé dans un algorithme ; RandomX utilise ici des nœuds CPU, pas des ASIC SHA-256 ou Scrypt. À algorithme et unités identiques, moins de joules par unité de calcul signifie un meilleur rendement. Les puissances ci-dessous excluent la ventilation et les pompes.</p><div class=tiles>${machines.map(r=>{const perf=mineNominal(r);return `<article class=tile><div class=label>${e(mineHardwareType(r))} · ${e(r.algo)}</div><h3>${e(r.label)}</h3>${row("Prix usine / machine",mineHardwareFacts(r)[0])}${row("Puissance nominale",unit(r.kw*1000,"W",1))}${perf?row("Débit",unit(perf.rate,perf.scale+"/s",2))+row("Efficacité",unit(perf.efficiency,"J/"+perf.scale,2)):""}<p>${e(r.plus)} ${e(r.minus)}</p><p class=meta>${e(mineHardwareProfile(r))}</p></article>`;}).join("")}</div></details>`)+
  (currentStudy?mineForecast(currentStudy):"")+plansSaved;
+ if(os)return `<div class=mine-page>${mineOSHeading(g,mineTab)}${body}</div>`;
  return `<div class=mine-page><section class=mine-hero><div><div class=label>VOLT DOMINION / INFRASTRUCTURE NUMÉRIQUE</div><h2>Atelier de minage</h2><p>Exploite tes fermes, suis le courant consommé et distingue ce que tu produis de ce que tu encaisses.</p></div>${button("mine-tab","Nouveau lot",'data-k="configure"',"primary")}</section>
  ${moves}${body}</div>`;
 }
@@ -508,7 +513,21 @@ function asicReplacePanel(panel,html,force,section){
  }
 }
 
+let atlasScopeTemplates=null;
+function atlasScopePatch(panel,x){
+ if(!atlasVectorWanted){euroReplace(panel,atlasDashboard(x.game,x.ui));return;}
+ const cache=atlasScopeTemplates??=new Map();
+ let render=cache.get(mapscope);
+ if(!render){
+  const template=document.createElement("template");
+  template.innerHTML=atlasDashboard(x.game,x.ui);
+  render={template,active:euroActive};cache.set(mapscope,render);
+ }
+ euroActive=render.active;
+ euroReplace(panel,"",render.template);
+}
 function show(x,force=false){
+ atlasScopeTemplates=null;
  snapshot=x;
  if(!force&&voltMenuInteraction())return;
  const scope=JSON.stringify([x.game.hq,hubScreen,tab,pcDirectory,pcPart(tab),tab==="map"?[mapscope,zone,euroInspect,euroGeoPicked?.pt]:null]);
@@ -518,6 +537,8 @@ function show(x,force=false){
  if(saved)voltMenuRestore(document,saved);
 }
 function paintView(x,force=false){
+ if(typeof scadaChartLeave==="function")scadaChartLeave(hubScreen==="game"&&!pcDirectory&&uiVisibleShell()?tab:null);
+ if(typeof atlasVectorStop==="function"&&(hubScreen!=="game"||tab!=="map"||pcDirectory||!uiVisibleShell()))atlasVectorStop();
  workspaceUpdate(x.game,tab);
  workspaceInspectorUpdate(x);
  pcMiningAlertUpdate(x.game);
@@ -542,11 +563,31 @@ function paintView(x,force=false){
   pcShowDirectory($("viewpanel"),x.game);return;
  }
  if($("advisory-rail"))$("advisory-rail").innerHTML=voltShowMarketBrief(tab)&&x.game.consult&&tab!=="advisory"?consultBanner(x.game.consult):"";
- const editing=document.activeElement?.closest("#viewpanel input,#viewpanel select");
+ const editing=document.activeElement?.closest("#viewpanel input,#viewpanel select,#viewpanel textarea");
+ const panel=$("viewpanel"), patchScope=tab+"/"+(pcPart(tab)??"");
+ const miningForm=tab==="mining"&&mineTab==="configure";
+ const stableOS=uiVisibleShell()&&(!["map","arena","mining"].includes(tab)||miningForm);
+ const patchOS=stableOS&&panel.uiPatchScope===patchScope&&(!force||miningForm&&editing);
+ panel.uiPatchScope=stableOS?patchScope:null;
  if(tab==="projects"&&!force&&document.activeElement?.matches("[data-dossier-express] button"))return;
  if(tab==="mining"&&mineTab!=="compute"&&!force&&$("viewpanel").firstElementChild?.matches(".mine-page")&&vdBankGestureActive())return;
- if((editing||tab==="connections"&&document.activeElement?.closest("#line-planner")||cameras.drag||worldContext?.drag||euroGesture||(tab==="mining"&&typeof mineFloorDrag!=="undefined"&&mineFloorDrag))&&!force)return;
+ if(((editing&&!patchOS)||tab==="connections"&&!patchOS&&document.activeElement?.closest("#line-planner")||cameras.drag||worldContext?.drag||euroGesture||(tab==="mining"&&typeof mineFloorDrag!=="undefined"&&mineFloorDrag))&&!force){
+  if(editing&&tab==="mining"&&typeof scadaChartStation==="function")scadaChartStation(panel,x,tab,pcPart(tab));
+  return;
+ }
  const r={overview:companyDesk,map:atlasDashboard,ops:operations,plant:plantView,connections:connectionsDesk,market:bankPortal,powerdesk:contractsRetours,cryptomarket:cryptoRetours,carbon:carbonRegistry,arena:arenaRetours,marketref:marketObservatory,advisory:advisoryScreen,guide:guideView,archive:hubArchive,mining:mineWorkshop,rivals:equityRetours,log:hubJournal,sources:sourcesView,fuels:energyRetours,tenders:(g,u)=>nuclearCampaignPanel(g,u.nuclearCampaign)+tenderBoard(g,u),projects:projectBoard,wiki:wikiView,agenda:vdAgendaDesk,operator:voltOperatorDesk,settings:voltPreferencesDesk};
+ if(typeof marketPendingPanel==="function"&&["rivals","carbon"].includes(tab)){
+  const render=r[tab];
+  r[tab]=(g,u)=>marketPendingPanel(tab)+render(g,u);
+ }
+ if(typeof adminBrief==="function"&&uiVisibleShell()){
+  const brief=adminBrief(tab,pcPart(tab)),render=r[tab];
+  if(brief&&render)r[tab]=(g,u)=>brief+render(g,u);
+ }
+ if(typeof scadaBrief==="function"&&uiVisibleShell()&&tab!=="connections"){
+  const brief=scadaBrief(tab,pcPart(tab),x.game),render=r[tab];
+  if(brief&&render)r[tab]=(g,u)=>brief+render(g,u);
+ }
  stationUpdate(tab,x,zone);
  if(tab==="projects")keepProjectDisclosures($("viewpanel"));
  const benchmarkTarget=tab==="map"&&benchmarkRival!=null?x.ui.competitors?.find(r=>r.i===benchmarkRival&&atlasRivalKind(r)==="base"):null;
@@ -556,9 +597,14 @@ function paintView(x,force=false){
  }
  if(tab==="map"){
   euroReplace($("viewpanel"),r[tab](x.game,x.ui));
+  if(typeof atlasVectorRender==="function")atlasVectorRender($("viewpanel"),x);
   if(x.view==="map"&&acquisitionConcessionJump&&mapscope==="local"){
    acquisitionConcessionJump=false;const t=$("atlas-sector-actions");t?.scrollIntoView({block:"start"});t?.querySelector(".atlas-sector-primary button, .atlas-sector-primary input")?.focus({preventScroll:true});
   }
+ }
+ else if(patchOS){
+  uiPatchMarkup(panel,r[tab](x.game,x.ui));
+  if(tab==="market")panel.vdBankMarkup=null;
  }
  else if(tab==="market")vdBankReplace($("viewpanel"),r[tab](x.game,x.ui),force);
  else if(tab==="arena"){
@@ -592,6 +638,7 @@ function paintView(x,force=false){
   if(!vp.firstElementChild||(force&&tab!=="settings")||vp.voltAgendaMarkup!==html){vp.innerHTML=html;vp.voltAgendaMarkup=html;}
  }
  else $("viewpanel").innerHTML=r[tab](x.game,x.ui);
+ if(typeof scadaChartStation==="function")scadaChartStation(panel,x,tab,pcPart(tab));
  voltPostIndex();
  if(tab==="map"&&x.view==="map"&&vdAgendaHeat){
   const key=vdAgendaHeat;vdAgendaHeat=null;
@@ -618,12 +665,21 @@ async function read(force=false){
  if(polling){if(force)read.again=true;return;}
  polling=true;const wanted=tab;
  try{const x=await api("/api/play",{op:"read",view:wanted});
-  if(x.status===401){await boot();return;}
+  if(x.status===401){uiConnectionSet("Session à rouvrir");await boot();return;}
+ uiConnectionSet(x.ok?"Connecté · relevé reçu":"Relevé indisponible");
  if(x.ok&&wanted===tab){
-   if(pcEntryPending){pcEntryPending=false;const entry=pcEntry(x.game);if(entry){hubScreen="game";hubView=tab=entry;navigation();}}
+   if(pcEntryPending){
+    pcEntryPending=false;
+    const entry=pcEntry(x.game);
+    if(entry){
+     hubScreen="game";hubView=tab=entry;navigation();
+     // Le fragment peut avoir changé pendant la première lecture.
+     if(entry!==x.view){read.again=true;return x;}
+    }
+   }
    show(x,force);
   }else if(!x.ok&&force)toast(x.error);return x;
- }catch{if(force)toast("Connexion au serveur interrompue.");}
+ }catch{uiConnectionSet("Connexion interrompue · dernier relevé");if(force)toast("Connexion au serveur interrompue.");}
  finally{polling=false;if(read.again){read.again=false;queueMicrotask(()=>void read(true));}}
 }
 let competitionResumePending=null;
@@ -716,13 +772,57 @@ function euroCompanyDialog(q,book){
   button("euro-company-review","Voir le devis de l’avocat",`data-id="${q.i}"`,"primary")+button("euro-deal-open","Retour",`data-id="${q.i}"`,"ghost");
 }
 let euroCabinetPending=null,atlasImplantContext=null,atlasHeatContext=null;
-function modal(mark){$("modal").innerHTML=mark;if(!$("modal").open)$("modal").showModal();}
+let voltDialogSession=0,voltDialogRoute=0,voltDialogGeneration=0,voltDialogRequest=0;
+let voltDialogReturn=null,voltDialogReturnPlace=null,voltDialogIntentOpener=null;
+function voltDialogNewSession(){voltDialogSession++;}
+function voltInvalidateDialogRoute(){voltDialogRoute++;}
+function voltDialogPlace(){return JSON.stringify([hubScreen,tab,pcPart(tab),pcDirectory,location.hash]);}
+function voltBeginDialogIntent(opener=document.activeElement){
+ const d=$("modal");
+ return {session:voltDialogSession,route:voltDialogRoute,place:voltDialogPlace(),generation:voltDialogGeneration,
+  request:++voltDialogRequest,panelWasOpen:d.open,opener};
+}
+function voltDialogSameSession(i){return active&&i.session===voltDialogSession;}
+function voltDialogIsCurrent(i){
+ return voltDialogSameSession(i)&&i.route===voltDialogRoute&&i.place===voltDialogPlace()&&
+  i.generation===voltDialogGeneration&&i.request===voltDialogRequest&&i.panelWasOpen===$("modal").open;
+}
+function voltUseDialogIntent(i,render){
+ if(!voltDialogIsCurrent(i))return false;
+ const previous=voltDialogIntentOpener;
+ voltDialogIntentOpener=i.opener;
+ try{render();return true;}finally{voltDialogIntentOpener=previous;}
+}
+window.addEventListener("hashchange",voltInvalidateDialogRoute);
+function modal(mark){
+ const d=$("modal");
+ voltDialogGeneration++;
+ if(!d.open){voltDialogReturn=voltDialogIntentOpener??document.activeElement;voltDialogReturnPlace=voltDialogSession+":"+voltDialogPlace();}
+ d.innerHTML=mark;
+ if(!d.open)d.showModal();
+}
 function openRotate(){
  rotateSeed=seed();
  modal(`<div class=label>Accès opérateur</div><h2>Renouveler la clé</h2><p>Ajoute cette clé comme <b>nouvelle entrée</b> dans ton authentificateur. Ne supprime l’ancienne qu’après confirmation.</p>${qrMarkup(rotateSeed)}
  <form id="rotate-form">${pinInput}<label>Code de l’ancienne entrée<input name="code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="off"></label><label>Code de la nouvelle entrée<input name="newCode" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="off"></label><div class=group><button class="btn primary" type="submit">Renouveler et déconnecter les autres sessions</button>${button("close","Annuler",'type="button"',"ghost")}</div><p class=act-error id=rotate-error role=status></p></form>`);
 }
-$("modal").addEventListener("close",()=>{rotateSeed=null;$("modal").replaceChildren();});
+$("modal").addEventListener("close",()=>{
+ const d=$("modal");
+ // Native close events are queued; an older one cannot clear a newly opened panel.
+ if(d.open)return;
+ voltDialogGeneration++;
+ rotateSeed=null;
+ const target=voltDialogReturn;
+ const samePlace=voltDialogReturnPlace===voltDialogSession+":"+voltDialogPlace();
+ voltDialogReturn=null;voltDialogReturnPlace=null;
+ d.replaceChildren();
+ if(samePlace&&target?.isConnected){target.focus({preventScroll:true});return;}
+ if(document.activeElement===document.body||document.activeElement===d){
+  const fallback=$("terminal-title");
+  if(target?.isConnected)target.focus({preventScroll:true});
+  else if(fallback?.isConnected){fallback.setAttribute("tabindex","-1");fallback.focus({preventScroll:true});}
+ }
+});
 function openPassword(){
  modal(`<div class=label>Accès opérateur</div><h2>Changer le mot de passe</h2><p>Ta partie et ton authentificateur sont conservés. Utilise un code à 6 chiffres qui n’a pas déjà servi.</p><form id="password-form">${pinInput}${newPass("nextPass","Nouveau mot de passe")}${newPass("again","Confirme le nouveau mot de passe")}${passHelp}${codeInput}<div class=group><button class="btn primary" type="submit">Enregistrer le mot de passe</button>${button("close","Annuler",'type="button"',"ghost")}</div><p class=act-error id=password-error role=status></p></form>`);
 }
@@ -739,7 +839,7 @@ document.addEventListener("submit",async ev=>{
   const path=auth?(form.dataset.setup==="true"?"/api/setup":"/api/login"):rotate?"/api/rotate":changing?"/api/password":"/api/reset";
   const x=await api(path,auth?{pin:data.pin,code:data.code,seed:setupSeed}:rotate?{pin:data.pin,code:data.code,newCode:data.newCode,seed:rotateSeed}:changing?{pin:data.pin,code:data.code,nextPass:data.nextPass}:{confirm:data.confirm,code:data.code,rule:data.rule});
   if(!x.ok){err.textContent=x.error;return;}
- form.reset();if(auth){setupSeed=null;await boot();}else{$("modal").close();toast(rotate?"Nouvelle clé activée. L’ancienne ne fonctionne plus.":changing?"Mot de passe changé. Les autres sessions sont déconnectées.":"Partie remise à zéro. Accès sécurisé conservé.");tab="map";mapscope="europe";if(!rotate&&!changing)hubScreen="home";await read(true);}
+ form.reset();if(!auth)voltDialogNewSession();if(auth){setupSeed=null;await boot();}else{$("modal").close();toast(rotate?"Nouvelle clé activée. L’ancienne ne fonctionne plus.":changing?"Mot de passe changé. Les autres sessions sont déconnectées.":"Partie remise à zéro. Accès sécurisé conservé.");tab="map";mapscope="europe";if(!rotate&&!changing)hubScreen="home";await read(true);}
  }catch{err.textContent="La demande n’a pas pu être confirmée.";}finally{b.disabled=false;}
 });
 document.addEventListener("toggle",ev=>{const menu=ev.target;if(menu.isConnected&&menu.dataset?.liveDetails){if(menu.open)liveDisclosures.add(menu.dataset.liveDetails);else liveDisclosures.delete(menu.dataset.liveDetails);}if(menu.isConnected&&menu.dataset?.cityDetail){const id=Number(menu.dataset.cityDetail);if(menu.open)openCityChats.add(id);else openCityChats.delete(id);}if(menu.isConnected&&menu.matches?.("details.mine-legacy"))mineLegacyOpen=menu.open;},true);
@@ -957,12 +1057,12 @@ document.addEventListener("click",async ev=>{
   }
   return;
  }
- if(type==="gpu-client-review"){await gpuIssueUi(a);return;}
+ if(type==="gpu-client-review"){await gpuIssueUi(a,b);return;}
  if(type==="gpu-client-confirm"){await gpuConfirmUi(b);return;}
- if(type==="gpu-status"){await gpuStatusUi(a.quote);return;}
- if(type==="gpu-order-review"){await hardwareIssueUi({type:"gpuRack",k:a.k,count:Number(a.count),deal:a.deal});return;}
+ if(type==="gpu-status"){await gpuStatusUi(a.quote,b);return;}
+ if(type==="gpu-order-review"){await hardwareIssueUi({type:"gpuRack",k:a.k,count:Number(a.count),deal:a.deal},b);return;}
  if(type==="hardware-confirm"){await hardwareConfirmUi(b);return;}
- if(type==="hardware-status"){await hardwareStatusUi(a.quote);return;}
+ if(type==="hardware-status"){await hardwareStatusUi(a.quote,b);return;}
  if(type==="gpu-power-review"){gpuReview(snapshot?.game,snapshot?.ui?.workshop?.compute,type,a);return;}
  if(["gpu-power-confirm","gpu-commission"].includes(type)){
   const id=Number(a.id),action=type==="gpu-power-confirm"?{type:"gpuPower",id,k:a.k}:{type:"gpuCommission",id};
@@ -1080,17 +1180,26 @@ document.addEventListener("click",async ev=>{
  if(type==="atlas-reset"){cameras.frame=[...A.frame];updateCamera();return;}
  if(type==="atlas-center"){focusAtlas(zone,true);return;}
  if(type==="atlas-layer"){cameras.layer=a.k;if(snapshot)show(snapshot,true);return;}
- if(type==="bank-supply-receipt"){await vdBankSupplyReceipt(a.id,a.ref);return;}
- if(type==="bank-line-receipt"){await vdBankLineReceipt(a.id,a.ref);return;}
- if(type==="bank-delivery-receipt"){await vdBankDeliveryReceipt(a.id,a.ref);return;}
- if(type==="bank-lease-receipt"){await vdBankLeaseReceipt(a.id,a.ref);return;}
- if(type==="bank-gpu-receipt"){await vdBankGpuReceipt(a.id,a.ref);return;}
- if(type==="bank-hedge-receipt"){await vdBankHedgeReceipt(a.id,a.ref);return;}
- if(type==="bank-hardware-receipt"){await vdBankHardwareReceipt(a.id,a.ref);return;}
- if(type==="bank-fuel-sale-receipt"){await vdBankFuelSaleReceipt(a.id,a.ref);return;}
+ if(type==="bank-supply-receipt"){await vdBankSupplyReceipt(a.id,a.ref,b);return;}
+ if(type==="bank-line-receipt"){await vdBankLineReceipt(a.id,a.ref,b);return;}
+ if(type==="bank-delivery-receipt"){await vdBankDeliveryReceipt(a.id,a.ref,b);return;}
+ if(type==="bank-lease-receipt"){await vdBankLeaseReceipt(a.id,a.ref,b);return;}
+ if(type==="bank-gpu-receipt"){await vdBankGpuReceipt(a.id,a.ref,b);return;}
+ if(type==="bank-hedge-receipt"){await vdBankHedgeReceipt(a.id,a.ref,b);return;}
+ if(type==="bank-hardware-receipt"){await vdBankHardwareReceipt(a.id,a.ref,b);return;}
+ if(type==="bank-fuel-sale-receipt"){await vdBankFuelSaleReceipt(a.id,a.ref,b);return;}
  if(type==="bank-statement-filter"){if(["all","income","expense"].includes(a.k)){vdStatementKind=a.k;vdStatementPage=0;vdStatementDetail=null;show(snapshot,true);}return;}
  if(type==="bank-statement-page"){vdStatementPage=Math.max(0,vdStatementPage+(a.k==="next"?1:-1));vdStatementDetail=null;show(snapshot,true);return;}
- if(type==="bank-statement-detail"){const id=Number(a.id);if(Number.isSafeInteger(id)){vdStatementDetail=vdStatementDetail===id?null:id;show(snapshot,true);}return;}
+ if(type==="bank-statement-detail"){
+  const id=Number(a.id);if(!Number.isSafeInteger(id))return;
+  const opening=vdStatementDetail!==id;vdStatementDetail=opening?id:null;
+  show(snapshot,true);
+  if(uiVisibleShell()){
+   if(opening)$("vd-bank-operation-title")?.focus({preventScroll:true});
+   else Array.from(document.querySelectorAll('button[data-a="bank-statement-detail"]')).find(x=>x.dataset.id===a.id)?.focus({preventScroll:true});
+  }
+  return;
+ }
  if(type==="hq-contract-deferred"){await command({op:"action",action:{type:"hqContract",k:a.k,mode:"deferred"}});return;}
  if(type==="hr-audit-review"||type==="hr-audit-confirm"||type==="hr-vat-review"||type==="hr-vat-confirm"){
   const s=snapshot?.ui?.hrTax?.sites.find(s=>s.id===a.site), price=c=>vdStatementMoney(c/100000);
@@ -1186,18 +1295,28 @@ document.addEventListener("click",async ev=>{
  }
  if(type==="project-budget"){openProjectBudget(a.k,Number(a.z),snapshot?.game,snapshot?.ui,a.model??"");return;}
  if(type==="project-budget-confirm"){
-  const z=Number(a.z), model=a.model??"", picked=snapshot?.ui.catalog?.find(x=>catalogueKey(x,a.k,model)), actual=picked?.quotes?.[z];
-  if(!actual||actual.allowed===false){toast(actual?.reason??"Le devis n’est plus disponible. Rouvre le catalogue.");return;}
-  if(!a.quote||a.quote!==actual.materials?.token){toast("La cotation a changé. Annule puis rouvre le devis ; rien n’a été débité.");return;}
-  const intentKey="volt.project.intent."+a.quote+"."+(a.opportunity??"");
-  let ref=crypto.randomUUID();
-  try{const kept=localStorage.getItem(intentKey);if(kept)ref=kept;else localStorage.setItem(intentKey,ref);}catch{}
-  if(snapshot.game.cash<actual.deposit){toast("Trésorerie insuffisante pour l’acompte.");return;}
-  const dialog=$("modal"), aid=[...dialog.querySelectorAll('input[name="project-aid"]:checked')].map(x=>x.value);
-  const finance=dialog.querySelector('input[name="project-finance"]:checked')?.value??"cash";
-  const r=await command({op:"action",action:{type:"build",k:a.k,...(model?{model:a.model}:{}),z,aid,finance,quote:a.quote,requestRef:ref,...(a.opportunity?{opportunity:a.opportunity}:{})}},true);
-  if(r?.ok&&(!r.rejected||r.msg?.startsWith("Ce dépôt a déjà été enregistré"))){
-   try{if(localStorage.getItem(intentKey)===ref)localStorage.removeItem(intentKey);}catch{}
+  if(busy)return;
+  const z=Number(a.z), model=a.model??"", offer=a.opportunity??"", intent=projectDepositIntent(a.quote,offer);
+  if(!intent||intent.unavailable||intent.ambiguous){toast("Vérifie le dossier dans Projets avant tout nouvel acompte.");return;}
+  const pending=intent.pending;
+  const picked=snapshot?.ui.catalog?.find(x=>catalogueKey(x,a.k,model)), actual=picked?.quotes?.[z];
+  if(!pending&&(!actual||actual.allowed===false)){toast(actual?.reason??"Le devis n’est plus disponible. Rouvre le catalogue.");return;}
+  if(!pending&&a.quote!==actual.materials?.token){toast("La cotation a changé. Annule puis rouvre le devis ; aucun nouvel acompte.");return;}
+  if(!pending&&snapshot.game.cash<actual.deposit){toast("Trésorerie insuffisante pour l’acompte.");return;}
+  const dialog=$("modal");
+  const aid=pending?(pending.aid??[]):[...dialog.querySelectorAll('input[name="project-aid"]:checked')].map(x=>x.value);
+  const finance=pending?(pending.finance??"cash"):(dialog.querySelector('input[name="project-finance"]:checked')?.value??"cash");
+  const ref=pending?.requestRef??crypto.randomUUID(), quote=pending?.quote??a.quote;
+  const raw=JSON.stringify({requestRef:ref,quote,aid,finance});
+  try{
+   localStorage.setItem(intent.key,raw);
+   if(intent.migratedKey&&localStorage.getItem(intent.migratedKey)===ref)localStorage.removeItem(intent.migratedKey);
+  }catch{toast("Impossible de garder la référence du dépôt. Aucun nouvel acompte.");return;}
+  const r=await command({op:"action",action:{type:"build",k:a.k,...(model?{model:a.model}:{}),z,aid,finance,quote,requestRef:ref,...(offer?{opportunity:offer}:{})}},true);
+  const acknowledged=r?.ok&&(!r.rejected||r.msg?.startsWith("Ce dépôt a déjà été enregistré"));
+  const expired=r?.ok&&r.rejected&&r.msg?.startsWith("Le devis acier/cuivre a changé.");
+  if(acknowledged||expired){
+   try{if(localStorage.getItem(intent.key)===raw)localStorage.removeItem(intent.key);}catch{}
    if(dialog.open)dialog.close();
   }return;}
  if(type==="crypto-sweep-toggle"){await command({op:"action",action:{type:"cryptoSweep",k:a.k}});return;}
@@ -1217,7 +1336,7 @@ document.addEventListener("click",async ev=>{
    else if(!x.ok)toast(x.error);
   }catch{toast("Devis non reçu.");}finally{b.disabled=false;}return;
  }
- if(type==="crypto-collateral-pay-review"){openCryptoCollateralPayoff();return;}
+ if(type==="crypto-collateral-pay-review"){openCryptoCollateralPayoff(Number(a.id));return;}
  if(type==="crypto-collateral-pay"||type==="crypto-collateral-sign"){
   const act=type==="crypto-collateral-pay"?{type:"cryptoCollateralRepay",id:Number(a.id),max:Number(a.max)}:{type:"cryptoCollateralSign",k:a.k,amount:Number(a.amount),quote:a.q};
   b.disabled=true;
@@ -1578,7 +1697,22 @@ document.addEventListener("click",async ev=>{
   pcGo("map");return;
  }
  if(type==="eu-build"){zone=Number(a.z);tab="plant";navigation();$("viewpanel")?.replaceChildren();if(!polling)await read(true);return;}
- if(type==="atlas-scope"){euroGeoPicked=null;mapscope=a.k;if(snapshot)show(snapshot,true);if(eoMode)void eoLoad();return;}
+ if(type==="atlas-scope"){
+  if(!["europe","france","local"].includes(a.k))return;
+  if(mapscope===a.k&&!euroGeoPicked)return;
+  euroGeoPicked=null;mapscope=a.k;
+  const x=snapshot,panel=$("viewpanel");
+  if(x?.view==="map"&&tab==="map"&&hubScreen==="game"&&!pcDirectory&&panel?.querySelector(".eum-layout")&&
+   !acquisitionConcessionJump&&benchmarkRival==null&&!vdAgendaHeat){
+   // This is navigation on the current projection, not a new snapshot.
+   pcRouteSync("map");workspaceUpdate(x.game,"map");navigation();
+   workspaceInspectorUpdate(x);voltMountPostRoom(x,"map",pcPart("map"));
+   atlasScopePatch(panel,x);atlasVectorRender(panel,x);
+   voltPostIndex();
+   voltLastMenuScope=null;
+  }else if(x)show(x,true);
+  if(eoMode)void eoLoad();return;
+ }
  if(type==="map-ign"){useIgn=!useIgn;if(snapshot)show(snapshot,true);return;}
  if(type==="map-rival"){const r=snapshot?.ui.competitors?.find(x=>x.i===Number(a.id));if(!r)return;
   if(mapscope==="local"){zone=r.z;if(snapshot)show(snapshot,true);if(snapshot.game.hq==="aix"&&!useIgn)focusAtlas(zone,true);}
@@ -1700,9 +1834,9 @@ document.addEventListener("click",async ev=>{
   const form=b.closest("#chia-inline-form");if(!form)return;
   const selected=k=>form.querySelector('[data-chia-draft="'+k+'"]').value;
   const hw=form.querySelector('[data-chia-draft="cpu"]')?{cpu:selected("cpu"),ram:Number(selected("ram")),cooling:selected("cooling"),media:selected("media")}:null;
-  await hardwareIssueUi({type:"chiaOrder",k:selected("kit"),site:Number(selected("site")),settle:selected("settle"),...(hw?{hardware:hw}:{})});return;
+  await hardwareIssueUi({type:"chiaOrder",k:selected("kit"),site:Number(selected("site")),settle:selected("settle"),...(hw?{hardware:hw}:{})},b);return;
  }
- if(type==="chia-order"){await hardwareIssueUi({type:"chiaOrder",k:a.k,site:Number(a.z)});return;}
+ if(type==="chia-order"){await hardwareIssueUi({type:"chiaOrder",k:a.k,site:Number(a.z)},b);return;}
  if(type==="mine-power-open"||type==="mine-power-cancel-review"){
   const site=snapshot?.ui?.workshop?.powerContracts?.find(x=>x.z===Number(a.z));
   if(!site)return;
@@ -1724,23 +1858,29 @@ document.addEventListener("click",async ev=>{
   auth.value=dflt;auth.addEventListener("change",render);slider.addEventListener("input",render);render();return;
  }
  if(type==="mine-power-quote-ui"){
-  const form=$("mine-power-form");if(!form)return;
+  const form=$("mine-power-form");if(!form||busy||b.disabled)return;
+  const intent=voltBeginDialogIntent(b);
   const f=name=>form.querySelector('[name="'+name+'"]').value, quote={z:Number(a.z),authority:f("authority"),mode:f("mode"),kw:Number(f("kw"))};
   b.disabled=true;
   try{
    const r=await command({op:"minePowerQuote",quote}),q=r?.ui?.minePowerQuote;
+   if(!voltDialogIsCurrent(intent))return;
    if(!q){if(r?.ok&&!r.rejected)toast("Capacité indisponible, aucun débit.");return;}
-   const shortage=r.ui?.workshop?.powerContracts?.find(x=>x.z===q.z)?.priorityShortageMW??0;
+   const site=r.ui?.workshop?.powerContracts?.find(x=>x.z===q.z);
+   const deficit=minePowerDeficit(Number.isFinite(q.priorityShortageMW)?q:site);
    modal('<section class="tile"><h2>Devis de puissance · '+(q.authority==="region"?"Région":"Commune")+'</h2>'+
-    row("Plafond d’import",unit(q.kw,"kW",0))+row("À la signature puis tous les 30 jours simulés",unit(q.monthly*1000,"€",2))+
+    (site?row("Secteur",e(site.label)):"")+row("Plafond d’import",unit(q.kw,"kW",0))+row("À la signature puis tous les 30 jours simulés",unit(q.monthly*1000,"€",2))+
     '<p>Électricité consommée en supplément. Le réseau alimente d’abord les clients. '+(q.spotCeiling!==null?'En Auto, l’import des fermes est coupé au-dessus de '+q.spotCeiling+' €/MWh.':'En manuel, aucun plafond de prix pour l’électricité importée.')+'</p>'+
-    (shortage>1e-8?'<p class="warn">Signature indisponible.</p>'+mineNetworkDeficitMarkup(shortage,r.game):button("mine-power-commit","Signer et payer le premier mois",'type="button" data-z="'+q.z+'" data-authority="'+q.authority+'" data-mode="'+q.mode+'" data-kw="'+q.kw+'" data-ref="'+e(q.token)+'"',"primary"))+" "+button("close","Annuler",'type="button"',"ghost")+'</section>');
+    (!deficit&&q.priorityShortageMW===0?row("Déficit réseau au relevé",unit(0,"MW",0)):"")+
+    (deficit||button("mine-power-commit","Signer et payer le premier mois",'type="button" data-z="'+q.z+'" data-authority="'+q.authority+'" data-mode="'+q.mode+'" data-kw="'+q.kw+'" data-ref="'+e(q.token)+'"',"primary"))+" "+button("close","Annuler",'type="button"',"ghost")+'</section>');
   }finally{if(b.isConnected)b.disabled=false;}return;
  }
  if(type==="mine-power-commit"){
+  if(busy||b.disabled)return;
+  const intent=voltBeginDialogIntent(b);
   const action={type:a.cancel?"minePowerCancel":"minePowerSign",z:Number(a.z),quote:a.ref,...(a.cancel?{}:{authority:a.authority,mode:a.mode,kw:Number(a.kw)})};
   b.disabled=true;
-  try{const r=await command({op:"action",action});if(r?.ok&&!r.rejected)$("modal").close();}
+  try{const r=await command({op:"action",action});if(r?.ok&&!r.rejected&&voltDialogIsCurrent(intent))$("modal").close();}
   finally{if(b.isConnected)b.disabled=false;}return;
  }
  if(type==="chia-service-review"){
@@ -1750,7 +1890,8 @@ document.addEventListener("click",async ev=>{
    button("chia-service-confirm","Accepter la mission",'type="button" data-id="'+f.id+'" data-q="'+e(q.token)+'"',"primary")+button("close","Annuler",'type="button"',"ghost")+'</div></section>');return;
  }
  if(type==="chia-service-confirm"){
-  b.disabled=true;try{const result=await command({op:"action",action:{type:"chiaPlotService",id:Number(a.id),quote:a.q}});if(result?.ok&&!result.rejected)$("modal").close();}finally{if(b.isConnected)b.disabled=false;}return;
+  if(busy||b.disabled||!a.q)return;
+  const intent=voltBeginDialogIntent(b);b.disabled=true;try{const result=await command({op:"action",action:{type:"chiaPlotService",id:Number(a.id),quote:a.q}});if(result?.ok&&!result.rejected&&voltDialogIsCurrent(intent))$("modal").close();}finally{if(b.isConnected)b.disabled=false;}return;
  }
  if(type==="chia-control"){
   b.disabled=true;
@@ -1931,10 +2072,12 @@ document.addEventListener("click",async ev=>{
   return;
  }
  if(type==="fleetQuote"||type==="fleetMax"){
-  if(busy)return;busy=true;const quote=minePayload(),maximum=type==="fleetMax",before=JSON.stringify(quote);
-  try{const x=await api("/api/play",{op:"fleetQuote",view:"mining",quote,...(maximum?{maximum:true}:{})});if(x.status===401){await boot();return;}
+  if(busy)return;
+  const intent=voltBeginDialogIntent(b),quote=minePayload(),maximum=type==="fleetMax",before=JSON.stringify(quote);
+  busy=true;
+  try{const x=await api("/api/play",{op:"fleetQuote",view:"mining",quote,...(maximum?{maximum:true}:{})});if(x.status===401){if(voltDialogSameSession(intent))await boot();return;}
+   if(!voltDialogIsCurrent(intent)||tab!=="mining"||mineTab!=="configure"||JSON.stringify(minePayload())!==before)return;
    if(maximum){
-    if(tab!=="mining"||mineTab!=="configure"||JSON.stringify(minePayload())!==before)return;
     const m=x.ui?.miningMax;
     if(x.ok&&!x.rejected&&m?.rigs>0){minePick.rigs=String(m.rigs);mineStudy=null;show(x,true);$("mine-rigs")?.focus({preventScroll:true});}
     else toast(m?.reason??x.msg??x.error??"Maximum non disponible.");
@@ -1942,12 +2085,12 @@ document.addEventListener("click",async ev=>{
    }
    if(x.ok&&x.ui.miningQuote){mineStudy={key:JSON.stringify(quote),result:x.ui.miningQuote};if(tab==="mining"){show(x,true);if(mineTab==="configure"&&x.ui.miningQuote.main?.fullCost)workspaceInspect("quote","active");}}
    else toast(x.error??"Devis indisponible.");
-  }catch{toast("Le calcul n’a pas abouti.");}finally{busy=false;}return;
+  }catch{if(voltDialogIsCurrent(intent))toast("Le calcul n’a pas abouti.");}finally{busy=false;}return;
  }
  if(type==="fleetOrder"){
   const order=minePayload(), study=mineStudy?.key===JSON.stringify(order)?mineStudy.result?.main:null;
   if(!study?.canOrder||study.cost>snapshot.game.cash)return;
-  await hardwareIssueUi({type,...order});return;
+  await hardwareIssueUi({type,...order},b);return;
  }
  if(type.startsWith("line-")&&lineHandle(type,a,ev))return;
  if(type==="connection-auto-review"){connectionAutoReview(Number(a.id),snapshot?.game,snapshot?.ui);return;}
@@ -1957,15 +2100,23 @@ document.addEventListener("click",async ev=>{
  if(type==="mkt-stock-focus"||type==="mkt-coin-focus"){if(vdMarketsFocus(type==="mkt-stock-focus"?"stock":"coin",a.k)&&snapshot)show(snapshot,true);return;}
  if(type==="crypto-trade-review"){vdCryptoTradeReview(a.k,a.side,Number(a.size));return;}
  if(type==="crypto-trade-confirm"){
-  if(!["buy","sell"].includes(a.side)||!a.q)return;
+  if(!["buy","sell"].includes(a.side)||!a.q||busy||b.disabled)return;
+  const intent=voltBeginDialogIntent(b);
   b.disabled=true;
   try{
    const buy=a.side==="buy",size=Number(a.size);
    const r=await command({op:"action",action:{type:buy?"cryptoBuy":"cryptoSell",k:a.k,quote:a.q,...(buy?{amount:size}:{percent:size})}});
-   if(r?.ok&&!r.rejected&&$("modal").open)$("modal").close();
-   if(r?.rejected)vdCryptoTradeReview(a.k,a.side,size);
+   if(r?.ok&&!r.rejected&&voltDialogIsCurrent(intent)&&$("modal").open)$("modal").close();
+   if(r?.rejected)voltUseDialogIntent(intent,()=>vdCryptoTradeReview(a.k,a.side,size));
   }finally{if(b.isConnected)b.disabled=false;}
   return;
+ }
+ if(["block","blockSell","carbonBuy","carbonSell"].includes(type)){
+  if(!busy&&!marketOrderBusy)marketReviewDirect(type,Number(a.id));
+  return;
+ }
+ if(["market-order-confirm","market-order-retry","market-order-status"].includes(type)){
+  await marketOrderUi(type.slice("market-order-".length),b,a);return;
  }
  if(type==="cryptoBuy"){await command({op:"action",action:{type,k:a.k,amount:Number(a.amount)}});return;}
  if(type==="fleetSeed"){await command({op:"action",action:{type,k:minePick.seed}});return;}
@@ -1992,7 +2143,7 @@ document.addEventListener("click",async ev=>{
 });
 document.addEventListener("keydown",ev=>{
  if(!active||ev.repeat||ev.defaultPrevented)return;
- if(voltCommandKeyboard(ev)||workspaceKeyboard(ev)||pcHandleKey(ev))return;
+ if(uiShellKeyboard(ev)||voltCommandKeyboard(ev)||workspaceKeyboard(ev)||pcHandleKey(ev))return;
  if(ev.key==="Escape"){
   if($("modal").open&&$("vd-roadmap")&&snapshot?.game?.hq){
    ev.preventDefault();modal(hubPause(snapshot.game));$("modal").querySelector('[data-a="hub-roadmap"]')?.focus();return;
@@ -2015,6 +2166,7 @@ function voltPresence(background){
  void api("/api/play",{op:"presence",background},{keepalive:true}).catch(()=>{});
 }
 vdBankBindGestures(document,window);
+uiShellInit();
 osInit();
 voltMountMenuContinuity(document,window);
 document.addEventListener("visibilitychange",()=>{

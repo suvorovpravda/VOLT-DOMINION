@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "admin.market-people",
+  "appId": "admin",
+  "label": "RH & TVA",
+  "order": 60,
+  "route": {
+    "path": "/app/admin.market-people",
+    "aliases": [
+      "#poste-market/people"
+    ]
+  },
+  "nav": {
+    "placement": "tab",
+    "keywords": [],
+    "shortcut": null
+  },
+  "legacy": {
+    "view": "market",
+    "part": "people"
+  }
+}

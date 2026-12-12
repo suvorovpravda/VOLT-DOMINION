@@ -139,14 +139,13 @@ function mineChiaOfferCards(model){
  <div class=group>${model.sites.map(s=>button("chia-order","Devis · "+s.name+(s.linked?"":" · non raccordé"),'data-k="'+q.key+'" data-z="'+s.z+'"',"primary")).join("")}</div>
  </section>`).join("")}</div>`;
 }
-function mineNetworkDeficitMarkup(mw,game={}){
- if(!Number.isFinite(mw)||mw<=1e-8)return "";
- const power=mw>=.1?mineCalcFmt(mw,"MW",1):mw>=.001?mineCalcFmt(mw*1000,"kW",2):mineCalcFmt(mw*1e6,"W",2);
- const c=game.clock, measured=c&&Number.isFinite(c.day)&&Number.isFinite(c.hourInt)&&Number.isFinite(c.minute)?
-  " · J"+c.day+" · "+String(c.hourInt).padStart(2,"0")+":"+String(c.minute).padStart(2,"0"):"";
- return '<div class="warn" role="status">Déficit après arbitrage : '+e(power+measured)+
-  '. Il manque du courant pour les clients : un abonnement de minage ne peut pas créer cette puissance.</div>'+
-  button("view","Voir l’équilibre du réseau",'data-v="ops" type="button"',"ghost");
+function minePowerDeficit(model){
+ const network=model?.priorityShortageMW,local=model?.sectorPriorityShortageMW;
+ if(!(network>1e-8))return "";
+ const format=mw=>mineCalcFmt(mw,"MW",6)+" ("+mineCalcFmt(mw*1000,"kW",3)+")";
+ const localText=Number.isFinite(local)?(local>1e-8?" Secteur choisi : "+format(local)+" non servis.":" Aucun déficit dans le secteur choisi."):"";
+ return '<p class="warn">Signature indisponible : '+format(network)+' de demande prioritaire non servie sur le réseau après imports et stockage.'+localText+'</p>'+
+  button("view","Voir la conduite du réseau",'type="button" data-v="ops"',"ghost");
 }
 function minePowerPanel(sites){
  if(!sites?.length)return "";
@@ -160,7 +159,7 @@ function minePowerPanel(sites){
    button("mine-power-cancel-review","Résilier",'type="button" data-z="'+s.z+'"',"ghost"):
    button("mine-power-open","Dimensionner un contrat",'type="button" data-z="'+s.z+'"',"primary");
   return '<article class="mine-contract"><h4>'+e(s.label)+'</h4>'+row("Puissance fournie aux fermes et lots réseau",kw(s.suppliedKW))+
-   (s.priorityShortageMW>1e-8?'<p class="warn">Clients prioritaires en déficit : aucun nouvel engagement permis.</p>':"")+details+" "+links+'</article>';
+   minePowerDeficit(s)+details+" "+links+'</article>';
  }).join("")+'</div></section>';
 }
 function mineChiaScreen(model,workshop,game={}){

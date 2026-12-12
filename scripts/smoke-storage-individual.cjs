@@ -1,10 +1,11 @@
 const {strict:a}=require("node:assert"),vm=require("node:vm"),fs=require("node:fs");
-const G=vm.runInNewContext(["hubs","mining","campaign-setup","grid"].map(x=>fs.readFileSync("engine/"+x+".js","utf8")).join("\n")+"\nGRID");
+const src=fs.readFileSync("dist/server/index.js","utf8");
+const G=vm.runInNewContext(src.slice(0,src.indexOf("const HTML="))+"\nGRID",{structuredClone});
 const asset=(id,k,z=0)=>({id,k,z,on:true,readyAt:0,wear:0,repairUntil:0});
 const assertEq=(x,y)=>a.ok(Math.abs(x-y)<1e-8,x+" ≠ "+y);
 const state=(plants,balances)=>Object.assign(G.fresh(),{plants,batteryBalances:balances,linked:[0,1], owned:[0,1]});
 const mode=(s,id,k)=>{const [n]=G.act(s,{type:"batteryMode",id,k});a.notEqual(n,s);return n;};
-let s=state([asset(1,"nuclear"),asset(4,"battery"),asset(5,"battery",1)],{4:4,5:5});
+let s=state([asset(1,"nuclear"),asset(2,"nuclear",1),asset(4,"battery"),asset(5,"battery",1)],{4:4,5:5});
 s.supplyHome=false; [s]=G.act(s,{type:"storageMode",k:"charge"});
 s=mode(s,4,"stop");
 let p=G.preview(s);
@@ -21,14 +22,18 @@ assertEq(m.batteryBalances[4],0);
 let x=state([asset(4,"battery",1),asset(5,"battery",1)],{4:4,5:4});
 x=mode(mode(x,4,"discharge"),5,"discharge");
 x.gridRoutes={1:{capacityMW:3}};
-p=G.preview(x);a.ok(p.discharged>0);assertEq(p.discharged,3);assertEq(p.storageLines[0].mw,3);
-a.ok(p.imported+p.storageLines[0].mw<=p.normalExchange+1e-8);
+p=G.preview(x);a.ok(p.discharged>3,"la décharge consommée localement ne traverse pas la liaison");
+const sector=p.sectorTransport[1];
+a.ok(Math.abs(sector.netExportPowerMW)<=3+1e-8);
+assertEq(sector.dischargePowerMW,p.discharged);
+assertEq(sector.dischargePowerMW-sector.servedPowerMW,sector.netExportPowerMW);
+a.ok(p.imported<=p.normalExchange+1e-8);
 console.log("PASS : consignes individuelles, héritage global, aucune boucle, limites des lignes et conservation.");
-const cx=vm.createContext({f:String,e:String,unit:(v,k)=>v+" "+k,row:(l,v)=>"<p>"+l+" "+v+"</p>",
+const cx=vm.createContext({liveDisclosures:new Set(),f:String,e:String,unit:(v,k)=>v+" "+k,row:(l,v)=>"<p>"+l+" "+v+"</p>",
  button:(type,label,attrs)=>'<button data-a="'+type+'" '+attrs+'>'+label+'</button>'});
 vm.runInContext(fs.readFileSync("web/atlas/connections.js","utf8")+"\nthis.draw=storageDesk",cx);
 const view=cx.draw({t:0},{plants:x.plants.map(q=>({...q,z:"Secteur",linked:true,wired:true})),batteries:p.batteries,charge:p.batteries.reduce((a,b)=>a+b.stored,0),capacity:p.capacity,charging:p.charged,discharging:p.discharged,storageLines:p.storageLines,storageMode:"stop",liveHistory:[]});
 a.match(view,/Énergie stockée/);a.match(view,/Décharge · vers le réseau/);a.match(view,/Elle ne remplace pas les consignes individuelles/);
 a.match(view,/data-a="batteryMode" data-id="5" data-k="discharge" aria-pressed="true"/);
-a.match(view,/BATTERIE #4[\s\S]*?En décharge/);a.match(view,/BATTERIE #5[\s\S]*?Liaison saturée/);
+a.match(view,/BATTERIE #4[\s\S]*?En décharge/);a.match(view,/BATTERIE #5[\s\S]*?En décharge/);
 console.log("PASS : consignes accessibles par batterie et résumé des flux distincts.");

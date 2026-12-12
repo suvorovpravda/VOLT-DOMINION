@@ -91,13 +91,15 @@ const pcParts={
  market:[["overview","Synthèse"],["statement","Relevé du compte"],["credit","Financements"],["rescue","Redressement"],["collateral","Garanties crypto"],["property","Foncier et locaux"],["inbox","Messagerie"],["compliance","Conformité"],["providers","Autres banques"],["people","RH & TVA"]],
  projects:[["files","Dossiers énergétiques"],["opportunities","Opportunités"],["mining","Projets de minage"],["municipal","Collectivités"]]
 };
-const pcAnchors={mining:{sites:".wm-market",chia:"#chia-farming-main"},market:{collateral:"#crypto-collateral",rescue:"#vd-rescue-panel"},fuels:{spot:".mkt-energy .layout > .stack > .card",depot:"#physical-fuels",h2:"#gas-electrolysers"},projects:{files:"#energy-project-files",opportunities:"#project-opportunities",mining:"#mining-project-files",municipal:".layout > aside.stack > .card:last-child"}};
+const pcAnchors={mining:{sites:".wm-market",chia:"#chia-farming-main"},market:{collateral:"#crypto-collateral",rescue:"#vd-rescue-panel"},fuels:{spot:".mkt-energy .layout > .stack > .card",depot:"#physical-fuels",h2:"#gas-electrolysers"},projects:{files:"#energy-project-files",opportunities:"#project-opportunities",mining:"#mining-project-files",municipal:"#vd-admin-collectivities"}};
 const pcAuxParts={fuels:"spot",projects:"files",archive:"records"};
 let pcMiningGuide=null;
 let pcRoute=null,pcTrail=0,pcAlertFocus=null,pcOpenGroup=null,pcSectionJump=null,pcRoutingView=null,pcDirectory=null,pcDirectoryFocus=false;
 const pcRouteKey=(view,part="")=>"poste-"+view+(part?"/"+part:"");
 const pcGroupFor=view=>pcGroups.find(a=>a[2].includes(view))??pcGroups[4];
 function pcReadLocation(){
+ const extended=typeof uiRegistryDeepLink==="function"?uiRegistryDeepLink(location.hash):undefined;
+ if(extended!==undefined)return extended;
  const hash=location.hash.slice(1);
  if(hash.startsWith("service-")){
   const key=hash.slice(8),group=pcGroups.find(x=>x[0]===key);
@@ -125,6 +127,7 @@ function pcApplyPart(view,part){
  return true;
 }
 function pcRestoreSection(entry){
+ if(typeof uiPreferredRoute!=="undefined")uiPreferredRoute=entry?.uiModule??null;
  pcDirectory=entry?.directory??null;
  if(pcDirectory||!entry?.view||!pcParts[entry.view])return;
  if(entry.view==="mining"&&entry.part==="room"){mineRoomId=entry.lot;mineSelected=entry.lot;mineTab="room";if(typeof workspaceInspect==="function")workspaceInspect("lot",entry.lot,false);return;}
@@ -145,8 +148,10 @@ function pcRouteSync(view){
  if(pcRoutingView!==view){pcRoutingView=view;pcOpenGroup=pcGroupFor(view)[0];}
  if(typeof history==="undefined"||typeof location==="undefined")return;
  const part=pcPart(view),suffix=part&&part!==pcParts[view][0][0]?part:"";
- const key=pcDirectory?"service-"+pcDirectory:pcRouteKey(view,view==="mining"&&part==="room"&&typeof mineRoomId!=="undefined"&&mineRoomId?"room/"+mineRoomId:suffix);
+ const addon=typeof uiPreferredRoute!=="undefined"&&uiPreferredRoute?uiRegistry.module(uiPreferredRoute):null;
+ const key=pcDirectory?"service-"+pcDirectory:addon?.legacy.view===view&&(addon.legacy.part??null)===(part??null)?addon.route.path:pcRouteKey(view,view==="mining"&&part==="room"&&typeof mineRoomId!=="undefined"&&mineRoomId?"room/"+mineRoomId:suffix);
  if(pcRoute===key)return;
+ if(typeof voltInvalidateDialogRoute==="function")voltInvalidateDialogRoute();
  const hash="#"+key,state={volt:1,view,part,directory:pcDirectory,idx:pcTrail};
  if(location.hash===hash){const saved=history.state;if(saved?.volt)pcTrail=saved.idx??0;else history.replaceState(state,"",hash);}
  else if(pcRoute===null)history.replaceState(state,"",hash);
@@ -314,6 +319,7 @@ function pcHandleKey(ev){
  return true;
 }
 window.addEventListener("popstate",ev=>{
+ if(typeof voltInvalidateDialogRoute==="function")voltInvalidateDialogRoute();
  if(!active||!snapshot?.game?.hq)return;
  const entry=pcReadLocation();if(!entry)return;
  const departed=pcDirectory;
@@ -400,8 +406,8 @@ function plantFlow(x,g,u){
  return `<ol class=pc-plant-steps>${steps.map((n,i)=>`<li class="${i<progress?"passed":i===progress?"current":""}">${n}</li>`).join("")}</ol><p class=meta>${e(detail)}</p>`;
 }
 function operationsReadout(g,u){
- const balance=(g.output??0)-(g.demand??0), held=g.safety, notice=g.clockNotice;
- return `<section class=pc-ops-readout><p class=label>POSTE DE CONDUITE / ÉTAT À CET INSTANT</p><h2>Équilibre du réseau</h2><div class=pc-kpis>${pcMetric("Production − demande",unit(balance,"MW",1),"Avant import, stockage et priorisation")}${pcMetric("Déficit après arbitrage",unit(g.shortage,"MW",1),"Demande effectivement non servie")}${pcMetric("Interconnexion utilisable",unit(u.available,"MW",1),"Nominal : "+unit(u.normal,"MW",1))}</div>
+ const held=g.safety, notice=g.clockNotice;
+ return `<section class=pc-ops-readout><p class=label>POSTE DE CONDUITE / ÉTAT À CET INSTANT</p><h2>Équilibre du réseau</h2><div class=pc-kpis>${pcMetric("Production injectée",unit(g.output,"MW",1),"Demande au relevé : "+unit(g.demand,"MW",1))}${pcMetric("Déficit après arbitrage",unit(g.shortage,"MW",1),"Demande effectivement non servie")}${pcMetric("Interconnexion marché",unit(u.available,"MW",1),"Nominal : "+unit(u.normal,"MW",1))}</div>
  ${notice&&!held?`<p class=warn><b>${e(notice.heading)}</b> · ${e(notice.detail)}</p>`:""}<div class=group><span class=meta>Réaction aux événements critiques :</span>${[["protect","Pause de sécurité"],["notify","Alertes sans pause"]].map(([k,n])=>button("clock-policy",n,`data-k="${k}" aria-pressed="${(g.clockPolicy??"protect")===k}"`,(g.clockPolicy??"protect")===k?"primary":"ghost")).join("")}</div>
  <p class=meta>Ce réglage ne change pas la veille. En alerte seule, l’horloge continue aussi si tu ne réponds pas à une offensive.</p></section>`;
 }

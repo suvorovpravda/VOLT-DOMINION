@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "mining.mining-wallet",
+  "appId": "mining",
+  "label": "Portefeuille",
+  "order": 50,
+  "route": {
+    "path": "/app/mining.mining-wallet",
+    "aliases": [
+      "#poste-mining/wallet"
+    ]
+  },
+  "nav": {
+    "placement": "tab",
+    "keywords": [],
+    "shortcut": null
+  },
+  "legacy": {
+    "view": "mining",
+    "part": "wallet"
+  }
+}

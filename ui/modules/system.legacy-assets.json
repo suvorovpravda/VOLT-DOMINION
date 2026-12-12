@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "system.legacy-assets",
+  "appId": "system",
+  "label": "Actifs",
+  "order": 999,
+  "route": {
+    "path": "/app/system.legacy-assets",
+    "aliases": [
+      "#service-assets"
+    ]
+  },
+  "nav": {
+    "placement": "hidden",
+    "keywords": []
+  },
+  "legacy": {
+    "view": "mining",
+    "directory": "assets"
+  }
+}

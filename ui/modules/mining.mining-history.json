@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "mining.mining-history",
+  "appId": "mining",
+  "label": "Journal",
+  "order": 90,
+  "route": {
+    "path": "/app/mining.mining-history",
+    "aliases": [
+      "#poste-mining/history"
+    ]
+  },
+  "nav": {
+    "placement": "tab",
+    "keywords": [],
+    "shortcut": null
+  },
+  "legacy": {
+    "view": "mining",
+    "part": "history"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "system.archive-saves",
+  "appId": "system",
+  "label": "Sauvegardes",
+  "order": 20,
+  "route": {
+    "path": "/app/system.archive-saves",
+    "aliases": [
+      "#poste-archive/saves"
+    ]
+  },
+  "nav": {
+    "placement": "tab",
+    "keywords": [],
+    "shortcut": null
+  },
+  "legacy": {
+    "view": "archive",
+    "part": "saves"
+  }
+}

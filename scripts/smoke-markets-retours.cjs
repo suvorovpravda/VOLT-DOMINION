@@ -1,5 +1,6 @@
 const assert=require("node:assert/strict"),vm=require("node:vm"),fs=require("node:fs");
-const G=vm.runInNewContext(["history-2025.js","hubs.js","region-archive.js","mining-history.js","mining.js","climate-2025.js","campaign-setup.js","grid.js"].map(n=>fs.readFileSync("engine/"+n,"utf8")).join("\n")+"\n;GRID");
+const bundle=fs.readFileSync("dist/server/index.js","utf8");
+const G=vm.runInNewContext(bundle.slice(0,bundle.indexOf("const HTML="))+"\nGRID",{structuredClone});
 const act=(s,type,rest={})=>{const [n,m]=G.act(s,{type,...rest});assert.ok(n!==s,m);return n;};
 let a=G.configure(G.campaign(),"aix","easy","producer"),base=a.cash;
 let q=G.quote(a,a.rivals[0]);const ask=q.block;
@@ -22,3 +23,14 @@ assert.equal(G.act(a,{type:"cryptoBuy",k:"BTC",amount:50})[0],a);
 a.t=3*288+100;assert.equal(G.cryptoDesk(a).live,true);
 a=act(a,"cryptoBuy",{k:"BTC",amount:50});a=act(a,"cryptoSell",{k:"BTC"});assert.equal(a.mining.sideWallet.BTC,0);
 console.log("PASS: stock tape, basis and realized gain, migrated legacy position, venues/fees/limits/maintenance, buy and sell");
+
+const fresh=G.configure(G.campaign(),"aix","easy","producer",{guide:false});
+const tickPrice=G.preview(fresh).w;
+const token=G.cryptoTradeQuote(fresh,"BTC",tickPrice,"buy",50).token;
+const spent=act(fresh,"cryptoBuy",{k:"BTC",amount:50,quote:token});
+assert.ok(Math.abs(fresh.cash-spent.cash-50)<1e-9);
+assert.equal(G.act(spent,{type:"cryptoBuy",k:"BTC",amount:50,quote:token})[0],spent);
+const carbon=act(spent,"carbonBuy"), sold=act(carbon,"carbonSell");
+assert.equal(carbon.carbon.bank,spent.carbon.bank+500);
+assert.equal(sold.carbon.bank,spent.carbon.bank);
+console.log("PASS : ticket BTC 50 000 €, rejeu inchangé, et aller/retour de 500 quotas inchangé.");

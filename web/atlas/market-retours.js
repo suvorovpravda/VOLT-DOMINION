@@ -16,12 +16,92 @@ function vdMarketPlot(points,currency,format=f){
  const path=xy.map(p=>p.map(n=>n.toFixed(2)).join(",")).join(" "), last=xy.at(-1);
  return `<div class=mkt-plot><div class=mkt-axis><span>${e(format(top))} ${e(currency)}</span><span>${e(format(bottom))} ${e(currency)}</span></div><svg viewBox="0 0 320 84" role="img" aria-label="Historique des cotations"><path d="M8 18H312 M8 47H312 M8 76H312" class="mkt-gridline"/><polygon points="8,80 ${path} 312,80" class="mkt-area"/><polyline points="${path}" class="mkt-line"/><path d="M${last[0]} 11V80" class=mkt-crosshair/><circle cx="${last[0]}" cy="${last[1]}" r="3.6" class="mkt-dot"><title>Dernier cours : ${e(format(values.at(-1)))} ${e(currency)}</title></circle></svg></div>`;
 }
+function vdMarketReadBrief(key){
+ if(typeof uiVisibleShell!=="function"||!uiVisibleShell())return "";
+ const a={
+  energy:["Cotations · Énergie","Le produit coté fixe l’unité. Paiement, livraison et encaissement sont des états distincts."],
+  equity:["Cotations · Actions","Les cours s’affichent en euros par action. Tes ordres directs passent au cours du moteur au moment de l’exécution."],
+  crypto:["Cotations · Crypto","Le cours de référence n’est pas le cours d’exécution. Le ticket confirmé est lié au jeton du serveur."],
+  carbon:["Registre · CO₂","Le cours de référence s’exprime en €/t. Tes ordres directs passent aux conditions du moteur au moment de l’exécution."]
+ }[key];
+ return a?'<section class="tile mkt-read-brief" aria-label="'+e(a[0])+'"><h3>'+e(a[0])+'</h3><p>'+e(a[1])+'</p></section>':"";
+}
 function vdMarketHeader(k,label,title,caption,chip,amount){
- return `<header class="mkt-head mkt-head--${k}"><span class=mkt-banner-id aria-hidden=true>${({equity:"01",crypto:"02",energy:"03",contracts:"04",reference:"05"})[k]??"VD"}</span><div><div class=label>${label}</div><h2>${title}</h2><p>${caption}</p></div><div class=mkt-board-chip><small>${chip}</small><strong>${amount}</strong></div></header>`;
+ return `<header class="mkt-head mkt-head--${k}"><span class=mkt-banner-id aria-hidden=true>${({equity:"01",crypto:"02",energy:"03",contracts:"04",reference:"05"})[k]??"VD"}</span><div><div class=label>${label}</div><h2>${title}</h2><p>${caption}</p></div><div class=mkt-board-chip><small>${chip}</small><strong>${amount}</strong></div></header>`+vdMarketReadBrief(k);
+}
+const vdValuationParts={
+ cash:["Trésorerie","Ouvrir le relevé bancaire",'data-v="market" data-k="statement"'],
+ debt:["Dettes et factures dues","Examiner les financements",'data-v="market" data-k="credit"'],
+ installations:["Installations et immobilier","Examiner les installations",'data-v="plant"'],
+ crypto:["Cryptos détenues","Ouvrir le portefeuille crypto",'data-v="mining" data-k="wallet"'],
+ shares:["Participations et filiales","Ouvrir la Bourse des sociétés",'data-v="rivals"'],
+ other:["Autres actifs financiers","Ouvrir le relevé bancaire",'data-v="market" data-k="statement"'],
+ rounding:["Écart d’arrondi"]
+};
+const vdRecoveryActions={
+ cash:["Compare les recettes et les frais récurrents. Réduire une dépense améliore la valeur nette quand la charge est réellement évitée.","Ouvrir le relevé bancaire",'data-v="market" data-k="statement"'],
+ debt:["Vérifie les impayés et compare le coût total des prêts avant de refinancer. Rembourser du capital baisse la dette et la caisse à la fois ; l’économie vient des intérêts évités, frais déduits.","Examiner les financements",'data-v="market" data-k="credit"'],
+ installations:["Compare le coût restant et les recettes attendues avant de finir un chantier. Retrouver des ventes grâce à un raccordement ou une remise en service améliore la valeur seulement si la marge couvre les coûts.","Examiner les installations",'data-v="plant"'],
+ crypto:["Compare la baisse des cours au résultat du minage. Vendre rend des euros disponibles, mais remplace un actif déjà compté dans la valeur ; les frais peuvent la réduire.","Ouvrir le portefeuille crypto",'data-v="mining" data-k="wallet"'],
+ shares:["Regarde quelles participations ont perdu de la valeur avant de négocier. Céder réduit ton exposition, mais ne récupère pas la perte déjà subie.","Ouvrir la Bourse des sociétés",'data-v="rivals"'],
+ other:["Vérifie les placements et sommes immobilisées. Récupérer une somme déjà comptée aide la trésorerie, pas nécessairement la valeur nette.","Ouvrir le relevé bancaire",'data-v="market" data-k="statement"']
+};
+function vdValuationDecisions(issuer,low,amount){
+ const target=issuer.recovery;
+ const targetLabel=target?.referenceAt==null?"Redevenir positif":"Objectif pour sortir du blocage lié à la valorisation";
+ const goal=target?row(targetLabel,amount(target.target))+row("Valeur nette à regagner",vdSigned(target.gap,amount))+
+  '<p class=meta>'+(target.referenceAt!=null?'Calcul au relevé de référence affiché. La cible peut bouger quand la fenêtre de 7 jours avance. ':'')+
+  'Atteindre cette cible ne garantit pas un prêt : impayés, plafond et cryptos libres restent vérifiés.</p>':"";
+ const priority=low&&vdRecoveryActions[low[0]]?low[0]:null;
+ const next=priority?[priority,...(priority==="cash"?["debt"]:["cash"])]:["cash","installations"];
+ const actions=next.map((key,i)=>{
+  const [text,action,route]=vdRecoveryActions[key];
+  return '<p><strong>'+e((i===0&&priority?"À examiner en premier : ":"")+vdValuationParts[key][0])+'.</strong> '+e(text)+'<br>'+
+   button("workspace-target",action,route,"ghost")+'</p>';
+ }).join("");
+ return '<section class=vd-valuation-decisions aria-label="Décisions pour remonter la valeur"><h4>Comment remonter la barre</h4>'+goal+
+  (priority?"":'<p class=meta>Aucune baisse par poste n’est identifiée ici. Ces pistes servent à vérifier, pas à expliquer l’écart passé.</p>')+actions+
+  '<p class=meta>Emprunter fait monter la caisse et la dette du même montant avant frais : ce n’est pas un gain de valeur.</p></section>';
+}
+function vdIssuerExplanation(issuer){
+ if(!issuer)return "";
+ const amount=n=>new Intl.NumberFormat("fr-FR",{maximumFractionDigits:1}).format(n)+" k€";
+ const stamp=t=>Number.isSafeInteger(t)?caseMoment(t):"date non consignée";
+ const ref=issuer.reference, compared=Number.isFinite(ref?.value)&&Number.isFinite(issuer.delta);
+ let explanation=issuer.signal==="négative"?"Nouveau prêt bloqué : la valeur nette est nulle ou négative.":
+  issuer.signal==="baisse"?"Nouveau prêt bloqué : la baisse atteint ou dépasse 10 %.":
+  issuer.signal==="historique"?"Pas encore de relevé de référence. La variation ne peut pas être calculée.":
+  issuer.signal==="hausse"?"Plafond entreprise relevé à 18 %. Le montant dépend aussi des cryptos libres et des autres conditions bancaires.":
+  "Plafond entreprise normal (12 %). Le montant dépend aussi des cryptos libres et des autres conditions bancaires.";
+ const current=row("Valeur nette actuelle · "+stamp(issuer.at),amount(issuer.value));
+ const comparison=compared?row("Valeur au relevé de référence · "+stamp(ref.at),amount(ref.value))+
+  row("Écart de valeur · environ 7 jours",vdSigned(issuer.delta,amount)+" · "+vdSigned(issuer.change7,n=>unit(n,"%",2))):"";
+ const entries=Object.entries(issuer.changes??{}).filter(([k,n])=>Object.hasOwn(vdValuationParts,k)&&Number.isFinite(n)).sort((a,b)=>a[1]-b[1]);
+ const low=entries.find(([k,n])=>k!=="rounding"&&n<0);
+ const high=entries.findLast(([k,n])=>k!=="rounding"&&n>0);
+ const why=(pair,title)=>{
+  if(!pair)return "";
+  const [key,n]=pair,[label,action,route]=vdValuationParts[key];
+  return '<p><strong>'+title+' : '+e(label)+' ('+e(vdSigned(n,amount))+').</strong> '+
+   button("workspace-target",action,route,"ghost")+'</p>';
+ };
+ const guide=why(low,"Plus forte baisse")+why(high,"Plus forte hausse");
+ const changes=entries.length?'<h4>Variation par poste</h4>'+entries.map(([k,n])=>row(vdValuationParts[k][0],vdSigned(n,amount))).join("")+guide:
+  compared?'<p class=meta>Cet ancien relevé ne contient que le total. Impossible de dire quels postes ont causé cet écart.</p>':"";
+ const totals=Object.entries(issuer.parts??{}).filter(([k,n])=>Object.hasOwn(vdValuationParts,k)&&Number.isFinite(n));
+ return current+comparison+'<p><strong>'+e(explanation)+'</strong></p>'+
+  (compared?'<p class=meta>L’écart de valeur n’est pas un débit bancaire.'+(issuer.value<0?" La valeur nette est passée sous zéro.":"")+'</p>':"")+
+  changes+vdValuationDecisions(issuer,low,amount)+(totals.length?'<details><summary>Voir de quoi se compose la valeur actuelle</summary>'+
+   totals.map(([k,n])=>row(vdValuationParts[k][0],amount(n))).join("")+'</details>':"");
 }
 function equityRetours(g,u){
- const book=u.rivals??[],r=book.find(a=>a.i===vdEquityFocus)??book[0];
- if(!r)return card("Marché des valeurs","<p>Pas de valeur négociable pour le moment.</p>");
+ if(!Array.isArray(u.rivals))return marketOperatorNav("rivals")+card("Bourse des sociétés",'<p role="status">Chargement des cotations…</p>');
+ const book=u.rivals,r=book.find(a=>a.i===vdEquityFocus)??book[0];
+ const issuer=u.issuer;
+ const group=issuer?card("DMW · valeur de ton entreprise",vdIssuerExplanation(issuer)+
+   "<p class=meta>Valeur interne utilisée par la banque. DMW n’a pas de cours d’action.</p>"+
+   button("pc-part","Voir les garanties crypto",'type="button" data-v="market" data-k="collateral"',"ghost")):"";
+ if(!r)return group+card("Marché des valeurs","<p>Pas de valeur négociable pour le moment.</p>");
  const table=book.map(q=>`<tr class="${q.i===r.i?"mkt-selected":""}"><th scope=row>${button("mkt-stock-focus",e(q.ticker),`data-k="${q.i}" aria-pressed="${q.i===r.i}"`,"ghost")} <span>${e(q.name)}</span></th><td>${q.acquired?"Retiré":unit(q.stock,"€",2)}</td><td class="${vdMoveTone(q.change)}">${q.acquired?"—":vdSigned(q.change,n=>unit(n,"%",2))}</td><td>${q.acquired?unit(q.subsidiary?.share??100,"%",0):unit(q.owned,"%",0)}</td></tr>`).join("");
  const points=r.prices??[], interval=points.length>1?`${vdStockHour(points[0].t)} → ${vdStockHour(points.at(-1).t)}`:"Dernier cours de référence";
  const note=r.acquired?(r.subsidiary?.kind==="euroControl"?"Filiale de "+r.subsidiary.share+" % · "+r.subsidiary.country+". Le parc reste sur place.":"Valeur retirée après intégration au groupe.") :r.units&&!Number.isFinite(r.avg)?"Prix d’achat historique incomplet : on ne peut pas calculer la plus-value. Cela n’empêche pas de céder tes blocs.":"Le gain latent ne déduit pas le courtage de vente. Le gain réalisé correspond aux cessions dont le coût est enregistré.";
@@ -34,7 +114,7 @@ function equityRetours(g,u){
  const order=r.acquired?"":`<div class=mkt-order-pair><div><strong>Achat · ${money(r.block)}</strong><p>${e(buyBlock||"Prix à payer, courtage inclus.")}</p>${button("block","Acheter un bloc",`data-id="${r.i}" ${buyBlock?"disabled":""}`,"primary")}</div><div><strong>Cession · ${money(r.blockSale)} nets</strong><p>${e(sellBlock||blocks+" bloc"+(blocks>1?"s cessibles":" cessible")+" dans ton portefeuille.")}</p>${button("blockSell","Céder un bloc",`data-id="${r.i}" ${sellBlock?"disabled":""}`)}</div></div><details class=mkt-takeover><summary>Opérations sur le capital</summary><p>${e(opaStop||"OPA : offre dès 1 M€, frais de 350 k€ en plus.")}</p><p>${e(mergeStop||"Fusion : frais de 2,2 M€. L’offre peut être refusée.")}</p><div class=group>${r.european?button("euro-deal-open",r.european.progress.ready?"Négocier une prise de contrôle":"Voir les prérequis du rachat",`data-id="${r.i}"`,"primary"):button("open-opa","Déposer une OPA",`data-id="${r.i}" ${opaStop?"disabled":""}`)}${button("fusion","Proposer une fusion",`data-id="${r.i}" ${mergeStop?"disabled":""}`,"ghost")}</div></details>`;
  const d=u.deal, pending=d?`<p><b>${e(d.kind==="opa"?"Offre publique":"Projet de fusion")}</b> · décision dans ${remain(d.at,g.t)}</p>`:"<p>Aucune opération en instruction.</p>";
  return marketOperatorNav("rivals")+`<section class="mkt-terminal mkt-equity">${vdMarketHeader("equity","HALL DES VALEURS / MARCHÉS INTERNATIONAUX","Bourse des sociétés","Marché de campagne en équivalent euros : négocie des blocs et suis leur rendement. OPA régionales et reprises européennes négociées.","Trésorerie",money(g.cash))}
- <div class=mkt-desk><div class=stack>${card("Liste de négociation",`<div class=mkt-scroll tabindex=0 role=region aria-label="Cotations des sociétés"><table class=mkt-table><thead><tr><th scope=col>Titre</th><th scope=col>Dernier</th><th scope=col>24 h</th><th scope=col>Participation</th></tr></thead><tbody>${table}</tbody></table></div>`,"COTATIONS")}
+ <div class=mkt-desk><div class=stack>${group}${card("Liste de négociation",`<div class=mkt-scroll tabindex=0 role=region aria-label="Cotations des sociétés"><table class=mkt-table><thead><tr><th scope=col>Titre</th><th scope=col>Dernier</th><th scope=col>24 h</th><th scope=col>Participation</th></tr></thead><tbody>${table}</tbody></table></div>`,"COTATIONS")}
  ${card(e(r.name),`<div class=mkt-quote-head><b>${unit(r.stock,"€",2)}</b><span class="${vdMoveTone(r.change)}">${vdSigned(r.change,n=>unit(n,"%",2))}</span></div>${vdMarketPlot(points,"€",n=>f(n,2))}<p class=meta>${interval} · ${e(r.place)} · Capitalisation ${money(r.worth)}</p><p>${e(r.last)}</p>`,"GRAPHE / HEURES DE CAMPAGNE")}</div>
  <aside class=stack>${card("Position",row("Titres détenus",unit(r.units,"actions",0))+row("Prix de revient moyen",unit(r.avg,"€/action",2))+row("Valeur de la position",money(r.value))+row("Gain latent",`<span class=${vdMoveTone(r.unrealized)}>${vdSigned(r.unrealized,money)}</span>`)+row("Gain réalisé sur coût suivi",`<span class=${vdMoveTone(r.realized)}>${vdSigned(r.realized,money)}</span>`)+`<p class=meta>${note}</p>`)}
  ${card("Ticket de négociation · "+e(r.name),`<p>Un bloc de 50 000 actions représente 5 % du capital. Courtage de 1,2 % dans chaque sens, inclus dans les montants.</p>${order}`)}
@@ -236,6 +316,12 @@ function constructionMaterialsPanel(m){
 function energyRetours(g,u){
  if(typeof pcPart==="function"&&pcPart("fuels")==="trace")return energyCashTracePanel(u.energyCashTrace);
  if(typeof pcPart==="function"&&pcPart("fuels")==="materials")return constructionMaterialsPanel(u.constructionMaterials);
+ if(typeof scadaBrief==="function"&&uiVisibleShell()){
+  const k=pcPart("fuels");
+  if(k==="depot")return gasInfrastructureDesk(g,u.gasInfra?{...u.gasInfra,agenda:u.fuelAgenda}:null)||'<p>Projection des dépôts non disponible.</p>';
+  if(k==="h2")return hydrogenOperations(g,u,true);
+ }
+
  return marketOperatorNav("fuels")+geoBulletin(u)+`<section class="mkt-terminal mkt-energy">${vdMarketHeader("energy","COMPTOIR PHYSIQUE / STOCKS & LIVRAISON","Bourse de l’énergie","Prix de campagne. Compare les coûts de livraison et de production avant de passer un ordre.","Zone de négociation",e(u.market??"—"))}<div class="mkt-operator-note"><strong>Comptant, stock et livraison</strong><p>Le spot règle tes échanges au poste d’interconnexion. Le gaz et le pétrole sont livrés dans un dépôt. L’hydrogène passe par un dépôt raccordé à l’électrolyseur. Les ventes prélèvent le stock effectivement livré. Les prix ci-dessous n’incluent ni la conversion électrique ni les quotas.</p><div class=group>${button("view","Comparer les zones de prix",'data-v="arena"')}${button("view","Ouvrir le registre des quotas",'data-v="carbon"')+button("pc-part","Suivre les flux vers la caisse",'data-v="fuels" data-k="trace"',"primary")}</div></div>${gasInfrastructureDesk(g,u.gasInfra?{...u.gasInfra,agenda:u.fuelAgenda}:null)}${exchangeView(g,u)}</section>`;
 }
 
@@ -369,4 +455,91 @@ function geoBulletin(u){
  const q=u.geo;if(!q)return "";
  const effects=[Math.abs(q.gas)>.01?"Gaz "+vdSigned(q.gas,n=>unit(n,"€/MWh thermique",1)):"",Math.abs(q.oil)>.01?"Pétrole "+vdSigned(q.oil,n=>unit(n,"€/baril",1)):"",Math.abs(q.power)>.01?"Électricité "+vdSigned(q.power,n=>unit(n,"€/MWh",1)):"",q.capacity>.001?"Capacité commerciale −"+unit(q.capacity*100,"%",1):""].filter(Boolean);
  return `<section class="mkt-operator-note geo-bulletin"><div class=label>BULLETIN DE CAMPAGNE · ${e(q.category)}</div><strong>${e(q.title)}</strong><p>${e(q.news)}</p><p class=meta>${effects.map(e).join(" · ")} · Effets calculés pour ta zone.</p></section>`;
+}
+
+// The browser holds one unresolved direct market order across tabs/reloads.
+// A lost response can only reopen that reference, never make up a new one.
+const marketPendingKey="volt.market.request.v1", marketPendingLock="volt-market-request";
+let marketOrderBusy=false;
+const marketIsRef=x=>typeof x==="string"&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(x);
+const marketActionLabels={
+ block:"Achat d’un bloc d’actions",blockSell:"Vente d’un bloc d’actions",
+ carbonBuy:"Achat de 500 quotas CO₂",carbonSell:"Vente de 500 quotas CO₂"
+};
+function marketPending(){
+ try{
+  const raw=localStorage.getItem(marketPendingKey);if(raw===null)return null;
+  const q=JSON.parse(raw);
+  if(!Object.hasOwn(marketActionLabels,q.type)||!marketIsRef(q.requestRef)||!(q.scope==="legacy"||marketIsRef(q.scope)))return {invalid:true};
+  if(q.type.startsWith("block")&&(!Number.isSafeInteger(q.id)||q.id<0))return {invalid:true};
+  return q;
+ }catch{return {invalid:true};}
+}
+function marketPendingPanel(tab){
+ if(!["rivals","carbon"].includes(tab))return "";
+ const p=marketPending();
+ return !p?"":p.invalid?'<p class=warn>La référence locale est illisible. Aucun nouvel ordre direct ne sera envoyé depuis ce navigateur.</p>':
+  '<div class="tile mkt-pending" role=status><strong>Ordre direct à vérifier</strong><p>'+e(marketActionLabels[p.type])+'</p>'+
+  button("market-order-status","Vérifier le même reçu","","primary")+'</div>';
+}
+function marketPendingModal(q,msg="Aucun nouvel ordre n’est envoyé par la lecture du reçu."){
+ modal('<div class=label>MARCHÉS / COMMANDE À VÉRIFIER</div><h2>'+e(marketActionLabels[q.type])+'</h2>'+
+  row("Référence",e(q.requestRef))+'<p>'+e(msg)+'</p><div class=group>'+button("market-order-status","Vérifier le reçu","","primary")+
+  button("market-order-retry","Reprendre la même référence","","ghost")+button("close","Fermer","","ghost")+'</div>');
+}
+function marketReviewDirect(type,id){
+ const p=marketPending();
+ if(p?.invalid){toast("Référence locale indisponible. Aucun ordre envoyé.");return;}
+ if(p&&p.scope===snapshot?.game?.marketOrderScope){marketPendingModal(p);return;}
+ if(!snapshot?.game?.marketOrderScope||!Object.hasOwn(marketActionLabels,type))return;
+ const rival=type.startsWith("block")?snapshot.ui.rivals?.find(r=>r.i===id):null;
+ if(type.startsWith("block")&&!rival)return;
+ modal('<div class=label>MARCHÉS / ORDRE DIRECT</div><h2>'+e(marketActionLabels[type])+'</h2>'+
+  (rival?row("Société",e(rival.name))+row("Volume","50 000 actions"):row("Volume","500 quotas"))+
+  '<p>Le moteur fixe le prix à l’exécution. La confirmation crée une référence unique : en cas de coupure, vérifie le reçu avant de continuer.</p><div class=group>'+
+  button("market-order-confirm","Confirmer l’ordre",'data-k="'+type+'"'+(rival?' data-id="'+id+'"':''),"primary")+
+  button("close","Annuler","","ghost")+'</div>');
+}
+function marketRenderReceipt(q){
+ modal('<div class=label>MARCHÉS / REÇU SERVEUR</div><h2>'+e(q.status==="completed"?"Ordre enregistré":"Ordre refusé")+'</h2>'+
+  row("Référence",e(q.id))+row("Heure simulée",e(caseMoment(q.at)))+
+  row("Mouvement de caisse",e(new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR",signDisplay:"exceptZero"}).format(q.amountCents/100)))+
+  row("Variation de position",e(new Intl.NumberFormat("fr-FR",{signDisplay:"exceptZero"}).format(q.quantity))+' '+e(q.unit))+
+  '<p>'+e(q.message)+'</p>'+button("close","Fermer","","ghost"));
+}
+async function marketOrderUi(kind,btn,pick){
+ if(marketOrderBusy||busy||btn?.disabled)return;
+ const intent=voltBeginDialogIntent(btn),scope=snapshot?.game?.marketOrderScope;
+ if(!scope)return;
+ marketOrderBusy=true;if(btn)btn.disabled=true;
+ const run=async()=>{
+  let q=marketPending();
+  if(q?.invalid){toast("Référence locale indisponible. Aucun ordre envoyé.");return;}
+  if(q&&q.scope!==scope){
+   if(kind!=="confirm"){toast("Cette référence appartient à une autre campagne. Elle ne sera pas rejouée.");return;}
+   q=null;
+  }
+  if(kind==="confirm"&&q){voltUseDialogIntent(intent,()=>marketPendingModal(q));return;}
+  if(kind==="confirm"){
+   if(!Object.hasOwn(marketActionLabels,pick.k)||pick.k.startsWith("block")&&(!Number.isSafeInteger(Number(pick.id))||pick.id===""))return;
+   q={type:pick.k,...(pick.k.startsWith("block")?{id:Number(pick.id)}:{}),requestRef:crypto.randomUUID(),scope};
+   try{localStorage.setItem(marketPendingKey,JSON.stringify(q));}
+   catch{toast("Impossible de conserver la référence. Aucun ordre envoyé.");return;}
+  }
+  if(!q)return;
+  const route=q.type.startsWith("block")?"rivals":"carbon";
+  const x=kind==="status"?await api("/api/market-order/status",{id:q.requestRef,scope}):
+   await api("/api/play",{op:"action",view:route,action:q});
+  const receipt=x?.marketReceipt;
+  if(receipt?.id===q.requestRef){
+   try{if(marketPending()?.requestRef===q.requestRef)localStorage.removeItem(marketPendingKey);}catch{}
+   if(typeof read==="function"&&tab===route)void read();
+   if(!voltUseDialogIntent(intent,()=>marketRenderReceipt(receipt)))toast(receipt.status==="completed"?"Ordre enregistré. Le relevé sera actualisé.":"Ordre refusé. Aucun mouvement pour cette référence.");
+   return;
+  }
+  voltUseDialogIntent(intent,()=>marketPendingModal(q,x?.error??"Aucun reçu ne confirme encore cet ordre. Tu peux reprendre cette référence, sans générer un nouvel ordre."));
+ };
+ try{if(navigator.locks?.request)await navigator.locks.request(marketPendingLock,run);else await run();}
+ catch{const pending=marketPending();if(pending&&!pending.invalid)voltUseDialogIntent(intent,()=>marketPendingModal(pending,"Réponse interrompue. Vérifie le reçu ou reprends strictement cette référence."));}
+ finally{marketOrderBusy=false;if(btn?.isConnected)btn.disabled=false;}
 }

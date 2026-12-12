@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "admin.market-property",
+  "appId": "admin",
+  "label": "Foncier et locaux",
+  "order": 50,
+  "route": {
+    "path": "/app/admin.market-property",
+    "aliases": [
+      "#poste-market/property"
+    ]
+  },
+  "nav": {
+    "placement": "tab",
+    "keywords": [],
+    "shortcut": null
+  },
+  "legacy": {
+    "view": "market",
+    "part": "property"
+  }
+}
