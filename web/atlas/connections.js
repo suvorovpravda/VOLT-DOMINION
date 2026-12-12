@@ -194,6 +194,33 @@ function lineNetLabel(l){
  const direction=!Number.isFinite(l.netMW)?"":Math.abs(l.netMW)<1e-9?" · aucun échange":l.netMW>0?" · vers le siège":" · depuis le siège";
  return unit(l.mw,"MW",3)+" / "+unit(l.capacity,"MW",3)+direction;
 }
+const dispatchProfileNames={automatic:"Automatique · coûts variables",local:"Préséance locale · stockage et CCGT",reserves:"Préserver les stocks et la réserve"};
+const dispatchStageNames={fixed:"Couverture fixe",storage:"Stockage",ccgt:"Cycle combiné · 58 %",gas:"Turbine simple · 41 %",oil:"Fioul de secours",spot:"Import spot"};
+function dispatchPolicyDesk(d){
+ if(!d)return "";
+ const stages=d.stages.map(x=>e(dispatchStageNames[x.key]??x.key)+" ("+liveValue(x.mobilizedMW,"MW")+")").join(" → ");
+ return `<section class=storage-desk id=vd-dispatch-policy aria-labelledby=vd-dispatch-title>
+ <header><div class=label>PILOTAGE / PRODUCTION &amp; STOCKAGE</div><h3 id=vd-dispatch-title>Préséance et effacement</h3>
+ <p>La production de base alimente d’abord le réseau. Au-delà du plafond, le minage local, la recharge et les PPA effaçables passent en veille. Les importations nécessaires à la desserte publique restent autorisées.</p></header>
+ ${row("Profil actif",e(dispatchProfileNames[d.profile]))}${row("Plafond d’import spot",d.spotCeil===null?"Désactivé":liveValue(d.spotCeil,"€/MWh"))}
+ ${row("Coût de l’import spot (prix + 12 €/MWh)",liveValue(d.importPrice,"€/MWh"))}
+ ${row("Protection des charges",d.paused?"Effacement actif":"Pas d’effacement au titre du prix")}
+ ${row("Import spot mobilisé pour la desserte publique",liveValue(d.publicSpotMW,"MW"))}
+ <p class=meta>Ordre de mobilisation après la production de base : ${stages}. En mode automatique, le stockage peut aussi intervenir en appui local avant la mobilisation thermique.</p>
+ ${button("dispatch-edit","Régler la préséance et le plafond","","primary")}</section>`;
+}
+function dispatchPolicyDialog(d){
+ if(!d)return;
+ const choices=Object.entries(dispatchProfileNames).map(([k,name])=>`<option value="${k}"${k===d.profile?" selected":""}>${e(name)}</option>`).join("");
+ modal(`<div class=label>CONDUITE / CONSIGNES</div><h2>Préséance et effacement</h2>
+ <form id=dispatch-policy-form>
+ <label>Profil <select name=profile required>${choices}</select></label>
+ <label>Plafond d’import spot (€/MWh)<input type=number min=0 max=3000 step=1 name=spotCeil inputmode=numeric value="${d.spotCeil??""}" placeholder="Vide : désactivé"></label>
+ <p class=meta>Préséance locale : couverture fixe, stockage, cycle combiné, turbine simple, spot puis fioul de secours. Préserver les stocks : couverture fixe, spot, thermique puis stockage en secours. Automatique : coûts variables comparés pour les moyens de production et les imports.</p>
+ <p class=meta>Le plafond se compare au coût d’import, prix spot + 12 €/MWh. Il efface les usages non prioritaires, mais ne coupe jamais un import nécessaire au public. Vide : aucune limite. Sans frais.</p>
+ <div class=group><button class="btn primary" type=submit>Enregistrer la consigne</button>${button("close","Annuler",'type="button"',"ghost")}</div>
+ </form>`);
+}
 function storageDesk(g,u){
  const all=u.batteries??[], live=all.filter(x=>x.available), own=all.filter(x=>x.mode!=="inherit").length;
  const running=u.charging>.001||u.discharging>.001, current=u.storageLines??[];
@@ -325,10 +352,11 @@ function liveBatteryCards(g,u){
   const differ=draft.source!==b.source||draft.policy!==b.policy, state=batteryFlowLabel(b,x,g,u.storageLines);
   const indicator=b.charging>.001||b.discharging>.001?" is-flowing":"";
   const modeInfo=b.mode==="inherit"?"Commune : "+(storageLabels[b.effective]??"Arrêt"):"Individuelle : "+storageLabels[b.mode];
-  return `<article class=live-battery data-battery-id="${b.id}"><header><div><div class=label>BATTERIE #${b.id}</div><h4>${e(x.z)}</h4></div><span class="chip storage-state${indicator}">${e(state)}</span></header>
+  return `<article class=live-battery data-battery-id="${b.id}"><header><div><div class=label>${b.isLongDuration?"STOCKAGE LONGUE DURÉE":"BATTERIE"} #${b.id}</div><h4>${e(b.name?b.name+" · "+x.z:x.z)}</h4></div><span class="chip storage-state${indicator}">${e(state)}</span></header>
   <div class=live-battery-stock><strong>${held}</strong>${b.capacity>0?`<b>${f(fill,0)} %</b><meter min=0 max="${b.capacity}" value="${b.stored}" aria-label="Énergie en réserve"></meter>`:""}</div>
-  <div class=live-battery-flow>${row("Charge reçue",liveValue(b.charging,"MW"))}${row("Décharge restituée",liveValue(b.discharging,"MW"))}${row("Puissance nominale",liveValue(b.maxMW,"MW"))}</div>
+  <div class=live-battery-flow>${row("Charge reçue",liveValue(b.charging,"MW"))}${row("Décharge restituée",liveValue(b.discharging,"MW"))}${row("Puissance nominale",liveValue(b.nominalMW??b.maxMW,"MW"))}</div>
   <div class=storage-mode><h5>Consigne ${e(modeInfo.toLowerCase())}</h5><div class=group aria-label="Batterie ${b.id} : consigne individuelle">${["inherit","auto","stop","charge","discharge","emergency"].map(k=>button("batteryMode",storageLabels[k],`data-id="${b.id}" data-k="${k}" aria-pressed="${b.mode===k}"`,b.mode===k?"primary":"ghost")).join("")}</div>
+  ${b.isLongDuration?`<h5>Plafond charge et décharge · ${liveValue(b.maxMW,"MW")}</h5><div class=group aria-label="Plafond charge et décharge">${["25","50","75","100"].map(k=>button("batteryPower",k+" %",`data-id="${b.id}" data-k="${k}" aria-pressed="${b.powerPct===k}"`,b.powerPct===k?"primary":"ghost")).join("")}</div><p class=meta>Rendement aller-retour : ${liveValue(100*b.rte,"%",0)}. Les pertes et la réserve réduisent l’énergie livrable.</p>`:""}
   ${b.minimumSale>0?'<p class=meta>Seuil de vente : '+liveValue(b.minimumSale,"€/MWh")+' · rendement aller-retour : '+liveValue(100*b.rte,"%",0)+'</p>':""}
   ${!b.available?"<p class=meta>Une consigne mémorisée ne raccorde ni ne démarre la batterie.</p>":""}</div>
   ${x.retire&&x.readyAt<=g.t&&!(x.repairUntil>g.t)&&!(x.wireAt>g.t)&&!x.inspection?

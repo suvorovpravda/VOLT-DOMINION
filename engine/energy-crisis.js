@@ -1,5 +1,5 @@
 // A compressed stress scenario, not a historical price series. Gas inputs use
-// the thermal MWh convention of the existing 41% CCGT model.
+// the thermal MWh convention of the simple gas turbine reference (41%).
 const ENERGY_CRISIS=(()=>{
  const hours=28*24, profiles={moderate:.65,reference:1,severe:1.25};
  const stages=[[0,.08],[48,.34],[168,1],[264,.86],[336,.58],[504,.24],[hours,0]];

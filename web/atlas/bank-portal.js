@@ -229,7 +229,7 @@ function vdTermBank(g,u){
   button("term-review","Examiner et signer",'data-id="'+o.id+'" '+(o.canAccept?"":"disabled"),"primary"))+"</div>":"";
  if(!active.length&&!ready)return "";
  const loans=active.map(l=>'<article class=tile><div class=label>PRÊT #'+l.id+'</div><h3>'+ (l.lateSince!=null?"Échéance impayée":l.refinanced?"Dette refinancée":"Prêt en cours")+'</h3>'+
-  (l.lenderName?row("Prêteur",e(l.lenderName)):"")+row("Capital restant",money(l.balance))+row("Taux annuel de ce prêt",unit(l.rate*100,"%",2))+(l.refinanceFrom?row("Ancienne ligne reprise",e(l.refinanceFrom.bank)+" · "+unit(l.refinanceFrom.annual*100,"%",2)):"")+row("Échéances réglées",l.paid+" / "+l.term)+
+  (l.lenderName?row("Prêteur",e(l.lenderName)):"")+row("Capital restant",money(l.balance))+row("Taux annuel de ce prêt",unit(l.rate*100,"%",2))+(l.refinanceFrom?row(Number.isSafeInteger(l.refinanceFrom.loanId)?"Ancien prêt nº "+l.refinanceFrom.loanId:"Ancienne ligne reprise",e(l.refinanceFrom.bank)+" · "+unit(l.refinanceFrom.annual*100,"%",2)):"")+row("Échéances réglées",l.paid+" / "+l.term)+
   row(l.lateSince!=null?"Impayé depuis":"Prochain prélèvement",caseMoment(l.lateSince??l.due))+
   row("Montant",termValue(l.next.total))+row("Part de capital",termValue(l.next.principal))+row("Part d’intérêts",termValue(l.next.interest))+
   (l.schedule?.length?button("term-schedule","Voir l’échéancier",`type="button" data-id="${e(l.id)}" aria-label="Voir l’échéancier du prêt nº ${e(l.id)}"`,"ghost"):"")+
@@ -410,7 +410,7 @@ function vdBankCreditDeck(g,u){
  const c=u.credit??{},deposit=u.difficulty==="realistic";
  const enabled=deposit&&!u.funding&&g.t>=u.fundingAgain&&!c.status?.reason&&!c.termBank?.arrears&&!c.termBank?.offer&&c.room>=500&&g.cash>=40;
  const fileNote=!deposit?"Le dépôt d’un dossier auprès du comité est disponible en mode réaliste. Les tirages autorisés restent accessibles ci-dessous.":u.funding?"Un dossier est déjà en cours d’étude.":c.termBank?.offer?"Une offre attend ta signature.":c.status?.reason||c.termBank?.arrears?"Les nouveaux crédits sont suspendus.":g.t<u.fundingAgain?"Prochain dépôt possible dans "+remain(u.fundingAgain,g.t)+".":c.room<500?"La capacité d’emprunt est insuffisante pour un nouveau dossier.":g.cash<40?"Prévoyez 40 k€ pour les frais de dossier.":"Un accord ouvre une offre à signer. Les échéances du nouveau prêt sont ensuite prélevées automatiquement.";
- return `${atlasFinancePanel(g,u)}${vdBankComparison(g,u)}${vdCreditStatus(g,u)}<div class="vd-bank-credit-options">
+ return `${atlasFinancePanel(g,u)}${vdTermDebtDesk(g,u)}${vdBankComparison(g,u)}${vdCreditStatus(g,u)}<div class="vd-bank-credit-options">
  ${card("Investissement à long terme",`<p>Crédit demandé au nom du groupe pour ses investissements. Il alimente la trésorerie après signature ; il ne valide ni ne finance automatiquement un chantier précis.</p><p class=meta>${e(fileNote)}</p><button class="btn primary" type=button data-credit-mode="file" data-credit-use="investment" data-credit-purpose="investment" ${enabled?"":"disabled"}>Demander un crédit d’investissement</button>`,"CRÉDIT DU GROUPE")}
  ${card("Financement d’un chantier",`<p>Pour financer une construction précise, ouvrez son dossier dans Projets. Le budget, les autorisations et les étapes restent rattachés à ce chantier.</p>${button("view","Ouvrir Projets",'data-v="projects"',"ghost")}`,"DOSSIER INDIVIDUEL")}
  </div>${vdBankTabControl("collateral","Explorer les garanties crypto")}${vdBankTabControl("providers","Comparer les établissements")}${vdTermBank(g,u)}${fundingCard(g,u)}`;
@@ -611,6 +611,53 @@ function vdRescuePanel(g,d){
  return '<div id="vd-rescue-panel">'+card("Redressement et continuité",'<p><strong>'+e(phase??(d.signed?"Plan après sauvetage":"Propositions de sauvetage"))+'</strong></p><p>'+e(notes)+'</p>'+
   (deadline!==null?row("Réexamen",caseMoment(deadline)):"")+request+signed+state+vdCapitalRecovery(d.recovery)+choices+(offers?'<div class=tiles>'+offers+'</div>':"")+archive)+"</div>";
 }
+function vdBankPatrimony(d){
+ if(!d)return `<section id="vd-bank-patrimony"><h3>Bilan patrimonial consolidé</h3><p>Valorisation serveur en cours de chargement.</p></section>`;
+ const {assets:a,liabilities:l,ratios:r}=d;
+ const fmt=(n,digits=2)=>Number.isFinite(n)?n.toLocaleString("fr-FR",{maximumFractionDigits:digits}):"—";
+ const eur=n=>Number.isFinite(n)?vdStatementFormat.format(n):"Non disponible";
+ const line=(id,title,value)=>`<div class="vd-patrimony-line" data-patrimony-line="${id}"><dt>${title}</dt><dd>${value}</dd></div>`;
+ const stat=(id,title,value)=>`<div data-patrimony-line="${id}"><span>${title}</span><strong>${value}</strong></div>`;
+ const fixed=a.fixedLines.map(x=>row(e(x.label)+(x.estimated?" · estimation":""),eur(x.netEUR)+" / "+eur(x.grossEUR)+(x.years?" · "+x.years+" ans":""))).join("");
+ const work=a.workLines.map(x=>row(e(x.label),eur(x.amountEUR))).join("");
+ const stock=a.stockLines.map(x=>row(e(x.label)+" · "+e(x.unit),eur(x.valueEUR)+" · aval "+fmt(x.downstreamQuantity,4)+", amont produit "+fmt(x.upstreamProductQuantity,4)+", brut "+fmt(x.upstreamRawQuantity,4))).join("");
+ return `<section id="vd-bank-patrimony" class="vd-bank-patrimony" aria-labelledby="vd-bank-patrimony-title">
+ <h3 id="vd-bank-patrimony-title">Bilan patrimonial consolidé</h3>
+ <p class="meta">Valorisation de la campagne au ${e(caseMoment(d.at))}. Les crédits non tirés ne font pas partie du bilan.</p>
+ <div class="vd-bank-metrics vd-patrimony-metrics">
+ ${stat("netAssets","Actif net (capitaux propres)",eur(r.netAssets))}
+ ${stat("netDebtToAssets","Dette nette / actif",r.netDebtToAssets==null?"Non disponible":fmt(r.netDebtToAssets)+" %")}
+ ${stat("monthlyDebtService","Service de la dette · J+30",eur(r.monthlyDebtService))}
+ ${stat("interestCoverage","Couverture des intérêts",r.interestCoverage==null?"Non disponible":fmt(r.interestCoverage)+" ×")}
+ </div>
+ <div class="vd-bank-due-grid"><article><h4>Actifs</h4><dl>
+ ${line("cash","Trésorerie disponible",eur(a.cash))}
+ ${line("cashRestricted","Trésorerie affectée ou bloquée",eur(a.cashRestricted))}
+ ${line("fixed","Ouvrages et infrastructures · VNC",eur(a.fixed))}
+ ${line("work","Travaux et avances immobilisés",eur(a.work))}
+ ${line("stock","Stocks valorisés · amont et aval",eur(a.stock))}
+ ${line("crypto","Portefeuille crypto · cours actuel",eur(a.crypto))}
+ ${line("receivables","Créances sur livraisons",eur(a.receivables))}
+ ${line("totalAssets","Total des actifs","<strong>"+eur(a.total)+"</strong>")}
+ </dl></article><article><h4>Passifs et garanties</h4><dl>
+ ${line("bankLoans","Encours des prêts bancaires",eur(l.bankLoans))}
+ ${line("drawnCredit","Ligne de crédit tirée",eur(l.drawnCredit))}
+ ${line("rescueDebt","Prêts de secours / relais",eur(l.rescueDebt))}
+ ${line("overdraft","Découvert de trésorerie",eur(l.overdraft))}
+ ${line("otherPayables","Autres sommes dues",eur(l.hqPayable+l.hrPayable))}
+ ${line("totalLiabilities","Total des passifs","<strong>"+eur(l.total)+"</strong>")}
+ ${line("blockedCash","Cautions bloquées en numéraire",eur(l.blockedCash))}
+ ${line("blockedCrypto","Garanties en crypto bloquées",eur(l.blockedCrypto))}
+ </dl><p class="meta">Les garanties restent à l’actif et sont rappelées ici pour mémoire, sans les déduire deux fois.</p></article></div>
+ <details><summary>Comprendre les ratios et les valorisations</summary>
+ <p class="meta">Dette nette : ${eur(r.netDebt)} (dettes financières moins trésorerie disponible). Service J+30 : prêts ${eur(r.termDue)}, secours et relais ${eur(r.otherDue)}, intérêts estimés sur ligne tirée ${eur(r.lineInterest)}.</p>
+ <p class="meta">Couverture : marge d’exploitation divisée par les intérêts prélevés sur les 168 dernières heures simulées complètes. ${r.coverageComplete?`Marge ${eur(r.marginEUR)} ; intérêts ${eur(r.interestEUR)}.`:`Historique incomplet (${r.coverageHours}/168 heures), ratio non calculé.`}</p>
+ <p class="meta">VNC : coût d’acquisition net d’amortissement linéaire estimé dans le jeu. Les ouvrages sans coût connu ne sont pas inventés. ${a.unpriced.length?e(a.unpriced.length+" poste(s) sans coût connu ; "):""}${a.unpricedCrypto?e(a.unpricedCrypto+" actif(s) crypto non coté(s)."):""}</p>
+ ${fixed?"<h4>Ouvrages · valeur nette / valeur brute</h4>"+fixed:""}
+ ${work?"<h4>Travaux et avances</h4>"+work:""}
+ ${stock?"<h4>Stocks par filière</h4>"+stock:""}
+ </details></section>`;
+}
 function vdBankPortalOverview(g,u){
  const c=u.credit??{},term=c.termBank, q=u.cashRunway, seven=q?.horizons?.find(h=>h.days===7), thirty=q?.horizons?.find(h=>h.days===30);
  const val=n=>Number.isFinite(n)?money(n):"—";
@@ -627,6 +674,7 @@ function vdBankPortalOverview(g,u){
  const due=h=>h?row("À payer · engagements fermes",val(h.charges))+row("Entrées attendues",val(h.receivables))+row("Caisse projetée · prudent",val(h.stress)):"<p>Prévision indisponible.</p>";
  return `<div class="vd-bank-overview"><div class="vd-bank-metrics vd-bank-five">${metrics.map(([label,value])=>`<div><span>${label}</span><strong>${value}</strong></div>`).join("")}</div>
  <p class=meta>Le crédit mobilisable n’est pas en caisse. Les sommes déjà réservées ne seront pas déduites deux fois.</p>
+ ${vdBankPatrimony(u.patrimony)}
  ${vdCashReadout(g,u.bankStatement)}
  ${card("Dossiers et alertes",alerts.length?'<ul class=vd-bank-alerts>'+alerts.map(([note,key,label])=>'<li><span>'+e(note)+'</span>'+vdBankTabControl(key,label)+'</li>').join("")+'</ul>':"<p>Aucune action urgente signalée.</p>")}
  ${card("Échéances et liquidités",'<div class=vd-bank-due-grid><article><h4>J+7</h4>'+due(seven)+'</article><article><h4>J+30</h4>'+due(thirty)+'</article></div>'+vdBankTabControl("statement","Ouvrir le relevé et la prévision",true))}</div>`;
@@ -1059,4 +1107,115 @@ function openIntegrityMandate(x){
    ["Risque de contrôle si le versement a lieu",integrityPercent(m.control)]])+
   '<p class=integrity-notice>Un versement ne ferme pas le dossier de conformité. Un contrôle ou une sanction peut intervenir ensuite.</p><div class=group>'+
   button("integrity-mandate-confirm","Engager la mise · "+integrityValue(m.stake),"","danger")+button("close","Refuser sans frais","","primary")+'</div></section>');
+}
+
+// Remboursement et rachat : le brouillon ne touche pas la caisse.
+// Une confirmation réseau incertaine verrouille un nouvel ordre jusqu’au reçu.
+const vdDebtMoney=c=>new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR",minimumFractionDigits:2}).format(c/100);
+const vdDebtRate=r=>new Intl.NumberFormat("fr-FR",{style:"percent",maximumFractionDigits:2}).format(r);
+let vdDebtOpenId=null,vdDebtQuoteState=null,vdDebtReceiptState=null,vdDebtInfo="",vdDebtBusy=false,vdDebtMemory=null,vdDebtRetry=false;
+const vdDebtDraft={kind:"prepay",principal:"",bank:""};
+function vdDebtPending(){
+ try{return JSON.parse(localStorage.getItem("vd.termDebtPending.v1")??"null")??vdDebtMemory;}catch{return vdDebtMemory;}
+}
+function vdDebtRemember(action){
+ vdDebtMemory=action;
+ try{if(action)localStorage.setItem("vd.termDebtPending.v1",JSON.stringify(action));else localStorage.removeItem("vd.termDebtPending.v1");}catch{}
+}
+function vdDebtReceipt(r){
+ if(!r)return "";
+ return `<section class="tile" id="vd-debt-receipt"><h4>Reçu · prêt n°${r.loanId}${r.newLoanId?" → n°"+r.newLoanId:""}</h4>
+ <p>${e(r.message)}</p>${row("Capital concerné",vdDebtMoney(r.principalCents))}${row("Indemnité (IRA)",vdDebtMoney(r.iraCents))}
+ ${row("Frais de rachat",vdDebtMoney(r.feeCents))}${row("Débit net",vdDebtMoney(r.totalCents))}${row("Solde après opération",vdDebtMoney(r.balanceCents))}
+ <p class=meta>Référence serveur : ${e(r.id)}</p></section>`;
+}
+function vdTermDebtDesk(g,u){
+ const d=u.termDebtDesk;if(!d)return "";
+ const pending=vdDebtPending(),scope=g.marketOrderScope??"legacy";
+ const controls=pending?(pending.scope!==scope?button("debt-forget","Écarter la référence de l’ancienne campagne","","ghost"):
+  button("debt-check","Vérifier le même reçu","","primary")+(vdDebtRetry?button("debt-retry","Rejouer exactement le même ordre","","ghost"):"")):"";
+ return `<section id="vd-debt-desk" class="card"><p class=label>BANQUE / ENCOURS</p><h3>Remboursement anticipé et rachat de prêts</h3>
+ <p>Le devis est gratuit. Il conserve la durée restante ; un remboursement partiel diminue la mensualité. Une clôture retire les échéances de l’Agenda.</p>
+ ${vdDebtInfo?'<p role=status>'+e(vdDebtInfo)+'</p>':""}${controls}${vdDebtReceipt(vdDebtReceiptState??d.receipts[0])}
+ ${d.loans.length?d.loans.map(l=>`<article class=tile data-debt-loan="${l.id}"><h4>Prêt n°${l.id} · ${e(l.lender)}</h4>
+ ${row("Capital restant",vdDebtMoney(l.balanceCents))}${row("Mensualité",vdDebtMoney(l.paymentCents))}
+ ${row("Durée restante",unit(l.term,"mois",0))}${row("Taux annuel",vdDebtRate(l.rate))}
+ ${pending?"":button("debt-open","Simuler un remboursement ou un rachat",'data-id="'+l.id+'"',"primary")}</article>`).join(""):"<p>Aucun prêt amortissable actif. La ligne de crédit se gère séparément.</p>"}</section>`;
+}
+function vdDebtCompare(l){
+ return `<section><h4>Rachats comparés · même durée restante</h4>${l.refinance.map(q=>`<article class=tile><strong>${e(q.bankName)}</strong>
+ ${q.ok?row("Taux / échéance",vdDebtRate(q.rate)+" · "+vdDebtMoney(q.paymentCents))+
+ row("Frais + indemnité",vdDebtMoney(q.totalCents))+row("Gain net estimé",vdDebtMoney(q.netGainCents)):""}
+ ${q.reason?'<p class=meta>'+e(q.reason)+'</p>':""}</article>`).join("")}</section>`;
+}
+function vdDebtModal(){
+ const l=snapshot?.ui?.termDebtDesk?.loans.find(x=>x.id===vdDebtOpenId);if(!l)return;
+ const q=vdDebtQuoteState;
+ modal(`<p class=label>BANQUE / SIMULATION</p><h2>Prêt n°${l.id} · ${e(l.lender)}</h2>
+ <form id="vd-debt-form"><label>Opération <select name=kind>${[["prepay","Remboursement partiel"],["full","Remboursement total"],["refinance","Rachat du prêt"]].map(([k,v])=>'<option value="'+k+'"'+(vdDebtDraft.kind===k?' selected':'')+'>'+v+'</option>').join("")}</select></label>
+ <label>Capital (en euros, remboursement partiel) <input type=number name=principal step=.01 min=.01 max="${l.balanceCents/100}" value="${e(vdDebtDraft.principal)}"></label>
+ <label>Établissement de rachat <select name=bank>${l.refinance.map(v=>'<option value="'+e(v.bank)+'"'+(vdDebtDraft.bank===v.bank?' selected':'')+'>'+e(v.bankName)+'</option>').join("")}</select></label>
+ <button class="btn primary" type=submit>Calculer le devis</button></form>
+ ${q?.ok?`<section class=tile id="vd-debt-quote"><h4>Devis sans débit</h4>${row("Capital concerné",vdDebtMoney(q.principalCents))}
+ ${row("Indemnité (IRA)",vdDebtMoney(q.iraCents))}${row("Frais du nouveau prêteur",vdDebtMoney(q.feeCents))}
+ ${row("Débit net à confirmer",vdDebtMoney(q.totalCents))}${row("Économie brute d’intérêts",vdDebtMoney(q.interestSavedCents))}
+ ${row("Gain net après frais",vdDebtMoney(q.netGainCents))}
+ ${row("Nouvelle mensualité",q.balanceCents?vdDebtMoney(q.paymentCents):"Prêt soldé")}
+ ${q.due?row("Prochaine échéance",e(caseMoment(q.due))):""}${q.reason?'<p class=warn>'+e(q.reason)+'</p>':""}
+ ${q.canConfirm?button("debt-confirm","Confirmer cette opération","","primary"):""}</section>`:q?'<p role=status>'+e(q.reason)+'</p>':""}
+ <p class=meta>Simulation de jeu : IRA limitée au plus petit montant entre 1 % du capital remboursé et trois mois d’intérêts sur ce capital. Le moteur ne comptabilise pas d’intérêts courus entre deux échéances ; un prêt exigible ou en retard doit d’abord être régularisé.</p>
+ <details${vdDebtDraft.kind==="refinance"?" open":""}><summary>Voir le comparatif des rachats</summary>${vdDebtCompare(l)}</details>`);
+}
+function vdDebtRefresh(x){
+ if(tab==="market"&&x?.game&&x?.ui)show(x,true);
+ else if(tab==="market"&&snapshot)show(snapshot,true);
+}
+async function vdDebtSubmit(a){
+ vdDebtBusy=true;vdDebtRetry=false;vdDebtRemember(a);vdDebtInfo="Confirmation en cours…";vdDebtRefresh();
+ try{
+  const x=await api("/api/play",{op:"action",view:"market",action:a});
+  if(x.debtReceipt){vdDebtReceiptState=x.debtReceipt;vdDebtInfo=x.debtReceipt.message;vdDebtRemember(null);vdDebtRefresh(x);}
+  else if(x.ok&&x.rejected&&x.debtDeferred===false){vdDebtInfo=x.msg??"Ordre refusé sans effet.";vdDebtRemember(null);}
+  else vdDebtInfo="Réponse incertaine. Vérifie la référence avant un autre ordre.";
+ }catch{vdDebtInfo="Réponse perdue. Vérifie le même reçu avant un autre ordre.";}
+ finally{vdDebtBusy=false;vdDebtRefresh();}
+}
+async function vdDebtLookup(a){
+ vdDebtBusy=true;vdDebtRetry=false;
+ try{
+  const x=await api("/api/debt/status",{id:a.requestRef,scope:a.scope});
+  if(x.debtReceipt){vdDebtReceiptState=x.debtReceipt;vdDebtInfo=x.debtReceipt.message;vdDebtRemember(null);await read(true);}
+  else if(x.ok){vdDebtInfo="Aucune exécution retrouvée. Tu peux rejouer exactement la même référence.";vdDebtRetry=true;}
+  else vdDebtInfo=x.error??"Vérification indisponible. La référence reste en attente.";
+ }catch{vdDebtInfo="Vérification indisponible. La référence reste en attente.";}
+ finally{vdDebtBusy=false;vdDebtRefresh();}
+}
+if(typeof document!=="undefined"){
+ document.addEventListener("input",ev=>{if(!ev.target?.closest?.("#vd-debt-form"))return;vdDebtQuoteState=null;document.querySelector("#vd-debt-quote")?.remove();});
+ document.addEventListener("submit",async ev=>{
+  const f=ev.target;if(f?.id!=="vd-debt-form")return;
+  ev.preventDefault();if(vdDebtBusy||vdDebtPending())return;
+  vdDebtBusy=true;const v=new FormData(f);vdDebtDraft.kind=String(v.get("kind"));vdDebtDraft.principal=String(v.get("principal")??"");vdDebtDraft.bank=String(v.get("bank")??"");
+  const terms=vdDebtDraft.kind==="refinance"?{id:vdDebtOpenId,kind:"refinance",bank:vdDebtDraft.bank}:
+   {id:vdDebtOpenId,kind:"prepay",principalCents:vdDebtDraft.kind==="full"?null:Math.round(Number(vdDebtDraft.principal)*100)};
+  try{const x=await api("/api/play",{op:"debtQuote",view:"market",quote:terms});
+   vdDebtQuoteState=x.ui?.debtQuote?{...x.ui.debtQuote,terms,scope:x.game?.marketOrderScope??"legacy"}:{ok:false,reason:x.error??x.msg??"Aucun devis disponible."};
+  }catch{vdDebtQuoteState={ok:false,reason:"Devis indisponible. Aucun débit."};}
+  finally{vdDebtBusy=false;if(document.getElementById("modal")?.open&&tab==="market")vdDebtModal();}
+ });
+ document.addEventListener("click",ev=>{
+  const b=ev.target?.closest?.('button[data-a^="debt-"]');
+  if(!b||b.disabled||vdDebtBusy||tab!=="market")return;
+  ev.preventDefault();ev.stopImmediatePropagation();
+  const pending=vdDebtPending(),scope=snapshot?.game?.marketOrderScope??"legacy";
+  if(b.dataset.a==="debt-check"&&pending){void vdDebtLookup(pending);return;}
+  if(b.dataset.a==="debt-retry"&&pending?.scope===scope&&vdDebtRetry){void vdDebtSubmit(pending);return;}
+  if(b.dataset.a==="debt-forget"&&pending?.scope!==scope){vdDebtRemember(null);vdDebtInfo="Référence précédente écartée.";vdDebtRefresh();return;}
+  if(pending)return;
+  if(b.dataset.a==="debt-open"){vdDebtOpenId=Number(b.dataset.id);vdDebtQuoteState=null;Object.assign(vdDebtDraft,{kind:"prepay",principal:"",bank:""});vdDebtModal();}
+  if(b.dataset.a==="debt-confirm"&&vdDebtQuoteState?.canConfirm&&vdDebtQuoteState.scope===scope){
+   const q=vdDebtQuoteState;vdDebtQuoteState=null;document.getElementById("modal")?.close();
+   void vdDebtSubmit({type:"debtConfirm",...q.terms,quote:q.token,scope,requestRef:crypto.randomUUID()});
+  }
+ },true);
 }

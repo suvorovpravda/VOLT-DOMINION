@@ -1,0 +1,5 @@
+# Lot 6 · Centrale gaz à cycle combiné (CCGT)
+
+Hypothèses du simulateur, pas un devis ni un projet réel : 180 MW, 225 M€ d’équipement, 730 jours simulés de travaux avant essais et raccordements. Cela représente 1 250 €/kW ; le coût sur site ajoute la logistique et ajuste la part des matériaux. L’ordre de grandeur est calibré à partir de l’[étude EIA/Sargent & Lundy](https://www.eia.gov/analysis/studies/powerplants/capitalcost/pdf/capital_cost_AEO2025.pdf#page=69), dont un exemple à plus grande échelle distingue 22 mois de travaux des études/autorisations. Les différences de taille et de marché rendent toute transposition directe des prix américains inappropriée.
+
+Rendement électrique sur pouvoir calorifique inférieur : 58 % pour le CCGT, 41 % pour la turbine simple. Le coût variable est le prix du gaz divisé par le rendement, plus les quotas par MWh électrique et le même coût variable de service. Le même coefficient de carbone par MWh thermique s’applique aux deux machines ; elles consomment le stock réellement livré et les achats de gaz déjà comptabilisés ne sont pas débités de nouveau.

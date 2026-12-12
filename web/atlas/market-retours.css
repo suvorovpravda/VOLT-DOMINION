@@ -87,3 +87,10 @@
 @media(min-width:731px){.intel-register{position:sticky;top:.5rem}.intel-list{max-height:min(65vh,36rem);overflow:auto;padding-right:.16rem}}
 @media(max-width:730px){.intel-register>.intel-list{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr))}.intel-live-items{grid-template-columns:1fr}}
 @media(max-width:420px){.intel-register>.intel-list{grid-template-columns:1fr}}
+
+/* PPA desk: keep negotiation and settlement readable without a wide table. */
+.vd-ppa-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:.7rem;align-items:end}
+.vd-ppa-form label{min-width:0;display:flex;flex-direction:column;gap:.25rem}
+.vd-ppa-form label :is(input,select){width:100%;min-width:0;margin:0}
+.vd-ppa-panel>[role="status"],.vd-ppa-panel [data-ppa-contract] .meta,.vd-ppa-panel [aria-label="Reçu serveur"]{overflow-wrap:anywhere}
+#vd-ppa-live{margin-block:.75rem}

@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "markets.arena-ppa",
+  "appId": "markets",
+  "label": "PPA industriels",
+  "order": 31,
+  "route": {"path": "/app/markets.arena-ppa", "aliases": ["#poste-arena/ppa"]},
+  "nav": {"placement": "tab", "keywords": ["contrats", "industrie", "centre de données"], "shortcut": null},
+  "legacy": {"view": "arena", "part": "ppa"}
+}

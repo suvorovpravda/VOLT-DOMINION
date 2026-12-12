@@ -120,3 +120,12 @@
 @container bank-content (max-width:460px){
  .vd-bank-property-grid,.vd-bank-provider-grid,.vd-bank-due-grid,.vd-bank-property-status{grid-template-columns:1fr}
 }
+
+.vd-bank-patrimony{margin:14px 0;padding:15px;border:1px solid var(--bp-edge);border-radius:10px}
+.vd-bank-patrimony h3,.vd-bank-patrimony h4{margin:0 0 8px}
+.vd-bank-patrimony .vd-patrimony-metrics{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:12px}
+.vd-bank-patrimony dl{margin:0}
+.vd-patrimony-line{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--bp-edge)}
+.vd-patrimony-line dt{min-width:0}.vd-patrimony-line dd{margin:0;text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
+.vd-bank-patrimony details{margin-top:10px}.vd-bank-patrimony summary{cursor:pointer;font-weight:600}
+@media(max-width:820px){.vd-bank-patrimony .vd-patrimony-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}

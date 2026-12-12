@@ -1,0 +1,52 @@
+import assert from "node:assert/strict";
+import {DatabaseSync} from "node:sqlite";
+import {readFileSync} from "node:fs";
+import {createHmac} from "node:crypto";
+import worker from "../dist/server/index.js";
+
+const sqlite=new DatabaseSync(":memory:");
+sqlite.exec(readFileSync(new URL("../drizzle/0000_player.sql",import.meta.url),"utf8"));
+const DB={prepare(sql){return {bind(...args){const st=sqlite.prepare(sql);return {first:async()=>st.get(...args)??null,run:async()=>st.run(...args),all:async()=>({results:st.all(...args)})};}};},
+ async batch(fns){sqlite.exec("BEGIN");try{const r=[];for(const x of fns)r.push(await x.run());sqlite.exec("COMMIT");return r;}catch(e){sqlite.exec("ROLLBACK");throw e;}}};
+const env={DB,MEGAWATT_AUTH_KEY:"1234567890abcdef".repeat(4)};
+const ms=1796800000000;Date.now=()=>ms;
+const origin="https://test.invalid";
+let cookie;
+async function call(path,body){
+ const headers={"Content-Type":"application/json",Origin:origin,...(cookie?{Cookie:cookie}:{})};
+ const r=await worker.fetch(new Request(origin+path,{method:"POST",headers,body:JSON.stringify(body)}),env);
+ return {status:r.status,j:await r.json(),headers:r.headers};
+}
+const b=Buffer.alloc(8);b.writeBigUInt64BE(BigInt(Math.floor(ms/30000)));
+const h=createHmac("sha1","12345678901234567890").update(b).digest();
+const code=String((h.readUInt32BE(h[19]&15)&0x7fffffff)%1000000).padStart(6,"0");
+const setup=await call("/api/setup",{pin:"Quartz!9Roche&27",code,seed:"GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"});
+assert.equal(setup.status,200);cookie=setup.headers.get("Set-Cookie").split(";")[0];
+const play=(x,view="plant")=>call("/api/play",{view,...x});
+assert.equal((await play({op:"hq",hub:"aix",level:"easy",business:"producer"})).status,200);
+const row=()=>sqlite.prepare("SELECT game,rev,speed FROM mw_player WHERE id=1").get();
+const read=async()=>{const r=await play({op:"read"});assert.equal(r.status,200);return r.j;};
+const change=(k,spotCeil)=>play({op:"action",action:{type:"dispatchPolicy",k,spotCeil}});
+const start=row(), base=await read();
+assert.equal(base.ui.spotProtection.profile,"automatic");
+assert.equal(base.ui.spotProtection.spotCeil,null);
+for(const wrong of [-1,3001,2.3,{},'40',undefined])assert.equal((await change("local",wrong)).status,400);
+assert.equal((await change("inconnu",40)).status,400);
+assert.deepEqual(row(),start);
+const saved=await change("local",42);
+assert.equal(saved.j.rejected,false);assert.equal(saved.j.game.cash,base.game.cash);
+const written=row();
+assert.equal(written.speed,0);assert.equal(written.rev,start.rev+1);
+assert.deepEqual(JSON.parse(written.game).dispatchPolicy,{profile:"local",spotCeil:42});
+assert.equal((await read()).ui.spotProtection.spotCeil,42);
+const replay=await change("local",42);
+assert.equal(replay.j.rejected,true);
+assert.deepEqual(row(),written);
+assert.equal((await change("reserves",0)).j.rejected,false);
+const protectedState=await read();
+assert.equal(protectedState.ui.spotProtection.paused,true);
+assert.equal((await change("automatic",null)).j.rejected,false);
+assert.equal(JSON.parse(row().game).dispatchPolicy,undefined);
+assert.equal((await read()).ui.spotProtection.paused,false);
+assert.equal(sqlite.prepare("PRAGMA integrity_check").get().integrity_check,"ok");
+console.log(JSON.stringify({sqlite:"ok",persistentAfterRead:true,replaySameRevision:true,sameCash:true,publicPriorityUnaffected:protectedState.ui.spotProtection.publicSpotMW,commandsValidated:true}));

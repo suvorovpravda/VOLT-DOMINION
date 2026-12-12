@@ -1,0 +1,10 @@
+"use strict";
+const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
+const render=vm.runInNewContext(fs.readFileSync("web/ui/scada.js","utf8")+"\nscadaSectorPanel",{e:String,f:(v,n)=>Number(v).toFixed(n),time:String});
+const html=render({t:5}, {sectorTransport:[{z:1,place:"Étang de Berre",voltage:"hvdc",capacityPowerMW:150,netExportPowerMW:-49.7,lossRate:.012,dischargePowerMW:0}]});
+assert.match(html,/<span class="vd-scada-zone-name">Étang de Berre<\/span><small class="vd-scada-hvdc">Interconnexion HVDC<\/small>/);
+assert.match(html,/<th scope="col" class="vd-scada-storage-head"><span>Décharge<\/span> <span>batterie<\/span><\/th>/);
+const css=fs.readFileSync("web/ui/lot3.css","utf8");
+assert.match(css,/vd-scada-hvdc[^{}]*\{[^}]*margin-block-start/);
+assert.match(css,/vd-scada-storage-head span[^{}]*\{[^}]*white-space:nowrap/);
+console.log("PASS : libellé de secteur distinct du badge HVDC et en-tête Décharge batterie sans coupure de mot.");

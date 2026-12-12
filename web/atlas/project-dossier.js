@@ -78,10 +78,10 @@ const projectAidDeskModelKey=m=>m.k+":"+(m.model??"");
 function projectAidDeskQuote(d,k,model,z){
  const m=d?.catalog?.find(x=>catalogueKey(x,k,model)), raw=m?.quotes?.[z];
  if(!raw)return null;
- const [cost,deposit,aidCap,token,terrain,km,transport,extraHours,totalDays,loadMW,gridMW,needsHighVoltage,blockerRefs,aidRefs]=raw;
+ const [cost,deposit,aidCap,token,terrain,km,transport,extraHours,totalDays,loadMW,gridMW,needsHighVoltage,blockerRefs,aidRefs,lossRate]=raw;
  const blockers=blockerRefs.map(i=>d.blockerTerms[i]);
  const aids=Object.fromEntries(aidRefs.map(([i,amount],n)=>[d.aidKeys[n],{...d.aidTerms[i],amount}]));
- return {cost,deposit,aidCap,terrain,km,transport,extraHours,totalDays,loadMW,gridMW,needsHighVoltage,
+ return {cost,deposit,aidCap,terrain:d.terrainTerms?.[terrain]??terrain,km,transport,extraHours,totalDays,loadMW,gridMW,needsHighVoltage,lossRate,
   materials:{...m.materials,token},blocked:!!blockers.length,allowed:!blockers.length,reason:blockers[0]??null,blockers,aids};
 }
 function projectAidDeskCandidate(d){
@@ -125,6 +125,7 @@ function projectAidDeskPanel(d){
  return '<section class="tile project-aid-board" id=project-aid-desk aria-labelledby=project-aid-desk-title><p class=label>ADMINISTRATION / FINANCEMENT PUBLIC</p>'+
   '<h3 id=project-aid-desk-title>Aides avant dépôt</h3><p>Vérifie un projet avant tout acompte et avant le permis. Ce diagnostic ne crée ni dossier, ni demande, ni mouvement de caisse.</p>'+
   choices+'<h4>'+e(model.name)+' · '+e(sector.name)+'</h4><p class=meta>Conditions au '+e(caseMoment(d.at))+'. Recalcul au dépôt.</p>'+verdict+
+  (model.k==="hvdc"&&Number.isFinite(quote.lossRate)?row("Transit maximal",unit(quote.loadMW,"MW",0))+row("Pertes par traversée",unit(100*quote.lossRate,"%",2))+row("Corridor",unit(quote.km,"km",2))+row("Durée hors instruction",unit(quote.totalDays,"jours simulés",0)):"")+
   row("Budget estimé",money(quote.cost))+row("Acompte éventuel",money(quote.deposit))+row("Cumul maximal des aides (30 %)",money(quote.aidCap))+
   '<p>Une aide accordée est affectée au chantier et réduit le reste à financer. Une prime de mise en service est distincte.</p>'+
   (cards?'<div class=project-aid-grid>'+cards+'</div>':"")+
@@ -269,7 +270,7 @@ function dossierFields(p,stage,g){
    if(infra.needsHighVoltage)actions=button("view","Préparer la liaison haute tension",'data-v="connections"',"primary");
    else if(!infra.linked)actions=button("dossier-plant","Voir le raccordement du secteur",`data-z="${p.z}"`,"primary");
    else if(!infra.legacy&&infra.wireAt==null)actions=button("line-wire-review",infra.affordable?"Voir le devis de raccordement · "+money(infra.price):"Solde insuffisant · "+money(infra.price),`data-id="${infra.id}" data-cost="${infra.price}" ${infra.affordable?"":"disabled"}`,"primary");
-   else if(infra.legacy||infra.wireAt<=g.t)actions=infra.repairUntil>g.t||infra.wear>=100?button("dossier-plant","Voir la maintenance",`data-z="${p.z}"`):button("toggle","Mettre en service",`data-id="${infra.id}"`,"primary");
+   else if(infra.legacy||infra.wireAt<=g.t)actions=infra.repairUntil>g.t||infra.wear>=100?button("dossier-plant","Voir la maintenance",`data-z="${p.z}"`):button("plantOnline","Mettre en service",`data-id="${infra.id}"`,"primary");
   }
  }
  const stamp=unable?"Étape bloquée":current<i?"À venir":current>i?"Traitée":"Étape actuelle";
@@ -357,7 +358,7 @@ function gridTraces(u){
  return card("Courbes d’exploitation",`<div class=ops-chartgrid>${chart("MW",[["dem","Demande","ops-blue"],["prod","Production","ops-green"]],"Puissances sur le réseau",true)}${chart("€/MWh",[["price","Référence","ops-gold"]],"Prix de zone rejoué",false)}</div>`,"Dernières heures · archives de conduite");
 }
 
-const catalogueFamilies={battery:"Batteries",solar:"Solaire",wind:"Éolien",hydro:"Hydraulique",gas:"Gaz",oil:"Fioul",nuclear:"Nucléaire"};
+const catalogueFamilies={battery:"Batteries",solar:"Solaire",wind:"Éolien",hydro:"Hydraulique",gas:"Gaz",ccgt:"Cycle combiné",hvdc:"Liaisons HVDC",oil:"Fioul",nuclear:"Nucléaire"};
 const catalogueSites={coast:"Accès littoral · projet en mer",flat:"Terrain plat",urban:"Siège ou zone urbaine",rural:"Terrain non urbain, hors montagne"};
 let catalogueFamily="all";
 function catalogueKey(type,k,model=""){return type.k===k&&(type.model??"")===model;}

@@ -106,9 +106,14 @@ function publicWarehouseMarkets(s,p){
 }
 const publicLevels=()=>["easy","medium","realistic"].map(id=>({id,label:difficultyBook[id].label,desc:difficultyBook[id].desc,cash:difficultyBook[id].cash,debt:difficultyBook[id].debt,rate:difficultyBook[id].rate,limit:difficultyBook[id].limit}));
 
-const types={wind:{name:"Éoliennes Boréal 4.2",cost:12600,cap:12.6,up:.036,icon:"wind",hint:"3 machines de 4,2 MW · démarrage à 3 m/s · arrêt sécurité à 22,5 m/s.",days:3,co2:16},solar:{name:"Parc solaire",cost:8000,cap:10,up:.014,icon:"sun",hint:"10 MW AC modélisés · zéro la nuit, écrêtement possible à prix négatif.",days:2,co2:43},gas:{name:"Turbine gaz",cost:36000,cap:50,up:.11,icon:"gas",hint:"Classe 50 MW · rendement 41 % · appelée en fonction du coût marginal.",days:6,co2:583},nuclear:{name:"Module nucléaire",cost:165000,cap:75,up:.28,icon:"gas",hint:"75 MW de base modélisés · 30 jours de chantier et risque financier : une demande insuffisante rend le surplus peu rentable.",days:30,co2:7},oil:{name:"Centrale fioul",cost:24000,cap:28,up:.068,icon:"gas",hint:"Thermique de secours · fioul liquide · plus chère et plus carbonée que le gaz.",days:5,co2:928},hydro:{name:"Centrale hydroélectrique au fil de l’eau",cost:20500,cap:9,up:.04,icon:"hydro",hint:"9 MW au fil de l’eau · puissance variable avec le débit simulé.",days:2.5,co2:6},battery:{name:"Batterie réseau",cost:4800,cap:11.562,power:5.781,up:.016,icon:"battery",hint:"3 modules · 5,78 MW / 11,56 MWh · rendement aller-retour modélisé 90 %.",days:2,co2:0}};
+const gasThermal=k=>k==="gas"||k==="ccgt";
+const gasEfficiency=k=>k==="ccgt"?.58:.41;
+const gasDirectFactor=k=>k==="ccgt"?.497*.41/.58:.497;
+const gasVariable=(prices,k)=>prices.gas/gasEfficiency(k)+gasDirectFactor(k)*prices.co2+4;
+const types={wind:{name:"Éoliennes Boréal 4.2",cost:12600,cap:12.6,up:.036,icon:"wind",hint:"3 machines de 4,2 MW · démarrage à 3 m/s · arrêt sécurité à 22,5 m/s.",days:3,co2:16},solar:{name:"Parc solaire",cost:8000,cap:10,up:.014,icon:"sun",hint:"10 MW AC modélisés · zéro la nuit, écrêtement possible à prix négatif.",days:2,co2:43},gas:{name:"Turbine gaz",cost:36000,cap:50,up:.11,icon:"gas",hint:"Classe 50 MW · rendement 41 % · appelée en fonction du coût marginal.",days:6,co2:583},ccgt:{name:"Centrale gaz à cycle combiné (CCGT)",cost:225000,cap:180,up:.26,icon:"gas",hint:"180 MW · 58 % sur PCI · raccordement haute tension hors siège et dépôt gaz du secteur requis. Hypothèse du jeu : 225 M€ hors site, 730 jours simulés hors études et logistique.",days:730,co2:412,ht:true},nuclear:{name:"Module nucléaire",cost:165000,cap:75,up:.28,icon:"gas",hint:"75 MW de base modélisés · 30 jours de chantier et risque financier : une demande insuffisante rend le surplus peu rentable.",days:30,co2:7},oil:{name:"Centrale fioul",cost:24000,cap:28,up:.068,icon:"gas",hint:"Thermique de secours · fioul liquide · plus chère et plus carbonée que le gaz.",days:5,co2:928},hydro:{name:"Centrale hydroélectrique au fil de l’eau",cost:20500,cap:9,up:.04,icon:"hydro",hint:"9 MW au fil de l’eau · puissance variable avec le débit simulé.",days:2.5,co2:6},battery:{name:"Batterie réseau",cost:4800,cap:11.562,power:5.781,up:.016,icon:"battery",hint:"3 modules · 5,78 MW / 11,56 MWh · rendement aller-retour modélisé 90 %.",days:2,co2:0}};
 const MODEL_BOOK={
  battery:{
+  stationary_10h:{name:"Estuaire 10H · Stockage longue durée",cost:80000,cap:180,power:18,rte:.80,days:18,up:.133,co2:0,logistics:1.75,site:"flat",longDuration:true,chemistry:"Batterie stationnaire lithium-fer-phosphate",hint:"18 MW / 180 MWh internes · 10 h nominales avant pertes et réserve · rendement aller-retour 80 %.",detail:"Flexibilité à la journée, sans combustion. Les conteneurs et le génie civil imposent un terrain plat ; la puissance de charge et de décharge est modulable en Conduite. Délai et budget sont des hypothèses du jeu."},
   urban_buffer:{chemistry:"Lithium-fer-phosphate",name:"Relais 1H",cost:1050,cap:2,power:2,rte:.89,days:1.25,up:.005,co2:0,logistics:.55,hint:"2 MW / 2 MWh · 1 h à pleine puissance.",detail:"Faible mise de départ et installation rapide. La réserve s’épuise vite : surtout utile pour lisser les pointes brèves."},
   surge_block:{chemistry:"Lithium-fer-phosphate",name:"Fulgur 1H",cost:4700,cap:7.5,power:7.5,rte:.88,days:2.5,up:.018,co2:0,logistics:.85,hint:"7,5 MW / 7,5 MWh · 1 h à pleine puissance.",detail:"Absorbe et restitue un flux élevé. Exige davantage de capacité sur la liaison, et ne couvre pas une pénurie de plusieurs heures."},
   modular_2h:{chemistry:"Lithium-fer-phosphate",name:"Traverse 2H",cost:6400,cap:20,power:10,rte:.90,days:3,up:.023,co2:0,logistics:1.12,hint:"10 MW / 20 MWh · 2 h à pleine puissance.",detail:"Stockage conteneurisé pour transférer un surplus de milieu de journée ou suppléer une pointe. La liaison peut limiter les 10 MW."},
@@ -132,7 +137,17 @@ const readVariant=(k,m)=>typeof m==="string"&&Object.hasOwn(MODEL_BOOK,k)&&Objec
 const validModel=(k,m)=>Object.hasOwn(types,k)&&(m==null||m===""||!!readVariant(k,m));
 const assetSpec=a=>{if(a.k==="nuclear"&&a.statePilot===true)return {...types.nuclear,...nuclearPilotSpec};const v=readVariant(a.k,a.model);return v?{...types[a.k],...v}:types[a.k];};
 const catalogue=()=>Object.entries(types).flatMap(([k,x])=>[{...x,k,model:""},...Object.entries(MODEL_BOOK[k]??{}).map(([model,v])=>({...x,...v,k,model}))]);
-const needsHighLine=(s,a)=>!!assetSpec(a)?.ht&&a.z!==0&&s.gridRoutes?.[a.z]?.voltage!=="high";
+const HVDC={name:"Interconnexion HVDC · 150 MW",cost:75000,cap:150,days:540,icon:"bolt",up:0,co2:0,hint:"Liaison entre le siège et un secteur concédé · ±150 MW côté émission · pertes mesurées aux deux bouts.",detail:"Deux postes de conversion, permis obligatoire et aide régionale dédiée. La liaison existante reste active jusqu’à la réception."};
+types.hvdc=HVDC;
+const hvdcPermitOpen=s=>s.projects.filter(q=>q.k==="hvdc"&&!["done","cancelled","refused"].includes(q.stage));
+const hvdcRoute=(s,z)=>{
+ const a=zoneAt(s,0)?.geo,b=zoneAt(s,z)?.geo;
+ if(z===0||!a||!b||typeof lineRouteKm!=="function")return null;
+ const km=Math.round(lineRouteKm({lon:a[0],lat:a[1]},{lon:b[0],lat:b[1]})*100)/100;
+ return {voltage:"hvdc",capacityMW:HVDC.cap,lossRate:linePhysicalLossRate(km,"hvdc"),distanceKm:km,
+  legs:[{from:{lon:a[0],lat:a[1]},to:{lon:b[0],lat:b[1]},km,valid:true,reason:""}],substations:0};
+};
+const needsHighLine=(s,a)=>!!assetSpec(a)?.ht&&a.z!==0&&!["high","hvdc"].includes(s.gridRoutes?.[a.z]?.voltage);
 const techWind=(a,w,z)=>{const k=assetSpec(a);return (w.loc?.[a.z]?.wind??w.wind*z.wind)*(k.windScale??1);};
 function solarFactor(a,w,z){
  const k=assetSpec(a),q=w.loc?.[a.z],temp=q?.temp??w.temp,gh=q?.ghi??0;
@@ -165,6 +180,9 @@ function batterySettings(s,id){
 }
 const STORAGE_LIMITS={floor:.2,ceiling:.9,buyMax:20,rechargeRef:20,wasteCost:10,wearStop:90};
 const batteryModes=["inherit","stop","charge","discharge","auto","emergency"];
+const batteryPowerSteps=["25","50","75","100"];
+const batteryPowerPct=(s,a)=>assetSpec(a)?.longDuration&&batteryPowerSteps.includes(s.batteryPowerCaps?.[a.id])?s.batteryPowerCaps[a.id]:"100";
+const effectiveBatteryMW=(s,a)=>assetSpec(a).power*Number(batteryPowerPct(s,a))/100;
 const localBatteryMode=(s,id)=>batteryModes.includes(s.batteryModes?.[id])?s.batteryModes[id]:"inherit";
 function storageForTransport(s,active){
  const guarded=s.storageArbitrage===true, balances=storageBalances(s);
@@ -176,7 +194,7 @@ function storageForTransport(s,active){
   const maintenance=guarded&&a.wear>=STORAGE_LIMITS.wearStop;
   return {id:a.id,z:a.z,stored,capacity,floorMWh,ceilingMWh,minimumSale,charging:0,discharging:0,toDemandMW:0,toSurplusMW:0,importMW:0,sources:[],
    mode,effective,intent:maintenance?"stop":effective,reason:maintenance?"Entretien prioritaire":null,available:active.has(a.id),
-   maxMW:k.power,eta:Math.sqrt(rte),rte,wear:a.wear??0,...settings};
+   maxMW:effectiveBatteryMW(s,a),...(k.longDuration?{isLongDuration:true,name:k.name,nominalMW:k.power,powerPct:batteryPowerPct(s,a)}:{}),eta:Math.sqrt(rte),rte,wear:a.wear??0,...settings};
  });
 }
 const add=(s,msg)=>{s.log.unshift({t:s.t,msg});s.log.length=Math.min(100,s.log.length);};
@@ -231,7 +249,7 @@ function staffIllicit(a){
 }
 const plantMaintenance=a=>{
  const scale=a.model?clamp(Math.sqrt(assetSpec(a).cost/types[a.k].cost)*(assetSpec(a).site==="coast"?1.35:1),.55,4):1;
- const hours=a.model?Math.max(2,Math.round(2*scale)):(a.k==="gas"?4:2), w=Math.max(0,Math.min(a.wear??0,100)), nuclear=a.k==="nuclear";
+ const hours=a.model?Math.max(2,Math.round(2*scale)):(gasThermal(a.k)?4:2), w=Math.max(0,Math.min(a.wear??0,100)), nuclear=a.k==="nuclear";
  return [
   {k:"local",name:"Atelier local",fee:Math.ceil((1+w*.85)*scale),hours:hours/2,residual:Math.min(65,w*.42),enabled:!nuclear,note:nuclear?"Intervention non autorisée sur ce type d’ouvrage.":"Dépannage rapide ; remise en état partielle."},
   {k:"certified",name:"Mainteneur agréé",fee:Math.ceil((3+w*1.35)*scale),hours,residual:w*.12,enabled:true,note:"Révision complète des sous-ensembles, sans échange standard."},
@@ -241,10 +259,10 @@ const plantMaintenance=a=>{
 const plantDisposal=a=>{
  const cost=assetSpec(a).cost,w=Math.max(0,Math.min(a.wear??0,100));
  return {resale:Math.round(cost*.56*(1-w*.007)),retireFee:Math.round(cost*(a.k==="nuclear"?.28:.085)),
-  repairFee:Math.ceil(w*1.6),repairHours:a.k==="gas"?4:2,wearPerHour:a.k==="gas"?.026:.01};
+  repairFee:Math.ceil(w*1.6),repairHours:gasThermal(a.k)?4:2,wearPerHour:gasThermal(a.k)?.026:.01};
 };
 const inspectionQuote=a=>{
- const nuclear=a.k==="nuclear", thermal=nuclear||["gas","oil"].includes(a.k);
+ const nuclear=a.k==="nuclear", thermal=nuclear||gasThermal(a.k)||a.k==="oil";
  return {authority:nuclear?"Commission de sûreté d’Arcadie":"Inspection des réseaux d’Héliade",
   reason:nuclear?"Visite périodique de sûreté nucléaire":thermal?"Contrôle de sécurité industrielle":"Contrôle périodique de raccordement",
   fee:nuclear?240:thermal?65:25,hours:nuclear?18:thermal?7:4,
@@ -852,7 +870,7 @@ const gasSurplusModes=["off","sell","store","auto"];
 const gasSurplusCanWire=(s,x)=>x?.key==="group"&&x.at<=s.t&&x.surplusWireAt==null&&s.owned.includes(x.z)&&s.linked.includes(x.z);
 const gasSurplusBattery=(s,x,id)=>s.plants.find(a=>a.id===id&&a.k==="battery"&&a.z===x.z);
 function gasSurplusDispatch(s,c){
- const {prices,powerPrice,marketRoom,zonePower,physicalFuelUse,physicalGroupMW,batteries,batteryBalances}=c;
+ const {prices,powerPrice,marketRoom,zonePower,physicalFuelUse,physicalGroupMW,batteries,batteryBalances,spotPaused}=c;
  const spec=MINE_BOOK.power.gas, marginal=prices.gas/spec.energy+spec.emission*prices.co2+spec.service;
  const history=(s.history??[]).map(x=>x.price).filter(Number.isFinite).slice(-24),referencePrice=history.length?history.reduce((n,x)=>n+x,0)/history.length:powerPrice;
  const results={}, saleByZone={};let sale=0, input=0, co2=0, service=0;
@@ -872,7 +890,7 @@ function gasSurplusDispatch(s,c){
   else if(available<=1e-8)r.reason="Aucun combustible disponible après les usages prioritaires.";
   else{
    const salePhysical=Math.max(0,Math.min(marketRoom-sale,z?lineCapacity(s,z)-(zonePower[z]??0)-(saleByZone[z]??0):Infinity));
-   const storePhysical=b?.available&&b.discharging<=1e-8&&b.intent!=="discharge"&&(s.storageArbitrage!==true||(b.wear<STORAGE_LIMITS.wearStop&&b.effective!=="emergency"&&(b.effective!=="auto"||b.intent==="charge")))?Math.max(0,Math.min(b.maxMW-b.charging,((b.ceilingMWh??b.capacity)-(batteryBalances[b.id]??0))/(STEP*b.eta))):0;
+   const storePhysical=!spotPaused&&b?.available&&b.discharging<=1e-8&&b.intent!=="discharge"&&(s.storageArbitrage!==true||(b.wear<STORAGE_LIMITS.wearStop&&b.effective!=="emergency"&&(b.effective!=="auto"||b.intent==="charge")))?Math.max(0,Math.min(b.maxMW-b.charging,((b.ceilingMWh??b.capacity)-(batteryBalances[b.id]??0))/(STEP*b.eta))):0;
    const saleRoom=s.marketOn&&powerPrice>0&&powerPrice+1e-8>=sellFloor?salePhysical:0;
    const storeRoom=b&&referencePrice>0&&referencePrice+1e-8>=storeFloor?storePhysical:0;
    let remaining=Math.min(spareMW,available);
@@ -894,6 +912,7 @@ function gasSurplusDispatch(s,c){
     }
     r.reason=r.soldMW>0&&r.storedMW>0?"Surplus partagé entre vente et stockage.":r.soldMW>0?"Surplus vendu sur le marché.":"Surplus envoyé à la batterie du secteur.";
    }else if(mode==="sell")r.reason=!s.marketOn?"Échanges au comptant coupés.":salePhysical<=1e-8?"Aucune capacité nette d’export disponible.":"Cours trop bas pour couvrir le seuil de vente.";
+   else if(mode==="store"&&spotPaused)r.reason="Recharge en veille : plafond d’import spot dépassé.";
    else if(mode==="store")r.reason=storePhysical<=1e-8?"Batterie indisponible, pleine ou en consigne de décharge.":"Prix de référence insuffisant après pertes de stockage.";
    else{
     const saleBlock=!s.marketOn?"marché désactivé":salePhysical<=1e-8?"aucune capacité d’export":"cours inférieur au seuil de vente";
@@ -1035,9 +1054,10 @@ function plantEventTick(s){
  add(s,"Incident d’exploitation · "+assetSpec(a).name+" : "+title.toLowerCase()+". Indisponibilité temporaire.");
 }
 function fuelFeedView(s,a,key=a?.k,z=a?.z){
+ if(key==="ccgt")key="gas";
  if(!a||!["gas","oil","h2"].includes(key))return null;
  const candidate=fuelChainDepot(s,z,key),dep=a.fuelDepotId!=null&&candidate?.id===a.fuelDepotId?candidate:null;
- const at=a.fuelFeedAt??null, required=key==="h2"||!!a.fuelChain;
+ const at=a.fuelFeedAt??null, required=key==="h2"||a.k==="ccgt"||!!a.fuelChain;
  const issue=a.fuelDepotId==null?"fuel-link":at==null||at>s.t?"fuel-works":!dep||!fuelChainReady(dep,s.t)?"fuel-depot":
   key!=="h2"&&dep.stock<=1e-8?"fuel-empty":null;
  const canConnect=!!candidate&&fuelChainReady(candidate,s.t)&&(candidate.id!==a.fuelDepotId)&&!(at>s.t);
@@ -1048,14 +1068,14 @@ function publicFuelFeed(s,a,key=a?.k,z=a?.z){
  const f=fuelFeedView(s,a,key,z);if(!f)return null;
  return {required:f.required,issue:f.issue,at:f.at,depotID:f.depot?.id??null,ready:f.ready,
   stock:f.depot?.stock??null,capacity:f.depot?.capacity??null,depotAvailable:!!f.candidate&&fuelChainReady(f.candidate,s.t),
-  canConnect:f.canConnect,fee:f.fee,hours:f.hours,unit:key==="gas"?"MWh":key==="oil"?"barils":"kg"};
+  canConnect:f.canConnect,fee:f.fee,hours:f.hours,unit:gasThermal(key)?"MWh":key==="oil"?"barils":"kg"};
 }
 function plantTelemetry(s,w,p){
  const event=publicPlantEvent(s), facts=(...rows)=>rows.filter(x=>Number.isFinite(x[1]));
  return Object.fromEntries(s.plants.map(a=>{
   const output=p.powers[a.id]??0,q=w.loc?.[a.z],z=zoneAt(s,a.z),k=assetSpec(a),velocity=techWind(a,w,z);
   let key, readings=[], until=null;
-  const thermal=a.k==="gas"||a.k==="oil",variable=a.k==="gas"?p.marginal:p.oilMarginal;
+  const thermal=gasThermal(a.k)||a.k==="oil",variable=a.k==="ccgt"?p.ccgtMarginal:a.k==="gas"?p.marginal:p.oilMarginal;
   const intake=thermal?fuelFeedView(s,a):null;
   if(a.readyAt>s.t){key="build";until=a.readyAt;}
   else if(a.inspection?.until>s.t){key="inspection";until=a.inspection.until;}
@@ -1081,7 +1101,7 @@ function plantTelemetry(s,w,p){
   }else if(thermal){
    const d=p.dispatch[a.id],importBefore=d?.importBefore??0, covered=d?.covered??0;
    key=output>1e-8?"dispatched":importBefore>1e-8&&((covered>0&&s.hedge?.rate<variable)||(importBefore-covered>1e-8&&p.importPrice<variable))?"cheaper-import":"reserve";
-   readings=facts(["Coût marginal local",variable,"€/MWh"],["Import au comptant",s.marketOn?p.importPrice:null,"€/MWh"],["Import couvert avant cet appel",covered>0?covered:null,"MW"]);
+   readings=facts(["Coût marginal local",variable,"€/MWh"],["Rendement électrique sur PCI",a.k==="ccgt"?58:null,"%"],["Import au comptant",s.marketOn?p.importPrice:null,"€/MWh"],["Import couvert avant cet appel",covered>0?covered:null,"MW"]);
   }else key=output>1e-8?"generating":"reserve";
   if((p.bottlenecks[a.id]??0)>1e-6){key="line-limit";readings.push(["Puissance retenue par la ligne",p.bottlenecks[a.id],"MW"]);}
   return [a.id,{key,readings,until,output,eventTitle:event?.id===a.id?event.title:null}];
@@ -1091,7 +1111,7 @@ function lineQuoteSector(s,z,points,voltage){
  if(!Number.isInteger(z)||z<1||!zoneAt(s,z)||typeof quoteLineRoute!=="function")return null;
  const q=quoteLineRoute(zoneAt(s,0).geo,zoneAt(s,z).geo,points,voltage);
  const upgrade=s.linked.includes(z), current=s.gridRoutes?.[z], pending=s.links.find(x=>x.z===z), previousCapacityMW=upgrade?lineCapacity(s,z):null;
- const status=!s.owned.includes(z)?"Concession requise.":pending?(pending.upgrade?"Un renforcement haute tension est déjà en chantier.":"Une liaison est déjà en chantier."):
+ const status=!s.owned.includes(z)?"Concession requise.":current?.voltage==="hvdc"?"Interconnexion HVDC déjà en service.":hvdcPermitOpen(s).some(q=>q.z===z)?"Un dossier HVDC couvre déjà ce secteur.":pending?(pending.upgrade?"Un renforcement haute tension est déjà en chantier.":"Une liaison est déjà en chantier."):
   upgrade&&current?.voltage==="high"?"Ce secteur est déjà raccordé en haute tension.":
   upgrade&&voltage!=="high"?"Le secteur est déjà raccordé. Seul le renforcement haute tension est disponible.":
   upgrade&&q.valid&&q.capacityMW<=previousCapacityMW?"Ce tracé n’augmente pas la capacité. Choisis une liaison plus directe.":null;
@@ -1131,7 +1151,7 @@ function privateLinkEndpoints(s){
  };
  for(const a of s.plants){
   const k=assetSpec(a);if(a.k==="battery")entry(targets,"battery:"+a.id,"Batterie nº "+a.id,a.z,1);
-  else if(k&&(storageSupplier(a.k)||["gas","oil"].includes(a.k)))entry(sources,"plant:"+a.id,k.name+" · nº "+a.id,a.z,-1);
+  else if(k&&(storageSupplier(a.k)||gasThermal(a.k)||a.k==="oil"))entry(sources,"plant:"+a.id,k.name+" · nº "+a.id,a.z,-1);
  }
  for(const x of offshoreCampaignView(s).sites)if(x.project?.stage==="online")entry(sources,"offshore:"+x.id,x.name+" · poste côtier",x.shoreZone,-1);
  for(const g of s.fuelInfrastructure??[])if(g.key==="group")entry(sources,"group:"+g.id,"Groupe autonome gaz nº "+g.id,g.z,-1);
@@ -1154,6 +1174,95 @@ function privateLinkView(s,p){return {...privateLinkEndpoints(s),tick:s.t,links:
 
 function crisisCurve(s){return typeof ENERGY_CRISIS==="undefined"?{active:false,capacityDerate:0,gasDeltaEURPerMWhThermal:0,thermalDeltaEURPerMWh:0,spotPremiumEURPerMWh:0}:ENERGY_CRISIS.curve(s.energyCrisis,s.t);}
 function crisisCommodities(s,w){const prices=commodities(w);prices.gas+=crisisCurve(s).gasDeltaEURPerMWhThermal;return prices;}
+const dispatchProfiles=Object.freeze(["automatic","local","reserves"]);
+const validSpotCeiling=x=>x===null||Number.isInteger(x)&&x>=0&&x<=3000;
+// Direct bilateral contracts use residual grid headroom, never priority
+// service. Quotes and receipts retain the commercial terms separately
+// from dispatch; all amounts posted to cash are in integer euro cents.
+const PPA_BOOK=Object.freeze({
+ industrial:{label:"Industrie",buyer:"Ateliers Valmont",maxMW:20,rate:115,minRate:85,maxRate:145,penaltyRate:110},
+ datacenter:{label:"Centre de données",buyer:"Pentagone Calcul",maxMW:28,rate:135,minRate:105,maxRate:170,penaltyRate:145}
+});
+const PPA_HISTORY_LIMIT=96,ppaRef=v=>typeof v==="string"&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(v);
+const ppaInput=a=>a&&Number.isInteger(a.z)&&a.z>=0&&a.z<=3&&typeof a.kind==="string"&&Object.hasOwn(PPA_BOOK,a.kind)&&
+ Number.isInteger(a.mw)&&a.mw>=1&&a.mw<=28&&Number.isInteger(a.days)&&a.days>=7&&a.days<=180&&
+ Number.isInteger(a.rate)&&a.rate>=85&&a.rate<=170?{z:a.z,kind:a.kind,mw:a.mw,days:a.days,rate:a.rate}:null;
+const ppaLive=(s,q)=>!q.ended&&s.t<q.endAt;
+const ppaRows=s=>s.ppaContracts??[];
+const ppaReceipt=(s,ref)=>ppaRef(ref)?ppaRows(s).flatMap(q=>[q.signed,q.ended]).find(x=>x?.id===ref)??null:null;
+const ppaIntent=a=>JSON.stringify(a.type==="ppaSign"?[a.type,a.quote,a.z,a.kind,a.mw,a.days,a.rate]:[a.type,a.quote,a.id]);
+function ppaQuote(s,input){
+ const a=ppaInput(input),fail=reason=>({ok:false,reason});
+ if(!a)return fail("Renseigne un secteur, 1 à 28 MW, 7 à 180 jours et un prix entier.");
+ const b=PPA_BOOK[a.kind],site=zoneAt(s,a.z);
+ if(!site||!s.linked.includes(a.z))return fail("Ce secteur n’est pas raccordé.");
+ if(ppaRows(s).length>=PPA_HISTORY_LIMIT)return fail("Le registre PPA a atteint sa capacité. Aucun reçu ne sera effacé.");
+ if(ppaRows(s).some(q=>q.z===a.z&&q.kind===a.kind&&ppaLive(s,q)))return fail("Ce client est déjà engagé dans ce secteur.");
+ const onLine=ppaRows(s).filter(q=>q.z===a.z&&ppaLive(s,q)).reduce((sum,q)=>sum+q.mw,0);
+ const route=s.gridRoutes?.[a.z],dcm=(Number.isFinite(route?.lossRate)&&route.lossRate>0&&route.lossRate<1)?1-route.lossRate:1;
+ const cap=Math.min(b.maxMW,a.z===0?48-onLine:Math.max(0,Math.floor(lineCapacity(s,a.z)*dcm-onLine)));
+ if(a.mw>cap)return fail("Puissance au-dessus du plafond de transit ou de l’offre : "+cap+" MW.");
+ if(a.rate<b.minRate||a.rate>b.maxRate)return fail("Le client accepte "+b.minRate+" à "+b.maxRate+" €/MWh.");
+ const epoch=Math.floor(s.t/144),validUntil=(epoch+1)*144,
+  token=["pp1",epoch,a.z,a.kind,a.mw,a.days,a.rate,cap].join(":");
+ return {ok:true,...a,buyer:b.buyer,place:site.name,penaltyRate:b.penaltyRate,terminationCents:a.mw*a.rate*12*100,
+  token,validUntil,startAt:s.t,endAt:s.t+a.days*288};
+}
+function ppaEndQuote(s,id){
+ const q=ppaRows(s).find(a=>a.id===id);
+ if(!q||!ppaLive(s,q))return {ok:false,reason:"Ce contrat n’est plus actif."};
+ const feeCents=q.terminationCents;
+ return {ok:true,id,token:["pe1",q.id,q.startAt,q.endAt,feeCents].join(":"),
+  buyer:q.buyer,feeCents,affordable:s.cash>=feeCents/100000};
+}
+function ppaProjection(s,p){
+ const active=ppaRows(s).filter(q=>ppaLive(s,q)),live=p.ppa;
+ return {at:s.t,sites:s.linked.filter(z=>zoneAt(s,z)).map(z=>({z,place:zoneAt(s,z).name})),
+  customers:Object.entries(PPA_BOOK).map(([kind,b])=>({kind,...b})),
+  totals:{contractedMW:live.contractedMW,deliveredMW:live.deliveredMW,withheldMW:live.withheldMW,
+   revenueCents:live.revenueCents,penaltyCents:live.penaltyCents},
+  contracts:[...active,...ppaRows(s).filter(q=>!ppaLive(s,q)).slice(-12).reverse()].map(q=>{
+   const current=live.rows.find(x=>x.id===q.id)??null;
+   return {id:q.id,buyer:q.buyer,place:q.place,kind:q.kind,mw:q.mw,rate:q.rate,days:q.days,penaltyRate:q.penaltyRate,
+    startAt:q.startAt,endAt:q.endAt,stats:q.stats,status:ppaLive(s,q)?"active":q.ended?"ended":"expired",
+    signedRef:q.signed.id,endedRef:q.ended?.id??null,current,termination:ppaLive(s,q)?ppaEndQuote(s,q.id):null};
+  })};
+}
+function ppaDispatch(s,{missing,ownRoom,importRoom,spend,spotAllowed,spotPaused}){
+ const result={rows:[],contractedMW:0,deliveredMW:0,withheldMW:0,importMW:0,revenueCents:0,penaltyCents:0};
+ for(const q of ppaRows(s)){
+  if(!ppaLive(s,q))continue;
+  let deliveredMW=0,importMW=0;
+  let reason=missing>1e-8?"public-first":!s.linked.includes(q.z)?"disconnected":spotPaused?"spot-ceiling":null;
+  if(!reason){
+   const ownMW=Math.min(q.mw,ownRoom(q.z));
+   // Cap the purchased top-up at the sale price (at the metre delivered)
+   // and leave high-price decisions to the explicit operator threshold.
+   if(spotAllowed(q.z,q.rate))importMW=Math.max(0,Math.min(q.mw-ownMW,importRoom(q.z)));
+   deliveredMW=ownMW+importMW;
+   if(deliveredMW>1e-10)spend(q.z,deliveredMW,importMW);
+   if(deliveredMW+1e-8<q.mw)reason="capacity";
+  }
+  const withheldMW=Math.max(0,q.mw-deliveredMW),deliveredMWh=deliveredMW*STEP,withheldMWh=withheldMW*STEP;
+  const revenueCents=Math.round(deliveredMWh*q.rate*100),penaltyCents=Math.round(withheldMWh*q.penaltyRate*100);
+  result.rows.push({id:q.id,reason,deliveredMW,withheldMW,deliveredMWh,withheldMWh,importMW,revenueCents,penaltyCents});
+  result.contractedMW+=q.mw;result.deliveredMW+=deliveredMW;result.withheldMW+=withheldMW;
+  result.importMW+=importMW;result.revenueCents+=revenueCents;result.penaltyCents+=penaltyCents;
+ }
+ return result;
+}
+function ppaSettle(s,p){
+ for(const row of p.ppa.rows){
+  const stats=ppaRows(s).find(x=>x.id===row.id)?.stats;
+  if(!stats)continue;
+  for(const k of ["deliveredMWh","withheldMWh","revenueCents","penaltyCents"])stats[k]+=row[k];
+  stats.lastAt=s.t;stats.lastReason=row.reason;
+ }
+}
+function dispatchPolicy(s){
+ const d=s.dispatchPolicy;
+ return {profile:dispatchProfiles.includes(d?.profile)?d.profile:"automatic",spotCeil:validSpotCeiling(d?.spotCeil)?d.spotCeil:null};
+}
 function preview(s,settleBlocks=false,crisisChoice,crisisTarget){
  if(crisisChoice===undefined&&typeof ENERGY_CRISIS!=="undefined"){
   const active=ENERGY_CRISIS.activePolicy(s);
@@ -1185,26 +1294,39 @@ const zoneDemand=zoneList(s).map((z,i)=>{
 let demand=s.linked.reduce((n,z)=>n+(z===0&&!s.supplyHome?0:zoneDemand[z].projected),0);
 const physicalFuelUse={},physicalFuelAdd={},physicalGroupMW={};
 const limits=zoneDemand.map((_,z)=>!z?Infinity:s.linked.includes(z)?lineCapacity(s,z):0);
+const ratios=zoneDemand.map((_,z)=>{
+ const r=s.linked.includes(z)?s.gridRoutes?.[z]:null;
+ return r&&Number.isFinite(r.lossRate)&&r.lossRate>0&&r.lossRate<1?1-r.lossRate:1;
+});
+const lossRatios=ratios.some(x=>x<1)?ratios:null;
 const injection=zoneDemand.map(()=>0), meter=(z,powerMW)=>{injection[z]+=powerMW;};
 const offshorePower=typeof lot4OffshoreSupply==="function"?lot4OffshoreSupply(s,w).map(x=>({...x})):[];
 let requests=zoneDemand.map((row,z)=>{
  const mw=s.linked.includes(z)&&(z!==0||s.supplyHome)?row.projected:0;
  return [mw*.18,mw*.54,mw-mw*.18-mw*.54];
 });
-const solve=(sale=0)=>transportSectorBalance(injection,requests,limits,sale,STEP);
+const solve=(sale=0)=>transportSectorBalance(injection,requests,limits,sale,STEP,lossRatios);
 const deficit=()=>solve().deficitPowerMW;
 function supplyRoom(z,offer){
  if(offer<=0)return 0;
  const before=deficit();
- meter(z,offer);const usable=before-deficit();meter(z,-offer);
- return offer-usable<1e-9?offer:Math.max(0,usable);
+ meter(z,offer);const after=deficit(),usable=before-after;meter(z,-offer);
+ if(!lossRatios)return offer-usable<1e-9?offer:Math.max(0,usable);
+ if(usable<=1e-9)return 0;
+ // Find generation at the source, not the reduced delivery at the sink.
+ let lo=0,hi=offer;
+ for(let i=0;i<37&&hi-lo>1e-9;i++){
+  const m=(lo+hi)/2;meter(z,m);const enough=deficit()<=after+1e-11;meter(z,-m);
+  if(enough)hi=m;else lo=m;
+ }
+ return hi;
 }
-let batteryCap=0,batteryMW=0,base=0,upkeep=0;const event=publicPlantEvent(s),batteryByZone={},activeBatteries=new Set(),units=[],powers={},dispatch={},bottlenecks={},marginal=prices.gas/.41+.497*prices.co2+4,oilMarginal=prices.oil/(1.7*.38)+.76*prices.co2+8;
-for(const a of [...s.plants].sort((a,b)=>Number(!!a.model)-Number(!!b.model))){const k=assetSpec(a),z=zoneAt(s,a.z);if(!k||a.readyAt>s.t||!wired(a,s.t)||needsHighLine(s,a)||a.repairUntil>s.t||a.inspection?.until>s.t||event?.id===a.id||!s.linked.includes(a.z))continue;if(a.k==="battery"){batteryCap+=k.cap;if(a.on&&a.wear<100){activeBatteries.add(a.id);batteryByZone[a.z]=(batteryByZone[a.z]??0)+k.power;}}upkeep+=k.up*(a.on?1:.4);if(!a.on||a.wear>=100)continue;
+let batteryCap=0,batteryMW=0,base=0,upkeep=0;const event=publicPlantEvent(s),batteryByZone={},activeBatteries=new Set(),units=[],powers={},dispatch={},bottlenecks={},marginal=gasVariable(prices,"gas"),ccgtMarginal=gasVariable(prices,"ccgt"),oilMarginal=prices.oil/(1.7*.38)+.76*prices.co2+8;
+for(const a of [...s.plants].sort((a,b)=>Number(!!a.model)-Number(!!b.model))){const k=assetSpec(a),z=zoneAt(s,a.z);if(!k||a.readyAt>s.t||!wired(a,s.t)||needsHighLine(s,a)||a.repairUntil>s.t||a.inspection?.until>s.t||event?.id===a.id||!s.linked.includes(a.z))continue;if(a.k==="battery"){batteryCap+=k.cap;if(a.on&&a.wear<100){activeBatteries.add(a.id);batteryByZone[a.z]=(batteryByZone[a.z]??0)+effectiveBatteryMW(s,a);}}upkeep+=k.up*(a.on?1:.4);if(!a.on||a.wear>=100)continue;
 const av=1-.0017*a.wear;
-if(a.k==="gas"||a.k==="oil"){
+if(gasThermal(a.k)||a.k==="oil"){
  const feed=fuelFeedView(s,a);if(feed.required&&!feed.ready)continue;
- units.push({a,p:k.cap*av,dep:feed.required?feed.depot:null,eff:a.k==="gas"?.41:.38*1.7});continue;
+ units.push({a,p:k.cap*av,dep:feed.required?feed.depot:null,eff:gasThermal(a.k)?gasEfficiency(a.k):.38*1.7});continue;
 }
 if(a.k==="battery")continue;
 const q=w.loc?.[a.z], velocity=techWind(a,w,z);
@@ -1217,6 +1339,7 @@ powers[a.id]=raw;base+=raw;meter(a.z,raw);
 for(const x of offshorePower){meter(x.shoreZone,x.offeredMW);base+=x.offeredMW;}
 batteryMW=Object.values(batteryByZone).reduce((total,mw)=>total+mw,0);
 const normalExchange=capacityExchange(s,w), importPrice=powerPrice+12, originalDemand=demand;
+const dispatchRule=dispatchPolicy(s), spotPaused=dispatchRule.spotCeil!==null&&importPrice>dispatchRule.spotCeil;
 const critical=originalDemand*.18, domestic=originalDemand*.54, industrial=originalDemand-critical-domestic;
 const storageMode=s.storageMode??"stop", batteries=storageForTransport(s,activeBatteries),batteryBalances=storageBalances(s);
 batteryCap=batteries.reduce((sum,b)=>sum+b.capacity,0);
@@ -1231,12 +1354,13 @@ const disRoom=b=>Math.max(0,Math.min(b.maxMW-b.discharging,
  (b.stored-(b.effective==="emergency"?0:b.floorMWh))*b.eta/STEP-b.discharging));
 const chargeRoom=b=>Math.max(0,Math.min(b.maxMW-b.charging,(b.ceilingMWh-b.stored)/(STEP*b.eta)-b.charging));
 const canDischarge=b=>b.available&&["auto","discharge","emergency"].includes(b.intent);
-const canCharge=b=>b.available&&b.discharging<=1e-9&&["auto","charge"].includes(b.intent);
+const canCharge=b=>!spotPaused&&b.available&&b.discharging<=1e-9&&["auto","charge"].includes(b.intent);
 const exchange=normalExchange*(1-crisis.capacityDerate);
 let renew=base,gas=0,oil=0,imported=0,exported=0,missing=deficit(),fixedMW=0;
 let charged=0,discharged=0,chargeImports=0;
-const hedged=s.hedge?.at>s.t&&s.marketOn&&importPrice>s.hedge.rate ? s.hedge : null;
-for(const b of batteries)if(canDischarge(b)){
+const hedged=s.hedge?.at>s.t&&s.marketOn&&(dispatchRule.profile!=="automatic"||importPrice>s.hedge.rate)?s.hedge:null;
+const dispatchRouteMo=[];
+if(dispatchRule.profile==="automatic")for(const b of batteries)if(canDischarge(b)){
  // Use a local battery where the feeder alone cannot serve local customers.
  // Manual dispatch may additionally back the shared grid, but only if it increases actual service.
  const target=b.z?Math.max(0,requests[b.z].reduce((a,v)=>a+v,0)-injection[b.z]-limits[b.z]):0;
@@ -1244,7 +1368,7 @@ for(const b of batteries)if(canDischarge(b)){
  const wanted=b.effective==="discharge"||legacyNeed?disRoom(b):Math.min(disRoom(b),target);
  storageTransfer(b,supplyRoom(b.z,wanted),true,"toDemandMW");
 }
-let legacyGas=0,legacyOil=0,physicalGas=0,physicalOil=0;
+let legacyGas=0,legacyOil=0,physicalGas=0,physicalOil=0,ccgt=0;
 const burn=kind=>{
  for(const u of units)if(u.a.k===kind){
   dispatch[u.a.id]={importBefore:imported,covered:fixedMW};
@@ -1253,16 +1377,29 @@ const burn=kind=>{
   const v=supplyRoom(u.a.z,Math.min(u.p,fuelMax)), consumed=v===fuelMax?remaining:Math.min(remaining,v*STEP/u.eff);
   powers[u.a.id]=v;meter(u.a.z,v);
   if(u.dep&&consumed>1e-9)physicalFuelUse[u.dep.id]=(physicalFuelUse[u.dep.id]??0)+consumed;
-  if(kind==="gas"){gas+=v;if(u.dep)physicalGas+=consumed;else legacyGas+=v;}
+  if(gasThermal(kind)){gas+=v;if(kind==="ccgt")ccgt+=v;if(u.dep)physicalGas+=consumed;else legacyGas+=v;}
   else{oil+=v;if(u.dep)physicalOil+=consumed;else legacyOil+=v;}
  }
 };
 const buy=(max,locked=false)=>{const v=supplyRoom(0,Math.min(max,Math.max(0,exchange-imported)));meter(0,v);imported+=v;if(locked)fixedMW=v;};
-const order=[[marginal,()=>burn("gas")],[oilMarginal,()=>burn("oil")]];
-if(s.marketOn){order.push([importPrice,()=>buy(exchange)]);if(hedged)order.push([hedged.rate,()=>buy(hedged.mw,true)]);}
-order.sort((a,b)=>a[0]-b[0]).forEach(([,fn])=>fn());
-for(const b of batteries)if(canDischarge(b)&&b.effective!=="discharge")
- storageTransfer(b,supplyRoom(b.z,disRoom(b)),true,"toDemandMW");
+const cover=()=>{if(hedged)buy(hedged.mw,true);}, spotBuy=()=>{if(s.marketOn)buy(exchange);};
+const storageSupport=(includeManual)=>{for(const b of batteries)if(canDischarge(b)&&(includeManual||b.effective!=="discharge"))
+ storageTransfer(b,supplyRoom(b.z,disRoom(b)),true,"toDemandMW");};
+const combine=()=>burn("ccgt"),turbine=()=>burn("gas"),fuelOil=()=>burn("oil");
+const stages={
+ fixed:[hedged?.rate??Infinity,cover],
+ storage:[Infinity,()=>storageSupport(true)],
+ ccgt:[ccgtMarginal,combine],gas:[marginal,turbine],oil:[oilMarginal,fuelOil],
+ spot:[importPrice,spotBuy]
+};
+const stagesOrder=dispatchRule.profile==="local"?["fixed","storage","ccgt","gas","spot","oil"]:
+ dispatchRule.profile==="reserves"?["fixed","spot","ccgt","gas","oil","storage"]:
+ ["ccgt","gas","oil",...(s.marketOn?["spot"]:[]),...(hedged?["fixed"]:[])].sort((a,b)=>stages[a][0]-stages[b][0]);
+const mobilized=key=>key==="fixed"?fixedMW:key==="spot"?imported-fixedMW:key==="storage"?batteries.reduce((a,b)=>a+b.toDemandMW,0):key==="ccgt"?ccgt:key==="gas"?gas-ccgt:oil;
+for(const key of stagesOrder){stages[key][1]();dispatchRouteMo.push({key,mobilizedMW:Math.max(0,mobilized(key))});}
+if(dispatchRule.profile==="automatic"){
+ storageSupport(false);dispatchRouteMo.push({key:"storage",mobilizedMW:Math.max(0,mobilized("storage"))});
+}
 const preFlex=solve();
 const flexMW=s.flex&&(s.flexTicks??0)<FLEX_MAX_TICKS?preFlex.sectors.reduce((a,x)=>{
  const v=Math.min(requests[x.z][2]*.35,x.deficitPowerMW);requests[x.z][2]-=v;return a+v;
@@ -1271,11 +1408,15 @@ demand-=flexMW;
 let clientBalance=solve();
 missing=clientBalance.deficitPowerMW;
 const residual=clientBalance.sectors.map(x=>x.remainingPowerMW);
-const ownRoom=z=>transportLoadRoom(residual,limits,z);
-const importRoom=z=>Math.max(0,transportLoadRoom(residual,limits,z,Math.max(0,exchange-imported))-ownRoom(z));
+const ownRoom=z=>transportLoadRoom(residual,limits,z,0,lossRatios);
+const importRoom=z=>Math.max(0,transportLoadRoom(residual,limits,z,Math.max(0,exchange-imported),lossRatios)-ownRoom(z));
 const spend=(z,mw,bought=0)=>{
- residual[z]-=mw; residual[0]+=bought;imported+=bought;
+ residual[z]-=mw;
+ const hubBuy=lossRatios&&z&&bought>0?transportHubEquivalent(residual[z]+bought,limits[z],ratios[z])-transportHubEquivalent(residual[z],limits[z],ratios[z]):bought;
+ residual[0]+=hubBuy;imported+=hubBuy;
 };
+const ppa=ppaDispatch(s,{missing,spotPaused,ownRoom,importRoom,spend,
+ spotAllowed:(z,rate)=>s.marketOn&&s.cash>0&&importPrice<=(ratios[z]??1)*rate});
 const saleRoom=()=>s.marketOn&&powerPrice>0?Math.max(0,exchange-imported):0;
 for(const b of batteries)if(canCharge(b)){
  const zone=b.z, localStranded=zone?Math.max(0,residual[zone]-limits[zone]):0;
@@ -1300,12 +1441,14 @@ for(const b of batteries)if(canCharge(b)){
     (b.effective==="charge"||(guarded?importPrice<=STORAGE_LIMITS.buyMax:powerPrice<5))){
   const buy=Math.min(chargeRoom(b),importRoom(zone),Math.max(0,s.cash*1000/(Math.max(importPrice,.00001)*STEP)));
   if(buy>1e-9){
-   storageTransfer(b,buy,false);residual[zone]-=buy;residual[0]+=buy;meter(0,buy);imported+=buy;chargeImports+=buy;b.importMW=buy;
+   storageTransfer(b,buy,false);
+   const beforeImport=imported;spend(zone,buy,buy);
+   const purchased=lossRatios?imported-beforeImport:buy;meter(0,purchased);chargeImports+=purchased;b.importMW=purchased;
    b.sources.push({id:0,mw:buy,price:importPrice});
   }
  }
 }
-for(const b of batteries)if(canDischarge(b)&&b.charging<=1e-9&&b.effective!=="emergency"&&missing<=1e-9&&
+for(const b of batteries)if(canDischarge(b)&&(dispatchRule.profile!=="reserves"||b.effective!=="auto")&&b.charging<=1e-9&&b.effective!=="emergency"&&missing<=1e-9&&
  powerPrice>=b.minimumSale&&chargeImports<=1e-9){
  const exportHeadroom=Math.max(0,saleRoom()-ownRoom(0));
  const zoneRoom=b.z?Math.max(0,limits[b.z]-residual[b.z]):Infinity;
@@ -1315,13 +1458,14 @@ for(const b of batteries)if(canDischarge(b)&&b.charging<=1e-9&&b.effective!=="em
 for(const b of batteries){
  charged+=b.charging;discharged+=b.discharging;
  if(b.capacity>0)batteryBalances[b.id]=clamp(b.stored+(b.charging*b.eta-b.discharging/b.eta)*STEP,0,b.capacity);
+ if(!b.reason&&spotPaused&&["charge","auto"].includes(b.effective)&&b.discharging<=1e-9)b.reason="Recharge en veille : plafond d’import spot dépassé";
  if(!b.reason&&guarded&&b.effective==="emergency"&&b.discharging<=1e-9)b.reason="Secours en veille : le réseau peut couvrir la demande";
  if(!b.reason&&guarded&&b.effective==="charge"&&b.stored>=b.ceilingMWh-1e-8)b.reason="Plafond de charge à 90 %";
  if(!b.reason&&guarded&&b.effective==="discharge"&&b.stored<=b.floorMWh+1e-8)b.reason="Réserve de 20 % protégée";
 }
 let excess=ownRoom(0);
 const mine=miningEconomy(s,w);let mineMW=0,mineImport=0;
-if(mine.data&&mine.m.mode!=="off"&&missing<1e-8){
+if(!spotPaused&&mine.data&&mine.m.mode!=="off"&&missing<1e-8){
  const exportValue=s.marketOn?Math.max(0,powerPrice):0;
  const excessValued=Math.min(excess,s.marketOn&&powerPrice>0?exchange:0);
  const otherwiseCurtailed=excess-excessValued;
@@ -1356,7 +1500,7 @@ for(const lot of s.mining.fleet??[]){
  const coolingFacility=lot.host==="madridsite"?{madridPue:madridCoolingSpec(s,madridSiteKey(lot),lot.cooling??"air")?.pue}:hangar;
  const one=profile=>mineRig({...lot,rigs:1,profile},temperature,coolingFacility,s.t);
  const localLimit=()=>ownRoom(site)+importRoom(site);
- const auto=lot.autoDispatch&&mineAutoSupported(lot)?(()=>{
+ const auto=!(local&&spotPaused)&&lot.autoDispatch&&mineAutoSupported(lot)?(()=>{
   const sellable=Math.min(Math.max(0,excess),s.marketOn&&powerPrice>0?exchange:0);
   return mineAutoDecision(s,lot,{hngr,hangar,site,one,allocation,groupProfiles:manualProfiles,poolData,soloData,poolPrice,poolNetwork,poolReward,poolFactor,
    soloPrice,soloNetwork,soloReward,shortage:missing,siteLimit:localLimit(),freePower:Math.max(0,ownRoom(site)-sellable),exportable:Math.min(ownRoom(site),sellable),
@@ -1425,6 +1569,7 @@ for(const lot of s.mining.fleet??[]){
  else if(local&&lot.wireAt>s.t)state="Essais de raccordement";
  else if(lot.paused)state=lot.started?"En pause":"En attente de démarrage";
  else if(!allocation.active)state="En réserve";
+ else if(local&&spotPaused)state="Effacé : plafond d’import spot dépassé";
  else if(auto){
   if(auto.mode==="idle")state="En veille : Auto réseau";
   else{
@@ -1545,7 +1690,7 @@ if(inventory.h2Mode!=="off"&&missing<1e-8&&h2Limit>0){
 excess=ownRoom(0);
 const compute=typeof gpuDispatch==="function"?gpuDispatch(s,{served:missing<=1e-8,spare:excess,importRoom:s.marketOn?Math.max(0,exchange-imported):0,tariff:importPrice,exportRoom:s.marketOn?exchange:0,exportPrice:powerPrice},STEP):{mw:0,own:0,buy:0,service:0,work:[]};
 spend(0,compute.mw,compute.buy);excess=ownRoom(0);
-const chia=chiaDispatch(s,{spare:excess,siteTemp:z=>w.loc?.[z]?.temp??w.temp,importRoom:Math.max(0,exchange-imported),served:missing<=1e-8,
+const chia=chiaDispatch(s,{spare:excess,siteTemp:z=>w.loc?.[z]?.temp??w.temp,importRoom:Math.max(0,exchange-imported),served:missing<=1e-8,spotPaused,
  siteRoom:z=>ownRoom(z)+importRoom(z),
  allocate:(z,need,alreadyBought)=>{
   if(!s.linked.includes(z))return null;
@@ -1558,7 +1703,7 @@ const chia=chiaDispatch(s,{spare:excess,siteTemp:z=>w.loc?.[z]?.temp??w.temp,imp
 excess=ownRoom(0);exported=Math.min(saleRoom(),excess);
 const marketRoom=missing<=1e-8?Math.max(0,saleRoom()-exported):0;
 const zonePower=Object.fromEntries(residual.map((p,z)=>[z,Math.max(0,Math.min(p,limits[z]))]));
-const auxiliary=gasSurplusDispatch(s,{prices,powerPrice,marketRoom,zonePower,physicalFuelUse,physicalGroupMW,batteries,batteryBalances});
+const auxiliary=gasSurplusDispatch(s,{prices,powerPrice,marketRoom,zonePower,physicalFuelUse,physicalGroupMW,batteries,batteryBalances,spotPaused});
 
 const auxMW=auxiliary.sale+auxiliary.input;
 fleetCO2+=auxiliary.co2;fleetCosts+=auxiliary.service;
@@ -1567,9 +1712,10 @@ for(const group of s.fuelInfrastructure??[]){
  const r=auxiliary.results[group.id];
  if(r)deliveredInjection[group.z]+=r.soldMW;
 }
-const finalBalance=transportSectorBalance(deliveredInjection,requests,limits,exported+auxiliary.sale,STEP);
+const finalBalance=transportSectorBalance(deliveredInjection,requests,limits,exported+auxiliary.sale,STEP,lossRatios);
 exported=finalBalance.exportedPowerMW-auxiliary.sale;
 const sectorTransport=finalBalance.sectors.map((x,z)=>({...x,
+ ...(ratios[z]<1?{voltage:s.gridRoutes[z].voltage,lossRate:1-ratios[z]}:{}),
  productionPowerMW:s.plants.filter(a=>a.z===z).reduce((sum,a)=>sum+(powers[a.id]??0),0)+
     offshorePower.filter(x=>x.shoreZone===z).reduce((sum,x)=>sum+x.offeredMW,0)+
     (s.fuelInfrastructure??[]).filter(g=>g.z===z).reduce((sum,g)=>sum+(auxiliary.results[g.id]?.soldMW??0)+(auxiliary.results[g.id]?.storedMW??0),0),
@@ -1601,7 +1747,7 @@ if(s.privateLinks?.length&&typeof PRIVATE_LINKS!=="undefined"){
   const key="plant:"+a.id;
   sourcePower[key]=Math.max(0,capacity-(powers[a.id]??0));
   metas[key]={kind:a.k,id:a.id,dep,eff};
-  if(dep){fuelGroups[key]="depot:"+dep.id;fuelBudgets[fuelGroups[key]]=Math.max(0,dep.stock-(physicalFuelUse[dep.id]??0))*eff/STEP;}
+  if(dep){const dk=fuelGroups[key]="depot:"+dep.id;fuelBudgets[dk]=Math.min(fuelBudgets[dk]??Infinity,Math.max(0,dep.stock-(physicalFuelUse[dep.id]??0))*eff/STEP);}
  }
  for(const g of s.fuelInfrastructure??[])if(g.key==="group"&&g.on&&g.at<=s.t&&g.feedAt!=null&&g.feedAt<=s.t&&s.linked.includes(g.z)){
   const dep=fuelChainDepot(s,g.z,"gas"),spec=MINE_BOOK.power.gas;
@@ -1615,7 +1761,7 @@ if(s.privateLinks?.length&&typeof PRIVATE_LINKS!=="undefined"){
  }
  chiaFarms(s).forEach((farm,i)=>{
   const row=chia.rows[i];
-  if(!row||row.kw>0||farm.paused||farm.readyAt>s.t)return;
+  if(spotPaused||!row||row.kw>0||farm.paused||farm.readyAt>s.t)return;
   const key="chia:"+row.id,kit=chiaFarmKit(farm),temp=w.loc?.[row.site]?.temp??w.temp;
   targetPower[key]=chiaRequested(farm)/1000;allOrNothing[key]=true;
   targetMetas[key]={kind:"chia",row,pace:kit.hardware?Math.max(.35,1-Math.max(0,temp-kit.hardware.ceiling)*.04):1};
@@ -1654,7 +1800,7 @@ if(s.privateLinks?.length&&typeof PRIVATE_LINKS!=="undefined"){
     fleetCosts+=x.sentMW*spec.service*STEP/1000;
    }else{
     powers[m.id]=(powers[m.id]??0)+x.sentMW;
-    if(m.kind==="gas"){gas+=x.sentMW;if(m.dep)physicalGas+=burn;else privateHistoricalGas+=burn;}
+    if(gasThermal(m.kind)){gas+=x.sentMW;if(m.kind==="ccgt")ccgt+=x.sentMW;if(m.dep)physicalGas+=burn;else privateHistoricalGas+=burn;}
     else{oil+=x.sentMW;if(m.dep)physicalOil+=burn;else privateHistoricalOil+=burn;}
    }
   }else{
@@ -1693,7 +1839,7 @@ const storageLines=sectorTransport.filter(x=>x.z&&s.linked.includes(x.z))
 const preservedSales=residual.slice();
 preservedSales[0]-=exported;
 const bySite=zoneDemand.map((_,z)=>{
- const own=ownRoom(z),free=transportLoadRoom(preservedSales,limits,z);
+ const own=ownRoom(z),free=transportLoadRoom(preservedSales,limits,z,0,lossRatios);
  const agreement=mineContractBySite[z];
  const boughtByChia=(chia.rows??[]).filter(f=>f.site===z).reduce((sum,f)=>sum+f.boughtKW/1000,0);
  const allowed=agreement?(mineContractCanBuy(z)?Math.max(0,mineContractRemaining(z)-boughtByChia):0):s.marketOn?Infinity:0;
@@ -1706,23 +1852,24 @@ const slice=(requested,band)=>{const sw=finalBalance.sectors.reduce((sum,x)=>sum
 const client={critical:slice(critical,0),domestic:slice(domestic,1),industry:{...slice(industrial-flexMW,2),flex:flexMW}};
 const flexCost=flexMW*STEP*FLEX_RATE/1000;
 const em=Object.entries(powers).reduce((n,[id,v])=>n+v*STEP*assetSpec(s.plants.find(x=>x.id===Number(id))).co2/1000,0)+auxiliary.co2+privateGroupCO2;
-const direct=(.497*gas+.76*oil)*STEP+fleetCO2,carbonGap=Math.max(0,direct-(s.carbon?.bank??0)),carbonCost=s.carbon?.auto===false?0:carbonGap*prices.co2/1000;
-const contractPrice=105,miningFiat=mine.m.autosell?btc*(w.btcEUR??0)/1000:0,gross=(served*contractPrice+(exported+auxiliary.sale)*powerPrice)*STEP/1000+miningFiat+fleetSales,fine=(shortage*.32+client.critical.unserved*.48)*STEP, fuel=((gas*marginal+oil*oilMarginal+(imported-fixedMW)*importPrice+fixedMW*(s.hedge?.rate??0))*STEP-(gasReserveUse+physicalGas)*prices.gas-(oilReserveUse+physicalOil)*prices.oil-(direct-fleetCO2)*prices.co2)/1000, overhead=(upkeep+(legacyMW*miningUnit.working+h2MW*6)/1000)*STEP+fleetCosts+fleetHostedFees, interest=legacyDebt(s)*levelOf(s).rate/8760*STEP,hqFees=hqRecurring(s)/720*STEP,auxFees=s.offshore?14/720*STEP:0,net=gross-fine-fuel-overhead-interest-flexCost-carbonCost-hqFees-auxFees-compute.service;
+const direct=(.497*(gas-ccgt)+gasDirectFactor("ccgt")*ccgt+.76*oil)*STEP+fleetCO2,carbonGap=Math.max(0,direct-(s.carbon?.bank??0)),carbonCost=s.carbon?.auto===false?0:carbonGap*prices.co2/1000;
+const gasDispatchCost=(gas-ccgt)*marginal+ccgt*ccgtMarginal;
+const contractPrice=105,miningFiat=mine.m.autosell?btc*(w.btcEUR??0)/1000:0,gross=(served*contractPrice+(exported+auxiliary.sale)*powerPrice)*STEP/1000+miningFiat+fleetSales+ppa.revenueCents/100000,fine=(shortage*.32+client.critical.unserved*.48)*STEP, fuel=((gasDispatchCost+oil*oilMarginal+(imported-fixedMW)*importPrice+fixedMW*(s.hedge?.rate??0))*STEP-(gasReserveUse+physicalGas)*prices.gas-(oilReserveUse+physicalOil)*prices.oil-(direct-fleetCO2)*prices.co2)/1000, overhead=(upkeep+(legacyMW*miningUnit.working+h2MW*6)/1000)*STEP+fleetCosts+fleetHostedFees, interest=legacyDebt(s)*levelOf(s).rate/8760*STEP,hqFees=hqRecurring(s)/720*STEP,auxFees=s.offshore?14/720*STEP:0,net=gross-fine-fuel-overhead-interest-flexCost-carbonCost-hqFees-auxFees-compute.service-ppa.penaltyCents/100000;
 const fuelBreakdown={
- gasMarket:gas*marginal*STEP/1000,oilMarket:oil*oilMarginal*STEP/1000,
+ gasMarket:gasDispatchCost*STEP/1000,oilMarket:oil*oilMarginal*STEP/1000,
  importSpot:(imported-fixedMW)*importPrice*STEP/1000,importFixed:fixedMW*(s.hedge?.rate??0)*STEP/1000,
  gasStock:-(gasReserveUse+physicalGas)*prices.gas/1000,oilStock:-(oilReserveUse+physicalOil)*prices.oil/1000,
  carbonDeducted:-(direct-fleetCO2)*prices.co2/1000};
-const plantNotes=plantTelemetry(s,w,{powers,dispatch,bottlenecks,marginal,oilMarginal,importPrice});
+const plantNotes=plantTelemetry(s,w,{powers,dispatch,bottlenecks,marginal,ccgtMarginal,oilMarginal,importPrice});
 // Each asset reports directly assigned costs only. Market imports for public loads are not assigned to generators.
 const byBattery=new Map(batteries.map(b=>[b.id,b]));
 const assets=Object.fromEntries(s.plants.map(a=>{
- const b=byBattery.get(a.id), k=assetSpec(a), output=powers[a.id]??0, variable=a.k==="gas"?marginal:a.k==="oil"?oilMarginal:null;
+ const b=byBattery.get(a.id), k=assetSpec(a), output=powers[a.id]??0, variable=a.k==="ccgt"?ccgtMarginal:a.k==="gas"?marginal:a.k==="oil"?oilMarginal:null;
  const ready=a.readyAt<=s.t&&wired(a,s.t)&&s.linked.includes(a.z)&&!needsHighLine(s,a)&&!(a.repairUntil>s.t)&&!(a.inspection?.until>s.t)&&event?.id!==a.id;
  return [a.id,{mw:b?b.discharging:output,marginal:ready&&a.on&&a.wear<100?variable:null,
   costHour:ready?1000*k.up*(a.on?1:.4)+output*(variable??0)+(b?.importMW??0)*importPrice:null,importMW:b?.importMW??null}];
 }));
-return{w,demand,compute,chia,marketOn:s.marketOn,crisis,competitionPressure,privateLinks:privateRows,privateGroupMW,offshorePower,sectorTransport,plantNotes,fuelBreakdown,priceImpact,chargeImports,physicalGroupMW,gasSurplus:auxiliary.results,batteries,batteryBalances,assets,physicalFuelUse,physicalFuelAdd,plantEvent:event,output:renew+gas+oil+auxMW+privateGroupOutput,capacity:batteryCap,batteryMW,charge,charged:charged+auxiliary.input,discharged,storageMode,storageLines,normalExchange,served,shortage,spot:exported+auxiliary.sale,imported,curtailed,em,sold,generated,gross,fine,net,fuel,overhead,interest,hqFees,auxFees,marginal,importPrice,powers,mine,mineMW,mineImport,legacyMW,legacyImport,btc,miningFiat,fleetRows,fleetTokens,fleetProduction,fleetOfferSupply,fleetCosts,fleetHostedFees,fleetSales,fleetRemote,fleetIsolated,fleetGas,fleetOil,fleetCO2,client,flexMW,flexCost,fixedMW,exchange,originalDemand,zoneDemand,prices,powerPrice,aiPriceDelta,h2Made:h2made,h2MW,h2Import,h2Ready,h2Issue,h2MarketValue,oilReserveUse,gasReserveUse,direct,carbonCost,carbonGap,coverage:demand>0?100*served/demand:100};}
+return{w,demand,compute,chia,ppa,spotProtection:{...dispatchRule,paused:spotPaused,importPrice,publicSpotMW:Math.max(0,dispatchRouteMo.find(x=>x.key==="spot")?.mobilizedMW??0),stages:dispatchRouteMo},lineLossPowerMW:finalBalance.lineLossPowerMW??0,marketOn:s.marketOn,crisis,competitionPressure,privateLinks:privateRows,privateGroupMW,offshorePower,sectorTransport,plantNotes,fuelBreakdown,priceImpact,chargeImports,physicalGroupMW,gasSurplus:auxiliary.results,batteries,batteryBalances,assets,physicalFuelUse,physicalFuelAdd,plantEvent:event,output:renew+gas+oil+auxMW+privateGroupOutput,capacity:batteryCap,batteryMW,charge,charged:charged+auxiliary.input,discharged,storageMode,storageLines,normalExchange,served,shortage,spot:exported+auxiliary.sale,imported,curtailed,em,sold,generated,gross,fine,net,fuel,overhead,interest,hqFees,auxFees,marginal,importPrice,powers,mine,mineMW,mineImport,legacyMW,legacyImport,btc,miningFiat,fleetRows,fleetTokens,fleetProduction,fleetOfferSupply,fleetCosts,fleetHostedFees,fleetSales,fleetRemote,fleetIsolated,fleetGas,fleetOil,fleetCO2,client,flexMW,flexCost,fixedMW,exchange,originalDemand,zoneDemand,prices,powerPrice,aiPriceDelta,h2Made:h2made,h2MW,h2Import,h2Ready,h2Issue,h2MarketValue,oilReserveUse,gasReserveUse,direct,carbonCost,carbonGap,coverage:demand>0?100*served/demand:100};}
 // Read-only counterfactuals: reuse exactly the same dispatch/ledger preview
 // at the same tick. Independent take-up alternatives, never added together.
 function crisisEconomics(s,p){
@@ -2173,6 +2320,71 @@ function termSchedule(l,until=Infinity){
  }
  return rows;
 }
+
+// Amounts are expressed in euro cents at the desk/ledger boundary. The
+// existing amortisation engine stores k€; simulations reuse termSchedule.
+const debtCents=k=>Math.round(k*100000);
+const debtRef=ref=>typeof ref==="string"&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(ref);
+const debtReceipt=(s,ref)=>debtRef(ref)?(s.debtReceipts??[]).find(x=>x.id===ref)??null:null;
+const debtInput=x=>{
+ if(!x||!Number.isSafeInteger(x.id)||x.id<1)return null;
+ if(x.kind==="prepay"&&(x.principalCents===null||Number.isSafeInteger(x.principalCents)&&x.principalCents>0))return {id:x.id,kind:x.kind,principalCents:x.principalCents};
+ if(x.kind==="refinance"&&typeof x.bank==="string"&&Object.hasOwn(BANKS,x.bank)&&Object.hasOwn(REFI_MARKET,x.bank))return {id:x.id,kind:x.kind,bank:x.bank};
+ return null;
+};
+const debtIntent=a=>JSON.stringify([a.id,a.kind,a.principalCents??null,a.bank??null,a.quote]);
+const debtInterest=l=>debtCents(termSchedule(l).reduce((a,r)=>a+r.interest,0));
+function debtQuote(s,input,p){
+ const a=debtInput(input),deny=reason=>({ok:false,reason});
+ if(!a)return deny("Saisie de remboursement ou de refinancement invalide.");
+ const l=(s.termLoans??[]).find(x=>x.id===a.id&&x.balance>0);
+ if(!l||!Number.isFinite(l.rate)||!Number.isSafeInteger(l.term)||(l.paid??0)>=l.term||!Number.isSafeInteger(l.due))return deny("Aucun prêt amortissable actif.");
+ if(s.insolvency?.phase==="hearing")return deny("Une audience est ouverte. Choisis d’abord une issue.");
+ if(l.lateSince!=null||l.due<=s.t)return deny("Attends le règlement de l’échéance exigible avant cette opération.");
+ if((s.debtReceipts??[]).length>=256)return deny("Registre des opérations plein. Les reçus existants sont conservés.");
+ const oldBalanceCents=debtCents(l.balance),term=l.term-(l.paid??0);
+ const principalCents=a.kind==="refinance"||a.principalCents===null?oldBalanceCents:a.principalCents;
+ if((principalCents<1&&!(a.kind==="prepay"&&a.principalCents===null&&oldBalanceCents===0))||principalCents>oldBalanceCents)return deny("Le capital remboursé doit être positif et ne pas dépasser le solde.");
+ // Conditions du jeu, pas un plafond légal applicable aux prêts professionnels.
+ const iraCents=Math.min(Math.round(principalCents*.01),Math.round(principalCents*l.rate/4));
+ let bank=loanLender(s,l),rate=l.rate,feeCents=0,balanceCents=oldBalanceCents-principalCents,block="";
+ if(a.kind==="refinance"){
+  if(l.collateral||l.restructuring||l.restructure)return deny("Ce prêt garanti ou restructuré n’est pas éligible à un rachat standard.");
+  if(a.bank===bank)return deny("Choisis un établissement différent du prêteur actuel.");
+  bank=a.bank;
+  const b=REFI_MARKET[bank];
+  rate=Math.round((b.rate+(s.difficulty==="realistic"?.004:0)+(s.rep<55?.007:0))*1e6)/1e6;
+  feeCents=Math.round(principalCents*b.fee)+3500000;
+  balanceCents=oldBalanceCents;
+  const otherPayment=(s.termLoans??[]).filter(x=>x!==l&&x.balance>0).reduce((n,x)=>n+x.payment,0)+legacyDebt(s)*levelOf(s).rate/12;
+  const supported=refinanceDesk(s,p??preview(s)).supported;
+  const proposed=termAmount(balanceCents/100000,rate,term);
+  block=rescueProjectBlock(s,{type:"externalCreditSign"})||(s.bankAudit||s.creditWatch?.freeze||termArrears(s)?"Nouveaux financements suspendus par la banque.":
+   s.funding||s.termOffer?.expires>s.t?"Un dossier bancaire est déjà en instruction.":
+   s.rep<b.minRep?"Réputation insuffisante pour cet établissement.":
+   bankExposure(s,bank)+l.balance>b.max?"Le plafond de reprise de cet établissement est atteint.":
+   supported/(otherPayment+proposed)<b.ratio?"Flux d’exploitation insuffisant pour ce rachat.":"");
+ }
+ const balance=balanceCents/100000,payment=balanceCents?termAmount(balance,rate,term):0;
+ const interestBeforeCents=debtInterest(l),interestAfterCents=balanceCents?debtInterest({...l,balance,payment,rate}):0;
+ const interestSavedCents=interestBeforeCents-interestAfterCents;
+ const totalCents=(a.kind==="prepay"?principalCents:0)+iraCents+feeCents;
+ const until=Math.min(l.due,(Math.floor(s.t/144)+1)*144);
+ const token=["db1",a.kind,a.id,bank,until,l.due,l.paid??0,l.term,oldBalanceCents,principalCents,
+  Math.round(l.rate*1e6),Math.round(rate*1e6),debtCents(l.payment),iraCents,feeCents].join(":");
+ return {ok:true,canConfirm:!block&&s.cash>=totalCents/100000,reason:block||(! (s.cash>=totalCents/100000)?"Trésorerie insuffisante pour le débit annoncé.":""),
+  id:a.id,kind:a.kind,bank,bankName:BANKS[bank]?.name??REFI_MARKET[bank]?.name??bank,oldBalanceCents,balanceCents,principalCents,rate,
+  oldPaymentCents:debtCents(l.payment),paymentCents:debtCents(payment),payment,iraCents,feeCents,totalCents,
+  interestBeforeCents,interestAfterCents,interestSavedCents,netGainCents:interestSavedCents-iraCents-feeCents,
+  term,due:balanceCents?l.due:null,until,token};
+}
+function debtDesk(s,p){
+ return {loans:(s.termLoans??[]).filter(x=>x.balance>0).map(l=>({id:l.id,lender:l.lenderName??BANKS[loanLender(s,l)]?.name??loanLender(s,l),
+  balanceCents:debtCents(l.balance),paymentCents:debtCents(l.payment),rate:l.rate,term:l.term-(l.paid??0),due:l.due,
+  refinance:Object.keys(BANKS).filter(id=>id!==loanLender(s,l)&&Object.hasOwn(REFI_MARKET,id)).map(bank=>({bank,bankName:BANKS[bank].name,...debtQuote(s,{id:l.id,kind:"refinance",bank},p)}))})),
+  receipts:(s.debtReceipts??[]).slice(-6).reverse().map(({intent,...r})=>r)};
+}
+
 const COLLATERAL_ELIGIBLE=new Set(["BTC","BCH","LTC","XMR"]);
 const COLLATERAL_TERM=12,COLLATERAL_MAX=2000;
 const activeCryptoPledges=s=>(s.termLoans??[]).filter(l=>l.balance>1e-8&&l.collateral);
@@ -2829,7 +3041,7 @@ function constructionMaterialMarket(s){
 function constructionMaterialQuote(s,k,z,model,type){
  const market=constructionMaterialMarket(s);
  // Share of the manufacturer's base equipment price, not a second bill.
- const mixes={solar:[.075,.055],wind:[.145,.062],hydro:[.125,.067],battery:[.065,.105],gas:[.12,.045],oil:[.12,.04],nuclear:[.12,.04]};
+ const mixes={solar:[.075,.055],wind:[.145,.062],hydro:[.125,.067],battery:[.065,.105],gas:[.12,.045],ccgt:[.14,.055],oil:[.12,.04],nuclear:[.12,.04]};
  const mix=mixes[k]??[.08,.04];
  const items=market.items.map((row,i)=>{
   const base=Math.round(type.cost*mix[i]),tonnes=base*1000/row.reference,cost=Math.round(tonnes*row.price/1000);
@@ -2842,12 +3054,18 @@ function constructionMaterialQuote(s,k,z,model,type){
 function buildQuote(s,k,z,model=""){
  const type=assetSpec({k,model}),here=zoneAt(s,z),terrain=localLand(s.hq,z);
  if(!validModel(k,model)||!here)return null;
+ if(k==="hvdc"){
+  const route=hvdcRoute(s,z), transport=Math.round((route?.distanceKm??0)*750), materials=constructionMaterialQuote(s,k,z,model,type);
+  return {terrain:route?"Corridor réseau · deux convertisseurs":"Secteur distant requis",km:route?.distanceKm??0,transport,materials,
+   cost:type.cost+transport+materials.delta,extraHours:0,allowed:!!route,reason:route?null:"La liaison relie le siège à un autre secteur.",
+   totalDays:type.days,loadMW:type.cap,gridMW:z&&s.linked.includes(z)?lineCapacity(s,z):null,needsHighVoltage:false,networkRoute:route};
+ }
  const code=AREA_SITE[s.hq]?.[z]??"plain", site=type.site;
  const reason=site==="coast"&&code!=="shore"?"Secteur littoral requis : le raccordement part du port côtier.":
   site==="flat"&&code!=="plain"?"Terrain plat requis pour ce modèle.":
   site==="urban"&&z!==0&&code!=="urban"?"Choisis le secteur du siège ou une zone urbaine.":
   site==="rural"&&["urban","mountain"].includes(code)?"Hors zone urbaine et relief montagneux pour ce modèle.":null;
- const km=siteRoad(zoneAt(s,0).geo,here.geo,terrain.access),weight=(({wind:1.65,hydro:1.28,nuclear:1.15,gas:1.03,oil:.94,solar:.74,battery:.54})[k]??1)*(type.logistics??1);
+ const km=siteRoad(zoneAt(s,0).geo,here.geo,terrain.access),weight=(({wind:1.65,hydro:1.28,nuclear:1.15,gas:1.03,ccgt:1.35,oil:.94,solar:.74,battery:.54})[k]??1)*(type.logistics??1);
  const transport=Math.round(type.cost*terrain.rate*weight+km*weight*(k==="wind"?4.8:1.15));
  const extraHours=Math.round(terrain.delay*(model?Math.min(2.5,weight):Math.min(1.45,weight))+(model&&site==="coast"?36:0));
  const loadMW=k==="battery"?type.power:type.cap,gridMW=z>0&&s.linked.includes(z)?lineCapacity(s,z):null;
@@ -2891,13 +3109,22 @@ function projectAidOffer(s,k,z,budget=buildQuote(s,k,z).cost){
   municipal:base("municipal","Soutien de proximité","Projets utiles au secteur ; priorité locale variable.",k!=="oil"&&k!=="nuclear"&&local.reward>0,2400,k===local.priority?.095:green?.055:k==="gas"?.035:.02,144,k==="oil"||k==="nuclear"?"Le programme communal exclut le fioul et le nucléaire.":"Le guichet communal est temporairement fermé après une attribution ou une prime.",k===local.priority?.18:k==="gas"?-.07:0,null,counts("municipal",p=>p.z===z)>0),
   intercommunal:base("intercommunal","Continuité territoriale","Stockage, solaire ou hydraulique sur un secteur déjà raccordé.",linked&&["battery","solar","hydro"].includes(k),3000,.08,216,!linked?"Le secteur doit avoir une liaison en service.":"Filière non retenue par ce programme.",k==="battery"?.12:.05,localWindow,counts("intercommunal")>=1),
   department:base("department",deptLabel,"Secteur hors zone urbaine ; hydraulique ou filière prioritaire du cycle.",rural&&(k==="hydro"||k===deptPriority),3500,.095,336,!rural?"Ce programme demande un secteur hors zone urbaine.":"Cette filière n’est pas prioritaire dans la fenêtre actuelle.",k===deptPriority?.17:.05,depWindow,counts("department")>=1),
-  region:base("region",regName,regCriteria,budget>=3000&&regTypes.includes(k),6500,.13,480,budget<3000?"Le budget doit atteindre 3 M€.":"Filière hors du programme régional en cours.",.035,regWindow,counts("region")>=2),
+  region:k==="hvdc"?base("region","Renforcement des réseaux de transport","Interconnexion HVDC entre deux secteurs concédés ; versement affecté au chantier.",z>0&&s.owned.includes(z),12000,.12,480,"Deux secteurs concédés requis.",.05,regWindow,counts("region")>=2):base("region",regName,regCriteria,budget>=3000&&regTypes.includes(k),6500,.13,480,budget<3000?"Le budget doit atteindre 3 M€.":"Filière hors du programme régional en cours.",.035,regWindow,counts("region")>=2),
   state:base("state","Investissement bas carbone","Renouvelables ou stockage ; pas de gaz, fioul ou nucléaire.",green,4800,k==="battery"?.14:.11,288,"Ce programme couvre les renouvelables et le stockage.",.08,null,counts("state")>=2)
  };
 }
 function projectSiting(s,k,z,model=""){
  if(!assetSpec({k,model})||!zoneAt(s,z)||!s.owned.includes(z))return {reason:"Concession requise."};
  if(!validModel(k,model))return {reason:"Modèle incompatible avec cette filière."};
+ if(k==="hvdc"){
+  if(!s.owned.includes(0)||!s.linked.includes(0))return {reason:"Siège raccordé et concédé requis."};
+  if(!z)return {reason:"Sélectionne un secteur distant du siège."};
+  if(s.gridRoutes?.[z]?.voltage==="hvdc")return {reason:"Interconnexion HVDC déjà en service."};
+  if(hvdcPermitOpen(s).some(q=>q.z===z)||s.links.some(q=>q.z===z))return {reason:"Un dossier réseau couvre déjà ce secteur."};
+  const quote=buildQuote(s,k,z,model);
+  if(quote.loadMW<=lineCapacity(s,z)&&s.linked.includes(z))return {reason:"Ce projet n’augmente pas le plafond de transit."};
+  return {quote,reason:quote.reason};
+ }
  const pending=s.projects.filter(q=>q.z===z&&["finance","blocked","permit","approved"].includes(q.stage)).length;
  if(s.plants.filter(p=>p.z===z).length+pending>=24)return {reason:"Limite de 24 installations pour ce territoire."};
  const quote=buildQuote(s,k,z,model);
@@ -2909,7 +3136,7 @@ function projectAidDesk(s){
  // Rescue projections are shared between all variants in this read, not recomputed for each.
  const facts=typeof VD_RESCUE!=="undefined"&&s.insolvency?.phase!=="hearing"&&(s.rescue?.veto===true||s.insolvency?.phase==="supervision")?rescueFacts(s):null;
  // Transmit common terms once, with compact market quotes for each territory.
- const aidTerms=[], aidTermIds=new Map(), blockerTerms=[], blockerTermIds=new Map(), aidKeys=publicAidKeys();
+ const aidTerms=[], aidTermIds=new Map(), blockerTerms=[], blockerTermIds=new Map(),terrainTerms=[],terrainIds=new Map(),aidKeys=publicAidKeys();
  const ref=(table,ids,v)=>{
   const key=typeof v==="string"?v:JSON.stringify(v);
   if(!ids.has(key)){ids.set(key,table.length);table.push(v);}
@@ -2926,12 +3153,12 @@ function projectAidDesk(s){
    const {token,...commonMaterials}=q.materials;materials??=commonMaterials;
    const blockers=[rescueProjectBlock(s,{type:"build",k,z,model},null,facts),siting.reason,
     s.cash<deposit?"Trésorerie insuffisante pour déposer le dossier.":null].filter(Boolean);
-   return [z,[q.cost,deposit,Math.floor(q.cost*AID_CUMUL),token,q.terrain,q.km,q.transport,q.extraHours,q.totalDays,
-    q.loadMW,q.gridMW,q.needsHighVoltage,blockers.map(x=>ref(blockerTerms,blockerTermIds,x)),packAids(projectAidOffer(s,k,z,q.cost))]];
+   return [z,[q.cost,deposit,Math.floor(q.cost*AID_CUMUL),token,ref(terrainTerms,terrainIds,q.terrain),q.km,q.transport,q.extraHours,q.totalDays,
+    q.loadMW,q.gridMW,q.needsHighVoltage,blockers.map(x=>ref(blockerTerms,blockerTermIds,x)),packAids(projectAidOffer(s,k,z,q.cost)),...(q.networkRoute?[q.networkRoute.lossRate]:[])]];
   }));
-  return {k,model,name,cost,cap,power,days,hint,site,detail,chemistry,rte:k==="battery"?rte:null,materials,quotes};
+  return {k,model,name,cost,cap,power,days,...(detail?{detail}:{hint}),site,chemistry,rte:k==="battery"?rte:null,materials,quotes};
  });
- return {at:s.t,sectors,catalog,aidTerms,blockerTerms,aidKeys};
+ return {at:s.t,sectors,catalog,aidTerms,blockerTerms,terrainTerms,aidKeys};
 }
 
 const approvedProjectAid=q=>Object.values(q.aids??{}).reduce((sum,a)=>sum+(a.status==="approved"?a.amount:0),0);
@@ -3033,7 +3260,7 @@ function integrityTick(n){
 }
 // Journal of the group's current account. Values use the engine's k€ unit.
 const BANK_KEEP=400;
-const BANK_FLOW_LABELS={mining:"Exploitation minière et hangars",hostedAuto:"Pilotage des lots par les hébergeurs",compute:"Exploitation des baies GPU",supply:"Vente d’électricité aux clients",spot:"Vente d’électricité sur le marché",crypto:"Vente automatique de cryptos",fuel:"Énergie, combustible et imports",running:"Exploitation et entretien",interest:"Intérêts de la ligne de crédit",penalty:"Pénalités de fourniture",flex:"Effacement industriel",carbon:"Achats automatiques de quotas",hq:"Frais du siège",aux:"Frais des comptes auxiliaires"};
+const BANK_FLOW_LABELS={ppaSales:"Fourniture PPA industriels",ppaPenalty:"Pénalités de non-livraison PPA",mining:"Exploitation minière et hangars",hostedAuto:"Pilotage des lots par les hébergeurs",compute:"Exploitation des baies GPU",supply:"Vente d’électricité aux clients",spot:"Vente d’électricité sur le marché",crypto:"Vente automatique de cryptos",fuel:"Énergie, combustible et imports",running:"Exploitation et entretien",interest:"Intérêts de la ligne de crédit",penalty:"Pénalités de fourniture",flex:"Effacement industriel",carbon:"Achats automatiques de quotas",hq:"Frais du siège",aux:"Frais des comptes auxiliaires"};
 function bankLedger(s){return s.bankLedger??={start:s.t, opening:s.cash, clipped:false, rows:[]};}
 function bankAppend(j,row){
  row.id=j.next=(j.next??0)+1;
@@ -3053,7 +3280,7 @@ function bankPost(s,amount,label){
  return bankNote(s,amount,label);
 }
 function bankOperatingFlows(p){
- return {supply:p.sold*105/1000,spot:p.spot*p.powerPrice*STEP/1000,crypto:p.miningFiat+p.fleetSales,
+ return {supply:p.sold*105/1000,...(p.ppa?.rows.length?{ppaSales:p.ppa.revenueCents/100000,ppaPenalty:-p.ppa.penaltyCents/100000}:{}),spot:p.spot*p.powerPrice*STEP/1000,crypto:p.miningFiat+p.fleetSales,
   fuel:-p.fuel,running:-(p.overhead-p.fleetHostedFees-p.fleetCosts),mining:-p.fleetCosts,hostedAuto:-p.fleetHostedFees,interest:-p.interest,penalty:-p.fine,flex:-p.flexCost,carbon:-p.carbonCost,hq:-p.hqFees,aux:-p.auxFees,compute:-(p.compute?.service??0)};
 }
 // Read side only: physical units and the exact cash terms used by bankRun are displayed separately.
@@ -3071,7 +3298,7 @@ function energyCashTrace(s,p){
  const loads={
   mining:electric(p.mineMW+chiaMW+p.fleetRemote+p.fleetIsolated),
   miningGrid:electric(p.mineMW+chiaMW-(p.chia?.privateMW??0)),miningDedicated:electric(p.chia?.privateMW??0),miningChia:electric(chiaMW),miningHosted:electric(p.fleetRemote),miningIsolated:electric(p.fleetIsolated),
-  gpu:electric(p.compute?.mw??0),hydrogen:electric(p.h2MW),
+  ppa:electric(p.ppa?.deliveredMW??0),gpu:electric(p.compute?.mw??0),hydrogen:electric(p.h2MW),
   batteryCharge:electric(p.charged),batteryDischarge:electric(p.discharged)};
  const spotMining=p.mineImport??0,spotGpu=p.compute?.buy??0,spotH2=p.h2Import??0,spotBattery=p.chargeImports??0;
  // Chia is a subdivision of spot imports already paid by bankRun, not an extra debit.
@@ -3087,7 +3314,7 @@ function energyCashTrace(s,p){
    battery:electric(spotBattery),other:electric(Math.abs(spotOther)<1e-8?0:spotOther)
   },
   electricity:{generation:electric(p.output),served:electric(p.served),importSpot:{...electric(p.imported-p.fixedMW),rate:p.importPrice},
-   importFixed:{...electric(p.fixedMW),rate:s.hedge?.rate??null},export:{...electric(p.spot),rate:p.powerPrice},deficit:electric(p.shortage)},
+   importFixed:{...electric(p.fixedMW),rate:s.hedge?.rate??null},export:{...electric(p.spot),rate:p.powerPrice},deficit:electric(p.shortage),lineLoss:electric(p.lineLossPowerMW??0)},
   stocks:{gas:{global:s.fuels.gas,depots:stock.gas,usedGlobal:p.gasReserveUse+p.fleetGas,usedDepots:physical.gas,price:p.prices.gas},
    oil:{global:s.fuels.oil,depots:stock.oil,usedGlobal:p.oilReserveUse+p.fleetOil,usedDepots:physical.oil,price:p.prices.oil},
    h2:{global:s.fuels.h2,depots:stock.h2,produced:p.h2Made,injected:physical.h2,price:p.prices.h2}},
@@ -3589,7 +3816,7 @@ function rescueProjectBlock(s,a,p,facts=null){
   return "L’État décide du nouvel endettement. Cet emprunt n’est pas autorisé sous ce régime.";
 
  let project=null;
- if(a.type==="build")project={cost:assetSpec(a).cost,strategic:["nuclear","gas","oil"].includes(a.k),risk:a.k==="nuclear"?"high":""};
+ if(a.type==="build")project={cost:assetSpec(a).cost,strategic:["nuclear","gas","ccgt","oil","hvdc"].includes(a.k),risk:a.k==="nuclear"?"high":""};
  if(a.type==="prospectStudy"&&Number.isSafeInteger(a.cost))project={cost:a.cost,strategic:false};
  if(a.type==="heatWork"&&Number.isSafeInteger(a.cost))project={cost:a.cost,strategic:a.cost>=250};
  if(a.type==="upgrade")project={cost:5200,strategic:true};
@@ -3608,6 +3835,135 @@ function rescueProjectBlock(s,a,p,facts=null){
  const f=facts??rescueFacts(s);
  return VD_RESCUE.review({phase:s.insolvency?.phase,veto:s.rescue?.veto,stateControl,low7:f.low7,buffer:s.insolvency?.continuityEUR??s.rescue?.buffer??f.operatingBuffer},
   {...project,cost:Math.round(project.cost*1000)});
+}
+// Consolidated snapshot. The state uses k€; values crossing this projection use €.
+function patrimonyView(s,p,wallet=mineLedgerView(s,p.w)){
+ const day=288,t=s.t,positive=x=>Number.isFinite(x)?Math.max(0,x):0;
+ const rounded=x=>Math.round((x+Number.EPSILON)*100)/100;
+ const eur=k=>rounded(k*1000), total=(a,k)=>rounded(a.reduce((n,x)=>n+x[k],0));
+ const fixedLines=[],workLines=[],unpriced=[];
+ const cash=eur(positive(s.cash)),overdraft=eur(positive(-s.cash));
+ const push=(kind,label,costK,started,years,estimated=false)=>{
+  if(!(costK>0)||!Number.isFinite(started)||!Number.isFinite(years)){unpriced.push(label);return;}
+  if(started>t){workLines.push({kind,label,amountEUR:eur(costK)});return;}
+  const grossEUR=eur(costK),netEUR=eur(costK*(1-clamp((t-started)/(365*day*years),0,1)));
+  fixedLines.push({kind,label,from:started,years,grossEUR,netEUR,estimated});
+ };
+ const lives={wind:25,solar:25,hydro:45,gas:25,ccgt:30,oil:20,nuclear:40,battery:10};
+ for(const a of s.plants??[]){
+  const model=assetSpec(a);if(!model)continue;
+  const q=s.projects?.find(x=>x.asset===a.id);
+  if(q&&q.stage!=="done")continue; // separately disclosed committed capex below
+  if(a.statePilot&&a.readyAt>t){const spent=positive(s.nuclearProgram?.spent);if(spent)workLines.push({kind:a.k,label:model.name,amountEUR:eur(spent)});continue;}
+  const booked=a.statePilot?positive(s.nuclearProgram?.spent):positive(q?.budget);
+  const ready=Number.isFinite(a.readyAt)?a.readyAt:null;
+  const commenced=q?.caseRecord?.online??(a.wireAt===null?null:Number.isFinite(a.wireAt)?Math.max(ready??0,a.wireAt):ready);
+  if(commenced===null){if(booked)workLines.push({kind:a.k,label:model.name,amountEUR:eur(booked)});else unpriced.push(model.name);continue;}
+  push(a.k,model.name+" nº "+a.id,booked||model.cost,commenced,lives[a.k]??20,!booked||q?.caseRecord?.online==null);
+ }
+ for(const q of s.projects??[]){
+  if(!["finance","blocked","permit","approved","build"].includes(q.stage))continue;
+  const value=positive(q.deposit)+positive(q.funded);
+  if(value)workLines.push({kind:q.k,label:(assetSpec(q)?.name??"Ouvrage")+" · dossier nº "+q.seq,amountEUR:eur(value)});
+ }
+ for(const [z,r] of Object.entries(s.gridRoutes??{}))
+  push(r.voltage==="hvdc"?"hvdc":"line","Réseau · "+zoneAt(s,Number(z))?.name,r.cost,r.at,40,false);
+ for(const l of s.links??[])if(l.upgrade&&l.route)
+  push("line","Renforcement · "+zoneAt(s,l.z)?.name,l.route.cost,l.at,40,false);
+ for(const l of s.privateLinks??[])
+  push("privateLink","Câble privé nº "+l.id,l.amountCents/100000,l.readyAt,30,false);
+ for(const d of s.fuelInfrastructure??[]){
+  if(d.kind==="leased"||!FUEL_CHAIN[d.key]?.cost)continue;
+  const terms=FUEL_CHAIN[d.key],extras=(GAS_CAPACITY[d.key]??[]).slice(0,d.extensionTier??0).reduce((n,x)=>n+x.cost,0);
+  push(d.key,terms.name+" nº "+d.id,terms.cost,d.at,20,true);
+  if(extras)push(d.key,"Extension · "+terms.name+" nº "+d.id,extras,d.at,20,true);
+  if(d.extension?.tier){const pending=GAS_CAPACITY[d.key]?.[d.extension.tier-1];if(pending)push(d.key,"Extension en travaux · "+terms.name,pending.cost,d.extension.until,20,false);}
+ }
+ for(const [i,h] of (s.fuels?.h2Plants??[]).entries())
+  push("electrolyser","Électrolyseur nº "+(i+1),depot.h2Plant,typeof h==="number"?h:Math.max(h.at,h.wireAt??h.at),20,true);
+ for(const h of s.compute?.racks??[])if(h.deal==="buy")
+  push("compute","Baie GPU professionnelle nº "+h.id,h.cost,h.at,5,false);
+ for(const h of s.mining?.fleet??[])if(h.deal==="buy")
+  push("mining","Lot de matériel de minage nº "+h.id,h.cost,h.at,5,false);
+ for(const h of s.mining?.buildings??[])if(h.deal==="buy"&&["approved","work","ready"].includes(h.stage)){
+  const cost=warehouseContractSpec(h),label="Hangar de minage nº "+h.id;
+  if(h.stage==="approved")workLines.push({kind:"warehouse",label,amountEUR:eur(cost.buy)});
+  else push("warehouse",label,cost.buy+cost.work,h.at,30,!h.terms||!h.at);
+ }
+ for(const d of s.upstream?.sites??[]){
+  const spec=typeof UPSTREAM_FUELS!=="undefined"?UPSTREAM_FUELS.spec(d.formation):null;
+  if(spec)push("upstream",spec.label+" nº "+d.id,spec.capex/100000,d.readyAt,20,true);
+ }
+ for(const [key,d] of Object.entries(s.offshoreProjects??{})){
+  if(!d.journal?.length)continue;
+  const paid=d.journal.reduce((n,x)=>n+positive(x.paidCents),0)/100000;
+  const stage=typeof offshoreCampaignProgress==="function"?offshoreCampaignProgress(s,d):null;
+  if(stage?.stage==="online")push("offshore","Parc offshore · "+key,paid,d.journal.at(-1).due,25,false);
+  else if(paid)workLines.push({kind:"offshore",label:"Lots payés · "+key,amountEUR:eur(paid)});
+ }
+ for(const h of [s.hqPlace,s.hqPending,...(s.hqHeld??[])].filter(hqOwned)){
+  const q=hqQuote(s.hq,h.key),work=h.key==="build"&&["work","ready","active"].includes(h.stage);
+  const cost=positive(q?.fee)+(work?positive(q?.work):0);
+  if(h.stage==="active"||h.stage==="ready")push("hq","Immobilier du siège",cost,h.boughtAt??h.onlineAt??0,30,true);
+  else if(cost)workLines.push({kind:"hq",label:"Immobilier du siège · non exploité",amountEUR:eur(cost)});
+ }
+ const prices=p.prices;
+ const stockLines=[["gas","Gaz naturel","MWh PCI","depot"],["oil","Fioul","barils","oilDepot"],["h2","Hydrogène","kg","h2Depot"]].map(([key,label,unit,depotKey])=>{
+  const sites=(s.upstream?.sites??[]).filter(d=>d.formation===key);
+  const upstreamProductQuantity=sites.reduce((n,d)=>n+positive(d.product)/1000,0),upstreamRawQuantity=sites.reduce((n,d)=>n+positive(d.raw)/1000,0);
+  const downstreamQuantity=positive(s.fuels?.[key])+(s.fuelInfrastructure??[]).filter(d=>d.key===depotKey).reduce((n,d)=>n+positive(d.stock),0);
+  const spec=typeof UPSTREAM_FUELS!=="undefined"?UPSTREAM_FUELS.spec(key):null;
+  const price=Number.isFinite(prices[key])?prices[key]:null;
+  const rawPrice=price===null||!spec?null:Math.max(0,price*spec.yieldPermille/1000-(spec.treatCost+spec.haulCost)/100);
+  return {key,label,unit,downstreamQuantity,upstreamProductQuantity,upstreamRawQuantity,price,rawPrice,
+   valueEUR:price===null?null:rounded((downstreamQuantity+upstreamProductQuantity)*price+upstreamRawQuantity*(rawPrice??0))};
+ });
+ const stock=total(stockLines,"valueEUR");
+ const crypto=eur(wallet.value),pledged=eur(Object.keys(MINE_BOOK.assets).reduce((n,k)=>{
+  const price=positive(mineReprice(k,p.w)[0]),units=Math.min(positive(s.mining?.sideWallet?.[k]),cryptoPledged(s,k));
+  return n+price*units/1000;
+ },0));
+ const escrow=s.concessionBook?.transfer?.status==="pending"?positive(s.concessionBook.transfer.amount):0;
+ const pledgedCash=eur(positive(s.mission?.bond)+escrow),cashRestricted=rounded(pledgedCash+eur(positive(s.tenderAuxBalance)));
+ const saleReceivables=eur((s.fuelDispatches??[]).reduce((sum,x)=>sum+positive(x.proceeds),0));
+ const fixed=total(fixedLines,"netEUR"), work=total(workLines,"amountEUR");
+ const assets={cash,cashRestricted,fixed,work,stock,crypto,unpricedCrypto:wallet.unpriced,fixedLines,workLines,stockLines,unpriced,
+  receivables:saleReceivables,total:rounded(cash+cashRestricted+fixed+work+stock+crypto+saleReceivables)};
+ const term=(s.termLoans??[]).filter(x=>x.balance>0),bankLoans=eur(termPrincipal(s)),drawnCredit=eur(legacyDebt(s)),rescueDebt=eur(restrictedRescueDebt(s));
+ const financialDebt=rounded(bankLoans+drawnCredit+rescueDebt+overdraft),hqPayable=eur(positive(s.hqBill?.total));
+ const hrPayable=rounded((s.hrTax?.liabilities??[]).filter(q=>q.settledAt==null).reduce((sum,q)=>sum+positive(q.amount)/100,0));
+ const liabilities={bankLoans,drawnCredit,rescueDebt,overdraft,financialDebt,hqPayable,hrPayable,
+  blockedCash:pledgedCash,blockedCrypto:pledged,total:rounded(financialDebt+hqPayable+hrPayable)};
+ const horizon=t+TERM_MONTH;
+ const termDue=term.reduce((sum,l)=>sum+termSchedule(l,l.due<=t?t:horizon).reduce((n,x)=>n+x.total,0),0);
+ const bridge=s.insolvency,d=s.rescue;
+ const bridgeDue=bridge?.bridgeDue<=horizon?Math.min(positive(bridge.bridgeLeftK),positive(bridge.bridgeInstK)):0;
+ const rescueDue=d?.kind==="secured"&&!d.paid&&d.due<=horizon?
+  positive(d.amount)/1000*(1+Math.round(d.annualBps*d.termDays/365)/10000):0;
+ const lineInterest=legacyDebt(s)*levelOf(s).rate*30/365,monthlyDebtService=eur(termDue+bridgeDue+rescueDue+lineInterest);
+ // Use seven full simulated days, never mix the current partial hour in the numerator.
+ const end=Math.floor(t/12)*12,from=end-7*day,j=s.bankLedger;
+ let margin=0,interest=0,rescueInterestKnown=true;const hours=new Set();
+ for(const x of j?.rows??[]){
+  if(!(x.at>=from&&x.at<end))continue;
+  if(x.flows&&Number.isSafeInteger(x.hour)&&x.hour>=from/12&&x.hour<end/12){
+   hours.add(x.hour);margin+=Object.entries(x.flows).reduce((sum,[k,v])=>sum+(k!=="interest"&&Number.isFinite(v)?v:0),0);
+   interest+=positive(-x.flows.interest);
+  }else if(/^Prêt #\d+ · intérêts prélevés$|^Prêt garanti · intérêts/.test(x.label??""))interest+=positive(-x.amount);
+  else if(x.label==="Remboursement du prêt garanti de sauvetage"){
+   const recordedPrincipal=d?.kind==="secured"&&d.paid&&x.at>=d.due?positive(d.amount)/1000:NaN;
+   const expected=recordedPrincipal*(1+Math.round(d?.annualBps*d?.termDays/365)/10000);
+   if(Math.abs(expected+x.amount)<.001)interest+=positive(-x.amount-recordedPrincipal);
+   else rescueInterestKnown=false;
+  }
+  else if(/^Éolien offshore · entretien|^Amont · (exploitation|incident)/.test(x.label??""))margin+=Number.isFinite(x.amount)?x.amount:0;
+ }
+ const covered=rescueInterestKnown&&from>=0&&j?.start<=from&&hours.size===168&&(!j.clipped||j.rows[0]?.at<from);
+ const netDebt=rounded(financialDebt-cash),netAssets=rounded(assets.total-liabilities.total);
+ const ratios={netAssets,netDebt,netDebtToAssets:assets.total>0?netDebt/assets.total*100:null,monthlyDebtService,
+  termDue:eur(termDue),otherDue:eur(bridgeDue+rescueDue),lineInterest:eur(lineInterest),interestCoverage:covered&&interest>0?margin/interest:null,
+  coverageHours:hours.size,coverageComplete:!!covered,coverageFrom:from,coverageUntil:end,marginEUR:covered?eur(margin):null,interestEUR:covered?eur(interest):null};
+ return {at:t,unit:"EUR",assets,liabilities,ratios};
 }
 function bankingView(s,statement=false){
  const b=bankOf(s),policy=levelOf(s),loan=s.debt,prop=s.hqPlace;
@@ -3752,10 +4108,10 @@ function priorityQuote(s,q){
  const price=weather(s.t,s.archiveOffset,s.hq).btcEUR,cryptoValue=Math.ceil(fee*1.6),crypto=price>0?Math.ceil(cryptoValue*1000/price*1e6)/1e6:null;
  return {fee,crypto,cryptoValue,broker:Math.ceil(fee*.58),saving:saving(.48),brokerSaving:saving(.62),brokerRisk:.28,cashAvailable:s.cash};
 }
-function permitRisk(q){const base=q.k==="nuclear"?.43:q.k==="oil"?.34:q.k==="wind"?.22:.09;return Math.max(.01,base-(q.reward>0?.06:0)-(q.permitDocument?.effect??0));}
+function permitRisk(q){const base=q.k==="nuclear"?.43:q.k==="oil"?.34:q.k==="hvdc"?.27:q.k==="wind"?.22:.09;return Math.max(.01,base-(q.reward>0?.06:0)-(q.permitDocument?.effect??0));}
 function permitExtras(s,q){
  if(s.difficulty!=="realistic"||q.stage!=="permit"||q.at<=s.t||q.permitDocument||permitRisk(q)<=.01)return [];
- const cost=Math.max(36,Math.min(300,Math.round(projectCost(q)*.011))), strong=["oil","nuclear","wind"].includes(q.k);
+ const cost=Math.max(36,Math.min(300,Math.round(projectCost(q)*.011))), strong=["oil","nuclear","wind","hvdc"].includes(q.k);
  return [
   {key:"desserte",title:"Plan d’accès et de desserte",fee:cost,effect:.035,description:"Documente les accès au site et le tracé de desserte."},
   {key:"impact",title:"Étude des impacts locaux",fee:Math.round(cost*1.65),effect:strong?.085:.055,description:"Précise les nuisances et les mesures prévues."}
@@ -3791,7 +4147,7 @@ function projectCancelQuote(s,q){
  let progress=null;
  if(works){
   const asset=s.plants.find(x=>x.id===q.asset);
-  if(!asset||asset.readyAt<=s.t||q.at<=s.t)return null;
+  if(q.at<=s.t||q.k!=="hvdc"&&(!asset||asset.readyAt<=s.t))return null;
   const start=q.caseRecord?.build??q.at-Math.max(1,Math.round(assetSpec(q).days*288)+(q.siteInfo?.extraHours??0)*12);
   progress=clamp(Math.ceil((s.t-start)/Math.max(1,q.at-start)*20)*5,0,100);
  }
@@ -3855,7 +4211,17 @@ function projectsTick(n){
    q.stage="approved";q.at=0;(q.caseRecord??={}).approved=n.t;q.detail="Permis accordé. Tu peux lancer le chantier.";add(n,k.name+" · permis obtenu à "+place+".");continue;
   }
   if(q.stage==="build"){
-   q.stage="done";q.at=0;(q.caseRecord??={}).done=n.t;q.detail="Chantier livré. Raccorde l’installation dans Installations, puis démarre-la.";
+   q.stage="done";q.at=0;(q.caseRecord??={}).done=n.t;
+   if(q.k==="hvdc"){
+    const route=q.siteInfo?.networkRoute;
+    if(!route){q.detail="Réception bloquée : tracé contractuel manquant.";continue;}
+    if(n.gridRoutes?.[q.z]?.voltage!=="hvdc"){
+     (n.gridRoutes??={})[q.z]={...route,at:n.t,cost:q.budget,project:q.seq};
+     if(!n.linked.includes(q.z))n.linked.push(q.z);
+     q.caseRecord.online=n.t;add(n,place+" · interconnexion HVDC en service.");
+    }
+    q.detail="Interconnexion HVDC réceptionnée et en service. Relève le transit et les pertes dans Conduite.";
+   }else q.detail="Chantier livré. Raccorde l’installation dans Installations, puis démarre-la.";
   }
  }
  // Terminal cases are archived in the register, not deleted from the campaign.
@@ -4122,7 +4488,7 @@ recordMineObservedFinance(n,p.fleetRows,STEP);mineRecordBlocks(n,p.fleetRows,STE
 if(typeof mineResearchRunning==="function")mineResearchRunning(n,p.fleetRows);
 if(typeof mineMarketResearchTick==="function")mineMarketResearchTick(n,{notify:t=>add(n,t),publicNote:rivalPublicNote,
  roll:(i,opened)=>hash(i*11.2+opened*.007+19.7),canRun:a=>{const v=mineReprice(a,p.w);return v[0]>0&&v[1]>0&&v[2]>0;}});
-bankRun(n,p);chiaTick(n,STEP,bankPost,p.chia,p.importPrice);if(typeof gpuTick==="function")gpuTick(n,p.compute,(amount,label)=>bankPost(n,amount,label),msg=>add(n,msg));n.carbon.bank+=n.carbon.auto?p.carbonGap-p.direct:-p.direct;n.carbon.direct+=p.direct;n.carbon.expense+=p.carbonCost;n.fuels.gas-=p.gasReserveUse+p.fleetGas;n.fuels.oil-=p.oilReserveUse+p.fleetOil;n.fuels.h2Made+=p.h2Made;n.unservedCritical+=p.client.critical.unserved*STEP;n.flexEnergy+=p.flexMW*STEP;if(p.flexMW>.001)n.flexTicks++;systemAlerts(n,p);n.mining.totalBTC+=p.btc;n.mining.totalMWh+=p.legacyMW*STEP;n.mining.fleetEnergy+=(p.mineMW-p.legacyMW+p.fleetRemote+p.fleetIsolated)*STEP;n.mining.fleetFiat+=p.fleetSales;for(const [a,o] of Object.entries(p.fleetProduction))mineLedgerMined(n,a,o.units,o.autoUnits,o.autoCash);if(n.mining.autosell&&p.miningFiat>0)mineLedgerLegacyAuto(n,p.btc,p.miningFiat);for(const [a,u] of Object.entries(p.fleetTokens))if(u>0)cryptoRetainMined(n,a,u);n.mining.totalFiat+=p.miningFiat;if(!n.mining.autosell)n.mining.wallet+=p.btc;n.sold+=p.sold;n.demand+=p.demand*STEP;n.dailyServed+=p.sold;n.dailyDemand+=p.demand*STEP;n.em+=p.em;n.generated+=p.generated;n.charge=p.charge;n.batteryBalances=p.batteryBalances;
+bankRun(n,p);ppaSettle(n,p);chiaTick(n,STEP,bankPost,p.chia,p.importPrice);if(typeof gpuTick==="function")gpuTick(n,p.compute,(amount,label)=>bankPost(n,amount,label),msg=>add(n,msg));n.carbon.bank+=n.carbon.auto?p.carbonGap-p.direct:-p.direct;n.carbon.direct+=p.direct;n.carbon.expense+=p.carbonCost;n.fuels.gas-=p.gasReserveUse+p.fleetGas;n.fuels.oil-=p.oilReserveUse+p.fleetOil;n.fuels.h2Made+=p.h2Made;n.unservedCritical+=p.client.critical.unserved*STEP;n.flexEnergy+=p.flexMW*STEP;if(p.flexMW>.001)n.flexTicks++;systemAlerts(n,p);n.mining.totalBTC+=p.btc;n.mining.totalMWh+=p.legacyMW*STEP;n.mining.fleetEnergy+=(p.mineMW-p.legacyMW+p.fleetRemote+p.fleetIsolated)*STEP;n.mining.fleetFiat+=p.fleetSales;for(const [a,o] of Object.entries(p.fleetProduction))mineLedgerMined(n,a,o.units,o.autoUnits,o.autoCash);if(n.mining.autosell&&p.miningFiat>0)mineLedgerLegacyAuto(n,p.btc,p.miningFiat);for(const [a,u] of Object.entries(p.fleetTokens))if(u>0)cryptoRetainMined(n,a,u);n.mining.totalFiat+=p.miningFiat;if(!n.mining.autosell)n.mining.wallet+=p.btc;n.sold+=p.sold;n.demand+=p.demand*STEP;n.dailyServed+=p.sold;n.dailyDemand+=p.demand*STEP;n.em+=p.em;n.generated+=p.generated;n.charge=p.charge;n.batteryBalances=p.batteryBalances;
 n.rep=clamp(n.rep+(p.coverage>=99.9?.12:-.8*(1-p.coverage/100))*STEP,0,100);
 n.plants.forEach(a=>{if(a.k==="wind"){const wind=p.w.loc?.[a.z].wind??p.w.wind*zoneAt(n,a.z).wind;if(wind>=22.5)a.storm=true;else if(wind<=20)a.storm=false;}if(a.on&&a.readyAt<=prev&&wired(a,prev)&&a.repairUntil<=prev&&n.linked.includes(a.z)){const out=p.powers[a.id]??0;if(out>0||a.k==='battery')a.wear=Math.min(100,a.wear+(a.k==="gas"?.026:.01)*STEP);if(a.wear>=100&&a.on){a.on=false;add(n,assetSpec(a).name+" : arrêt, révision nécessaire.");}}});n.t++;
 if(typeof xchCampaignScheduledTick==="function")xchCampaignScheduledTick(n,bankPost);
@@ -4291,6 +4657,59 @@ if(p?.statePilot===true&&n.nuclearProgram?.stage!=="online"&&["wirePlant","turnk
  return[s,"Termine le dossier de l’État dans Appels d’offres : raccordement, contrôle et autorisation sont obligatoires."];
 const rescueBlock=rescueProjectBlock(n,a,p);if(rescueBlock)return[s,rescueBlock];
 switch(a.type){
+
+case"debtConfirm":{
+ if(!debtRef(a.requestRef))return[s,"Référence de remboursement invalide."];
+ const prior=debtReceipt(n,a.requestRef);
+ if(prior)return[s,prior.intent===debtIntent(a)?prior.message:"Cette référence appartient à une autre opération."];
+ const q=debtQuote(n,a);
+ if(!q.ok||q.token!==a.quote||!q.canConfirm)return[s,q.reason||"Le devis est périmé. Aucune opération n’a été exécutée."];
+ const l=n.termLoans.find(x=>x.id===q.id),old=l.balance,left=q.balanceCents/100000;
+ const change=(c,label)=>{const row=bankPost(n,c/100000,label);if(row)row.ref=a.requestRef;};
+ let newLoanId=null;
+ if(q.kind==="prepay"){
+  change(-q.principalCents,"Prêt #"+l.id+" · remboursement anticipé de capital");
+  n.debt=Math.max(0,n.debt-(old-left));l.balance=left;l.payment=q.payment;
+  if(!left){l.closedAt=n.t;l.lateSince=null;if(l.collateral){cryptoBankRestore(n,l.collateral);delete l.collateral;}}
+  msg=left?"Remboursement anticipé enregistré. L’échéance reste à la même date.":"Prêt #"+l.id+" soldé.";
+ }else{
+  newLoanId=Math.max(n.termSeq??1,1+Math.max(0,...n.termLoans.map(x=>x.id),n.termOffer?.id??0));
+  n.termSeq=newLoanId+1;
+  change(q.principalCents,"Prêt #"+newLoanId+" · financement du rachat");
+  change(-q.principalCents,"Prêt #"+l.id+" · capital repris par le nouveau prêteur");
+  l.balance=0;l.payment=0;l.closedAt=n.t;l.refinancedTo=newLoanId;
+  n.debt+=left-old;
+  n.termLoans.push({id:newLoanId,amount:left,balance:left,term:q.term,rate:q.rate,payment:q.payment,due:q.due,paid:0,
+   lateSince:null,interestPaid:0,lender:q.bank,lenderName:q.bankName,refinanced:true,
+   refinanceFrom:{loanId:l.id,bank:l.lenderName??BANKS[loanLender(n,l)]?.name??loanLender(n,l),annual:l.rate,fee:q.feeCents/100000}});
+  msg="Prêt #"+l.id+" racheté par "+q.bankName+" · nouvel échéancier #"+newLoanId+".";
+ }
+ change(-q.iraCents,"Prêt #"+l.id+" · indemnité de remboursement anticipé");
+ change(-q.feeCents,"Prêt #"+newLoanId+" · frais de rachat");
+ const {principalCents,iraCents,feeCents,totalCents,balanceCents,paymentCents,interestSavedCents,netGainCents,bank,kind,due}=q;
+ (n.debtReceipts??=[]).push({id:a.requestRef,loanId:l.id,newLoanId,kind,at:n.t,principalCents,iraCents,feeCents,totalCents,
+  balanceCents,paymentCents,interestSavedCents,netGainCents,bank,due,intent:debtIntent(a),message:msg});
+ break;
+}
+
+case"ppaSign":case"ppaEnd":{
+ if(!ppaRef(a.requestRef))return[s,"Référence contractuelle invalide."];
+ const prior=ppaReceipt(n,a.requestRef);
+ if(prior)return[s,prior.intent===ppaIntent(a)?prior.message:"Référence déjà engagée pour un autre ordre PPA."];
+ const ending=a.type==="ppaEnd",q=ending?ppaEndQuote(n,a.id):ppaQuote(n,a);
+ if(!q.ok||a.quote!==q.token)return[s,q.reason??"Devis périmé : calcule une nouvelle proposition."];
+ if(ending&&!pay(q.feeCents/100000,a.requestRef))return[s,"Trésorerie insuffisante pour la résiliation."];
+ const id=ending?q.id:(ppaRows(n).at(-1)?.id??0)+1;
+ msg=ending?"PPA nº "+id+" résilié · indemnité contractuelle enregistrée.":"PPA nº "+id+" signé à "+q.rate+" €/MWh · aucun débit à la signature.";
+ const receipt={id:a.requestRef,contractId:id,type:a.type,at:n.t,status:"completed",amountCents:ending?-q.feeCents:0,
+  buyer:q.buyer,intent:ppaIntent(a),message:msg};
+ if(ending)ppaRows(n).find(x=>x.id===id).ended=receipt;
+ else {
+  const {ok,token,validUntil,...terms}=q;
+  (n.ppaContracts??=[]).push({...terms,id,signed:receipt,ended:null,stats:{deliveredMWh:0,withheldMWh:0,revenueCents:0,penaltyCents:0,lastAt:null,lastReason:null}});
+ }
+ break;
+}
 case"rescueRequest":{
  const f=rescueFacts(n),q=rescueRequestView(n,f);
  if(!q.allowed)return[s,q.reason];
@@ -4593,8 +5012,10 @@ case"projectCancel":{
 case"projectStart":{
  const q=n.projects.find(q=>q.seq===a.id);
  if(!q||q.stage!=="approved")return[s,"Financement et permis sont nécessaires pour lancer le chantier."];
- q.stage="build";(q.caseRecord??={}).build=n.t;q.at=n.t+Math.round(assetSpec(q).days*288)+(q.siteInfo?.extraHours??0)*12;q.detail="Chantier ouvert. La livraison ne raccorde pas l’installation.";
- q.asset=n.uid++;n.plants.push({...asset(q.asset,q.k,q.z),...(q.model?{model:q.model}:{}),...(["gas","oil"].includes(q.k)?{fuelChain:true}:{}),readyAt:q.at,on:false,wireAt:null});
+ q.stage="build";(q.caseRecord??={}).build=n.t;q.at=n.t+Math.round(assetSpec(q).days*288)+(q.siteInfo?.extraHours??0)*12;
+ q.detail=q.k==="hvdc"?"Travaux HVDC et essais des convertisseurs. Le transit existant est inchangé jusqu’à la réception.":"Chantier ouvert. La livraison ne raccorde pas l’installation.";
+ if(q.k==="hvdc"){msg="Chantier HVDC autorisé : "+zoneAt(n,q.z).name+".";break;}
+ q.asset=n.uid++;n.plants.push({...asset(q.asset,q.k,q.z),...(q.model?{model:q.model}:{}),...((gasThermal(q.k)||q.k==="oil")?{fuelChain:true}:{}),readyAt:q.at,on:false,wireAt:null});
  msg="Chantier ouvert : "+assetSpec(q).name+", secteur "+zoneAt(n,q.z).name+".";break;}
 case"projectExpress":{
  const legacy=Number.isSafeInteger(a.id)&&a.id<0?n.plants.find(p=>p.id===-a.id):null;
@@ -4648,7 +5069,7 @@ case"lineBuild":{
  const q=lineQuoteSector(n,a.z,a.points,a.voltage);
  if(!q?.valid)return[s,q?.reason??"Le tracé proposé est invalide."];
  if(!pay(q.cost,a.lineDebitRef))return[s,"La trésorerie ne couvre pas ce tracé."];
- const {voltage,legs,distanceKm,substations,cost,capacityMW,at}=q, route={voltage,legs,distanceKm,substations,cost,capacityMW,at};
+ const {voltage,legs,distanceKm,substations,cost,capacityMW,at,lossRate}=q, route={voltage,legs,distanceKm,substations,cost,capacityMW,at,lossRate};
  if(q.upgrade)n.links.push({z:a.z,at,upgrade:true,route});
  else{n.links.push({z:a.z,at});(n.gridRoutes??={})[a.z]=route;}
  msg=q.upgrade?"Renforcement haute tension commandé : "+z.name+". La liaison actuelle reste en service jusqu’à la livraison.":
@@ -4683,6 +5104,21 @@ case"storageSource":{
  (n.batterySources??={})[p.id]={source:a.source,policy:a.k};
  msg="Priorité de recharge enregistrée pour la batterie #"+p.id+".";break;
 }
+case"dispatchPolicy":{
+ if(!dispatchProfiles.includes(a.k)||!validSpotCeiling(a.spotCeil))return[s,"Profil ou plafond d’import invalide."];
+ const before=dispatchPolicy(n);
+ if(before.profile===a.k&&before.spotCeil===a.spotCeil)return[s,"Cette consigne est déjà enregistrée."];
+ if(a.k==="automatic"&&a.spotCeil===null)delete n.dispatchPolicy;
+ else n.dispatchPolicy={profile:a.k,spotCeil:a.spotCeil};
+ msg="Consigne de préséance enregistrée. La desserte publique reste prioritaire.";break;
+}
+case"batteryPower":{
+ if(!p||p.k!=="battery"||!assetSpec(p)?.longDuration||!batteryPowerSteps.includes(a.k))return[s,"Plafond de puissance indisponible pour cet ouvrage."];
+ if(batteryPowerPct(n,p)===a.k)return[s,"Ce plafond de puissance est déjà actif."];
+ if(a.k==="100"){if(n.batteryPowerCaps)delete n.batteryPowerCaps[p.id];}
+ else (n.batteryPowerCaps??={})[p.id]=a.k;
+ msg=assetSpec(p).name+" · plafond de "+effectiveBatteryMW(n,p)+" MW en charge et décharge.";break;
+}
 case"batteryMode":{
  if(!p||p.k!=="battery"||!batteryModes.includes(a.k))return[s,"Batterie ou consigne inconnue."];
  if(a.k==="inherit"){if(n.batteryModes)delete n.batteryModes[p.id];}
@@ -4712,8 +5148,11 @@ case"inspectionRestartReady": {
 case"inspectionRestart":
  if(!p||p.on||!p.inspectionRestart)return[s,"Aucun redémarrage après contrôle n’est en attente."];
  // Make the queue command idempotent even if a second tab submits it.
+case"plantOnline":case"plantOffline":
 case"toggle":if(!p||needsHighLine(n,p)||p.readyAt>n.t||!wired(p,n.t)||!n.linked.includes(p.z)||p.repairUntil>n.t||p.inspection?.until>n.t||p.wear>=100)return[s,"Installation indisponible ou non raccordée."];
- if(!p.on&&p.fuelChain){
+ if(a.type==="plantOnline"&&p.on)return[s,"Cet ouvrage est déjà en service."];
+ if(a.type==="plantOffline"&&!p.on)return[s,"Cet ouvrage est déjà à l’arrêt."];
+ if(!p.on&&(p.fuelChain||p.k==="ccgt")){
   const f=fuelFeedView(n,p);
   if(f?.issue)return[s,({"fuel-link":"Relie d’abord un dépôt opérationnel au site.","fuel-works":"Attends la fin du raccordement combustible.","fuel-depot":"Le dépôt de combustible est indisponible.","fuel-empty":"Approvisionne le dépôt avant le démarrage."})[f.issue]];
  }
@@ -4751,6 +5190,7 @@ case"plantSell":case"plantRetire":{
   n.charge=Object.values(balances).reduce((total,stored)=>total+stored,0);
   if(n.batterySources)delete n.batterySources[p.id];
   if(n.batteryModes)delete n.batteryModes[p.id];
+  if(n.batteryPowerCaps)delete n.batteryPowerCaps[p.id];
  }
  n.plants=n.plants.filter(a=>a.id!==p.id);
  const transfer=retainedMWh>1e-6?" La réserve de "+round(retainedMWh)+" MWh est cédée avec la batterie, sans supplément.":"";
@@ -4964,7 +5404,7 @@ case"cancelTender":{
 case"gasPlantFeed":case"gasH2Feed":{
  const electrolyser=a.type==="gasH2Feed", index=a.id-1;
  const old=electrolyser?n.fuels.h2Plants[index]:p, node=typeof old==="number"?{at:old,on:true,wireAt:0}:old;
- if(!node||(electrolyser?node.at:node.readyAt)>n.t||!electrolyser&&!["gas","oil"].includes(node.k))return[s,"Installation indisponible ou non livrée."];
+ if(!node||(electrolyser?node.at:node.readyAt)>n.t||!electrolyser&&!gasThermal(node.k)&&node.k!=="oil")return[s,"Installation indisponible ou non livrée."];
  if(node.on&&!electrolyser)return[s,"Mets la centrale à l’arrêt avant de modifier son arrivée de combustible."];
  const f=fuelFeedView(n,node,electrolyser?"h2":node.k,electrolyser?(node.z??0):node.z);
  if(!f?.canConnect)return[s,f?.at>n.t?"La liaison est déjà en travaux.":!f?.candidate?"Construis un dépôt de la bonne filière dans ce secteur.":!fuelChainReady(f.candidate,n.t)?"Mets le dépôt en service avant de le relier.":"Le dépôt est déjà relié."];
@@ -5598,4 +6038,4 @@ const label=String(msg||"Mouvement de trésorerie").slice(0,210);
 for(const row of payments)row.label=label;
 const lastPosted=account.rows.at(-1), recorded=lastPosted===beforeRow?prior:lastPosted.balance;
 bankNote(n,n.cash-recorded,label);
-add(n,msg);return[n,msg];}return {crisisView,competitionView,privateLinkQuote,privateLinkView,lot4UpstreamView:s=>UPSTREAM_CAMPAIGN.view(s,lot4UpstreamDeps()),zones,types,catalogue,territoryView,atlasDealAccess,atlasCreditAccess,europeanDealView,europeanCompanyOptions,prospectView,campaignAgenda:agendaView,heatNetworkDay:s=>heatNetworkDay(s,bankPost),hrTaxView,energyCashTrace,constructionMaterialMarket,publicAidKeys,projectAidDesk,concessionDesk,publicNuclearCampaign,minePowerQuote,minePowerDesk,chiaPlotServiceQuote,madridCustomQuote:(s,q)=>madridCustomQuote(s,q),madridView:(s,p)=>madridView(s,p,madridSolarOutput(s,weather,solarFactor)),fuelChainDepot,fuelChainGroup,fuelChainReady,fuelChainForLot,gasExtensionQuote,gasRenewQuote,fuelOrderQuantity,fuelOrderQuote,gasMarketPrice,gasSalePrice,gasInfraView,gasOrderFulfillment,bridgeChoices,mineBridgeState,mineMayBridge,assetSpec,validModel,needsHighLine,publicStaff,storageSupplier,publicFuelFeed,plantDisposal,plantMaintenance,inspectionView,publicInspections,weather,marketWeather,preview,cashRunway,turnkeyQuote,lineQuoteSector,publicLineRoutes,wirePlantQuote,rackRoom,ROOM_SLOTS,tick,act,fresh,migrate,goals,bids,linkCost,localLimit,windCurve,round,STEP,enrich,creditDecision,creditQuote,refinanceDesk,multiCreditView,publicRestructuring,capitalRecoveryView,formatArchive,scenarioDefs,forScenario,miningUnit,rivalDefs,rivalAnnouncement,publicRivalReport,INTERVENTION,FLEX_MAX_TICKS,FLEX_RATE,fixedOffer,supplyOffers,zoneList,zoneAt,levelOf,loanUnit,publicHubs,publicLevels,publicWarehouseMarkets,warehouseContractSpec,campaign,configure,tutorialState,equity,quote,playerListing,groupValue,depot,publicTenders,publicProjects,publicThreat,wired,wireCost,lineCapacity,defenseCost,attackRiskCost,cryptoDesk,cryptoVenueBook,cryptoExecution,cryptoTradeQuote,cryptoFiscalProfile,cryptoCollateralQuote,cryptoCollateralView,cryptoIssuerHealth,cryptoPledged,cryptoBankReserved,cryptoSweepOn,buildQuote,bankingView,guideCatalog:()=>lessons.map((l,i)=>({id:i+1,key:l.key,title:l.title,text:l.text})),startBanks:bankList,startCapital:START_CAPITAL,startWeather:START_WEATHER,consultingPrice,integrityView,consultingView,fleetComparison,miningReadiness,fleetOrderMaximum,fleetResizeQuote,mineServiceQuotes,projectAidOffer};})();
+add(n,msg);return[n,msg];}return {patrimonyView,debtInput,debtQuote,debtDesk,debtReceipt,debtIntent,ppaProjection,ppaQuote,ppaEndQuote,ppaReceipt,ppaInput,ppaIntent,crisisView,competitionView,privateLinkQuote,privateLinkView,lot4UpstreamView:s=>UPSTREAM_CAMPAIGN.view(s,lot4UpstreamDeps()),zones,types,catalogue,territoryView,atlasDealAccess,atlasCreditAccess,europeanDealView,europeanCompanyOptions,prospectView,campaignAgenda:agendaView,heatNetworkDay:s=>heatNetworkDay(s,bankPost),hrTaxView,energyCashTrace,constructionMaterialMarket,publicAidKeys,projectAidDesk,concessionDesk,publicNuclearCampaign,minePowerQuote,minePowerDesk,chiaPlotServiceQuote,madridCustomQuote:(s,q)=>madridCustomQuote(s,q),madridView:(s,p)=>madridView(s,p,madridSolarOutput(s,weather,solarFactor)),fuelChainDepot,fuelChainGroup,fuelChainReady,fuelChainForLot,gasExtensionQuote,gasRenewQuote,fuelOrderQuantity,fuelOrderQuote,gasMarketPrice,gasSalePrice,gasInfraView,gasOrderFulfillment,bridgeChoices,mineBridgeState,mineMayBridge,assetSpec,validModel,needsHighLine,publicStaff,storageSupplier,publicFuelFeed,plantDisposal,plantMaintenance,inspectionView,publicInspections,weather,marketWeather,preview,cashRunway,turnkeyQuote,lineQuoteSector,publicLineRoutes,wirePlantQuote,rackRoom,ROOM_SLOTS,tick,act,fresh,migrate,goals,bids,linkCost,localLimit,windCurve,round,STEP,enrich,creditDecision,creditQuote,refinanceDesk,multiCreditView,publicRestructuring,capitalRecoveryView,formatArchive,scenarioDefs,forScenario,miningUnit,rivalDefs,rivalAnnouncement,publicRivalReport,INTERVENTION,FLEX_MAX_TICKS,FLEX_RATE,fixedOffer,supplyOffers,zoneList,zoneAt,levelOf,loanUnit,publicHubs,publicLevels,publicWarehouseMarkets,warehouseContractSpec,campaign,configure,tutorialState,equity,quote,playerListing,groupValue,depot,publicTenders,publicProjects,publicThreat,wired,wireCost,lineCapacity,defenseCost,attackRiskCost,cryptoDesk,cryptoVenueBook,cryptoExecution,cryptoTradeQuote,cryptoFiscalProfile,cryptoCollateralQuote,cryptoCollateralView,cryptoIssuerHealth,cryptoPledged,cryptoBankReserved,cryptoSweepOn,buildQuote,bankingView,guideCatalog:()=>lessons.map((l,i)=>({id:i+1,key:l.key,title:l.title,text:l.text})),startBanks:bankList,startCapital:START_CAPITAL,startWeather:START_WEATHER,consultingPrice,integrityView,consultingView,fleetComparison,miningReadiness,fleetOrderMaximum,fleetResizeQuote,mineServiceQuotes,projectAidOffer};})();

@@ -271,6 +271,7 @@ function viewState(s,p,v,speed){
  const ui={};
  if(["offshore","map","ops","connections"].includes(v))ui.offshore=lot4OffshoreProjection(s,p);
  if(["upstream","fuels","ops"].includes(v))ui.upstream=GRID.lot4UpstreamView(s);
+ if(v==="arena"||v==="ops")ui.ppa=GRID.ppaProjection(s,p);
  if(["map","rivals","arena","offshore"].includes(v))ui.competition=GRID.competitionView(s,p);
  if(["ops","mining","arena","marketref","powerdesk","rivals"].includes(v))ui.energyCrisis=GRID.crisisView(s,p,v==="ops"||v==="mining",true);
  if(["map","connections","ops"].includes(v)&&s.hq!==null)ui.privateLinks=GRID.privateLinkView(s,p);
@@ -345,6 +346,13 @@ function viewState(s,p,v,speed){
  }
  if(v==="plant"||v==="ops")ui.inspections=GRID.publicInspections(s);
  if(v==="ops")Object.assign(ui,{sectorTransport:p.sectorTransport.map(q=>({...q,place:GRID.zoneAt(s,q.z).name})),plantEvent:p.plantEvent,client:p.client,originalDemand:p.originalDemand,flexOn:s.flex,flexUsed:s.flexTicks*5,flexCapacity:GRID.FLEX_MAX_TICKS*5,flexRate:GRID.FLEX_RATE,flexCost:p.flexCost/GRID.STEP,flexEnergy:s.flexEnergy,criticalEnergy:s.unservedCritical,incident:s.incident??null,available:p.exchange,normal:s.exchange,repairCost:GRID.INTERVENTION,threat:GRID.publicThreat(s),threatResult:s.hostileResult&&s.t-s.hostileResult.at<=576?s.hostileResult:null,exerciseAt:s.lastIncident+288});
+ if(v==="ops"){
+  const units=s.plants.filter(a=>a.k==="ccgt");
+  ui.ccgtDispatch=units.length?{gasEURPerMWhThermal:p.prices.gas,turbineEURPerMWh:p.marginal,remaining:Math.max(0,units.length-12),units:units.slice(0,12).map(a=>({
+   id:a.id,place:GRID.zoneAt(s,a.z).name,outputMW:p.powers[a.id]??0,
+   costEURPerMWh:p.assets[a.id].marginal,available:p.assets[a.id].marginal!==null&&GRID.publicFuelFeed(s,a)?.ready===true
+  }))}:null;
+ }
  if(v==="guide")ui.lessons=GRID.guideCatalog();
  if(v==="connections"){
   ui.heatNetworks=Object.values(s.prospectDeals??{}).filter(d=>d.heatWork).map(d=>GRID.prospectView(s,d.site)).filter(Boolean);
@@ -360,6 +368,7 @@ function viewState(s,p,v,speed){
   ui.charging=p.charged;ui.discharging=p.discharged;ui.storageLines=p.storageLines.map(l=>({...l,place:GRID.zoneAt(s,l.z).name}));
  }
  if(v==="plant"){
+  ui.spotProtection=p.spotProtection;
   ui.nuclearCampaign=GRID.publicNuclearCampaign(s,p);
   const labels=new Map(s.plants.map(a=>[a.id,GRID.assetSpec(a).name+" #"+a.id+" · "+GRID.zoneAt(s,a.z).name]));
   ui.liveAssets=p.assets;
@@ -385,9 +394,11 @@ function viewState(s,p,v,speed){
  if(v==="market"){
   ui.hrTax=GRID.hrTaxView(s);
   const wallet=mineLedgerView(s,p.w);
+  ui.patrimony=GRID.patrimonyView(s,p,wallet);
   ui.cashLedger=ledgerCashProjection(s.bankLedger,s.cash,runway,{heldCryptoK:wallet.unpriced?null:wallet.value});
 
   ui.competitionThreat=GRID.publicThreat(s);
+  ui.termDebtDesk=GRID.debtDesk(s,p);
   ui.refinance=GRID.refinanceDesk(s,p);ui.multiCredit=GRID.multiCreditView(s,p);ui.cashRunway={...runway,events:runway.events.slice(0,18)};ui.restructuring=GRID.publicRestructuring(s,p,runway);
   const order={blocked:0,finance:1};
   const projects=GRID.publicProjects(s).projects.filter(q=>q.capital).sort((a,b)=>(order[a.stage]??3)-(order[b.stage]??3)||b.seq-a.seq).slice(0,4);
@@ -532,6 +543,10 @@ const marketCryptoTicket=action=>crisisOperation(action.type)?[action.k,action.q
 const marketHasTicket=type=>externalCredit(type)||crisisOperation(type)||type==="competitionAccept"||lot4InfraOp(type)||type==="xchSell"||marketCryptoType(type);
 const xchInput=input=>input&&Number.isSafeInteger(input.id)&&input.id>0&&input.id<2e9&&
  xchValidAtoms(input.xchAtoms,1)&&xchSafeInt(input.limitPriceCents??0,0,100000000)?{id:input.id,xchAtoms:input.xchAtoms,limitPriceCents:input.limitPriceCents??0}:null;
+const debtOrder=type=>type==="debtConfirm";
+const debtPublicReceipt=r=>{if(!r)return null;const {intent,...safe}=r;return safe;};
+const ppaOrder=type=>type==="ppaSign"||type==="ppaEnd";
+const ppaPublicReceipt=receipt=>receipt?Object.fromEntries(Object.entries(receipt).filter(([k])=>k!=="intent")):null;
 const marketOrderLimit=1500;
 const marketScope=s=>s.marketOrderEpoch??"legacy";
 const marketOrderBook=s=>s.marketOrderReceipts??{};
@@ -610,7 +625,7 @@ function allowedAction(input){
    if(typeof input.storedMWh!=="number"||!Number.isFinite(input.storedMWh)||input.storedMWh<0)return null;
    return {type:input.type,id,storedMWh:input.storedMWh};
   }
-  case "inspectionRestart":case "turnkey":case "wirePlant":case "toggle":case "plantRetire":return id>=1?{type:input.type,id}:null;
+  case "inspectionRestart":case "turnkey":case "wirePlant":case "toggle":case "plantOnline":case "plantOffline":case "plantRetire":return id>=1?{type:input.type,id}:null;
   case "archive":return GRID.forScenario(k)!=null?{type:input.type,k}:null;
   case "contract":return ["regulier","pointe"].includes(k)?{type:input.type,k}:null;
   case "tenderRoute":return ["rival","public","mandate"].includes(k)&&typeof input.quote==="string"&&input.quote.length<=130?{type:input.type,k,quote:input.quote}:null;
@@ -668,6 +683,16 @@ function allowedAction(input){
   case "crisisStart":case "crisisApply":return marketOrderRef(input.requestRef)&&
     (input.type==="crisisStart"?["moderate","reference","severe"]:["sleep","storage","market"]).includes(k)&&
     typeof input.quote==="string"&&/^ec1:(?:start:[0-9]{1,12}|(?:sleep|battery|fuel|private|market):[0-9]{1,12}:[a-f0-9]{8})$/.test(input.quote)?{type:input.type,k,quote:input.quote,requestRef:input.requestRef}:null;
+  case "debtConfirm":{
+   const terms=GRID.debtInput(input);
+   return terms&&marketOrderRef(input.requestRef)&&typeof input.quote==="string"&&/^db1:[a-z:0-9-]{1,280}$/.test(input.quote)?{type:input.type,...terms,quote:input.quote,requestRef:input.requestRef}:null;}
+  case "ppaSign":{
+   const terms=GRID.ppaInput(input);
+   return terms&&marketOrderRef(input.requestRef)&&typeof input.quote==="string"&&input.quote.length<100&&/^pp1:[0-9]+:[0-3]:(industrial|datacenter):[0-9]+:[0-9]+:[0-9]+:[0-9]+$/.test(input.quote)?
+    {type:input.type,...terms,quote:input.quote,requestRef:input.requestRef}:null;
+  }
+  case "ppaEnd":return id>=1&&marketOrderRef(input.requestRef)&&typeof input.quote==="string"&&input.quote.length<100&&/^pe1(?::[0-9]+){4}$/.test(input.quote)?
+   {type:input.type,id,quote:input.quote,requestRef:input.requestRef}:null;
   case "competitionAccept":return Number.isSafeInteger(input.id)&&input.id>0&&input.id<2e9&&marketOrderRef(input.requestRef)&&typeof input.quote==="string"&&input.quote.length<140&&/^ci1(?::[a-z0-9-]+){6}$/.test(input.quote)?{type:input.type,id:input.id,quote:input.quote,requestRef:input.requestRef}:null;
   case "privateLinkBuild":case "offshoreApply":case "offshoreAdvance":case "upstreamBuild":case "upstreamActivate":{
    const q=lot4Request(input);
@@ -708,6 +733,8 @@ function allowedAction(input){
   case "h2Build":return input.z==null?{type:input.type,z:0}:z>=0?{type:input.type,z}:null;
   case "projectStart":case "h2Wire":case "h2Toggle":case "projectResume":case "tender":return id>=1?{type:input.type,id}:null;
   case "storageSource":return id>=1&&Number.isInteger(input.source)&&input.source>=0&&input.source<2000000000&&["surplus","market"].includes(k)?{type:input.type,id,source:input.source,k}:null;
+  case "dispatchPolicy":return ["automatic","local","reserves"].includes(k)&&(input.spotCeil===null||Number.isInteger(input.spotCeil)&&input.spotCeil>=0&&input.spotCeil<=3000)?{type:input.type,k,spotCeil:input.spotCeil}:null;
+  case "batteryPower":return id>=1&&["25","50","75","100"].includes(k)?{type:input.type,id,k}:null;
   case "batteryMode":return id>=1&&["inherit","stop","charge","discharge","auto","emergency"].includes(k)?{type:input.type,id,k}:null;
   case "nuclearCampaign":{
    if(k==="cancel")return typeof input.quote==="string"&&/^vdn:[a-z]+(?::\d{1,12}){5}$/.test(input.quote)?{type:input.type,k,quote:input.quote}:null;
@@ -1102,7 +1129,7 @@ async function readPricedOrder(db,id,isLine=false){
 async function play(db,input,now){
  const v=VIEW.has(input.view)?input.view:"map";
  const requested=input.op;
- if(!["read","presence","speed","clockPolicy","action","hq","tutorial","guideNext","guideReplay","shift","releve","checkpoint","madridCustomQuote","xchQuote","lot4Quote","privateLinkQuote","minePowerQuote","fleetResizeQuote","fleetQuote","fleetReadiness","creditQuote","cryptoCollateralQuote","lineQuote","gpuIssue","gpuConfirm","hardwareIssue","hardwareConfirm","lineIssue","cableIssue","turnkeyIssue","lineConfirm","gasMarketIssue","gasStockIssue","gasRenewIssue","gasExtendIssue","gasSaleIssue","gasMarketConfirm","hedgeIssue","hedgeConfirm","supplyIssue","supplyConfirm"].includes(requested))return failure("Action inconnue.",400);
+ if(!["read","presence","speed","clockPolicy","action","hq","tutorial","guideNext","guideReplay","shift","releve","checkpoint","madridCustomQuote","xchQuote","ppaQuote","lot4Quote","privateLinkQuote","minePowerQuote","fleetResizeQuote","fleetQuote","fleetReadiness","creditQuote","debtQuote","cryptoCollateralQuote","lineQuote","gpuIssue","gpuConfirm","hardwareIssue","hardwareConfirm","lineIssue","cableIssue","turnkeyIssue","lineConfirm","gasMarketIssue","gasStockIssue","gasRenewIssue","gasExtendIssue","gasSaleIssue","gasMarketConfirm","hedgeIssue","hedgeConfirm","supplyIssue","supplyConfirm"].includes(requested))return failure("Action inconnue.",400);
  const issuingSupply=requested==="supplyIssue",supplyOp=issuingSupply||requested==="supplyConfirm";
  if(supplyOp&&(v!=="powerdesk"||(issuingSupply?!["regulier","pointe"].includes(input.k):!supplyOrderId(input.id))))return failure("Référence de fourniture invalide.",400);
  const issuingHedge=requested==="hedgeIssue",hedgeOp=issuingHedge||requested==="hedgeConfirm";
@@ -1132,6 +1159,12 @@ async function play(db,input,now){
  if(requested==="lot4Quote"&&(!q4||q4.type==="privateLinkBuild"||v!==lot4Route(q4.type)))return failure("Paramètres de devis du chantier invalides.",400);
  if(externalCredit(action?.type)&&v!=="market")return failure("Confirme le prêt depuis Banque.",400);
  if(crisisOperation(action?.type)&&!["ops","mining"].includes(v))return failure("Confirme l’arbitrage dans Conduite ou Minage.",400);
+ if(debtOrder(action?.type)&&v!=="market")return failure("Ouvre Banque → Prêts & lignes.",400);
+ const debtRequest=requested==="debtQuote"&&v==="market"?GRID.debtInput(input.quote):null;
+ if(requested==="debtQuote"&&!debtRequest)return failure("Devis de dette invalide.",400);
+ if(ppaOrder(action?.type)&&v!=="arena")return failure("Confirme le contrat dans Marchés → PPA industriels.",400);
+ const ppaRequest=requested==="ppaQuote"&&v==="arena"?GRID.ppaInput(input.quote):null;
+ if(requested==="ppaQuote"&&!ppaRequest)return failure("Paramètres de devis PPA invalides.",400);
  if(action?.type==="competitionAccept"&&v!=="rivals")return failure("Confirme l’offre dans Marchés.",400);
  if(lot4InfraOp(action?.type)&&v!==lot4Route(action.type))return failure("Ouvre le chantier concerné pour confirmer.",400);
  const xchRequest=requested==="xchQuote"&&v==="xchmarket"?xchInput(input.quote):null;
@@ -1163,6 +1196,16 @@ async function play(db,input,now){
   const row=await dbp(db,"SELECT game,rev,speed,clock_at,lease_until FROM mw_player WHERE id=1").first();
   if(!row)return failure("Partie non initialisée.",409);
   const parsed=JSON.parse(row.game);
+  const savedDebt=debtOrder(action?.type)?GRID.debtReceipt(parsed,action.requestRef):null;
+  if(debtOrder(action?.type)){
+   if(input.action.scope!==undefined&&input.action.scope!==marketScope(parsed))return failure("La campagne a changé. Aucune opération de dette n’a été rejouée.",409);
+   if(savedDebt&&savedDebt.intent!==GRID.debtIntent(action))return failure("Référence déjà utilisée pour une autre opération de dette.",409);
+  }
+  const savedPPA=ppaOrder(action?.type)?GRID.ppaReceipt(parsed,action.requestRef):null;
+  if(ppaOrder(action?.type)){
+   if(input.action.scope!==undefined&&input.action.scope!==marketScope(parsed))return failure("La campagne a changé. Aucun PPA n’a été rejoué.",409);
+   if(savedPPA&&savedPPA.intent!==GRID.ppaIntent(action))return failure("Référence déjà utilisée pour un autre ordre PPA.",409);
+  }
   const savedMarket=protectedMarket?marketOrderBook(parsed)[action.requestRef]:null;
   if(protectedMarket){
    if(input.action.scope!==undefined&&input.action.scope!==marketScope(parsed))return failure("La campagne a changé. Cet ordre ne sera pas rejoué.",409);
@@ -1190,7 +1233,9 @@ async function play(db,input,now){
    return failure("Actualise le jeu : cette opération de combustible exige un devis et un reçu. Aucun débit effectué.",409);
   let marketReceipt=savedMarket?marketOrderPublic(action.requestRef,savedMarket):null;
   if(savedMarket){msg=savedMarket.message;rejected=savedMarket.rejected;}
-  if(op==="action"&&action&&!savedMarket){
+  if(savedDebt){msg=savedDebt.message;rejected=false;}
+  if(savedPPA){msg=savedPPA.message;rejected=false;}
+  if(op==="action"&&action&&!savedMarket&&!savedPPA&&!savedDebt){
    const marketCash=protectedMarket?c.s.cash:null;
    const position=protectedMarket?marketPosition(c.s,action):null;
    const [n,note]=GRID.act(c.s,action);msg=note;
@@ -1274,6 +1319,8 @@ async function play(db,input,now){
   if(madridCustom&&!waiting)out.ui.madridCustomQuote=GRID.madridCustomQuote(c.s,madridCustom);
   if(q4&&!waiting)out.ui.lot4Quote=lot4InfraQuote(c.s,q4);
   if(privateRequest&&!waiting)out.ui.privateLinkQuote=GRID.privateLinkQuote(c.s,privateRequest);
+  if(debtRequest&&!waiting)out.ui.debtQuote=GRID.debtQuote(c.s,debtRequest,projection);
+  if(ppaRequest&&!waiting)out.ui.ppaQuote=GRID.ppaQuote(c.s,ppaRequest);
   if(xchRequest&&!waiting)out.ui.xchQuote=xchCampaignQuote(c.s,xchRequest.id,xchRequest.xchAtoms,xchRequest.limitPriceCents);
   if(minePower&&!waiting)out.ui.minePowerQuote=GRID.minePowerQuote(c.s,minePower,projection);
   if(resizeRequest&&!waiting)out.ui.fleetResizeQuote=GRID.fleetResizeQuote(c.s,resizeRequest.id,resizeRequest.rigs);
@@ -1283,7 +1330,9 @@ async function play(db,input,now){
    if(q)out.ui.lineQuote={...q,segments:q.legs,distance:q.distanceKm,limit:q.maxLegKm,duration:q.ticks};
   }
   if(v==="log")out.ui.audit=(await dbp(db,"SELECT at,kind FROM mw_audit WHERE at>=? ORDER BY id DESC LIMIT 60",now-30*86400000).all()).results.map(x=>({at:x.at,event:EVENTS[x.kind]??"Action de sécurité"}));
-  return json({ok:true,...out,msg:mineLogText(msg),rejected,view:v,...(resumeReview?{resumeReview}:{}),...(marketReceipt?{marketReceipt}:{})});
+  return json({ok:true,...out,msg:mineLogText(msg),rejected,view:v,...(resumeReview?{resumeReview}:{}),...(marketReceipt?{marketReceipt}:{}),
+   ...(debtOrder(action?.type)?{debtReceipt:debtPublicReceipt(GRID.debtReceipt(c.s,action.requestRef)),debtDeferred:waiting}:{}),
+   ...(ppaOrder(action?.type)?{ppaReceipt:ppaPublicReceipt(GRID.ppaReceipt(c.s,action.requestRef)),ppaDeferred:waiting}:{})});
  }
  return failure("Réseau occupé. Réessaie.",409);
 }
@@ -1452,6 +1501,22 @@ export default {async fetch(req,env){
   }
   if(path==="/api/market-observation")return readMarketObservation(db,input,now);
   if(path==="/api/observation")return readObservation(db,input,now);
+  if(path==="/api/debt/status"){
+   if(!marketOrderRef(input.id))return failure("Référence de dette invalide.",400);
+   const row=await dbp(db,"SELECT game FROM mw_player WHERE id=1").first();
+   if(!row)return failure("Partie non initialisée.",409);
+   const state=JSON.parse(row.game);
+   if(input.scope!==undefined&&input.scope!==marketScope(state))return failure("La campagne a changé. Aucune opération de dette n’a été rejouée.",409);
+   return json({ok:true,debtReceipt:debtPublicReceipt(GRID.debtReceipt(state,input.id))});
+  }
+  if(path==="/api/ppa/status"){
+   if(!marketOrderRef(input.id))return failure("Référence PPA invalide.",400);
+   const row=await dbp(db,"SELECT game FROM mw_player WHERE id=1").first();
+   if(!row)return failure("Partie non initialisée.",409);
+   const state=JSON.parse(row.game);
+   if(input.scope!==undefined&&input.scope!==marketScope(state))return failure("La campagne a changé. Aucun ordre PPA n’a été rejoué.",409);
+   return json({ok:true,ppaReceipt:ppaPublicReceipt(GRID.ppaReceipt(state,input.id))});
+  }
   if(path==="/api/market-order/status"){
    if(!marketOrderRef(input.id))return failure("Référence de marché invalide.",400);
    const row=await dbp(db,"SELECT game FROM mw_player WHERE id=1").first();

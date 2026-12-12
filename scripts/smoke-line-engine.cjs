@@ -1,5 +1,5 @@
 const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
-const g=vm.runInNewContext(["hubs.js","mining.js","campaign-setup.js","line-plans.js","grid.js"].map(x=>fs.readFileSync("engine/"+x,"utf8")).join("\n")+"\n;GRID");
+const g=require("./load-grid-for-aid.cjs");
 let s=g.fresh();s.owned.push(1);
 const test={z:1,points:[{lat:44.6,lon:5.3}],voltage:"standard"};
 const before=g.lineQuoteSector(s,test.z,test.points,test.voltage);

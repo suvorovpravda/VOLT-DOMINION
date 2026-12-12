@@ -1,5 +1,5 @@
 const a=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
-const G=vm.runInNewContext(["hubs","mining","campaign-setup","line-plans","grid"].map(x=>fs.readFileSync("engine/"+x+".js","utf8")).join("\n")+"\nGRID");
+const G=require("./load-grid-for-aid.cjs");
 const s=G.fresh(), z=1, cmd={type:"lineBuild",z,points:[],voltage:"high"};
 s.owned.push(z);s.linked.push(z);
 const old=G.lineCapacity(s,z), q=G.lineQuoteSector(s,z,[],"high");
@@ -18,7 +18,7 @@ const [modern]=G.act(m,cmd);a.equal(G.lineCapacity(modern,z),25);
 a.equal(G.publicLineRoutes(modern).find(x=>x.z===z&&x.linked).voltage,"standard");
 console.log("PASS : HT chiffrée, débit unique, capacité précédente conservée, livraison sans doublon, liaisons anciennes et planifiées.");
 const ui={sectors:[{z:0,name:"Siège",geo:[2,44],owned:true,linked:true},{z:1,name:"Vallée",geo:[2,44.8],owned:true,linked:true,voltage:"standard",mw:25}]},game={hq:"aix",t:7,cash:10000};
-const ctx=vm.createContext({e:String,unit:(v,k)=>v+" "+k,money:n=>n+" k€",remain:(a,b)=>a-b+" h",card:(h,c)=>h+c,row:(l,v)=>l+" "+v,
+const ctx=vm.createContext({e:String,voltModelAction:()=>"",unit:(v,k)=>v+" "+k,money:n=>n+" k€",remain:(a,b)=>a-b+" h",card:(h,c)=>h+c,row:(l,v)=>l+" "+v,
  tab:"connections",snapshot:{game,ui},show:()=>{},button:(a,l,d)=>'<button data-a="'+a+'" '+d+'>'+l+'</button>'});
 const u=vm.runInContext(fs.readFileSync("web/atlas/line-plans.js","utf8")+"\n;({render:linePlanner,state:lineDesign,handle:lineHandle})",ctx);
 let html=u.render(game,ui);a.match(html,/Vallée · à renforcer/);

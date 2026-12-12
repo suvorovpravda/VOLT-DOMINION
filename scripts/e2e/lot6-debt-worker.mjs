@@ -1,0 +1,63 @@
+import assert from "node:assert/strict";
+import {DatabaseSync} from "node:sqlite";
+import {createHmac,randomUUID} from "node:crypto";
+import {readFileSync} from "node:fs";
+import {pathToFileURL} from "node:url";
+
+const workerURL=process.env.VOLT_WORKER?pathToFileURL(process.env.VOLT_WORKER):new URL("../../dist/server/index.js",import.meta.url);
+const {default:worker}=await import(workerURL);
+const sqlite=new DatabaseSync(":memory:");
+sqlite.exec(readFileSync(new URL("../../drizzle/0000_player.sql",import.meta.url),"utf8"));
+const DB={prepare(sql){return {bind(...args){const s=sqlite.prepare(sql);return {
+ first:async()=>s.get(...args)??null,run:async()=>s.run(...args),all:async()=>({results:s.all(...args)})};}};},
+ async batch(q){sqlite.exec("BEGIN");try{const r=[];for(const f of q)r.push(await f.run());sqlite.exec("COMMIT");return r;}catch(e){sqlite.exec("ROLLBACK");throw e;}}};
+const origin="https://debt-fixture.invalid",env={DB,MEGAWATT_AUTH_KEY:"1234567890abcdef".repeat(4)};
+let now=1796800000000;Date.now=()=>now;
+const nonce=Buffer.alloc(8);nonce.writeBigUInt64BE(BigInt(Math.floor(now/30000)));
+const otp=createHmac("sha1","12345678901234567890").update(nonce).digest();
+const code=String((otp.readUInt32BE(otp.at(-1)&15)&0x7fffffff)%1000000).padStart(6,"0");
+const call=(body,cookie,path="/api/play")=>worker.fetch(new Request(origin+path,{
+ method:"POST",headers:{Origin:origin,"Content-Type":"application/json",...(cookie?{Cookie:cookie}:{})},body:JSON.stringify(body)
+}),env);
+const setup=await call({pin:"Quartz!9Roche&27",seed:"GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",code},null,"/api/setup");
+assert.equal(setup.status,200);
+const cookie=setup.headers.get("set-cookie").split(";")[0];
+const hq=await call({op:"hq",hub:"aix",view:"market",level:"easy",business:"producer",guide:false,worldSeed:"AIX-2021"},cookie);
+assert.equal(hq.status,200);assert.equal((await hq.json()).game.hq,"aix");
+const row=()=>sqlite.prepare("SELECT game,rev,speed FROM mw_player WHERE id=1").get();
+const current=()=>JSON.parse(row().game);
+const update=s=>sqlite.prepare("UPDATE mw_player SET game=? WHERE id=1").run(JSON.stringify(s));
+const req=(body={},path="/api/play")=>call({op:"read",view:"market",...body},cookie,path);
+const get=async(body={},path)=>{const r=await req(body,path);assert.equal(r.status,200,await r.clone().text());return r.json();};
+const state=current();state.cash=15000;state.debt=4500;state.t=1000;state.rep=85;
+state.history=Array.from({length:20},(_,i)=>({t:state.t-i,m:.6}));
+state.termLoans=[{id:77,amount:1200,balance:1200,term:36,rate:.11,payment:39.28687,due:1200,paid:0,lateSince:null,interestPaid:0,lender:"meridienne"}];
+update(state);
+const agenda=async()=>(await get({view:"agenda"})).ui.agenda.find(x=>x.target?.kind==="loan"&&x.target.id===77);
+const oldAgenda=await agenda(), baseline=row(), first={kind:"prepay",id:77,principalCents:30000000};
+assert(oldAgenda);
+const q=(await get({op:"debtQuote",quote:first})).ui.debtQuote;
+assert.equal(q.canConfirm,true);assert.deepEqual(row(),baseline);
+const op={type:"debtConfirm",...first,quote:q.token,requestRef:randomUUID()};
+const response=await req({op:"action",action:op});assert.equal(response.status,200);await response.body.cancel();
+const applied=row(), receipt=(await get({id:op.requestRef},"/api/debt/status")).debtReceipt;
+assert.equal(receipt.principalCents,30000000);assert.equal(receipt.iraCents,300000);
+assert.equal(receipt.balanceCents,90000000);assert.equal(receipt.totalCents,30300000);
+assert.deepEqual((await get({op:"action",action:op})).debtReceipt,receipt);assert.deepEqual(row(),applied);
+assert.equal((await req({op:"action",action:{...op,principalCents:20000000}})).status,409);
+const newAgenda=await agenda();assert.equal(newAgenda.at,oldAgenda.at);assert.notDeepEqual(newAgenda,oldAgenda);
+assert.equal(current().debt,4200);assert.equal(current().cash,14697);
+const total={kind:"prepay",id:77,principalCents:null};
+const all=(await get({op:"debtQuote",quote:total})).ui.debtQuote;
+const end={type:"debtConfirm",...total,quote:all.token,requestRef:randomUUID()};
+const drop=await req({op:"action",action:end});assert.equal(drop.status,200);await drop.body.cancel();
+const ended=row(), closed=(await get({id:end.requestRef},"/api/debt/status")).debtReceipt;
+assert.equal(closed.totalCents,90900000);assert.equal(closed.balanceCents,0);
+assert.equal(current().debt,3300);assert.equal(current().cash,13788);assert.equal(await agenda(),undefined);
+assert.deepEqual((await get({op:"action",action:end})).debtReceipt,closed);assert.deepEqual(row(),ended);
+const late=current();late.t+=10000;late.marketOrderReceipts={};late.termLoans=[];update(late);
+assert.deepEqual((await get({id:op.requestRef},"/api/debt/status")).debtReceipt,receipt);
+assert.deepEqual((await get({id:end.requestRef},"/api/debt/status")).debtReceipt,closed);
+assert.equal(sqlite.prepare("PRAGMA integrity_check").get().integrity_check,"ok");
+console.log(JSON.stringify({sqlite:"ok",partial:receipt,total:closed,initialAgenda:oldAgenda,partialAgenda:newAgenda}));
+sqlite.close();

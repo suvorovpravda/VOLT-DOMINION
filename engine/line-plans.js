@@ -15,6 +15,12 @@ function lineRouteKm(a,b){
  const h=Math.sin(dLat/2)**2+Math.cos(a.lat*radians)*Math.cos(b.lat*radians)*Math.sin(dLon/2)**2;
  return 2*6371.0088*Math.asin(Math.sqrt(Math.max(0,Math.min(1,h))));
 }
+// Scenario calibration: converters have a fixed loss, AC losses rise faster
+// over the long haul. Older stored routes without a meter retain legacy physics.
+function linePhysicalLossRate(distanceKm,voltage){
+ return voltage==="hvdc"?Math.min(.065,.012+.000018*distanceKm):
+  voltage==="high"?Math.min(.12,.004+.000070*distanceKm):Math.min(.18,.006+.000095*distanceKm);
+}
 function quoteLineRoute(from,to,points=[],voltage="standard"){
  const rules=typeof voltage==="string"&&Object.hasOwn(LINE_ROUTE_RULES,voltage)?LINE_ROUTE_RULES[voltage]:null;
  const result={
@@ -49,6 +55,7 @@ function quoteLineRoute(from,to,points=[],voltage="standard"){
   total>LINE_ROUTE_MAX_KM?"Longueur totale supérieure à 1 000 km. Reviens vers les secteurs à relier.":"";
  result.valid=!result.reason;
  result.distanceKm=roundKm(total);
+ result.lossRate=linePhysicalLossRate(result.distanceKm,voltage);
  result.straightKm=roundKm(lineRouteKm(start,end));
  result.substations=stops.length;
  result.lineCost=rules.terminal+Math.round(total*rules.perKm);

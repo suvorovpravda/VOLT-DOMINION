@@ -31,6 +31,24 @@ function hubPause(g){
  return `<section class=hub-pause><div class=hub-pause-head><p class=label>VOLT DOMINION / SESSION</p><h2>Menu de campagne</h2><p>${e(state)} · ${e(time(g.clock))}</p></div><div class=hub-pause-buttons>${button("close","Continuer sans changer l’horloge","","primary")}${button("display-settings","Apparence et thème")}${button("fullscreen",typeof fullDisplayLabel==="function"?fullDisplayLabel():"Plein écran",'aria-pressed="'+String(typeof fullDisplay==="function"&&fullDisplay())+'"',"ghost")}${button("hub-speed",g.speed||g.shift?"Mettre la campagne en pause":"Reprendre l’horloge",`data-k="${g.speed||g.shift?0:lastSpeed}"`)}${button("hub-save","Sauvegarder maintenant")}${button("hub-load","Charger la dernière sauvegarde")}${button("operator-open","Console opérateur")}${button("hub-home","Quitter vers l’accueil")}${button("hub-guide","Tutoriel")}${button("hub-wiki","Wiki")}${button("hub-roadmap","Feuille de route")}${button("logout","Se déconnecter")}</div><p class=meta>${g.checkpointAt?"Dernière sauvegarde manuelle : "+when(g.checkpointAt)+". ":""}Le serveur conserve automatiquement tes décisions. Charger ne remonte pas le temps et ne remplace pas ta campagne ; il récupère l’état enregistré.</p></section>`;
 }
 const vdRoadmap=[
+ ["Lot 6 · Livré","delivered-lot6",[
+  ["Chantier 1 · Infrastructures avancées","CCGT à haut rendement, interconnexions HVDC et stockage longue durée.","Livré"],
+  ["Chantier 2 · PPA industriels et préséance","Contrats de fourniture B2B, préséance et seuils d’effacement dans Conduite.","Livré"],
+  ["Chantier 3 · Dette et patrimoine","Remboursement anticipé, simulateur de refinancement et bilan patrimonial dans Banque.","Livré"]
+ ]],
+ ["Lot 5 · Livré","delivered-lot5",[
+  ["Concurrence IA","Les entreprises concurrentes prennent des décisions sur le réseau et le marché. Le journal indique les actions observables et leurs conséquences."],
+  ["Choc énergétique 2022","Scénario rejouable avec hausse des cours de l’électricité et du gaz. Conduite compare les arbitrages avant de les appliquer."],
+  ["Ruban vital","La caisse, le réseau, le marché et les alertes restent accessibles en haut de la fenêtre, avec des raccourcis directs."],
+  ["Agenda 7 jours","Le calendrier regroupe les échéances et les rappels filtrables. Une entrée ouvre le dossier concerné."],
+  ["Multi-banques","Compare les offres de quatre prêteurs à montant et durée identiques, avec échéances et frais affichés."],
+  ["Aides avant dépôt","Vérifie les conditions et l’estimation des aides sans déposer un dossier ni dépenser de trésorerie."]
+ ]],
+ ["Lot 4 · Livré","delivered-lot4",[
+  ["Offshore","Développe des projets en mer et suis leur avancement dans Administration."],
+  ["Amont gaz et pétrole","Suis les bassins et la production amont ; distingue le stock des dépôts du combustible réellement livré."],
+  ["Câbles privés","Crée et exploite des liaisons électriques privées avec leur capacité et leur chantier propres."]
+ ]],
  ["Disponible dans cette version web","online",[
   ["Acompte de chantier après une coupure","Si la réponse au dépôt n’arrive pas, le même navigateur propose de reprendre le devis d’origine même si le prix a changé. Un paiement déjà enregistré renvoie le même dossier sans nouveau débit. Vérifié sur copie ; ne restaure pas une référence effacée du navigateur."],
   ["Valorisation de DMW et décision bancaire","Bourse et Banque montrent la valeur de départ, les dates et l’écart en euros. Les nouveaux relevés quotidiens permettent de ventiler la variation et de retrouver le poste concerné. Les anciens relevés restent utilisables sans ventilation inventée. En cas de blocage lié à la valeur, affiche l’objectif bancaire, les euros à regagner et les décisions à examiner selon le poste en baisse. La règle du prêt ne change pas. Vérifié sur copie."],
@@ -48,11 +66,11 @@ const vdRoadmap=[
  ["Testé sur copie · non publié","preview",[
   ["Client PC/Mac","Le secteur Aix sous Godot reste un prototype distinct. Aucun client final ni dispositif de mise à jour native n’est livré dans ce paquet."]
  ]],
- ["À faire · ordre de reprise","next",[
-  ["1 · Prospection, terrain et financement","Distinguer une fiche locale d’un dossier de campagne. Vérifier la réception des rapports et relier étude, financement, permis, chantier et raccordement."],
-  ["2 · Raccordements et exploitation multi-sites","Simplifier les interfaces de l’énergie et des dépôts. Mesurer les coûts, revenus et délais réels et vérifier l’arbitrage entre les usages."],
-  ["3 · Campagne longue et interfaces","Refaire l’Agenda en calendrier, distinguer les banques, montrer les conséquences des décisions des concurrents et des Fury. Refaire les modèles 3D et le rendu d’Aix."],
-  ["4 · Client natif et autres modes","Godot 4 Windows puis macOS, installation unique et mises à jour à valider. Multijoueur séparé, seulement après validation de la simulation et des sauvegardes."]
+ ["À faire · autres évolutions","next",[
+  ["Prospection, terrain et financement","Distinguer une fiche locale d’un dossier de campagne. Vérifier la réception des rapports et relier étude, financement, permis, chantier et raccordement."],
+  ["Raccordements et exploitation multi-sites","Simplifier les interfaces de l’énergie et des dépôts. Mesurer les coûts, revenus et délais réels et vérifier l’arbitrage entre les usages."],
+  ["Campagne longue et interfaces","Affiner les interfaces des Fury et valider les décisions en campagne longue. Refaire les modèles 3D et le rendu d’Aix."],
+  ["Client natif et autres modes","Godot 4 Windows puis macOS, installation unique et mises à jour à valider. Multijoueur séparé, seulement après validation de la simulation et des sauvegardes."]
  ]]
 ];
 function hubRoadmap(){
@@ -60,7 +78,7 @@ function hubRoadmap(){
  return `<section id=vd-roadmap class="hub-pause vd-roadmap" aria-labelledby="vd-roadmap-title">
   <header class=hub-pause-head><p class=label>VOLT DOMINION / SUIVI DU PROJET</p><h2 id=vd-roadmap-title tabindex="-1">Feuille de route</h2>
   <p>Version chargée : <code>${e(build)}</code> · Bilan vérifié le 12 décembre 2026.</p><p>Une recette sur copie ne garantit pas chaque parcours de ta campagne. Feuille de route détaillée : <a href="https://github.com/suvorovpravda/VOLT-DOMINION/blob/main/ROADMAP.md" target="_blank" rel="noopener">GitHub · feuille de route publique</a>.</p></header>
-  ${vdRoadmap.map(([title,status,items])=>`<section class="vd-roadmap-lane" data-status="${status}"><h3>${e(title)}</h3><ul>${items.map(([name,detail])=>`<li><strong>${e(name)}</strong><p>${e(detail)}</p></li>`).join("")}</ul></section>`).join("")}
+  ${vdRoadmap.map(([title,status,items])=>`<section class="vd-roadmap-lane" data-status="${status}"><h3>${e(title)}</h3><ul>${items.map(([name,detail,itemStatus])=>`<li><strong>${e(name)}</strong>${itemStatus?` <span class="vd-roadmap-status">${e(itemStatus)}</span>`:""}<p>${e(detail)}</p></li>`).join("")}</ul></section>`).join("")}
   <footer>${button("hub-roadmap-back","← Retour au menu Échap","","primary")}</footer>
  </section>`;
 }

@@ -111,7 +111,7 @@ async function lineStatus(id){
  finally{lineDesign.busy=false;lineDraw();const panel=document.getElementById("line-receipt-panel");panel?.scrollIntoView({block:"start"});panel?.focus({preventScroll:true});}
 }
 function linePlanner(g,u){
- const sectors=u.sectors??[], first=sectors.find(s=>s.z===0), start=geoPoint(first), options=sectors.filter(s=>s.z!==0&&s.owned&&(!s.linked||s.voltage!=="high")&&!(s.at>g.t)&&geoPoint(s));
+ const sectors=u.sectors??[], first=sectors.find(s=>s.z===0), start=geoPoint(first), options=sectors.filter(s=>s.z!==0&&s.owned&&(!s.linked||!["high","hvdc"].includes(s.voltage))&&!(s.at>g.t)&&geoPoint(s));
  if(lineDesign.hq!==g.hq){lineDesign.hq=g.hq;lineDesign.z=null;lineDesign.points=[];lineDesign.voltage=null;lineClearQuote();}
  lineDesign.options=options.map(s=>s.z);lineDesign.upgradeTargets=options.filter(s=>s.linked).map(s=>s.z);
  if(lineDesign.z!==null&&!lineDesign.options.includes(lineDesign.z)){lineDesign.z=null;lineDesign.voltage=null;lineDesign.points=[];lineClearQuote();}
@@ -138,7 +138,7 @@ function linePlanner(g,u){
  const existing=(u.routes??[]).map(r=>{
   const sector=sectors.find(s=>s.z===r.z),name=sector?.name??"Secteur "+r.z, distance=r.distanceKm??r.distance;
   const progress=r.upgrade&&!r.linked?"Renforcement haute tension en cours · "+remain(r.at,g.t)+" restantes":r.at>g.t?remain(r.at,g.t)+" restantes":"Liaison en service";
-  return `<li><strong>${e(name)}</strong><span>${e(r.voltage==="high"?"Haute tension":"Standard")}${Number.isFinite(distance)?" · "+unit(distance,"km",1):""}${Number.isFinite(r.capacityMW)?" · "+unit(r.capacityMW,"MW",1):""}</span><span>${e(progress)}</span></li>`;
+  return `<li><strong>${e(name)}</strong><span>${e(r.voltage==="hvdc"?"HVDC":r.voltage==="high"?"Haute tension":"Standard")}${Number.isFinite(distance)?" · "+unit(distance,"km",1):""}${Number.isFinite(r.capacityMW)?" · "+unit(r.capacityMW,"MW",1):""}</span><span>${e(progress)}</span></li>`;
  }).join("");
  const timeline=existing?`<h3>Projets de liaison enregistrés</h3><ul class=line-routes>${existing}</ul>`:"";
  const panel=(body)=>'<section id="line-planner" tabindex="-1">'+card("Planificateur de lignes",voltModelAction("grid","Voir un poste et ses pylônes en 3D")+body,"TRACÉ MANUEL · RÉSEAU INTERSECTORIEL")+'</section>';
