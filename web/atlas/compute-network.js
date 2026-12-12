@@ -202,6 +202,7 @@ function mineChiaScreen(model,workshop,game={}){
  <div class=group>${button("view","Vérifier l’alimentation",'data-v="ops" type="button"',"ghost")}${button("mine-tab","Revenir à Nouveau lot",'data-k="configure" type="button"',"ghost")}${button("mine-tab","Marché du matériel",'data-k="market" type="button"',"ghost")}${button("mine-tab","Voir le portefeuille",'data-k="wallet" type="button"',"ghost")}</div>
  <p>Un plot k32 non compressé occupe environ 101,4 Gio. Tu peux consulter les offres sans rien engager. Chaque ferme installée partage le réseau et la trésorerie du groupe, que cette page soit ouverte ou non. Sans raccordement ou sans puissance disponible, ses plots et son farming se mettent en attente.</p>
  <p class=meta>Prix, difficulté et rendement calibrés pour le jeu. Quand le groupe achète de l’électricité au comptant, cette charge apparaît une seule fois dans le relevé. La production sur place utilise le surplus du groupe avant son export. Les clients et les usages déjà servis restent prioritaires.</p>
+ ${mineNetworkDeficitMarkup(game.shortage??workshop?.powerContracts?.[0]?.priorityShortageMW,game)}
  ${minePowerPanel(workshop?.powerContracts)}
  <div class=mine-work-grid>${model.farms.map(render).join("")}</div>
  ${mineChiaOfferCards(model)}</section>`;
