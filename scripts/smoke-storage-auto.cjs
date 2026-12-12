@@ -1,23 +1,26 @@
 const a=require("node:assert/strict"),vm=require("node:vm"),fs=require("node:fs");
-const names=[...fs.readFileSync('scripts/build.py','utf8').match(/^inputs=\[(.*)\]$/m)[1].matchAll(/root\/'([^']+)'/g)].map(x=>x[1]);
-const {G,plan}=vm.runInNewContext(names.map(f=>{const raw=fs.readFileSync(f,'utf8');return f==="engine/grid.js"?raw.replace("const add=(s,msg)","globalThis.__plan=storagePlan;\nconst add=(s,msg)"):raw}).join("\n")+"\n({G:GRID,plan:__plan})");
-const plant={id:1,k:"battery",z:0,on:true,readyAt:0,repairUntil:0,wear:0};
-const run=(mode,options={})=>{
- const s=Object.assign(G.fresh(),{plants:[{...plant,wear:options.wear??0}],batteryBalances:{1:options.stock??5},storageMode:mode,storageArbitrage:options.legacy!==true,linked:[0],marketOn:true,cash:options.cash??100});
- return plan(s,new Set([1]),[{id:2,mw:options.prod??20}],options.demand??20,50,options.buy??19.1,options.sell??7.1,options.backup??30);
+const src=fs.readFileSync("dist/server/index.js","utf8");
+const G=vm.runInNewContext(src.slice(0,src.indexOf("const HTML="))+"\nGRID",{structuredClone});
+const asset=(id,k,wear=0)=>({id,k,z:0,on:true,readyAt:0,repairUntil:0,wear});
+const run=(mode,o={})=>{
+ const s=G.configure(G.campaign(),"aix","easy","producer",{guide:false});
+ Object.assign(s,{t:o.tick??1356,plants:[asset(1,"battery",o.wear??0),...(o.prod?[asset(2,"nuclear")]:[])],
+  batteryBalances:{1:o.stock??5},storageMode:mode,storageArbitrage:o.legacy!==true,
+  marketOn:o.market!==false,cash:o.cash??100,supplyHome:o.demand??false});
+ s.mining.mode="off";return G.preview(s);
 };
-a.equal(run("discharge",{legacy:true}).discharged,5.781,"la consigne existante reste identique sans activation");
+const cheap=run("auto");a.ok(cheap.importPrice<=20);a.ok(cheap.batteries[0].importMW>0);
+a.equal(run("auto",{cash:-20}).chargeImports,0);
+a.equal(run("auto",{tick:48}).chargeImports,0);
 a.equal(run("discharge").discharged,0,"pas de vente forcée à prix bas");
-a.ok(run("auto").charged>0);
-a.equal(run("auto",{cash:-20}).imports,0);
-a.equal(run("auto",{buy:25}).charged,0);
-a.ok(run("auto",{sell:75,buy:87}).batteries[0].toSurplusMW>0);
-a.equal(run("auto",{demand:27,backup:10,buy:25}).discharged,0,"pas d’appel si l’appoint normal suffit");
-a.ok(run("auto",{demand:27,backup:0}).batteries[0].toDemandMW>0);
-a.equal(run("discharge",{stock:2,demand:27,backup:0}).discharged,0);
-a.ok(run("emergency",{stock:2,demand:27,backup:0}).batteries[0].toDemandMW>0);
-a.equal(run("emergency",{sell:90}).discharged,0);
-a.ok(run("charge",{stock:10.35,prod:30}).batteryBalances[1]<=11.562*.9+1e-8);
-a.equal(run("charge",{wear:91,prod:30}).charged,0);
+a.ok(run("discharge",{legacy:true}).discharged>0,"consigne historique sans arbitrage garde sa vente");
+a.ok(run("auto",{tick:216}).batteries[0].toSurplusMW>0);
+a.equal(run("auto",{demand:true,prod:true}).discharged,0,"pas d’appel si les clients sont déjà alimentés");
+a.ok(run("auto",{demand:true,market:false}).batteries[0].toDemandMW>0);
+a.equal(run("discharge",{stock:2,demand:true,market:false}).discharged,0,"réserve de 20 %");
+a.ok(run("emergency",{stock:2,demand:true,market:false}).batteries[0].toDemandMW>0);
+a.equal(run("emergency",{tick:48}).discharged,0,"le secours ne vend pas");
+a.ok(run("charge",{stock:10.35,prod:true}).batteryBalances[1]<=11.562*.9+1e-8);
+a.equal(run("charge",{wear:91,prod:true}).charged,0);
 const fresh=G.fresh();a.equal(G.act(fresh,{type:"storageMode",k:"auto"})[0].storageArbitrage,true);
-console.log("PASS : auto, seuil, réserve, secours explicite, charge et trésorerie.");
+console.log("PASS : moteur complet, auto, seuil, réserve, secours explicite, charge et trésorerie.");

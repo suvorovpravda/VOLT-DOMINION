@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "system.operator",
+  "appId": "system",
+  "label": "Opérateur",
+  "order": 70,
+  "route": {
+    "path": "/app/system.operator",
+    "aliases": [
+      "#poste-operator"
+    ]
+  },
+  "nav": {
+    "placement": "tab",
+    "keywords": [],
+    "shortcut": null
+  },
+  "legacy": {
+    "view": "operator"
+  }
+}

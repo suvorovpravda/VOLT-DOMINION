@@ -1,0 +1,105 @@
+import assert from "node:assert/strict";
+import {DatabaseSync} from "node:sqlite";
+import {readFileSync} from "node:fs";
+import vm from "node:vm";
+import {createHmac,createHash,pbkdf2Sync} from "node:crypto";
+import worker from "../dist/server/index.js";
+const sqlite=new DatabaseSync(":memory:");sqlite.exec(readFileSync(new URL("../drizzle/0000_player.sql",import.meta.url),"utf8"));
+const DB={prepare(sql){return {bind(...args){const st=sqlite.prepare(sql);return {first:async()=>st.get(...args)??null,run:async()=>st.run(...args),all:async()=>({results:st.all(...args)})}}}},async batch(fns){sqlite.exec("BEGIN");try{const result=[];for(const x of fns)result.push(await x.run());sqlite.exec("COMMIT");return result;}catch(e){sqlite.exec("ROLLBACK");throw e;}}};
+const env={DB,MEGAWATT_AUTH_KEY:"1234567890abcdef".repeat(4)};
+let ms=1796800000000;Date.now=()=>ms;
+const origin="https://test.invalid";
+const seed="GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ", pin="Quartz!9Roche&27";
+function otp(key="12345678901234567890"){const b=Buffer.alloc(8);b.writeBigUInt64BE(BigInt(Math.floor(ms/30000)));const h=createHmac("sha1",key).update(b).digest();return String((h.readUInt32BE(h[19]&15)&0x7fffffff)%1000000).padStart(6,"0");}
+async function call(path,body,cookie,src=origin){const headers={};if(body!==undefined){headers["Content-Type"]="application/json";headers.Origin=src;}if(cookie)headers.Cookie=cookie;const r=await worker.fetch(new Request(origin+path,{method:body===undefined?"GET":"POST",headers,body:body===undefined?undefined:JSON.stringify(body)}),env);const text=await r.text();return {status:r.status,text,j:r.headers.get("content-type").startsWith("application/json")?JSON.parse(text):null,headers:r.headers};}
+const embedded=await worker.fetch(new Request(origin+"/",{headers:{"sec-fetch-dest":"iframe"}}),env);
+assert.ok((await embedded.text()).includes('target="_blank"'));
+assert.equal(embedded.headers.get("X-Frame-Options"),null);
+assert.match(embedded.headers.get("Content-Security-Policy"),/frame-ancestors 'self' https:\/\/chatgpt.com https:\/\/\*.chatgpt.com/);
+const top=await worker.fetch(new Request(origin+"/",{headers:{"sec-fetch-dest":"document"}}),env);
+assert.equal(top.headers.get("X-Frame-Options"),"DENY");
+const page=await top.text(); assert.ok(page.includes('id="auth"'));assert.match(page,/<title>VOLT DOMINION<\/title>/);
+assert.equal((await call("/api/status")).j.setup,true);
+assert.equal((await call("/api/play",{op:"read"})).status,401);
+assert.equal((await call("/api/play",{op:"read"},null,"https://other.invalid")).status,403);
+assert.equal((await call("/history-2025.js")).status,404);
+assert.equal((await call("/server/index.js")).status,404);
+assert.ok(!(await call("/assets/client.js")).text.includes("const ARCHIVE="));
+assert.equal((await call("/api/setup",{pin:"60381564",code:otp(),seed})).status,400);
+assert.equal((await call("/api/setup",{pin:"quartzlong!742",code:otp(),seed})).status,400);
+assert.equal((await call("/api/setup",{pin:"QuartzLong478",code:otp(),seed})).status,400);
+let r=await call("/api/setup",{pin,code:otp(),seed});assert.equal(r.status,200,r.text);
+const session=r.headers.get("Set-Cookie");assert.match(session,/HttpOnly/);assert.match(session,/Secure/);const token=session.split(";")[0];
+assert.equal((await call("/api/setup",{pin,code:otp(),seed})).status,409);
+const record=sqlite.prepare("SELECT * FROM mw_player").get();assert.ok(!JSON.stringify(record).includes(seed));assert.ok(!JSON.stringify(record).includes(pin));
+const play=(x,v="map")=>call("/api/play",{view:v,...x},token);
+const first=await play({op:"read"});assert.equal(first.j.game.hq,null);assert.equal(first.j.ui.hubs.length,8);
+assert.equal((await play({op:"speed",speed:16})).status,409);
+let state=await play({op:"hq",hub:"aix",level:"easy",business:"producer"});assert.equal(state.j.game.cash,57968);assert.equal(state.j.game.t,0);
+const equity=()=>play({op:"read"},"rivals");
+const cur=()=>JSON.parse(sqlite.prepare("SELECT game FROM mw_player WHERE id=1").get().game);
+const put=s=>sqlite.prepare("UPDATE mw_player SET game=? WHERE id=1").run(JSON.stringify(s));
+const txn=(type,id)=>play({op:"action",action:{type,id}},"rivals");
+const r0=(await equity()).j;
+const s=cur(), rvs=r0.ui.rivals[0];
+assert.equal(r0.ui.rivals.length,11);
+assert.equal(rvs.ticker,"RVS");
+assert.ok(r0.ui.rivals.every(r=>r.stock>0 && r.prices.length===1 && r.change==null));
+const bought=(await txn("block",0)).j;
+assert.notEqual(bought.rejected,true,bought.msg);
+assert.equal(bought.ui.rivals[0].units,50000);
+assert.equal(bought.game.cash,r0.game.cash-rvs.block);
+const sold=(await txn("blockSell",0)).j;
+assert.notEqual(sold.rejected,true,sold.msg);
+assert.equal(sold.game.cash,bought.game.cash+bought.ui.rivals[0].blockSale);
+assert.equal(sold.ui.rivals[0].units,0);
+
+put({...s,cash:-1});
+const poor=(await equity()).j;
+assert.equal(poor.ui.rivals.length,11);
+const no=(await txn("block",0)).j;
+assert.equal(no.rejected,true);
+assert.equal(no.game.cash,-1);
+
+put({...s,deal:{kind:"opa",at:144,i:1,amount:1000}});
+const pending=(await equity()).j;
+assert.equal(pending.ui.rivals.length,11);
+assert.equal((await txn("block",0)).j.rejected,true);
+
+const overview=(await play({op:"read"},"overview")).j;
+assert.equal(overview.ui.rivals,undefined);
+const readSrc=(path)=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
+const code=readSrc("web/atlas/project-dossier.js")+"\n"+readSrc("web/atlas/market-retours.js").split("function vdCryptoTicket")[0];
+const render=vm.runInNewContext(code+"equityRetours",{e:String,f:(n,p)=>n.toFixed(p),button:(a,name,attrs)=>`<button ${attrs}>${name}</button>`, money:n=>n+" k€", unit:(n,u)=>n+" "+u,marketOperatorNav:()=>"",card:(h,b)=>`<article><h3>${h}</h3>${b}</article>`,remain:()=>"",row:()=>""});
+assert.match(render(r0.game,r0.ui),/Rivage Solaire/);
+assert.match(render(poor.game,poor.ui),/Il manque/);
+assert.match(render(overview.game,overview.ui),/Chargement des cotations/);
+assert.match(render(overview.game,{rivals:[]}),/Pas de valeur négociable pour le moment/);
+assert.match(readSrc("web/atlas/os-desktop.js"),/\["rivals","Bourse des sociétés"/);
+console.log("PASS : 11 cotations, achat et cession d’un bloc, refus en cas de manque de fonds ou d’OPA en cours.");
+const client=readSrc("web/client.js"), readCode=client.slice(client.indexOf('async function read(force=false)'),client.indexOf('let competitionResumePending='));
+const pc=readSrc("web/atlas/pc-desk.js");
+const readLocationCode=pc.slice(pc.indexOf("function pcReadLocation()"),pc.indexOf("function pcViewAtLocation()"));
+const entryCode=pc.slice(pc.indexOf("function pcEntry(game)"),pc.indexOf("function pcRouteSync(view)"));
+const location=new URL("https://test.invalid/#poste-overview");
+let resolveOverview;
+const overviewPending=new Promise(r=>{resolveOverview=r;});
+const painted=[], calls=[];
+let resolveEquity;
+const equityPending=new Promise(r=>{resolveEquity=r;});
+const test=vm.runInNewContext(`let active=true,polling=false,snapshot=null,pcEntryPending=true,hubScreen="home",hubView="overview",tab="overview";${readLocationCode}${entryCode}${readCode}read;`,{
+ location,URL,pcGroups:[],pcParts:{},views:{overview:"Accueil",rivals:"Actions"},pcRestoreSection:()=>{},queueMicrotask,history:{},
+ api:(_,query)=>{calls.push(query.view);return query.view==="overview"?overviewPending:equityPending;},
+ boot:()=>{},navigation:()=>{},show:(x)=>painted.push(render(x.game,x.ui)),toast:msg=>{throw Error(msg);}
+});
+const flight=test(true);
+location.hash="#poste-rivals";
+resolveOverview(overview);
+await flight;
+assert.deepEqual(calls,["overview","rivals"]);
+assert.equal(painted.length,0,"Ne pas rendre la Bourse avec une réponse de l’Accueil");
+resolveEquity(r0);
+await new Promise(resolve=>setImmediate(resolve));
+assert.equal(painted.length,1);
+assert.match(painted[0],/Rivage Solaire/);
+console.log("PASS : l’arrivée d’un ancien instantané ne déclenche aucun faux vide ; nouvelle lecture et rendu des 11 titres.");

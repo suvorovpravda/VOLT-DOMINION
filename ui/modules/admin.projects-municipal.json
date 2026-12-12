@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "admin.projects-municipal",
+  "appId": "admin",
+  "label": "Collectivités",
+  "order": 40,
+  "route": {
+    "path": "/app/admin.projects-municipal",
+    "aliases": [
+      "#poste-projects/municipal"
+    ]
+  },
+  "nav": {
+    "placement": "tab",
+    "keywords": [],
+    "shortcut": null
+  },
+  "legacy": {
+    "view": "projects",
+    "part": "municipal"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "atlas.map-europe",
+  "appId": "atlas",
+  "label": "Europe",
+  "order": 10,
+  "route": {
+    "path": "/app/atlas.map-europe",
+    "aliases": [
+      "#poste-map",
+      "#poste-map/europe"
+    ]
+  },
+  "nav": {
+    "placement": "tab",
+    "keywords": [],
+    "shortcut": "F3"
+  },
+  "legacy": {
+    "view": "map",
+    "part": "europe"
+  }
+}

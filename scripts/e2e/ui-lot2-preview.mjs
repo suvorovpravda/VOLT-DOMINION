@@ -1,0 +1,69 @@
+import assert from "node:assert/strict";
+import {createServer} from "node:http";
+import {DatabaseSync} from "node:sqlite";
+import {readFileSync} from "node:fs";
+import {createHmac} from "node:crypto";
+import vm from "node:vm";
+const checkout=new URL("../../",import.meta.url);
+const worker=(await import(new URL("dist/server/index.js",checkout))).default;
+const src=readFileSync(new URL("dist/server/index.js",checkout),"utf8");
+const G=vm.runInNewContext(src.slice(0,src.indexOf("const HTML="))+"\nGRID",{structuredClone});
+const db=new DatabaseSync(":memory:");
+db.exec(readFileSync(new URL("drizzle/0000_player.sql",checkout),"utf8"));
+const DB={prepare(sql){return {bind(...args){const s=db.prepare(sql);return {first:async()=>s.get(...args)??null,run:async()=>s.run(...args),all:async()=>({results:s.all(...args)})}}}},
+ async batch(q){db.exec("BEGIN");try{const r=[];for(const x of q)r.push(await x.run());db.exec("COMMIT");return r;}catch(e){db.exec("ROLLBACK");throw e;}}};
+const env={DB,MEGAWATT_AUTH_KEY:"1234567890abcdef".repeat(4)};
+const origin="https://lot2.invalid";
+const seed="GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ";
+const counter=Buffer.alloc(8);counter.writeBigUInt64BE(BigInt(Math.floor(Date.now()/30000)));
+const digest=createHmac("sha1","12345678901234567890").update(counter).digest();
+const code=String((digest.readUInt32BE(digest[19]&15)&0x7fffffff)%1000000).padStart(6,"0");
+const invoke=(route,body,cookie)=>worker.fetch(new Request(origin+route,{method:"POST",
+ headers:{Origin:origin,"Content-Type":"application/json",...(cookie?{Cookie:cookie}:{})},body:JSON.stringify(body)}),env);
+const setup=await invoke("/api/setup",{pin:"FixtureAudit!42Plan",code,seed});
+assert.equal(setup.status,200);
+const cookie=setup.headers.get("set-cookie").split(";")[0];
+const play=async body=>{
+ const r=await invoke("/api/play",body,cookie);assert.equal(r.status,200);return r.json();
+};
+await play({op:"hq",view:"overview",hub:"aix",level:"easy",business:"producer",guide:false});
+const row=()=>db.prepare("SELECT game,rev FROM mw_player WHERE id=1").get();
+const save=s=>db.prepare("UPDATE mw_player SET game=?,rev=rev+1,speed=0,lease_until=0 WHERE id=1").run(JSON.stringify(s));
+const game=()=>JSON.parse(row().game);
+let state=game();state.owned=[0,1];state.cash=20000;save(state);
+let r=await play({op:"action",view:"fuels",action:{type:"gasRent",k:"oilDepot",z:0}});assert.equal(r.rejected,false);
+const depot=G.fuelChainDepot(game(),0,"oil");
+const order=(await play({op:"gasMarketIssue",view:"fuels",id:depot.id,amount:350})).order;
+const paid=(await play({op:"gasMarketConfirm",view:"fuels",id:order.id})).order;
+assert.equal(paid.status,"completed");
+state=game();while(state.t<paid.at)G.tick(state);save(state);
+const fixture=readFileSync(new URL("scripts/e2e/ui-lot2-probe.js",checkout),"utf8");
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+let mutations=0;
+const port=Number(process.env.PORT??3000);
+createServer(async (req,res)=>{
+ try{
+  const url=new URL(req.url,origin);
+  const json=(obj,status=200)=>{res.writeHead(status,{"content-type":"application/json","cache-control":"no-store"});res.end(JSON.stringify(obj));};
+  if(url.pathname==="/__qa/probe.js"){res.writeHead(200,{"content-type":"text/javascript","cache-control":"no-store"});res.end(fixture);return;}
+  if(url.pathname==="/__qa/status")return json({t:game().t,mutations,order:order.id});
+  if(url.pathname==="/__qa/step"&&req.method==="POST"){
+   const s=game();G.tick(s);save(s);return json({t:s.t});
+  }
+  const headers=new Headers(req.headers);headers.set("Origin",origin);headers.set("Cookie",cookie);
+  let body;
+  if(req.method!=="GET"&&req.method!=="HEAD"){
+   const chunks=[];for await(const chunk of req)chunks.push(chunk);body=Buffer.concat(chunks);
+   const input=JSON.parse(body);
+   if(url.pathname==="/api/play"&&!["read","presence"].includes(input.op)){mutations++;return json({ok:false,error:"Écriture exclue du banc de recette"},403);}
+   if(url.pathname!=="/api/play"&&!/^\/api\/(?:gas-market|line|supply|hedge|hardware|gpu)\/status$/.test(url.pathname))return json({ok:false,error:"Hors banc"},403);
+  }
+  const response=await worker.fetch(new Request(url,{method:req.method,headers,body}),env);
+  if(url.pathname==="/api/gas-market/status")await sleep(450);
+  const out=Object.fromEntries(response.headers);delete out["set-cookie"];out["cache-control"]="no-store";
+  if(url.pathname==="/"&&url.searchParams.has("recette")){
+   const html=(await response.text()).replace("</body>","<script src=/__qa/probe.js defer></script></body>");
+   delete out["content-length"];res.writeHead(response.status,out);res.end(html);
+  }else{res.writeHead(response.status,out);res.end(Buffer.from(await response.arrayBuffer()));}
+ }catch(err){res.writeHead(500);res.end(String(err));}
+}).listen(port,"127.0.0.1",()=>console.log("FIXTURE_PORT="+port));

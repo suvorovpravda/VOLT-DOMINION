@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "mining.mining-sites",
+  "appId": "mining",
+  "label": "Implantations",
+  "order": 30,
+  "route": {
+    "path": "/app/mining.mining-sites",
+    "aliases": [
+      "#poste-mining/sites"
+    ]
+  },
+  "nav": {
+    "placement": "tab",
+    "keywords": [],
+    "shortcut": null
+  },
+  "legacy": {
+    "view": "mining",
+    "part": "sites"
+  }
+}

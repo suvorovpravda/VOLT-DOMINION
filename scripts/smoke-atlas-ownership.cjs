@@ -42,6 +42,23 @@ a.match(asset,/Ouvrir cette installation/);
 const full=render.draw({...opts,assets:Array.from({length:11},(_,i)=>({...a1,id:i+1}))},null,"assets",-1);
 a.match(full,/data-id="-1" data-z="0"[^>]*>\+3<\/button>/);
 a.match(full,/11 ouvrages · Pays d’Aix/);
+const chia={id:1,z:0,title:"Ferme Chia nº 1",k:"chia",kind:"chia",ready:"on",out:null};
+const mixed=render.draw({...opts,assets:[a1,chia]},null,"assets",-1);
+a.match(mixed,/data-a="workspace-target" data-v="mining" data-k="chia"[^>]*aria-label="Ferme Chia nº 1/);
+a.match(mixed,/<h3>1 ouvrage · Pays d’Aix<\/h3>/);
+a.doesNotMatch(mixed,/eu-asset:Ferme Chia/);
+const lines=render.draw({...opts,items:[site,{z:1,name:"Est",geo:[5.7,43.5],linked:true}],locks:[{z:1,mw:4,netMW:-4,capacity:10}]},null,"assets");
+a.match(lines,/eu-line-live/);
+a.doesNotMatch(lines,/eu-line-locked/);
+a.match(lines,/Flux net.*4 MW vers le secteur.*10 MW/);
+a.doesNotMatch(lines,/réservés au stockage/);
+a.match(mixed,/XCH : ferme Chia du groupe/);
+const saturated=render.draw({...opts,items:[site,{z:1,name:"Est",geo:[5.7,43.5],linked:true}],
+ routes:[{z:1,linked:true,distanceKm:30,legs:[{from:{lon:5.44,lat:43.53},to:{lon:5.7,lat:43.5}}]}],
+ locks:[{z:1,mw:10,netMW:10,capacity:10}]},null,"assets");
+a.match(saturated,/eu-built-route eu-line-locked/);
+a.match(saturated,/Flux net.*10 MW vers le siège.*10 MW/);
+
 const partial=render.euroIgnState(true,{x:0,y:50,w:100},1,[0,0,100,100]);
 a.equal(partial.visible,true);a.equal(partial.complete,false);
 a.equal(render.euroIgnState(true,{x:-100,y:50,w:100},1,[0,0,100,100]).visible,false);

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "mining.mining-fleet",
+  "appId": "mining",
+  "label": "Exploitation",
+  "order": 10,
+  "route": {
+    "path": "/app/mining.mining-fleet",
+    "aliases": [
+      "#poste-mining",
+      "#poste-mining/fleet"
+    ]
+  },
+  "nav": {
+    "placement": "tab",
+    "keywords": [],
+    "shortcut": "F7"
+  },
+  "legacy": {
+    "view": "mining",
+    "part": "fleet"
+  }
+}

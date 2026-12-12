@@ -291,7 +291,7 @@ function stationBankContextAdvice(g,u,section){
   return out("Compare le paiement initial, les travaux et les charges à 30 jours avant d’ouvrir un nouveau dossier immobilier.",back(labels.property));
  }
  if(section==="collateral"){
-  const desk=u.cryptoCollateral, active=desk?.active;
+  const desk=u.cryptoCollateral, active=desk?.activeLoans?.reduce((top,l)=>(l.shortfall??0)>(top?.shortfall??-1)?l:top,null)??desk?.active;
   if(active){
    if(active.shortfall>0)return out("La garantie "+(active.ticker??"active")+" manque de "+stationMoney(active.shortfall)+" de couverture au cours actuel. Contrôle les échéances et le coût du solde ; la valeur peut encore baisser.",link("credit","Voir les échéances"),true);
    if(active.covered==null)return out("Couverture actuelle non vérifiable : attends une cotation avant de te fonder sur cette garantie.",back(labels.collateral));

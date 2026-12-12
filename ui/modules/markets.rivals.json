@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "markets.rivals",
+  "appId": "markets",
+  "label": "Bourse des sociétés",
+  "order": 50,
+  "route": {
+    "path": "/app/markets.rivals",
+    "aliases": [
+      "#poste-rivals"
+    ]
+  },
+  "nav": {
+    "placement": "tab",
+    "keywords": [
+      "actions",
+      "actions",
+      "cotées",
+      "entreprise",
+      "opa",
+      "fusion"
+    ],
+    "shortcut": "F9"
+  },
+  "legacy": {
+    "view": "rivals"
+  }
+}

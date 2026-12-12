@@ -11,7 +11,7 @@ for(let i=0;i<60;i++){
  assert.ok(Math.abs(trace.electricity.importSpot.energy+trace.electricity.importFixed.energy-p.imported*G.STEP)<1e-8);
  assert.ok(Math.abs(Object.values(trace.spotUsage).reduce((a,b)=>a+b.energy,0)-trace.electricity.importSpot.energy)<1e-8);
  assert.equal(trace.loads.hydrogen.energy,p.h2MW*G.STEP);
- assert.equal(trace.loads.mining.power,p.mineMW+p.fleetRemote+p.fleetIsolated);
+ assert.equal(trace.loads.mining.power,p.mineMW+(p.chia?.kw??0)/1000+p.fleetRemote+p.fleetIsolated);
  assert.equal(trace.cash.expected,p.net*1000);
  G.tick(base);
 }
@@ -28,6 +28,6 @@ assert.ok(gt.cash.fuel.gasStock<0,"Le stock gaz ne déclenche pas un nouvel acha
 assert.ok(Math.abs(gt.cash.fuelExpected-gt.electricity.generation.energy*4)<1e-7);
 const ctx=vm.createContext({unit:(n,u)=>String(n)+" "+u,row:(a,b)=>a+": "+b,e:String,caseMoment:t=>"J"+t,button:(_a,b)=>b});
 const html=vm.runInContext(fs.readFileSync("web/atlas/energy-trace.js","utf8")+"\nenergyCashTracePanel",ctx)(q);
-for(const label of ["Chaîne énergie","MWh PCI","barils","kg","à encaisser","non ajouté","à ce pas"])assert.match(html,new RegExp(label));
+for(const label of ["Chaîne énergie","MWh PCI","barils","kg","farming Chia","import électrique et coût","à encaisser","non ajouté","à ce pas"])assert.match(html,new RegExp(label));
 assert.doesNotMatch(html,/NaN|Infinity|<input/);
 console.log("PASS : 60 pas, coût énergétique et caisse réconciliés ; créance non encaissée, unités et lecture seule.");

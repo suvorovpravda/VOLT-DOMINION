@@ -6,15 +6,16 @@ const hooks={};
 const doc={activeElement:null,addEventListener:(type,fn)=>{hooks[type]=fn;}};
 const panel={firstElementChild:{matches:s=>s===".mine-page"},_html:"Initial",querySelectorAll:()=>[],contains:()=>false, set innerHTML(v){this._html=v;}};
 const els={game:{dataset:{}},nav:{},briefpanel:{},viewpanel:panel};
-const ctx=vm.createContext({document:doc,window:{addEventListener:(type,fn)=>{hooks[type]=fn;}},setTimeout:fn=>queued.push(fn),$:(id)=>els[id],tab:"mining",mineTab:"market",hubScreen:"game",zone:0,mineReadinessSync:()=>{},cameras:{},worldContext:null,euroGesture:false,mineJump:false,snapshot:null});
+const ctx=vm.createContext({document:doc,window:{addEventListener:(type,fn)=>{hooks[type]=fn;}},setTimeout:fn=>queued.push(fn),$:(id)=>els[id],tab:"mining",mineTab:"market",hubScreen:"game",zone:0,mineReadinessSync:()=>{},cameras:{},worldContext:null,euroGesture:false,mineJump:false,snapshot:null,pcDirectory:null,voltLastMenuScope:null,liveDisclosures:new Set(),pcPart:()=>ctx.mineTab,uiVisibleShell:()=>true});
 const queued=[];
-for(const name of "keepProjectDisclosures workspaceUpdate workspaceInspectorUpdate pcMiningAlertUpdate osSync pcRouteSync navigation updateHud stationUpdate workspaceMoveTarget pcFocusAlert pcJumpSection companyFocusPriority refreshCast companyDesk atlasDashboard operations plantView connectionsDesk bankPortal contractsRetours cryptoRetours carbonRegistry arenaRetours marketObservatory advisoryScreen guideView hubArchive equityRetours hubJournal sourcesView energyRetours projectBoard wikiView".split(" "))ctx[name]=()=>{};
+for(const name of "voltMenuInteraction voltMenuCapture voltMenuRestore voltShowMarketBrief voltMountPostRoom voltAgendaRailAllowed voltPostIndex lineDossierFocus atlasFinanceSync vdAgendaDesk voltOperatorDesk voltPreferencesDesk keepProjectDisclosures workspaceUpdate workspaceInspectorUpdate pcMiningAlertUpdate osSync pcRouteSync navigation updateHud stationUpdate workspaceMoveTarget pcFocusAlert pcJumpSection companyFocusPriority refreshCast companyDesk atlasDashboard operations plantView connectionsDesk bankPortal contractsRetours cryptoRetours carbonRegistry arenaRetours marketObservatory advisoryScreen guideView hubArchive equityRetours hubJournal sourcesView energyRetours projectBoard wikiView".split(" "))ctx[name]=()=>{};
 ctx.brief=()=>"";
 ctx.mineWorkshop=(_g,u)=>u.html;
+ctx.uiPatchMarkup=(root,markup)=>{root.innerHTML=markup;}; // real keyed morph is covered by the Chromium form test
 vm.runInContext(bank.slice(bank.indexOf("let vdBankPointer"),bank.indexOf("function vdBankReplace"))+client.slice(client.indexOf("const asicViewControl"), client.indexOf("async function read("))+";vdBankBindGestures(document,window);this.render=show;",ctx);
 const state=html=>({game:{hq:"aix"},ui:{html}});
 const target={closest:s=>s.includes(".mine-page")?target:null};
-for(const view of ["market","room","fleet","configure","sites","wallet","history"]){
+for(const view of ["market","room","fleet","configure","sites","wallet","history","networks","chia"]){
   ctx.mineTab=view;
   ctx.render(state(view+" normal"),true);
   hooks.pointerdown({target,pointerId:6,button:0});
@@ -49,4 +50,4 @@ hooks.pointerdown({target,pointerId:9,button:0});
 ctx.render(state("navigation"),true);
 assert.equal(panel._html,"navigation","une navigation explicite n'est pas bloquée");
 hooks.blur();
-console.log("PASS : clic, clavier, annulation et navigation explicite sur sept vues ASIC.");
+console.log("PASS : clic, clavier, annulation et navigation explicite sur neuf vues Minage.");

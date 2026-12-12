@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "bank.market-statement",
+  "appId": "bank",
+  "label": "Relevé du compte",
+  "order": 20,
+  "route": {
+    "path": "/app/bank.market-statement",
+    "aliases": [
+      "#poste-market/statement"
+    ]
+  },
+  "nav": {
+    "placement": "tab",
+    "keywords": [
+      "historique",
+      "écritures",
+      "compte",
+      "cash"
+    ],
+    "shortcut": null
+  },
+  "legacy": {
+    "view": "market",
+    "part": "statement"
+  }
+}

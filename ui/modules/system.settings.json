@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "system.settings",
+  "appId": "system",
+  "label": "Réglages",
+  "order": 80,
+  "route": {
+    "path": "/app/system.settings",
+    "aliases": [
+      "#poste-settings"
+    ]
+  },
+  "nav": {
+    "placement": "tab",
+    "keywords": [],
+    "shortcut": null
+  },
+  "legacy": {
+    "view": "settings"
+  }
+}

@@ -1,5 +1,21 @@
 // Mining is managed by lot. Physical slot assignments are retained server-side for old saves only.
 let mineSelected=0,mineJump=false,mineRoomId=null;
+const mineViewGuide={
+ fleet:["Exploitation","Suis l’état des lots, la puissance et les interventions à partir du dernier relevé."],
+ configure:["Nouveau lot","Prépare site, matériel et stratégie. Un devis n’est pas une commande."],
+ sites:["Implantations","Compare les conditions du site, le bail et le raccordement avant de choisir."],
+ market:["Marché du matériel","Compare les stocks et les offres sans confondre prix unitaire et coût du lot."],
+ networks:["Pools et calcul","Lis la répartition du calcul, les pools et les résultats."],
+ compute:["Calcul GPU","Distingue puissance disponible, devis de contrat et prestation livrée."],
+ chia:["Farming Chia","Vérifie les plots, les watts et les XCH versés séparément."],
+ wallet:["Portefeuille miné","Distingue solde, estimation et ventes effectivement encaissées."],
+ history:["Journal","Relis les événements des lots, sans passer de nouvelle commande."],
+ room:["Salle d’exploitation","Suis le lot sélectionné : matériel, pilotage et état de service."]
+};
+function mineOSHeading(g,part){
+ const [title,help]=mineViewGuide[part]??mineViewGuide.fleet;
+ return '<section class="mine-hero mine-os-page" aria-labelledby="mine-os-title"><div><p class=label>ATELIER / INFRASTRUCTURE NUMÉRIQUE</p><h2 id=mine-os-title>'+e(title)+'</h2><p>'+e(help)+'</p><p class=meta>Relevé serveur · '+e(caseMoment(g.t))+'</p></div></section>';
+}
 const mineMoneyHour=n=>Number.isFinite(n)?unit(n,"€/h",2):"—";
 const minePower=n=>Number.isFinite(n)?unit(n*1000,"kW",1):"—";
 const mineRate=(v,token)=>!Number.isFinite(v)?"—":v>0&&v<.000001?"&lt; 0,000001 "+e(token)+"/h":unit(v,e(token)+"/h",6);

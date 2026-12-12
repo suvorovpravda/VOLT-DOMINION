@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "admin.tenders",
+  "appId": "admin",
+  "label": "Appels d’offres",
+  "order": 70,
+  "route": {
+    "path": "/app/admin.tenders",
+    "aliases": [
+      "#poste-tenders"
+    ]
+  },
+  "nav": {
+    "placement": "tab",
+    "keywords": [],
+    "shortcut": null
+  },
+  "legacy": {
+    "view": "tenders"
+  }
+}

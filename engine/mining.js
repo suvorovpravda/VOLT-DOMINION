@@ -375,12 +375,19 @@ function chiaPlotServiceQuote(s,id,farms=chiaFarms(s),catalog=chiaClientMarket(s
   token:["xp",id,cycle,plots,productEUR,windowHours].join(":")};
 }
 const chiaRequested=f=>{const x=chiaFarmKit(f);return f.readyAt!=null||!chiaActiveJob(f)&&f.plots>=chiaCapacity(x)?x.kw:x.plotKW;};
-function chiaDispatch(s,{spare,importRoom,siteRoom,siteImportRoom,siteTemp,served}){
+function chiaDispatch(s,{spare,importRoom,siteRoom,siteImportRoom,siteTemp,served,allocate}){
  const rows=[],used={},importedAt={};let own=0,buy=0;
  for(const [i,f] of chiaFarms(s).entries()){
   const id=chiaFarmId(f,i),site=f.site??0,kw=chiaRequested(f),need=kw/1000;
   const kit=chiaFarmKit(f), temperature=siteTemp?.(site)??20,pace=kit.hardware?Math.max(.35,1-Math.max(0,temperature-kit.hardware.ceiling)*.04):1;
   let reason=f.readyAt>s.t?"delivery":f.paused?"paused":!s.linked.includes(site)?"disconnected":!served?"network-first":"capacity";
+  if(allocate){
+   const assigned=reason==="capacity"?allocate(site,need,importedAt[site]??0):null;
+   if(assigned){own+=assigned.own;buy+=assigned.buy;importedAt[site]=(importedAt[site]??0)+assigned.buy;
+    rows.push({id,site,kw,reason:null,boughtKW:assigned.buy*1000,pace});}
+   else rows.push({id,site,kw:0,reason,bottleneck:reason==="capacity"?(siteRoom(site)+1e-12<need?"line":"supply"):null,boughtKW:0});
+   continue;
+  }
   const available=Math.max(0,siteRoom(site)-(used[site]??0));
   const siteBuy=siteImportRoom?Math.max(0,Math.min(importRoom,siteImportRoom(site)-(importedAt[site]??0))):importRoom;
   if(reason==="capacity"&&available+1e-12>=need&&spare+siteBuy+1e-12>=need){

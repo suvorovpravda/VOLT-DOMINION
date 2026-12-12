@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "admin.projects-files",
+  "appId": "admin",
+  "label": "Dossiers énergétiques",
+  "order": 10,
+  "route": {
+    "path": "/app/admin.projects-files",
+    "aliases": [
+      "#poste-projects",
+      "#poste-projects/files"
+    ]
+  },
+  "nav": {
+    "placement": "tab",
+    "keywords": [],
+    "shortcut": "F6"
+  },
+  "legacy": {
+    "view": "projects",
+    "part": "files"
+  }
+}

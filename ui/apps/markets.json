@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "markets",
+  "label": "Marchés",
+  "icon": "rivals",
+  "theme": "markets",
+  "color": "#438764",
+  "order": 60,
+  "defaultRoute": "markets.rivals",
+  "dock": "pinned-default",
+  "keywords": [
+    "bourse",
+    "trading",
+    "cours",
+    "prix"
+  ]
+}

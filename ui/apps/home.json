@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "home",
+  "label": "Accueil",
+  "icon": "overview",
+  "theme": "home",
+  "color": "#3579ee",
+  "order": 0,
+  "defaultRoute": "home.overview",
+  "dock": "pinned-default",
+  "keywords": [
+    "direction",
+    "budget",
+    "trésorerie",
+    "entreprise"
+  ]
+}

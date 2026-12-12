@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "bank.market-providers",
+  "appId": "bank",
+  "label": "Autres banques",
+  "order": 80,
+  "route": {
+    "path": "/app/bank.market-providers",
+    "aliases": [
+      "#poste-market/providers"
+    ]
+  },
+  "nav": {
+    "placement": "tab",
+    "keywords": [],
+    "shortcut": null
+  },
+  "legacy": {
+    "view": "market",
+    "part": "providers"
+  }
+}

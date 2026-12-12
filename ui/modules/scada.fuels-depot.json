@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "scada.fuels-depot",
+  "appId": "scada",
+  "label": "Dépôts & livraisons",
+  "order": 40,
+  "route": {
+    "path": "/app/scada.fuels-depot",
+    "aliases": [
+      "#poste-fuels/depot"
+    ]
+  },
+  "nav": {
+    "placement": "tab",
+    "keywords": [
+      "fioul",
+      "gaz",
+      "stock",
+      "pétrole",
+      "livraisons"
+    ],
+    "shortcut": null
+  },
+  "legacy": {
+    "view": "fuels",
+    "part": "depot"
+  }
+}

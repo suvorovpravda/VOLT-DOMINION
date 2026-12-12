@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "markets.cryptomarket",
+  "appId": "markets",
+  "label": "Crypto",
+  "order": 40,
+  "route": {
+    "path": "/app/markets.cryptomarket",
+    "aliases": [
+      "#poste-cryptomarket"
+    ]
+  },
+  "nav": {
+    "placement": "tab",
+    "keywords": [],
+    "shortcut": null
+  },
+  "legacy": {
+    "view": "cryptomarket"
+  }
+}

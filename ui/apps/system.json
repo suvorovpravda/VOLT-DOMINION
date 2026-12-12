@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "system",
+  "label": "Système et aide",
+  "icon": "operator",
+  "theme": "system",
+  "color": "#52647a",
+  "order": 80,
+  "defaultRoute": "system.operator",
+  "dock": "available",
+  "keywords": [
+    "réglages",
+    "wiki",
+    "tutoriel",
+    "journaux",
+    "sauvegardes"
+  ]
+}

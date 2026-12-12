@@ -22,11 +22,16 @@ const values={ok:true,version:1,revision:2,tick:15,clock:{day:1,hour:1,minute:15
  {id:1,kind:"solar",label:"A",zone:"Aix",lon:5.4,lat:43.5,slot:0,status:"on",mw:1},
  {id:2,kind:"gas",label:"B",zone:"Aix",lon:5.4,lat:43.5,slot:1,status:"on",mw:2}
 ]};
+const stamp=()=>nodes.get("feed-status").textContent;
 const detail=()=>nodes.get("summary").textContent, mark=/dernier relevé, actualisation interrompue/;
-view.applyCampaign(values);view.select("1");
+view.applyCampaign({...values,outside:3,unsupported:2,more:4},Date.UTC(2026,0,1,12));view.select("1");
+assert.match(stamp(),/Sauvegarde · J1 01:15/);
+assert.match(stamp(),/Lecture réussie le/);
+assert.match(stamp(),/3 hors champ.*2 sans modèle 3D.*4 masqués par le plafond/);
 assert.doesNotMatch(detail(),mark);
 view.setParkStatus("Coupure",{stale:true});
 assert.match(detail(),mark);
+assert.match(stamp(),/Coupure.*Dernière lecture réussie le/);
 view.select("2");
 assert.match(detail(),mark);
 view.applyCampaign({...values,tick:14});
@@ -39,6 +44,7 @@ view.select("1");
 assert.doesNotMatch(detail(),mark);
 view.setParkStatus("Coupure",{stale:true});
 view.setParkStatus("Session à rouvrir",{clear:true});
+assert.doesNotMatch(stamp(),/lecture réussie/);
 assert.doesNotMatch(detail(),/MW/);
 assert.doesNotMatch(detail(),mark);
 console.log("PASS : état périmé sur plusieurs fiches, relevé ancien/incorrect refusé, reconnexion à horloge figée, session perdue.");

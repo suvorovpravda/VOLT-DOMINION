@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "system.legacy-network",
+  "appId": "system",
+  "label": "Réseau",
+  "order": 999,
+  "route": {
+    "path": "/app/system.legacy-network",
+    "aliases": [
+      "#service-network"
+    ]
+  },
+  "nav": {
+    "placement": "hidden",
+    "keywords": []
+  },
+  "legacy": {
+    "view": "map",
+    "directory": "network"
+  }
+}

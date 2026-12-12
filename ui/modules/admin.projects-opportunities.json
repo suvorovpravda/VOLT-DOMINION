@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "admin.projects-opportunities",
+  "appId": "admin",
+  "label": "Opportunités",
+  "order": 20,
+  "route": {
+    "path": "/app/admin.projects-opportunities",
+    "aliases": [
+      "#poste-projects/opportunities"
+    ]
+  },
+  "nav": {
+    "placement": "tab",
+    "keywords": [],
+    "shortcut": null
+  },
+  "legacy": {
+    "view": "projects",
+    "part": "opportunities"
+  }
+}

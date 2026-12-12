@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "markets.fuels-materials",
+  "appId": "markets",
+  "label": "Acier & cuivre",
+  "order": 20,
+  "route": {
+    "path": "/app/markets.fuels-materials",
+    "aliases": [
+      "#poste-fuels/materials"
+    ]
+  },
+  "nav": {
+    "placement": "tab",
+    "keywords": [],
+    "shortcut": null
+  },
+  "legacy": {
+    "view": "fuels",
+    "part": "materials"
+  }
+}

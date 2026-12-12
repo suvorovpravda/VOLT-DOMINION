@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "markets.fuels-spot",
+  "appId": "markets",
+  "label": "Cotations de l’énergie",
+  "order": 10,
+  "route": {
+    "path": "/app/markets.fuels-spot",
+    "aliases": [
+      "#poste-fuels",
+      "#poste-fuels/spot"
+    ]
+  },
+  "nav": {
+    "placement": "tab",
+    "keywords": [],
+    "shortcut": null
+  },
+  "legacy": {
+    "view": "fuels",
+    "part": "spot"
+  }
+}

@@ -3,6 +3,7 @@ function energyCashTracePanel(t){
  if(!t)return '<section class=card><h3>Chaîne énergie → caisse</h3><p>Le relevé n’est pas encore disponible.</p></section>';
  const {electricity:electric,loads:l,cash:c,stocks,co2,priceImpact:price,spotUsage:spot}=t;
  const flow=x=>vdTraceFmt(x.power,"MW",2)+" · "+vdTraceFmt(x.energy,"MWh",3);
+ const chiaFlow=x=>vdTraceFmt(x.power*1e6,"W",1)+" · "+vdTraceFmt(x.energy*1000,"kWh",6);
  const euro=v=>vdTraceFmt(v,"€");
  const combined=(x,u)=>vdTraceFmt(x.global,u,2)+" hors dépôts · "+vdTraceFmt(x.depots,u,2)+" en dépôts";
  const fuelLabels={gasMarket:"Coût marginal de la production gaz",oilMarket:"Coût marginal de la production fioul",importSpot:"Achats électriques au comptant",
@@ -14,7 +15,7 @@ function energyCashTracePanel(t){
  return `<section class="mkt-terminal mkt-energy" aria-label="Chaîne énergie vers caisse">
  <p class=label>CONDUITE / COMPTABILITÉ DU GROUPE</p><h2>Chaîne énergie → caisse</h2>
  <p>Relevé de ${e(caseMoment(t.at))} · Pas simulé de ${t.stepMinutes} minutes. La puissance en MW décrit l’instant ; les MWh et les euros décrivent ce pas, pas une journée entière.</p>
- <div class=group>${button("pc-part","Retour aux cotations",'data-v="fuels" data-k="spot"',"ghost")}${button("pc-part","Ouvrir le relevé bancaire",'data-v="market" data-k="statement"',"ghost")}${button("pc-part","Voir les lots et les GPU",'data-v="mining" data-k="networks"',"ghost")}</div>
+ <div class=group>${button("pc-part","Retour aux cotations",'data-v="fuels" data-k="spot"',"ghost")}${button("pc-part","Ouvrir le relevé bancaire",'data-v="market" data-k="statement"',"ghost")}${button("pc-part","Voir les lots et les GPU",'data-v="mining" data-k="networks"',"ghost")}${button("pc-part","Voir les fermes Chia",'data-v="mining" data-k="chia"',"ghost")}</div>
  <div class=tiles><article class=tile><h3>1 · Combustibles et stocks</h3>
  ${row("Gaz en stock",combined(stocks.gas,"MWh PCI"))}
  ${row("Gaz consommé · réserve / dépôts",vdTraceFmt(stocks.gas.usedGlobal,"MWh PCI",3)+" / "+vdTraceFmt(stocks.gas.usedDepots,"MWh PCI",3))}
@@ -32,14 +33,16 @@ function energyCashTracePanel(t){
  <p class=meta>Effet dans le cours spot du pas, avant arrondi : gaz ${vdTraceFmt(price.gas,"€/MWh")} ; fioul ${vdTraceFmt(price.oil,"€/MWh")}. Le marché, les concurrents et les incidents influent aussi sur le prix.</p>
  </article><article class=tile><h3>3 · Usages en aval</h3>
  ${row("Minage, tous sites",flow(l.mining))}${row("Dont réseau du groupe",flow(l.miningGrid))}
+ ${l.miningChia?row("Dont farming Chia (réseau du groupe)",chiaFlow(l.miningChia)):""}
  ${row("Dont sites externes et hébergeurs",flow(l.miningHosted))}${row("Dont groupes autonomes",flow(l.miningIsolated))}
  ${row("Calcul GPU",flow(l.gpu))}${row("Électrolyse",flow(l.hydrogen))}
  ${row("CO₂ direct / quotas achetés automatiquement",vdTraceFmt(co2.emitted,"tCO₂",3)+" / "+vdTraceFmt(co2.bought,"tCO₂",3))}
  <details data-live-details="energy-trace-spot"${typeof liveDisclosures!=="undefined"&&liveDisclosures.has("energy-trace-spot")?" open":""}><summary>Où vont les imports au comptant ?</summary>
- ${row("Minage sur réseau",flow(spot.mining))}${row("GPU",flow(spot.gpu))}${row("Électrolyse",flow(spot.hydrogen))}
+ ${row("Minage sur réseau hors Chia",flow(spot.mining))}
+ ${spot.miningChia?row("Chia · import électrique et coût à ce pas",chiaFlow(spot.miningChia)+" · "+vdTraceFmt(spot.miningChia.amountEUR,"€",6)):""}${row("GPU",flow(spot.gpu))}${row("Électrolyse",flow(spot.hydrogen))}
  ${row("Batteries",flow(spot.battery))}${row("Reste du réseau",flow(spot.other))}
  <p class=meta>Ce détail ventile l’import au comptant du bloc Électricité ; il ne s’y ajoute pas.</p></details>
- <p class=meta>Le total minage inclut les trois lignes « dont ». N’additionne pas les sites hébergés à la charge du réseau local. Le règlement des commandes GPU se fait à la livraison.</p>
+ <p class=meta>Le total minage additionne le réseau du groupe, les sites hébergés et les groupes autonomes. Chia est déjà inclus dans le réseau du groupe. N’additionne pas les sites hébergés à la charge du réseau local. Le règlement des commandes GPU se fait à la livraison.</p>
  </article></div>
  <section class=card aria-label="Rapprochement de trésorerie"><h3>4 · Ce qui entre et sort à ce pas</h3>
  ${row("Variation de caisse · exploitation",euro(c.expected))}${row("Total des postes explicites",euro(c.reconciled))}

@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "scada.arena-market",
+  "appId": "scada",
+  "label": "Interconnexions & prix",
+  "order": 70,
+  "route": {
+    "path": "/app/scada.arena-market",
+    "aliases": [
+      "#poste-arena",
+      "#poste-arena/market"
+    ]
+  },
+  "nav": {
+    "placement": "tab",
+    "keywords": [],
+    "shortcut": "F8"
+  },
+  "legacy": {
+    "view": "arena",
+    "part": "market"
+  }
+}

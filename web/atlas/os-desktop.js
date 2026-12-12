@@ -3,7 +3,7 @@ const osApps=[
  ["overview","Entreprise","▦","#3579ee"],["map","Atlas","⌖","#219b77"],["ops","Conduite","ϟ","#ca7b24"],
  ["plant","Installations","⚙","#5375a5"],["connections","Raccordements","⑂","#517acc"],["projects","Dossiers","▤","#be8730"],
  ["market","Banque","€","#755ac5"],["fuels","Énergie","♨","#dd7a22"],["arena","Arène","◉","#27699f"],
- ["powerdesk","Contrats","✎","#64788e"],["rivals","Actions","↗","#21855c"],["cryptomarket","Crypto","₿","#ba6c39"],
+ ["powerdesk","Contrats","✎","#64788e"],["rivals","Bourse des sociétés","↗","#21855c"],["cryptomarket","Crypto","₿","#ba6c39"],
  ["mining","Minage","▧","#6b56b5"],["carbon","Registre CO₂","♧","#458f58"],["advisory","Conseil","✧","#a15279"],
  ["tenders","Appels d’offres","◆","#1c898e"],["log","Journaux","≡","#616f91"],["archive","Archives","▣","#7f6675"],
  ["marketref","Repères réels","◔","#4085a7"],["wiki","Wiki","?","#655288"],["guide","Tutoriel","▷","#2e8f7f"],
@@ -50,7 +50,8 @@ function osSync(game){
  main.dataset.osReady=running?"yes":"no";
  if(!running)osWindow="normal";
  main.dataset.osWindow=osWindow;
- const name=running?(pcDirectory?pcGroups.find(x=>x[0]===pcDirectory)?.[1]:osApp(tab)?.[1]??views[tab]):"VOLT DOMINION";
+ const registered=running&&typeof uiVisibleShell==="function"&&uiVisibleShell()?uiRegistry.app(uiShellCurrent(tab,pcPart(tab),pcDirectory)?.appId)?.label:null;
+ const name=running?registered??(pcDirectory?pcGroups.find(x=>x[0]===pcDirectory)?.[1]:osApp(tab)?.[1]??views[tab]):"VOLT DOMINION";
  const desktop=osWindow==="desktop"||osWindow==="minimized";
  const next=running&&desktop?"Bureau":name??"VOLT DOMINION";
  if(label.textContent!==next)label.textContent=next;
@@ -127,6 +128,13 @@ function osAppMatches(view,query){
 }
 function osFilter(){
  const raw=$("os-search").value.trim();let hits=0;
+ if(typeof uiVisibleShell==="function"&&uiVisibleShell()){
+  const results=uiShellSearch(raw),grid=$("os-app-grid"),list=$("os-section-results");
+  grid.hidden=!!raw;list.hidden=!raw||!results.length;
+  list.innerHTML=results.map(x=>'<button type=button data-ui-module="'+e(x.id)+'">'+e(x.label)+'<span>'+e(x.app)+'</span></button>').join("");
+  $("os-empty").hidden=!raw||!!results.length;return;
+ }
+ $("os-app-grid").hidden=false;
  for(const el of $("os-app-grid").querySelectorAll("[data-app]")){
   el.hidden=!osAppMatches(el.dataset.app,raw);
   if(!el.hidden)hits++;
@@ -135,15 +143,21 @@ function osFilter(){
  if(list){list.hidden=!sections.length;list.innerHTML=sections.map(x=>`<button type="button" data-os="section" data-view="${x.view}" data-part="${x.part}">${e(x.label)}<span>${e(osApp(x.view)?.[1])}</span></button>`).join("");}
  $("os-empty").hidden=!!(hits||sections.length);
 }
+function osMountCatalog(){
+ const mount=$("os-app-grid"),dock=$("os-favorites");
+ if(!mount||!dock)return;
+ const on=typeof uiShellEnabled==="function"&&uiShellEnabled();
+ mount.innerHTML=on?uiShellCatalogMarkup():osApps.map(osAppButton).join("");
+ dock.innerHTML=on?uiShellDockMarkup():osPinned.map(v=>osAppButton(osApp(v))).join("");
+}
 function osInit(){
  const top=$("os-top");if(!top?.querySelectorAll||osMount)return;
  osMount=true;
- const apps=osApps.map(osAppButton).join("");
- $("os-app-grid").innerHTML=apps;
- $("os-favorites").innerHTML=osPinned.map(v=>osAppButton(osApp(v))).join("");
+ osMountCatalog();
  $("os-search").addEventListener("input",osFilter);
  $("os-search").addEventListener("keydown",ev=>{if(ev.key==="Enter"){
-  const match=$("os-section-results")?.querySelector("button")??$("os-app-grid").querySelector("[data-app]:not([hidden])");
+  const list=$("os-section-results"), grid=$("os-app-grid");
+  const match=(!list?.hidden?list?.querySelector("button"):null)??(!grid.hidden?grid.querySelector("[data-app]:not([hidden]),[data-ui-app]"):null);
   if(match){ev.preventDefault();match.click();}
  }});
  document.addEventListener("click",ev=>{

@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "system.sources",
+  "appId": "system",
+  "label": "Sources",
+  "order": 60,
+  "route": {
+    "path": "/app/system.sources",
+    "aliases": [
+      "#poste-sources"
+    ]
+  },
+  "nav": {
+    "placement": "tab",
+    "keywords": [],
+    "shortcut": null
+  },
+  "legacy": {
+    "view": "sources"
+  }
+}

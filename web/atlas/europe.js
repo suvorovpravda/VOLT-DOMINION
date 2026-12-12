@@ -122,8 +122,7 @@ function euBasemap(){
  return `<defs><linearGradient id=eu-sea x2=0 y2=1><stop stop-color="#0c2539"/><stop offset="1" stop-color="#061725"/></linearGradient></defs><rect x="${x-2000}" y="${y-2000}" width="${r-x+4000}" height="${b-y+4000}" fill="url(#eu-sea)"/>
  <g class=eu-graticule>${[-20,-10,0,10,20,30,40].map(lon=>{const v=euProject([lon,0])[0];return `<path d="M${v} ${y}V${b}"/>`;}).join("")}${[35,40,45,50,55,60,65,70].map(lat=>{const v=euProject([0,lat])[1];return `<path d="M${x} ${v}H${r}"/>`;}).join("")}</g>
  <g class=eu-land>${folds}</g><image href="/assets/europe.webp" x="${x}" y="${y}" width="${r-x}" height="${b-y}" preserveAspectRatio="none"/><g class=eu-borders>${folds}</g>
- <g class=eu-rivers>${river}</g><g class=eu-lakes>${lakes}</g>
- <g class=eu-seanames>${euText(euOcean,"eu-sea-label")}</g><g class=eu-countrynames>${euText(euCountries,"eu-country-label")}</g>`;
+ <g class=eu-rivers>${river}</g><g class=eu-lakes>${lakes}</g>`;
 }
 let euroBase=null;
 function euDetails(){
@@ -191,41 +190,73 @@ function euroSelectionPanel(g,q,rivals,assets,mineSites){
  }else{
   const a=assets.find(x=>x.id===euAssetId&&x.z===q.z);
   if(a){
-   const image=voltModelImage(a.k), power=a.ready==="on"?(Number.isFinite(a.out)?unit(a.out,"MW",1):"Non renseignée"):"";
+   const image=voltModelImage(a.k), battery=a.k==="battery";
+   const power=!battery&&a.ready==="on"?(Number.isFinite(a.out)?unit(a.out,"MW",1):"Non renseignée"):"";
+   const stamp=Number.isSafeInteger(g?.t)?'<div><dt>Horloge simulée</dt><dd>'+e(caseMoment(g.t))+'</dd></div>':"";
    out='<p class="vd-atlas-kicker">INSTALLATION · Nº '+e(a.id)+'</p><h3>'+e(a.title)+'</h3>'+
     '<dl class="vd-map-asset-facts"><div><dt>Secteur</dt><dd>'+e(q.name)+'</dd></div><div><dt>État</dt><dd>'+e(assetMapState[a.ready]??"Non renseigné")+'</dd></div>'+
-    (power?'<div><dt>Puissance fournie</dt><dd>'+e(power)+'</dd></div>':"")+'</dl>'+
+    (power?'<div><dt>Production calculée</dt><dd>'+e(power)+'</dd></div>':battery?'<div><dt>Stockage</dt><dd>Charge et décharge dans le poste Parc.</dd></div>':"")+stamp+'</dl>'+
     (image?'<div class="vd-atlas-model">'+image+'<small>Modèle de référence</small></div>':"")+
     '<div class="vd-map-asset-actions">'+button("workspace-inspector-route","Ouvrir cette installation",`data-v="plant" data-kind="asset" data-id="${a.id}"`,"primary")+voltModelAction(a.k,"Voir en 3D",a.title)+'</div>';
   }
  }
  return out?'<section id=euro-selection aria-label="Repère sélectionné">'+button("euro-close-selection","Fermer la fiche",'aria-label="Fermer la fiche du repère"',"ghost")+'<div>'+out+'</div></section>':"";
 }
-function euroAtlas({key,scope,items,selected,ignKey,rivals=[],locks=[],assets=[],routes=[],assetSites=[],mineSites=[]}){
+const atlasIsChia = a=>a.k==="chia"||a.kind==="chia";
+function atlasFeederLabel(line){
+ if(!line)return "";
+ if(Number.isFinite(line.netMW)){
+  const direction=line.netMW>1e-8?" vers le siège":line.netMW< -1e-8?" vers le secteur":"";
+  return " · Flux net : "+unit(Math.abs(line.netMW),"MW",2)+direction+
+   (Number.isFinite(line.capacity)?" / capacité "+unit(line.capacity,"MW",2):"");
+ }
+ return Number.isFinite(line.mw)?" · "+unit(line.mw,"MW",2)+" réservés au stockage":"";
+}
+const atlasFeederLimited=line=>!!line&&(!Number.isFinite(line.netMW)||
+ Number.isFinite(line.capacity)&&Math.abs(line.netMW)>=line.capacity-1e-8);
+const euMapLabels=()=>'<g class=eu-seanames>'+euText(euOcean,"eu-sea-label")+'</g><g class=eu-countrynames>'+euText(euCountries,"eu-country-label")+'</g>';
+const [euBaseX,euBaseY,euBaseR,euBaseB]=EU_EXTENT;
+const euBaseW=euBaseR-euBaseX,euBaseH=euBaseB-euBaseY;
+function euroAtlas({key,scope,items,selected,ignKey,rivals=[],locks=[],assets=[],routes=[],assetSites=[],mineSites=[],chiaSites=[],vector=false}){
+ if(vector){
+  const local=scope==="local",plants=assets.filter(a=>!atlasIsChia(a)),q=local?items.find(x=>x.z===Number(selected)):null;
+  euroActive={key,scope,local,items,selected,rivals,assets:plants};
+  const title=local?"Mes secteurs":scope==="france"?"Carte de France":"Atlas européen";
+  return `<section class=eum data-eu-map="${e(key)}" data-eu-render=vector>
+   <div class="eum-toolbar eum-vector-intro"><div><p class=vd-atlas-kicker>CARTOGRAPHIE · VOLT DOMINION</p><h2>${title}</h2><p class=meta>Pour les calques météo, les rivaux ou le fond IGN, ouvre la carte historique.</p></div>
+    <a class=eum-sector-preview href="/banc/secteur-aix?vue=campagne" target="_blank" rel="noopener">Mon parc 3D · Aix</a>
+   </div><div class=eum-vector-details>${euroSelectionPanel(snapshot?.game,q,rivals,plants,mineSites)}</div></section>`;
+ }
  const local=scope==="local", useIgn=euroBasePreferred(ignKey,local), cameraKey=euroCameraKey(key,useIgn);
  const c=euroInit(cameraKey,scope,items), [bx,by,bw,bh]=euroView(c,c.aspect);
- euroActive={key,cameraKey,scope,local,items,selected,ignKey,rivals,locks,assets};
+ const plants=assets.filter(a=>!atlasIsChia(a)),farms=[...new Map([...assets.filter(atlasIsChia),...chiaSites].map(a=>[`${a.z}:${a.id}`,a])).values()];
+ euroActive={key,cameraKey,scope,local,items,selected,ignKey,rivals,locks,assets:plants};
  const lines=local?[1,2,3].map(i=>{
   const a=items.find(z=>z.z===i), base=items.find(z=>z.z===0);if(!a||!base)return "";
   const [x,y]=euProject(base.geo),[r,b]=euProject(a.geo), lock=locks.find(l=>l.z===i), route=(routes??[]).find(l=>l.z===i);
+  const limited=atlasFeederLimited(lock),flow=e(atlasFeederLabel(lock));
   if(route?.legs?.length){
    const points=[route.legs[0].from,...route.legs.map(l=>l.to)].map(p=>euProject([p.lon,p.lat])), path=points.map(([x,y])=>x+","+y).join(" ");
-   return '<polyline class="eu-built-route '+(lock?"eu-line-locked":route.linked?"eu-line-live":"eu-line-plan")+'" points="'+path+'"><title>'+e(a.name)+' · '+unit(route.distanceKm,"km",1)+'</title></polyline>'+
+   return '<polyline class="eu-built-route '+(limited?"eu-line-locked":route.linked?"eu-line-live":"eu-line-plan")+'" points="'+path+'"><title>'+e(a.name)+' · '+unit(route.distanceKm,"km",1)+flow+'</title></polyline>'+
     points.slice(1,-1).map(([x,y],j)=>'<circle class=eu-line-post cx="'+x+'" cy="'+y+'" r=".9"><title>Poste électrique '+(j+1)+' · '+e(a.name)+'</title></circle>').join("");
   }
-  return `<path class="${lock?"eu-line-locked":a.linked?"eu-line-live":"eu-line-plan"}" d="M${x} ${y}Q${(x+r)/2+2},${(y+b)/2-3} ${r},${b}"><title>${e(a.name)}${lock?" · "+unit(lock.mw,"MW",2)+" réservés au stockage":""}</title></path>`;
+  return `<path class="${limited?"eu-line-locked":a.linked?"eu-line-live":"eu-line-plan"}" d="M${x} ${y}Q${(x+r)/2+2},${(y+b)/2-3} ${r},${b}"><title>${e(a.name)}${flow}</title></path>`;
  }).join(""):"";
  const ownership=euroLayer==="rivals", showRivals=ownership||local&&["base","assets"].includes(euroLayer);
  const showAssets=local&&(euroLayer==="base"||euroLayer==="assets"||ownership)||!local&&(euroLayer==="assets"||ownership)&&assetSites.length;
  const plotted=showAssets?(local?items:assetSites).flatMap(z=>{
-  const list=assets.filter(a=>a.z===z.z),[x,y]=euProject(z.geo);
+  const list=plants.filter(a=>a.z===z.z),chia=farms.filter(a=>a.z===z.z),[x,y]=euProject(z.geo);
   const mining=ownership?mineSites.filter(l=>l.z===z.z):[];
-  if(!list.length&&!mining.length)return [];
+  if(!list.length&&!mining.length&&!chia.length)return [];
   const own=ownership?"Ton groupe : ":"";
   const visible=!local?(list.length?`<button type=button class="eu-asset-pin eu-owner-count" data-a="eu-asset" data-id="${ownership?list[0].id:-1}" data-z="${z.z}" title="${e(z.name)} · ${list.length} ouvrage(s)" aria-label="Ton groupe : ${list.length} ouvrage${list.length>1?"s":""} dans le secteur ${e(z.name)}">▣ ${list.length}</button>`:""):
    list.slice(0,8).map(a=>`<button type=button class="eu-asset-pin state-${a.ready}" data-a="eu-asset" data-id="${a.id}" data-z="${a.z}" title="${own}${e(a.title)} · ${assetMapState[a.ready]}" aria-label="${own}${e(a.title)} · ${assetMapState[a.ready]}">${assetMapSymbol[a.k]??"■"}</button>`).join("")+(list.length>8?`<button type=button class="eu-asset-pin eu-owner-count" data-a="eu-asset" data-id="-1" data-z="${z.z}" aria-label="Voir les ${list.length} ouvrages de ${e(z.name)}">+${list.length-8}</button>`:"");
   const miningPin=mining.length?`<button type=button class="eu-asset-pin eu-owner-count" data-a="eu-asset" data-id="0" data-z="${z.z}" title="${e(z.name)} · Minage local" aria-label="${mining.length} lot${mining.length>1?"s":""} de minage sur site · ${e(z.name)}">⬡ ${mining.length}</button>`:"";
-  return [`<div class="eu-asset-group${ownership?" eu-ownership-own":""}" data-eu-point data-x="${x}" data-y="${y}">${visible}${miningPin}</div>`];
+  const highlighted=local?chia.slice(0,4):[];
+  const chiaButton=(label,extra)=>`<button type="button" class="eu-asset-pin eu-chia-pin" data-a="workspace-target" data-v="mining" data-k="chia" title="${e(label+" · Ouvrir le poste Chia")}" aria-label="${e(label+" · Ouvrir le poste Chia")}">${extra}</button>`;
+  const chiaPin=highlighted.map(a=>chiaButton((a.title||"Ferme Chia nº "+a.id)+" · "+z.name,"XCH")).join("")+
+   (chia.length>highlighted.length?chiaButton(chia.length+" ferme"+(chia.length>1?"s":"")+" Chia · "+z.name,highlighted.length?"+"+(chia.length-highlighted.length):"XCH "+chia.length):"");
+  return [`<div class="eu-asset-group${ownership?" eu-ownership-own":""}" data-eu-point data-x="${x}" data-y="${y}">${visible}${miningPin}${chiaPin}</div>`];
  }).join(""):"";
  const pinEntries=items.map((item,i)=>euroPin(item,local,selected,i)).join("");
  const seen=new Map();
@@ -253,25 +284,47 @@ function euroAtlas({key,scope,items,selected,ignKey,rivals=[],locks=[],assets=[]
      ${button("eu-basemap","Relief",`data-k="relief" aria-pressed="${!useIgn}"`,useIgn?"ghost":"primary")}</div></div>`:""}
     <div class=vd-map-control role=group aria-label="Actions sur la carte"><span aria-hidden=true>Actions</span><div class=group>
      ${snapshot?.game?.hq?button("eo-probe",eoPointArmed?"Clique pour mesurer…":"Mesurer la météo",`aria-pressed="${eoPointArmed}"`,eoPointArmed?"primary":"ghost"):""}
-     <a class="eum-sector-preview" href="/banc/secteur-aix" target="_blank" rel="noopener">Visite 3D · Aix</a>
-     ${snapshot?.game?.hq?'<a class="eum-sector-preview" href="/banc/secteur-aix?vue=campagne" target="_blank" rel="noopener">Mon parc 3D</a>':""}</div></div>
+     <a class="eum-sector-preview" href="/banc/secteur-aix" target="_blank" rel="noopener" aria-label="Visite 3D Aix : secteur témoin, sans ta partie">Aix 3D · secteur témoin</a>
+     ${snapshot?.game?.hq?'<a class="eum-sector-preview" href="/banc/secteur-aix?vue=campagne" target="_blank" rel="noopener" aria-label="Mon parc 3D Aix : lecture de la sauvegarde, champ d’Aix seulement">Mon parc 3D · Aix</a>':""}</div></div>
    </div>
   </div>
   <div id=euro-stage class="eum-stage ${useIgn?"eum-ign":""} ${eoPointArmed?"eum-probing":""}" tabindex=0 aria-label="Atlas interactif. Flèches pour déplacer. Plus, moins ou molette pour zoomer. Début pour recentrer.">
+   <svg id=euro-base-svg aria-hidden=true width="${euBaseW}" height="${euBaseH}" viewBox="${euBaseX} ${euBaseY} ${euBaseW} ${euBaseH}"><g id=euro-base></g></svg>
    <svg id=euro-svg viewBox="${bx} ${by} ${bw} ${bh}" preserveAspectRatio="none" aria-hidden=true>
-    <g id=euro-base></g><g id=euro-base-ign>${canIgn?euroIgn(ignKey):""}</g><g id=euro-towns></g><g id=euro-lines>${lines}</g>
+    <g id=euro-base-ign>${canIgn?euroIgn(ignKey):""}</g>${euMapLabels()}<g id=euro-towns></g><g id=euro-lines>${lines}</g>
    </svg>
    <div id=euro-pins class=eum-pins>${pinEntries}${ai}${dot}${plotted}</div>
    <div class=eum-map-buttons>${button("eu-zoom","+",'data-k="in" aria-label="Zoom avant"')}${button("eu-zoom","−",'data-k="out" aria-label="Zoom arrière"')}${button("eu-wide",euWide?"⤡":"⤢",`aria-label="${euWide?"Réduire la carte":"Agrandir la carte"}"`)}${button("eu-reset","⌂",'aria-label="Réinitialiser la vue" title="Réinitialiser la vue"')}</div>
    <div class=eum-compass aria-hidden=true>N<br>▲</div><div class=eum-map-footer><span id=euro-scale></span><span id=euro-coordinates></span><span>${useIgn?"© IGN · Plan IGN v2":"Natural Earth · relief et tracés"} </span></div>
-  ${euroSelectionPanel(snapshot?.game,local?items.find(x=>x.z===Number(selected)):null,rivals,assets,mineSites)}
+  ${euroSelectionPanel(snapshot?.game,local?items.find(x=>x.z===Number(selected)):null,rivals,plants,mineSites)}
   ${(euWide||eoPointArmed||eoPendingPoint||eoPoint?.point||eoCampaignPoint?.point)&&snapshot?.game?.hq&&tab==="map"?`<div id=euro-wide-readout>${eoMiniReading()}</div>`:""}
-  </div><div class=eum-caption><div><b>${e(hint[0])}</b> <span>${e(hint[1])}</span></div><small>${useIgn?"Le plan IGN est limité à sa zone détaillée. Pour dézoomer plus loin, choisis Relief.":"Molette ou pincement : zoom · Glisser : déplacer"}</small></div>${ownership&&snapshot?.game?.hq?atlasOwnershipLegend():""}</section>`;
+  </div><div class=eum-caption><div><b>${e(hint[0])}</b> <span>${e(hint[1])}</span></div><small>${useIgn?"Le plan IGN est limité à sa zone détaillée. Pour dézoomer plus loin, choisis Relief.":"Molette ou pincement : zoom · Glisser : déplacer"}</small></div>${ownership&&snapshot?.game?.hq?atlasOwnershipLegend():""}${showAssets&&farms.some(a=>(local?items:assetSites).some(z=>z.z===a.z))?'<p class="meta eu-chia-legend">XCH : ferme Chia du groupe (emplacement indicatif). Le repère ouvre le poste Chia.</p>':""}</section>`;
 }
 function euCamera(){return euroActive&&euroCams.get(euroActive.cameraKey);}
 // Pan input can arrive much faster than the display. Draw at most once per frame
 // and defer label collision layout until the pointer has settled.
-let euFrame=null,euFullFrame=false;
+let euFrame=null,euFullFrame=false,euResizeObserver=null,euMeasuredStage=null,euStageSize=null;
+function euSuspend(){
+ if(euFrame!==null&&typeof cancelAnimationFrame==="function")cancelAnimationFrame(euFrame);
+ euFrame=null;euFullFrame=false;euResizeObserver?.disconnect();euMeasuredStage=null;euStageSize=null;
+ euroPointers.clear();euroGesture=null;
+}
+function euMeasureStage(stage){
+ if(euMeasuredStage!==stage){
+  euResizeObserver?.disconnect();euMeasuredStage=stage;euStageSize=null;
+  if(typeof ResizeObserver==="function"){
+   euResizeObserver??=new ResizeObserver(entries=>{
+    const entry=entries.find(x=>x.target===euMeasuredStage);
+    const r=entry?.contentRect;
+    if(r?.width&&r.height&&(r.width!==euStageSize?.width||r.height!==euStageSize?.height)){
+     euStageSize={width:r.width,height:r.height};euQueueDraw();
+    }
+   });
+   euResizeObserver.observe(stage);
+  }
+ }
+ return euStageSize??=stage.getBoundingClientRect();
+}
 function euQueueDraw(moving=false){
  if(typeof requestAnimationFrame!=="function"){euDraw({moving});return;}
  euFullFrame ||= !moving;
@@ -287,15 +340,23 @@ function euFlushDraw(){
 function euDraw({moving=false}={}){
  const stage=document.getElementById("euro-stage"),svg=document.getElementById("euro-svg"),c=euCamera();
  if(!stage||!svg||!c)return;
- const rect=stage.getBoundingClientRect();if(!rect.width||!rect.height)return;
+ if(stage.hasAttribute("data-vd-vector-active"))return;
+ const rect=euMeasureStage(stage);if(!rect.width||!rect.height){euStageSize=null;return;}
  const a=rect.width/rect.height;
  if(c.fit)euroCameraFit(c,a);
  c.aspect=a;
  const extent=euroIgnExtent();
  euroLimit(c,a);if(extent)euroLimitIgn(c,a,extent);
- const [left,top,w,h]=euroView(c,a);svg.setAttribute("viewBox",[left,top,w,h].join(" "));
+ const [left,top,w,h]=euroView(c,a),box=[left,top,w,h].join(" ");if(svg.getAttribute("viewBox")!==box)svg.setAttribute("viewBox",box);
+ const backdrop=stage.querySelector("#euro-base-svg");
+ if(backdrop){
+  const sx=rect.width/w,sy=rect.height/h;
+  const transform="matrix("+[sx,0,0,sy,(euBaseX-left)*sx,(euBaseY-top)*sy].join(",")+")";
+  if(backdrop.voltTransform!==transform){backdrop.style.transform=transform;backdrop.voltTransform=transform;}
+ }
  stage.classList.toggle("eum-ign",!!extent);
- svg.querySelector("#euro-base-ign")?.setAttribute("visibility",extent?"visible":"hidden");
+ const ign=svg.querySelector("#euro-base-ign"),visibility=extent?"visible":"hidden";
+ if(ign&&ign.getAttribute("visibility")!==visibility)ign.setAttribute("visibility",visibility);
  const credit=stage.querySelector(".eum-map-footer span:last-child");
  const attribution=extent?"© IGN · Plan IGN v2":"Natural Earth · relief et tracés";
  if(credit&&credit.textContent!==attribution)credit.textContent=attribution;
@@ -304,7 +365,7 @@ function euDraw({moving=false}={}){
   node.style.left=x+"%";node.style.top=y+"%";node.hidden=x<1||x>98||y<2||y>97;
   if(node.classList.contains("eu-pin"))node.classList.toggle("eu-dot-mode",w>650&&!node.classList.contains("eu-active"));
  }
- if(!moving&&euroActive?.local)euArrangeLabels(stage,rect);
+ if(!moving&&euroActive?.local)euArrangeLabels(stage,[left,top,w,h,rect.width,rect.height].join("|"));
  const labels=stage.querySelector("#euro-towns"), showTowns=w<1045&&!stage.classList.contains("eum-ign");const f=w/rect.width, primaryMin=w<75?25000:w<180?110000:w<410?300000:1150000;
  if(!moving&&labels){
   const anchors=(euroActive.items??[]).filter(p=>Array.isArray(p.geo)).map(p=>euProject(p.geo));
@@ -322,44 +383,90 @@ function euDraw({moving=false}={}){
  const label=[1,2,5,10,20,50,100,200,500,1000].find(v=>pxKm*v>=45)??1000;
  const bar=document.getElementById("euro-scale");if(bar){bar.textContent=label+" km";bar.style.setProperty("--scale-px",Math.min(112,label*pxKm).toFixed(1)+"px");}
 }
-function euArrangeLabels(stage,frame){
- const occupied=[...stage.querySelectorAll(".eu-asset-group:not([hidden]),.eu-rival-dot:not([hidden])")].map(n=>n.getBoundingClientRect());
+function euArrangeLabels(stage,geometry){
  const pins=[...stage.querySelectorAll(".eu-pin:not([hidden])")].sort((a,b)=>Number(b.classList.contains("eu-active"))-Number(a.classList.contains("eu-active")));
- const overlap=(r,s)=>r.right>s.left-4&&r.left<s.right+4&&r.bottom>s.top-4&&r.top<s.bottom+4;
- for(const node of pins){
-  const label=node.querySelector("span");if(!label)continue;
-  delete node.dataset.labelSide;
-  for(const side of ["east","west","north","south"]){
-   node.dataset.labelSide=side;const r=label.getBoundingClientRect();
-   if(r.left>=frame.left+2&&r.right<=frame.right-2&&r.top>=frame.top+6&&r.bottom<=frame.bottom-6&&!occupied.some(o=>overlap(r,o))){occupied.push(r);break;}
-   node.dataset.labelSide="compact";
-  }
+ const currentPins=stage.querySelector("#euro-pins"),fontKey=[document.documentElement.dataset.reading,document.documentElement.dataset.theme,document.documentElement.dataset.uiShell].join("/");
+ const cached=stage.voltLocalLabels;
+ const source=currentPins?.voltAtlasMarkup;
+ if(source&&cached?.geometry===geometry&&cached.source===source&&cached.fontKey===fontKey&&cached.sides.length===pins.length){
+  pins.forEach((pin,i)=>{const side=cached.sides[i];if(side){if(pin.dataset.labelSide!==side)pin.dataset.labelSide=side;}else delete pin.dataset.labelSide;});
+  return;
  }
+ // Group reads before writes: reading a label after each side mutation forced
+ // the browser to lay out the entire map repeatedly.
+ for(const pin of pins)delete pin.dataset.labelSide;
+ const frame=stage.getBoundingClientRect();
+ const occupied=[...stage.querySelectorAll(".eu-asset-group:not([hidden]),.eu-rival-dot:not([hidden])")].map(n=>n.getBoundingClientRect());
+ const measure=pins.flatMap(pin=>{
+  const label=pin.querySelector("span");if(!label)return [];
+  const base=pin.getBoundingClientRect(), natural=label.getBoundingClientRect();
+  if(!natural.width)return [];
+  const w=Math.min(155,natural.width),h=natural.height;
+  const box=(left,top,width=w,height=h)=>({left,top,right:left+width,bottom:top+height});
+  return [{pin,choices:[["east",natural],["west",box(base.left-w-1,base.top+(base.height-h)/2)],
+   ["north",box(base.left-w*.4,base.top-h-2)],["south",box(base.left-w*.4,base.bottom+2)]]}];
+ });
+ const overlap=(r,s)=>r.right>s.left-4&&r.left<s.right+4&&r.bottom>s.top-4&&r.top<s.bottom+4;
+ for(const {pin,choices} of measure){
+  const choice=choices.find(([,r])=>r.left>=frame.left+2&&r.right<=frame.right-2&&r.top>=frame.top+6&&r.bottom<=frame.bottom-6&&!occupied.some(o=>overlap(r,o)));
+  if(choice)occupied.push(choice[1]);
+  if(choice?.[0]!=="east")pin.dataset.labelSide=choice?.[0]??"compact";
+ }
+ if(source)stage.voltLocalLabels={geometry,source,fontKey,sides:pins.map(p=>p.dataset.labelSide)};
 }
 function euroSync(){
  const b=document.getElementById("euro-base");if(!b)return;
  if(!b.childElementCount){euroBase??=euBasemap();b.innerHTML=euroBase;}
  euDraw();
 }
-function euroPatchSidebar(sidebar,fresh){
- const old=[...sidebar.children], next=[...fresh.children];
+function euroPatchSidebar(sidebar,fresh,skip=0){
+ const old=[...sidebar.children].slice(skip), next=[...fresh.children].slice(skip);
  for(let i=0;i<next.length;i++){
   if(!old[i])sidebar.append(next[i]);
   else if(!old[i].isEqualNode(next[i]))old[i].replaceWith(next[i]);
  }
  old.slice(next.length).forEach(n=>n.remove());
 }
-function euroReplace(panel,html){
- const selected=document.activeElement?.closest?.(".eum button,.eu-rival-list,.eum-stage,.eum-layout aside button"), remembered=selected?.matches?.("button")?{...selected.dataset}:null;
+function euroReplace(panel,html,prepared=null){
+ const selected=document.activeElement?.closest?.(".eum button,.eu-rival-list,.eum-stage,.eum-layout aside button,[data-a=atlas-scope]"), remembered=selected?.matches?.("button")?{...selected.dataset}:null;
  const node=panel.querySelector(".eum");
  if(!node){panel.innerHTML=html;euroSync();return;}
- const t=document.createElement("template");t.innerHTML=html;
+ const t=prepared?prepared.cloneNode(true):document.createElement("template");
+ if(!prepared)t.innerHTML=html;
  const next=t.content.querySelector(".eum");
- if(next?.dataset.euMap===node.dataset.euMap){
+ const oldLayout=node.closest(".eum-layout"), freshLayout=next?.closest(".eum-layout");
+ const oldStack=oldLayout?.firstElementChild, freshStack=freshLayout?.firstElementChild;
+ const oldAside=oldLayout?.querySelector(":scope > aside"), freshAside=freshLayout?.querySelector(":scope > aside");
+ const oldCard=node.parentElement, freshCard=next?.parentElement;
+ const dashboard=oldAside&&freshAside&&oldStack?.firstElementChild===oldCard&&freshStack?.firstElementChild===freshCard;
+ if(next&&(dashboard||next.dataset.euMap===node.dataset.euMap)){
+  node.dataset.euMap=next.dataset.euMap;
+  const vector=next.dataset.euRender==="vector",wasVector=node.dataset.euRender==="vector";
+  if(vector!==wasVector){
+   const deck=node.querySelector(":scope > .vd-atlas-vector-deck");
+   for(const child of [...node.children])if(child!==deck)child.remove();
+   if(deck){
+    let after=false;
+    for(const child of [...next.children]){
+     if(child.matches(vector?".eum-vector-details":"#euro-stage"))after=true;
+     if(after)node.append(child);else node.insertBefore(child,deck);
+    }
+   }else node.replaceChildren(...next.children);
+   if(vector){node.dataset.euRender="vector";euSuspend();}
+   else delete node.dataset.euRender;
+  }else if(vector){
+   for(const selector of [".eum-vector-intro",".eum-vector-details"]){
+    const old=node.querySelector(selector),fresh=next.querySelector(selector);
+    if(old&&fresh&&!old.isEqualNode(fresh))old.replaceWith(fresh);
+   }
+  }
+  if(!vector&&vector===wasVector){
   const ids=["euro-base-ign","euro-lines","euro-pins","euro-wide-readout"];
   for(const selector of [".eum-toolbar",".eum-map-buttons",".eum-caption",".eum-map-footer span:last-child",...ids.map(id=>"#"+id)]){
    const old=node.querySelector(selector),fresh=next.querySelector(selector);
-   if(old&&fresh&&old.innerHTML!==fresh.innerHTML)old.innerHTML=fresh.innerHTML;
+   if(!old||!fresh)continue;
+   const markup=fresh.innerHTML;
+   if(old.voltAtlasMarkup!==markup){old.replaceChildren(...fresh.childNodes);old.voltAtlasMarkup=markup;}
   }
   const oldSelection=node.querySelector("#euro-selection"), newSelection=next.querySelector("#euro-selection");
   if(oldSelection&&newSelection&&!oldSelection.isEqualNode(newSelection))oldSelection.replaceWith(newSelection);
@@ -368,21 +475,32 @@ function euroReplace(panel,html){
   const a=node.querySelector("#euro-wide-readout"),b=next.querySelector("#euro-wide-readout");
   if(!a&&b)node.querySelector("#euro-stage").append(b);
   if(a&&!b)a.remove();
-  const oldLegend=node.querySelector(".eu-owner-legend"), newLegend=next.querySelector(".eu-owner-legend");
-  if(!oldLegend&&newLegend)node.append(newLegend);
-  if(oldLegend&&!newLegend)oldLegend.remove();
-  node.querySelector("#euro-stage").className=next.querySelector("#euro-stage").className;
-  node.className=next.className;
-  const oldLayout=node.closest(".eum-layout"), freshLayout=next.closest(".eum-layout");
-  const oldAside=oldLayout?.querySelector(":scope > aside"), freshAside=freshLayout?.querySelector(":scope > aside");
-  const oldStack=oldLayout?.firstElementChild, freshStack=freshLayout?.firstElementChild;
-  if(oldAside&&freshAside&&oldStack?.contains(node)&&freshStack?.contains(next)){
-   next.replaceWith(node);euroPatchSidebar(oldStack,freshStack);
+  for(const selector of [".eu-owner-legend",".eu-chia-legend"]){
+   const old=node.querySelector(selector),fresh=next.querySelector(selector);
+   if(old&&fresh&&!old.isEqualNode(fresh))old.replaceWith(fresh);
+   else if(!old&&fresh)node.append(fresh);
+   else if(old&&!fresh)old.remove();
+  }
+  const stage=node.querySelector("#euro-stage"),stageClass=next.querySelector("#euro-stage").className;
+  if(stage.className!==stageClass)stage.className=stageClass;
+  }
+  if(node.className!==next.className){node.className=next.className;euStageSize=null;}
+  if(dashboard){
+   // The SVG, controls and vector canvas never detach when the scope changes.
+   const a=[...oldCard.children],b=[...freshCard.children];
+   if(a.length===b.length&&a.indexOf(node)===b.indexOf(next)){
+    for(let i=0;i<b.length;i++)if(a[i]!==node&&!a[i].isEqualNode(b[i]))a[i].replaceWith(b[i]);
+   }else{
+    for(const el of a)if(el!==node)el.remove();
+    let target=node;
+    for(const el of b){if(el===next){target=null;continue;}if(target)oldCard.insertBefore(el,target);else oldCard.append(el);}
+   }
+   euroPatchSidebar(oldStack,freshStack,1);
    euroPatchSidebar(oldAside,freshAside);
   }else{next.replaceWith(node);panel.replaceChildren(t.content);}
  }else panel.replaceChildren(t.content);
- euroSync();
- if(remembered&&!selected.isConnected){[...panel.querySelectorAll(".eum button,.eu-rival-list,.eum-layout aside button")].find(b=>b.dataset.a===remembered.a&&b.dataset.k===remembered.k&&b.dataset.z===remembered.z&&b.dataset.id===remembered.id&&b.dataset.atlasRival===remembered.atlasRival)?.focus({preventScroll:true});}
+ if(next?.dataset.euRender!=="vector")euroSync();
+ if(remembered&&!selected.isConnected){[...panel.querySelectorAll(".eum button,.eu-rival-list,.eum-layout aside button,[data-a=atlas-scope]")].find(b=>b.dataset.a===remembered.a&&b.dataset.k===remembered.k&&b.dataset.z===remembered.z&&b.dataset.id===remembered.id&&b.dataset.atlasRival===remembered.atlasRival)?.focus({preventScroll:true});}
 }
 const assetMapSymbol={wind:"✣",solar:"☀",gas:"▲",oil:"◆",hydro:"≈",nuclear:"✺",battery:"▤"};
 const assetMapState={inspection:"Sous contrôle administratif",repair:"En maintenance",build:"En chantier",wiring:"Raccordement en cours",unwired:"À raccorder",on:"En exploitation",off:"Raccordée · à l’arrêt"};
@@ -412,6 +530,9 @@ function euroZoom(factor,rx=.5,ry=.5,queue=false){
  }else euFlushDraw();
 }
 function euroFocus(geo,amount){
+ if(typeof atlasVectorLive!=="undefined"&&atlasVectorLive?.ready&&Array.isArray(geo)){
+  atlasVectorLive.map.jumpTo({center:geo,zoom:amount<=70?10:7});return;
+ }
  const c=euCamera();if(!c||!geo)return;
  [c.x,c.y]=euProject(geo);if(amount)c.w=Math.min(c.w,amount);c.fit=false;euDraw();
 }
@@ -485,7 +606,7 @@ document.addEventListener("keydown",ev=>{
  if(ev.defaultPrevented||ev.isComposing)return;
  const stage=ev.target?.closest?.("#euro-stage")??
   (tab==="map"&&(ev.target===document.body||ev.target===document.documentElement)?document.getElementById("euro-stage"):null);
- if(ev.key==="Escape"&&stage?.querySelector("#euro-selection")&&!document.querySelector("dialog[open]")){
+ if(ev.key==="Escape"&&document.querySelector("#euro-selection")&&!document.querySelector("dialog[open]")){
   ev.preventDefault();if(!ev.repeat)closeEuroSelection();return;
  }
  if(ev.target?.id!=="euro-stage")return;

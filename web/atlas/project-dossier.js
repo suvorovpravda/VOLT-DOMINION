@@ -258,6 +258,8 @@ function projectCancelledArchive(projects){
  }).join("")}</div></details>`;
 }
 function projectBoard(g,u){
+ const admin=typeof adminCaseTimeline==="function"&&uiVisibleShell(),area=admin?pcPart("projects"):null;
+ const hide=k=>area&&area!==k?" hidden":"";
  const cancelled=projectCancelledArchive(u.projects);
  const terminal=p=>["done","refused","cancelled"].includes(p.stage);
  const dossier=p=>{
@@ -267,7 +269,7 @@ function projectBoard(g,u){
   const express=canTry?`<details class="dossier-express" data-dossier-express="${p.seq}"${dossierOpen.has(p.seq)?" open":""}><summary>Réduire le délai</summary>
      ${projectExpressOptions(p,u)}</details>`:"";
   return `<article class="tile dossier-tile" id="dossier-file-${p.seq}"><header><div><div class=label>DOSSIER / ${escapeDossier(p.seq)}</div><h3>${e(p.name)} · ${e(p.place)}</h3></div><span class=chip>${e(dossierStages[p.stage])}</span></header>${button("workspace-inspect","Inspecter le dossier",`type="button" data-k="project" data-id="${p.seq}" aria-label="Inspecter le dossier nº ${p.seq}"`,"ghost")}${projectFinanceBrief(p,g)}${trail}
-   ${dossierFields(p,pick,g)}${projectMaterialsDetails(p.siteInfo,true)}${p.connection&&p.k!=="battery"?row("Production mesurée de l’installation",unit(p.measuredMW,"MW",2)):p.battery?row("Énergie en réserve",unit(p.battery.stored,"MWh",2)+" / "+unit(p.battery.capacity,"MWh",2)):""}${p.connection?button("asset-live","Voir la télémétrie",`data-id="${p.connection.id}"`,"ghost"):""}<p class=meta>${e(p.detail)}${p.at?" · Prochaine échéance : "+projectDeadline(p.at,g.t)+(g.speed===0&&!g.shift?" · Horloge en pause":""):""}</p>${express}${canReviewProjectCancel(p)?`<div class=project-cancel-actions>${button("project-cancel-review","Examiner l’annulation",`data-id="${p.seq}"`,"ghost")}</div>`:""}</article>`;
+   ${dossierFields(p,pick,g)}${admin?adminCaseTimeline(p,g)+adminAidTimeline(p,g):""}${projectMaterialsDetails(p.siteInfo,true)}${p.connection&&p.k!=="battery"?row("Production mesurée de l’installation",unit(p.measuredMW,"MW",2)):p.battery?row("Énergie en réserve",unit(p.battery.stored,"MWh",2)+" / "+unit(p.battery.capacity,"MWh",2)):""}${p.connection?button("asset-live","Voir la télémétrie",`data-id="${p.connection.id}"`,"ghost"):""}<p class=meta>${e(p.detail)}${p.at?" · Prochaine échéance : "+projectDeadline(p.at,g.t)+(g.speed===0&&!g.shift?" · Horloge en pause":""):""}</p>${express}${canReviewProjectCancel(p)?`<div class=project-cancel-actions>${button("project-cancel-review","Examiner l’annulation",`data-id="${p.seq}"`,"ghost")}</div>`:""}</article>`;
  };
  const active=u.projects.filter(p=>!terminal(p)).reverse().map(dossier).join("");
  const records=u.projects.filter(p=>p.stage==="done"||p.stage==="refused").sort((a,b)=>(b.caseRecord?.[b.stage]??0)-(a.caseRecord?.[a.stage]??0)||b.seq-a.seq);
@@ -278,7 +280,7 @@ function projectBoard(g,u){
  const mining=(current.length?'<div class=project-list>'+current.map(lot).join("")+'</div>':"")+
   (delivered.length?'<details class=mine-project-archive data-live-details="mining-archives"'+(liveDisclosures.has("mining-archives")?' open':'')+'><summary>Livrés · '+delivered.length+'</summary><p class=meta>Matériel livré. Retrouve ici un lot à consulter ou à remettre en service.</p><div class=project-list>'+delivered.map(lot).join("")+'</div></details>':"");
  return venue("Registre des projets","Consulte chaque pièce du dossier, de l’engagement à la mise en service.","training","URBANISME / TRAVAUX")
- +`<div class=layout><div class=stack><section id="project-opportunities">${typeof projectOpportunityBoard==="function"?projectOpportunityBoard(g,u):""}</section><section id="energy-project-files">${card("Dossiers énergétiques",`<div class=project-list>${active||"<p>Aucun dossier en cours. Choisis un site dans Installations pour déposer une demande.</p>"}</div>${archive}${cancelled}`)}</section><section id="mining-project-files">${card("Projets de minage",mining?`<div class=project-list>${mining}</div>`:'<p>Aucun projet de minage enregistré.</p>'+button("view","Ouvrir l’atelier de minage",'data-v="mining"',"ghost"))}</section></div><aside class=stack>${projectAidCalendar(u)}${card("Collectivités",`<div class=project-list>${u.offers.map(o=>`<article class=tile><div class=label>${e(o.status)}</div><h3>${e(o.place)}</h3>${row("Demande de la zone",unit(o.demand,"MW"))}${row("Filière recherchée",e(({solar:"Solaire",wind:"Éolien",hydro:"Hydraulique",battery:"Stockage"})[o.priority]))}${row("Prime de mise en service",o.reward?money(o.reward):"Aucune")}</article>`).join("")}</div>`,"Portail des collectivités")}</aside></div>`;
+ +`<div class="layout vd-admin-project-layout" data-admin-scope="${e(area??"")}"><div class=stack${area==="municipal"?" hidden":""}><section id="project-opportunities"${hide("opportunities")}>${typeof projectOpportunityBoard==="function"?projectOpportunityBoard(g,u):""}</section><section id="energy-project-files"${hide("files")}>${card("Dossiers énergétiques",`<div class=project-list>${active||"<p>Aucun dossier en cours. Choisis un site dans Installations pour déposer une demande.</p>"}</div>${archive}${cancelled}`)}</section><section id="mining-project-files"${hide("mining")}>${card("Projets de minage",mining?`<div class=project-list>${mining}</div>`:'<p>Aucun projet de minage enregistré.</p>'+button("view","Ouvrir l’atelier de minage",'data-v="mining"',"ghost"))}</section></div><aside class=stack id="vd-admin-collectivities"${hide("municipal")}>${projectAidCalendar(u)}${card("Collectivités",`<div class=project-list>${u.offers.map(o=>`<article class=tile><div class=label>${e(o.status)}</div><h3>${e(o.place)}</h3>${admin&&Number.isSafeInteger(o.activityAt)?row("Dernière décision ou mouvement enregistré",e(caseMoment(o.activityAt))):""}${row("Demande de la zone",unit(o.demand,"MW"))}${row("Filière recherchée",e(({solar:"Solaire",wind:"Éolien",hydro:"Hydraulique",battery:"Stockage"})[o.priority]))}${row("Prime de mise en service",o.reward?money(o.reward):"Aucune")}</article>`).join("")}</div>`,"Portail des collectivités")}</aside></div>`;
 }
 const escapeDossier=id=>e(String(Math.abs(id)).padStart(4,"0")+(id<0?"-R":""));
 function gridTraces(u){
@@ -371,6 +373,32 @@ function projectMaterialsDetails(q,locked=false){
  row("Écart au prix de référence",money(m.delta))+row("Autres coûts constructeur",money(m.other))+
  (locked?"":'<p class=meta>Cotation fictive valable jusqu’au '+e(caseMoment(m.until))+". Le prix est figé au dépôt du dossier. Aucun achat séparé de matières.</p>")+" </section>";
 }
+function projectDepositIntent(quote,offer=""){
+ if(!/^mat:[a-z]+:\d{1,2}:[a-z]+:[a-z0-9_]+:\d{1,10}:\d{1,6}:\d{1,6}$/.test(quote??""))return null;
+ const scope=quote.split(":").slice(0,5).join(":");
+ const key="volt.project.pending."+scope+"."+offer, prefix="volt.project.intent."+scope+":", suffix="."+offer;
+ const validRef=ref=>typeof ref==="string"&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(ref);
+ try{
+  const raw=localStorage.getItem(key);
+  if(raw){
+   const kept=JSON.parse(raw);
+   if(validRef(kept?.requestRef)&&kept.quote?.startsWith(scope+":")&&Array.isArray(kept.aid)&&["cash","credit"].includes(kept.finance))return {key,pending:kept,raw};
+   return {key,unavailable:true};
+  }
+  const found=[];
+  for(let i=0;i<localStorage.length;i++){
+   const k=localStorage.key(i);
+   if(k?.startsWith(prefix)&&k.endsWith(suffix)){
+    const requestRef=localStorage.getItem(k);
+    if(validRef(requestRef))found.push({k,requestRef});
+   }
+  }
+  // Never choose arbitrarily among several unresolved deposits of the same proposal.
+  if(found.length>1)return {key,ambiguous:true};
+  const old=found[0];
+  return old?{key,migratedKey:old.k,pending:{requestRef:old.requestRef,quote:old.k.slice("volt.project.intent.".length,-suffix.length)}}:{key};
+ }catch{return {key,unavailable:true};}
+}
 function openProjectBudget(k,z,g,u,model="",opportunity=null){
  const type=u?.catalog?.find(a=>catalogueKey(a,k,model)),q=type?.quotes?.[z],site=u?.owned?.find(x=>x.z===z);
  if(!type||!q||!site)return;
@@ -384,6 +412,16 @@ function openProjectBudget(k,z,g,u,model="",opportunity=null){
   catalogueModelTech(type)+catalogueStats([...catalogueSpecs(type),...catalogueQuoteFacts(type,q)])+
   (q.allowed!==false&&catalogueConstraint(q)?'<p class=catalogue-constraint>'+(q.needsHighVoltage?"Haute tension · ":"")+e(catalogueConstraint(q))+'</p>':'');
  const cost=row("Budget total, transport compris",money(q.cost))+(Number.isFinite(q.transport)?row("Dont transport et accès",money(q.transport)):"");
+ const intent=projectDepositIntent(q.materials?.token,opportunity?.id??"");
+ if(intent?.pending||intent?.ambiguous||intent?.unavailable){
+  const data='data-k="'+e(k)+'" data-model="'+e(model)+'" data-z="'+z+'" data-quote="'+e(q.materials?.token??"")+'" '+(opportunity?'data-opportunity="'+e(opportunity.id)+'"':'');
+  const hint=intent.pending?"Le précédent dépôt n’a pas été confirmé. La reprise utilise sa référence et sa cotation d’origine, pas le nouveau prix.":
+   intent.ambiguous?"Plusieurs confirmations manquent pour ce projet. Consulte Projets avant tout nouveau dépôt.":"Ce navigateur ne peut pas mémoriser le dépôt. Aucun nouvel acompte ne peut être confirmé.";
+  modal(spec+'<p class=warn>'+hint+'</p><div class=group>'+
+   (intent.pending?button("project-budget-confirm","Reprendre le dépôt précédent",data,"primary"):"")+
+   button("close","Revenir au catalogue","","ghost")+'</div>');
+  return;
+ }
  if(q.allowed===false){
   modal(spec+cost+'<p class=warn><strong>Implantation non admissible.</strong> '+e(q.reason??"Cette installation ne peut pas être déposée sur ce secteur.")+'</p>'+
    '<p>Choisis un autre territoire ou un modèle compatible. Aucun montant débité.</p><div class=group>'+button("close","Revenir au catalogue","","primary")+'</div>');

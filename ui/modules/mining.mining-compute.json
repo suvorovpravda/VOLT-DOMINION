@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "mining.mining-compute",
+  "appId": "mining",
+  "label": "Calcul GPU",
+  "order": 80,
+  "route": {
+    "path": "/app/mining.mining-compute",
+    "aliases": [
+      "#poste-mining/compute"
+    ]
+  },
+  "nav": {
+    "placement": "tab",
+    "keywords": [],
+    "shortcut": null
+  },
+  "legacy": {
+    "view": "mining",
+    "part": "compute"
+  }
+}

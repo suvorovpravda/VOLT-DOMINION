@@ -107,6 +107,7 @@ function workspaceSpotlightOpen(){
  render();input.focus({preventScroll:true});return true;
 }
 if(typeof document!=="undefined")document.addEventListener("keydown",ev=>{
+ if(typeof uiVisibleShell==="function"&&uiVisibleShell())return;
  if(ev.defaultPrevented||ev.isComposing||ev.repeat||ev.shiftKey||ev.altKey||!(ev.metaKey||ev.ctrlKey)||ev.key.toLocaleLowerCase()!=="k")return;
  const dialog=$("modal");
  if(dialog?.open&&dialog.querySelector(".workspace-spotlight")){

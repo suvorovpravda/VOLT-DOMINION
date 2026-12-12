@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "bank.market-overview",
+  "appId": "bank",
+  "label": "Synthèse",
+  "order": 10,
+  "route": {
+    "path": "/app/bank.market-overview",
+    "aliases": [
+      "#poste-market",
+      "#poste-market/overview"
+    ]
+  },
+  "nav": {
+    "placement": "tab",
+    "keywords": [],
+    "shortcut": "F10"
+  },
+  "legacy": {
+    "view": "market",
+    "part": "overview"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "mining.mining-chia",
+  "appId": "mining",
+  "label": "Farming Chia",
+  "order": 70,
+  "route": {
+    "path": "/app/mining.mining-chia",
+    "aliases": [
+      "#poste-mining/chia"
+    ]
+  },
+  "nav": {
+    "placement": "tab",
+    "keywords": [
+      "xch",
+      "plots",
+      "storage",
+      "farming"
+    ],
+    "shortcut": null
+  },
+  "legacy": {
+    "view": "mining",
+    "part": "chia"
+  }
+}

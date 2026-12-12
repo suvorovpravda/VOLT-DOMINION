@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "bank.market-inbox",
+  "appId": "bank",
+  "label": "Messagerie",
+  "order": 60,
+  "route": {
+    "path": "/app/bank.market-inbox",
+    "aliases": [
+      "#poste-market/inbox"
+    ]
+  },
+  "nav": {
+    "placement": "tab",
+    "keywords": [],
+    "shortcut": null
+  },
+  "legacy": {
+    "view": "market",
+    "part": "inbox"
+  }
+}

@@ -1,5 +1,6 @@
 const a=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
-const G=vm.runInNewContext(["hubs","campaign-setup","mining","line-plans","grid"].map(x=>fs.readFileSync("engine/"+x+".js","utf8")).join("\n")+"\nGRID");
+const inputs=[...fs.readFileSync("scripts/build.py","utf8").match(/^inputs=\[(.*)\]$/m)[1].matchAll(/root\/'([^']+)'/g)].map(m=>m[1]);
+const G=vm.runInNewContext(inputs.map(x=>fs.readFileSync(x,"utf8")).join("\n")+"\nGRID",{structuredClone});
 const change=(s,type,fields={})=>{const [n,msg]=G.act(s,{type,...fields});a.notEqual(n,s,msg);return n;};
 const asset=(id,k,z=0,over={})=>({id,k,z,on:true,readyAt:0,wear:0,repairUntil:0,...over});
 const eq=(x,y)=>a.ok(Math.abs(x-y)<1e-7,x+" ≠ "+y);

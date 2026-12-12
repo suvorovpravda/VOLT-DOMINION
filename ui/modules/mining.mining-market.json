@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "mining.mining-market",
+  "appId": "mining",
+  "label": "Marché du matériel",
+  "order": 40,
+  "route": {
+    "path": "/app/mining.mining-market",
+    "aliases": [
+      "#poste-mining/market"
+    ]
+  },
+  "nav": {
+    "placement": "tab",
+    "keywords": [
+      "matériel",
+      "machines",
+      "asic",
+      "fabricants",
+      "recherche"
+    ],
+    "shortcut": null
+  },
+  "legacy": {
+    "view": "mining",
+    "part": "market"
+  }
+}

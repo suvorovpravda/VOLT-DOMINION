@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "system.log",
+  "appId": "system",
+  "label": "Journaux",
+  "order": 30,
+  "route": {
+    "path": "/app/system.log",
+    "aliases": [
+      "#poste-log"
+    ]
+  },
+  "nav": {
+    "placement": "tab",
+    "keywords": [],
+    "shortcut": null
+  },
+  "legacy": {
+    "view": "log"
+  }
+}
