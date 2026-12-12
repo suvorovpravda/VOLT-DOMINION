@@ -28,6 +28,31 @@ const vdValuationParts={
  other:["Autres actifs financiers","Ouvrir le relevé bancaire",'data-v="market" data-k="statement"'],
  rounding:["Écart d’arrondi"]
 };
+const vdRecoveryActions={
+ cash:["Compare les recettes et les frais récurrents. Réduire une dépense améliore la valeur nette quand la charge est réellement évitée.","Ouvrir le relevé bancaire",'data-v="market" data-k="statement"'],
+ debt:["Vérifie les impayés et compare le coût total des prêts avant de refinancer. Rembourser du capital baisse la dette et la caisse à la fois ; l’économie vient des intérêts évités, frais déduits.","Examiner les financements",'data-v="market" data-k="credit"'],
+ installations:["Compare le coût restant et les recettes attendues avant de finir un chantier. Retrouver des ventes grâce à un raccordement ou une remise en service améliore la valeur seulement si la marge couvre les coûts.","Examiner les installations",'data-v="plant"'],
+ crypto:["Compare la baisse des cours au résultat du minage. Vendre rend des euros disponibles, mais remplace un actif déjà compté dans la valeur ; les frais peuvent la réduire.","Ouvrir le portefeuille crypto",'data-v="mining" data-k="wallet"'],
+ shares:["Regarde quelles participations ont perdu de la valeur avant de négocier. Céder réduit ton exposition, mais ne récupère pas la perte déjà subie.","Ouvrir la Bourse des sociétés",'data-v="rivals"'],
+ other:["Vérifie les placements et sommes immobilisées. Récupérer une somme déjà comptée aide la trésorerie, pas nécessairement la valeur nette.","Ouvrir le relevé bancaire",'data-v="market" data-k="statement"']
+};
+function vdValuationDecisions(issuer,low,amount){
+ const target=issuer.recovery;
+ const targetLabel=target?.referenceAt==null?"Redevenir positif":"Objectif pour sortir du blocage lié à la valorisation";
+ const goal=target?row(targetLabel,amount(target.target))+row("Valeur nette à regagner",vdSigned(target.gap,amount))+
+  '<p class=meta>'+(target.referenceAt!=null?'Calcul au relevé de référence affiché. La cible peut bouger quand la fenêtre de 7 jours avance. ':'')+
+  'Atteindre cette cible ne garantit pas un prêt : impayés, plafond et cryptos libres restent vérifiés.</p>':"";
+ const priority=low&&vdRecoveryActions[low[0]]?low[0]:null;
+ const next=priority?[priority,...(priority==="cash"?["debt"]:["cash"])]:["cash","installations"];
+ const actions=next.map((key,i)=>{
+  const [text,action,route]=vdRecoveryActions[key];
+  return '<p><strong>'+e((i===0&&priority?"À examiner en premier : ":"")+vdValuationParts[key][0])+'.</strong> '+e(text)+'<br>'+
+   button("workspace-target",action,route,"ghost")+'</p>';
+ }).join("");
+ return '<section class=vd-valuation-decisions aria-label="Décisions pour remonter la valeur"><h4>Comment remonter la barre</h4>'+goal+
+  (priority?"":'<p class=meta>Aucune baisse par poste n’est identifiée ici. Ces pistes servent à vérifier, pas à expliquer l’écart passé.</p>')+actions+
+  '<p class=meta>Emprunter fait monter la caisse et la dette du même montant avant frais : ce n’est pas un gain de valeur.</p></section>';
+}
 function vdIssuerExplanation(issuer){
  if(!issuer)return "";
  const amount=n=>new Intl.NumberFormat("fr-FR",{maximumFractionDigits:1}).format(n)+" k€";
@@ -56,7 +81,7 @@ function vdIssuerExplanation(issuer){
  const totals=Object.entries(issuer.parts??{}).filter(([k,n])=>Object.hasOwn(vdValuationParts,k)&&Number.isFinite(n));
  return current+comparison+'<p><strong>'+e(explanation)+'</strong></p>'+
   (compared?'<p class=meta>L’écart de valeur n’est pas un débit bancaire.'+(issuer.value<0?" La valeur nette est passée sous zéro.":"")+'</p>':"")+
-  changes+(totals.length?'<details><summary>Voir de quoi se compose la valeur actuelle</summary>'+
+  changes+vdValuationDecisions(issuer,low,amount)+(totals.length?'<details><summary>Voir de quoi se compose la valeur actuelle</summary>'+
    totals.map(([k,n])=>row(vdValuationParts[k][0],amount(n))).join("")+'</details>':"");
 }
 function equityRetours(g,u){

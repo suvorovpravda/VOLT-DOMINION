@@ -32,7 +32,7 @@ function hubPause(g){
 }
 const vdRoadmap=[
  ["Disponible dans cette version web","online",[
-  ["Valorisation de DMW et décision bancaire","Bourse et Banque montrent la valeur de départ, les dates et l’écart en euros. Les nouveaux relevés quotidiens permettent de ventiler la variation et de retrouver le poste concerné. Les anciens relevés restent utilisables sans ventilation inventée. La règle du prêt ne change pas. Vérifié sur copie."],
+  ["Valorisation de DMW et décision bancaire","Bourse et Banque montrent la valeur de départ, les dates et l’écart en euros. Les nouveaux relevés quotidiens permettent de ventiler la variation et de retrouver le poste concerné. Les anciens relevés restent utilisables sans ventilation inventée. En cas de blocage lié à la valeur, affiche l’objectif bancaire, les euros à regagner et les décisions à examiner selon le poste en baisse. La règle du prêt ne change pas. Vérifié sur copie."],
   ["Crédit garanti par les cryptos","Plusieurs contrats possibles avec les jetons libres. Le montant dépend aussi de la valeur nette de l’entreprise et du plafond bancaire global de 2 M€. Une baisse de valeur d’au moins 10 % sur 7 jours bloque les nouveaux crédits, pas le remboursement. Émission et refus testés sur copie."],
   ["Bourse des sociétés","Accès depuis Applications et Marchés. Une cotation en cours de chargement ne s’affiche plus comme un marché sans sociétés. La valorisation de DMW reste interne : ce n’est pas un cours auquel acheter ou vendre une action."],
   ["Portefeuille et matériel Chia","Les XCH versés entrent dans la valorisation. Les XCH en attente restent à part. Marché du matériel : choisir un kit et un site, ouvrir le devis, puis suivre la ferme. Nouveau lot → Blockchain / crypto : le choix Chia (XCH) garde ce formulaire et permet de choisir disques, processeur, RAM, refroidissement et traitement des XCH avant le devis. L’atelier prépare des plots pour des clients et est payé à la livraison. Testé sur copie."],
@@ -58,7 +58,7 @@ function hubRoadmap(){
  const build=typeof VOLT_CLIENT_VERSION==="string"?VOLT_CLIENT_VERSION.slice(0,8):"non identifiée";
  return `<section id=vd-roadmap class="hub-pause vd-roadmap" aria-labelledby="vd-roadmap-title">
   <header class=hub-pause-head><p class=label>VOLT DOMINION / SUIVI DU PROJET</p><h2 id=vd-roadmap-title tabindex="-1">Feuille de route</h2>
-  <p>Version chargée : <code>${e(build)}</code> · Bilan vérifié le 11 décembre 2026.</p><p>Une recette sur copie ne garantit pas chaque parcours de ta campagne. Feuille de route détaillée : <a href="https://github.com/suvorovpravda/VOLT-DOMINION/blob/main/ROADMAP.md" target="_blank" rel="noopener">GitHub · feuille de route publique</a>.</p></header>
+  <p>Version chargée : <code>${e(build)}</code> · Bilan vérifié le 12 décembre 2026.</p><p>Une recette sur copie ne garantit pas chaque parcours de ta campagne. Feuille de route détaillée : <a href="https://github.com/suvorovpravda/VOLT-DOMINION/blob/main/ROADMAP.md" target="_blank" rel="noopener">GitHub · feuille de route publique</a>.</p></header>
   ${vdRoadmap.map(([title,status,items])=>`<section class="vd-roadmap-lane" data-status="${status}"><h3>${e(title)}</h3><ul>${items.map(([name,detail])=>`<li><strong>${e(name)}</strong><p>${e(detail)}</p></li>`).join("")}</ul></section>`).join("")}
   <footer>${button("hub-roadmap-back","← Retour au menu Échap","","primary")}</footer>
  </section>`;

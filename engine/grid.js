@@ -1872,12 +1872,13 @@ function cryptoBankReduce(s,k,spent,held=s.mining.sideWallet[k]??0){
 function cryptoBankRestore(s,q){
  if(q?.fromCustody>0)(s.mining.bankCustody??={})[q.key]=cryptoBankReserved(s,q.key)+q.fromCustody;
 }
+const issuerChangePercent=(value,base)=>Math.round((value/base-1)*10000)/100;
 function cryptoIssuerHealth(s,value){
  const current=groupValueDetail(s);
  value??=current.value;
  const start=(s.companyValueTape??[]).findLast(row=>Number.isFinite(row.value)&&row.value>0&&
   row.at<=s.t-7*288&&row.at>=s.t-8*288);
- const change7=start?Math.round((value/start.value-1)*10000)/100:null;
+ const change7=start?issuerChangePercent(value,start.value):null;
  const signal=value<=0?"négative":change7===null?"historique":change7<=-10?"baisse":change7>=5?"hausse":"stable";
  const ratio=signal==="hausse"?.18:signal==="baisse"||signal==="négative"?0:.12;
  const lendingCeiling=Math.max(0,Math.floor(value*ratio+1e-10));
@@ -1890,7 +1891,15 @@ function cryptoIssuerHealth(s,value){
   const adjustment=round(delta-Object.values(changes).reduce((sum,n)=>sum+n,0));
   if(adjustment)changes.rounding=adjustment;
  }
- return {value,at:s.t,parts:current.parts,reference,delta,changes,change7,signal,window:7,limit:-10,ratio,lendingCeiling,lendingRoom:Math.max(0,lendingCeiling-usedCryptoCredit(s))};
+ let recovery=null;
+ if(signal==="baisse"||signal==="négative"){
+  // The model values the group in steps of 0.1 k€. Check the exact rounded
+  // decision rule, rather than showing -10.00% as an eligible target.
+  let target=start?Math.max(.1,Math.floor(start.value*.90005*10)/10):.1;
+  if(start&&issuerChangePercent(target,start.value)<=-10)target=round(target+.1);
+  recovery={target,gap:round(Math.max(0,target-value)),referenceAt:start?.at??null};
+ }
+ return {value,at:s.t,parts:current.parts,reference,delta,changes,change7,signal,window:7,limit:-10,ratio,lendingCeiling,recovery,lendingRoom:Math.max(0,lendingCeiling-usedCryptoCredit(s))};
 }
 function cryptoCollateralBlock(s,issuer){
 
