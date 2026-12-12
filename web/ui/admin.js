@@ -10,7 +10,8 @@ const adminDesks={
 };
 function adminBrief(v,k){
  const desk=adminDesks[v+"/"+(k??"")];
- return desk?'<header class="vd-admin-brief"><p class=label>Portail administratif · Registre de campagne</p><h2>'+e(desk[0])+'</h2><p>'+e(desk[1])+'</p></header>':"";
+ const steps=v==="projects"&&["files","municipal"].includes(k)?'<ol class="vd-admin-stage-guide" aria-label="Repères de lecture, pas l’état d’un dossier"><li>Instruit</li><li>Accordé</li><li>Affecté</li><li>Encaissé</li></ol>':"";
+ return desk?'<header class="vd-admin-brief"><p class=label>Portail administratif · Registre de campagne</p><h2>'+e(desk[0])+'</h2><p>'+e(desk[1])+'</p>'+steps+'</header>':"";
 }
 const adminValidTick=(t,g)=>Number.isSafeInteger(t)&&t>=0&&t<=g.t;
 const adminTick=(t,g)=>adminValidTick(t,g)?e(caseMoment(t)):"Date non consignée";

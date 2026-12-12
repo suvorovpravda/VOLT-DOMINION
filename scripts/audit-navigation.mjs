@@ -154,7 +154,10 @@ await exercise("dépôt solaire avec demandes mairie + État",()=>buildAtCurrent
 await exercise("demande de charge batterie",()=>action("plant","storageMode",{k:"charge"}),x=>assert.equal(x.ui.storageMode,"charge"));
 await exercise("exercice de conduite",()=>action("ops","exercise"),x=>assert.equal(x.ui.incident?.exercise,true));
 await exercise("effacement",()=>action("ops","flex"),x=>assert.equal(x.ui.flexOn,true));
-await exercise("achat crypto",()=>action("cryptomarket","cryptoBuy",{k:"ORV",amount:10}),x=>assert.notEqual(x.rejected,true));
+await exercise("achat crypto",async()=>{
+ const q=await query("cryptomarket",{op:"read"}), ticket=q.json.ui.assets.find(a=>a.ticker==="ORV").tickets.find(t=>t.side==="buy"&&t.selection===10);
+ return action("cryptomarket","cryptoBuy",{k:"ORV",amount:10,quote:ticket.token,requestRef:randomUUID()});
+},x=>{assert.notEqual(x.rejected,true);assert.equal(x.marketReceipt.amountCents,-1_000_000);});
 await exercise("commande conseil atlas",()=>action("advisory","consult",{k:"atlas",z:0}),x=>assert.ok(x.ui.consulting?.total>0));
 await exercise("audit carbone et correctif chiffré côté serveur",async()=>{
  const a=await action("advisory","consult",{k:"carbon",z:0}), r=a.json?.ui?.consulting?.reports[0], opt=r?.options?.find(x=>x.key==="carbonBuy");

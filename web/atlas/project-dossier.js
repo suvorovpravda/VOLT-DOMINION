@@ -36,12 +36,12 @@ function dossierAidWindow(a){
 }
 function dossierAidCards(p,g){
  const all=p.aidOptions??[], pending=Object.entries(p.aids??{}).filter(([,x])=>x.status==="pending");
- if(!all.length&&!pending.length)return "";
+ if(!all.length&&!pending.length&&!p.aidBlocker)return "";
  const available=all.filter(a=>a.eligible).sort((a,b)=>b.amount-a.amount);
  const other=all.filter(a=>!a.eligible).sort((a,b)=>(a.open===false?0:1)-(b.open===false?0:1));
  const next=other.filter(a=>a.open===false&&Number.isInteger(a.reopensAt)).sort((a,b)=>a.reopensAt-b.reopensAt)[0];
  const count=available.length, title=count?count+(count>1?" aides à demander":" aide à demander"):pending.length?"Tes demandes sont en cours":"Aucun dépôt possible maintenant";
- const nextText=next?dossierAidName(next.key,next)+" : rouvre dans "+projectDuration(next.reopensAt-g.t)+" de jeu. L’éligibilité sera revue à la réouverture.":"Vérifie les motifs avant de compter sur une aide pour ce chantier.";
+ const nextText=p.aidBlocker??(next?dossierAidName(next.key,next)+" : rouvre dans "+projectDuration(next.reopensAt-g.t)+" de jeu. L’éligibilité sera revue à la réouverture.":"Vérifie les motifs avant de compter sur une aide pour ce chantier.");
  const draw=a=>{
   const name=dossierAidName(a.key,a);
   const state=a.eligible?"Dépôt possible":a.open===false?"Fermé":({budget:"Budget engagé",criteria:"Critères non remplis",limit:"Plafond atteint"})[a.availability]??"Non accessible";
@@ -59,7 +59,7 @@ function dossierAidCards(p,g){
  return `<section class=project-aid-board id="project-aid-${p.seq}" tabindex="-1"><header class=project-aid-overview><span class=label>FINANCEMENT PUBLIC</span><h4>${e(title)}</h4><p>${e(count?"Compare les montants et les délais. Une aide accordée réduit le coût du chantier.":nextText)}</p></header>
  ${requests?'<div class=project-aid-grid>'+requests+'</div>':""}
  ${count?'<div class=project-aid-grid>'+available.map(draw).join("")+'</div>':""}
- ${other.length?`<details class=project-aid-unavailable data-live-details="${key}"${liveDisclosures.has(key)?" open":""}><summary>Voir les aides non accessibles (${other.length})</summary><div class=project-aid-grid>${other.map(draw).join("")}</div></details>`:""}</section>`;
+ ${other.length&&!count?'<div class=project-aid-grid>'+other.map(draw).join("")+'</div>':other.length?`<details class=project-aid-unavailable data-live-details="${key}"${liveDisclosures.has(key)?" open":""}><summary>Voir les aides non accessibles (${other.length})</summary><div class=project-aid-grid>${other.map(draw).join("")}</div></details>`:""}</section>`;
 }
 function openProjectAidPriority(p,key,g){
  const q=p?.aidPriority?.find(o=>o.key===key);
@@ -269,7 +269,7 @@ function projectBoard(g,u){
   const express=canTry?`<details class="dossier-express" data-dossier-express="${p.seq}"${dossierOpen.has(p.seq)?" open":""}><summary>Réduire le délai</summary>
      ${projectExpressOptions(p,u)}</details>`:"";
   return `<article class="tile dossier-tile" id="dossier-file-${p.seq}"><header><div><div class=label>DOSSIER / ${escapeDossier(p.seq)}</div><h3>${e(p.name)} · ${e(p.place)}</h3></div><span class=chip>${e(dossierStages[p.stage])}</span></header>${button("workspace-inspect","Inspecter le dossier",`type="button" data-k="project" data-id="${p.seq}" aria-label="Inspecter le dossier nº ${p.seq}"`,"ghost")}${projectFinanceBrief(p,g)}${trail}
-   ${dossierFields(p,pick,g)}${admin?adminCaseTimeline(p,g)+adminAidTimeline(p,g):""}${projectMaterialsDetails(p.siteInfo,true)}${p.connection&&p.k!=="battery"?row("Production mesurée de l’installation",unit(p.measuredMW,"MW",2)):p.battery?row("Énergie en réserve",unit(p.battery.stored,"MWh",2)+" / "+unit(p.battery.capacity,"MWh",2)):""}${p.connection?button("asset-live","Voir la télémétrie",`data-id="${p.connection.id}"`,"ghost"):""}<p class=meta>${e(p.detail)}${p.at?" · Prochaine échéance : "+projectDeadline(p.at,g.t)+(g.speed===0&&!g.shift?" · Horloge en pause":""):""}</p>${express}${canReviewProjectCancel(p)?`<div class=project-cancel-actions>${button("project-cancel-review","Examiner l’annulation",`data-id="${p.seq}"`,"ghost")}</div>`:""}</article>`;
+   ${dossierFields(p,pick,g)}${pick!=="finance"&&p.aidBlocker?`<p class=meta role=status><strong>Aides · Aucun dépôt possible.</strong> ${e(p.aidBlocker)}</p>`:""}${admin?adminCaseTimeline(p,g)+adminAidTimeline(p,g):""}${projectMaterialsDetails(p.siteInfo,true)}${p.connection&&p.k!=="battery"?row("Production mesurée de l’installation",unit(p.measuredMW,"MW",2)):p.battery?row("Énergie en réserve",unit(p.battery.stored,"MWh",2)+" / "+unit(p.battery.capacity,"MWh",2)):""}${p.connection?button("asset-live","Voir la télémétrie",`data-id="${p.connection.id}"`,"ghost"):""}<p class=meta>${e(p.detail)}${p.at?" · Prochaine échéance : "+projectDeadline(p.at,g.t)+(g.speed===0&&!g.shift?" · Horloge en pause":""):""}</p>${express}${canReviewProjectCancel(p)?`<div class=project-cancel-actions>${button("project-cancel-review","Examiner l’annulation",`data-id="${p.seq}"`,"ghost")}</div>`:""}</article>`;
  };
  const active=u.projects.filter(p=>!terminal(p)).reverse().map(dossier).join("");
  const records=u.projects.filter(p=>p.stage==="done"||p.stage==="refused").sort((a,b)=>(b.caseRecord?.[b.stage]??0)-(a.caseRecord?.[a.stage]??0)||b.seq-a.seq);

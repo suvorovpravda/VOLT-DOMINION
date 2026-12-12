@@ -97,7 +97,7 @@ function vdIssuerExplanation(issuer){
 function equityRetours(g,u){
  if(!Array.isArray(u.rivals))return marketOperatorNav("rivals")+card("Bourse des sociétés",'<p role="status">Chargement des cotations…</p>');
  const book=u.rivals,r=book.find(a=>a.i===vdEquityFocus)??book[0];
- const issuer=u.issuer;
+ const issuer=u.issuer,desktop=$("main")?.dataset?.deskPilot==="markets";
  const group=issuer?card("DMW · valeur de ton entreprise",vdIssuerExplanation(issuer)+
    "<p class=meta>Valeur interne utilisée par la banque. DMW n’a pas de cours d’action.</p>"+
    button("pc-part","Voir les garanties crypto",'type="button" data-v="market" data-k="collateral"',"ghost")):"";
@@ -114,9 +114,9 @@ function equityRetours(g,u){
  const order=r.acquired?"":`<div class=mkt-order-pair><div><strong>Achat · ${money(r.block)}</strong><p>${e(buyBlock||"Prix à payer, courtage inclus.")}</p>${button("block","Acheter un bloc",`data-id="${r.i}" ${buyBlock?"disabled":""}`,"primary")}</div><div><strong>Cession · ${money(r.blockSale)} nets</strong><p>${e(sellBlock||blocks+" bloc"+(blocks>1?"s cessibles":" cessible")+" dans ton portefeuille.")}</p>${button("blockSell","Céder un bloc",`data-id="${r.i}" ${sellBlock?"disabled":""}`)}</div></div><details class=mkt-takeover><summary>Opérations sur le capital</summary><p>${e(opaStop||"OPA : offre dès 1 M€, frais de 350 k€ en plus.")}</p><p>${e(mergeStop||"Fusion : frais de 2,2 M€. L’offre peut être refusée.")}</p><div class=group>${r.european?button("euro-deal-open",r.european.progress.ready?"Négocier une prise de contrôle":"Voir les prérequis du rachat",`data-id="${r.i}"`,"primary"):button("open-opa","Déposer une OPA",`data-id="${r.i}" ${opaStop?"disabled":""}`)}${button("fusion","Proposer une fusion",`data-id="${r.i}" ${mergeStop?"disabled":""}`,"ghost")}</div></details>`;
  const d=u.deal, pending=d?`<p><b>${e(d.kind==="opa"?"Offre publique":"Projet de fusion")}</b> · décision dans ${remain(d.at,g.t)}</p>`:"<p>Aucune opération en instruction.</p>";
  return marketOperatorNav("rivals")+`<section class="mkt-terminal mkt-equity">${vdMarketHeader("equity","HALL DES VALEURS / MARCHÉS INTERNATIONAUX","Bourse des sociétés","Marché de campagne en équivalent euros : négocie des blocs et suis leur rendement. OPA régionales et reprises européennes négociées.","Trésorerie",money(g.cash))}
- <div class=mkt-desk><div class=stack>${group}${card("Liste de négociation",`<div class=mkt-scroll tabindex=0 role=region aria-label="Cotations des sociétés"><table class=mkt-table><thead><tr><th scope=col>Titre</th><th scope=col>Dernier</th><th scope=col>24 h</th><th scope=col>Participation</th></tr></thead><tbody>${table}</tbody></table></div>`,"COTATIONS")}
+ <div class=mkt-desk><div class=stack>${desktop?"":group}${card("Liste de négociation",`<div class=mkt-scroll tabindex=0 role=region aria-label="Cotations des sociétés"><table class=mkt-table><thead><tr><th scope=col>Titre</th><th scope=col>Dernier</th><th scope=col>24 h</th><th scope=col>Participation</th></tr></thead><tbody>${table}</tbody></table></div>`,"COTATIONS")}
  ${card(e(r.name),`<div class=mkt-quote-head><b>${unit(r.stock,"€",2)}</b><span class="${vdMoveTone(r.change)}">${vdSigned(r.change,n=>unit(n,"%",2))}</span></div>${vdMarketPlot(points,"€",n=>f(n,2))}<p class=meta>${interval} · ${e(r.place)} · Capitalisation ${money(r.worth)}</p><p>${e(r.last)}</p>`,"GRAPHE / HEURES DE CAMPAGNE")}</div>
- <aside class=stack>${card("Position",row("Titres détenus",unit(r.units,"actions",0))+row("Prix de revient moyen",unit(r.avg,"€/action",2))+row("Valeur de la position",money(r.value))+row("Gain latent",`<span class=${vdMoveTone(r.unrealized)}>${vdSigned(r.unrealized,money)}</span>`)+row("Gain réalisé sur coût suivi",`<span class=${vdMoveTone(r.realized)}>${vdSigned(r.realized,money)}</span>`)+`<p class=meta>${note}</p>`)}
+ <aside class=stack>${desktop&&group?'<details class=vd-desk-secondary><summary>Valorisation de mon entreprise · DMW</summary>'+group+'</details>':""}${card("Position",row("Titres détenus",unit(r.units,"actions",0))+row("Prix de revient moyen",unit(r.avg,"€/action",2))+row("Valeur de la position",money(r.value))+row("Gain latent",`<span class=${vdMoveTone(r.unrealized)}>${vdSigned(r.unrealized,money)}</span>`)+row("Gain réalisé sur coût suivi",`<span class=${vdMoveTone(r.realized)}>${vdSigned(r.realized,money)}</span>`)+`<p class=meta>${note}</p>`)}
  ${card("Ticket de négociation · "+e(r.name),`<p>Un bloc de 50 000 actions représente 5 % du capital. Courtage de 1,2 % dans chaque sens, inclus dans les montants.</p>${order}`)}
  ${card("Opérations sur le capital",pending+row("Filiales intégrées",u.subs?.length??0)+
  (u.subs??[]).filter(q=>q.kind==="euroControl").map(q=>`<div class=tile><strong>${e(q.name)} · ${unit(q.share,"%")}</strong><p>${e(q.country)} · ${unit(q.capacity,"MW",1)} locaux</p>
@@ -130,6 +130,10 @@ function vdCryptoTicket(t,ticker){
   ${t.blocker?'<small>'+e(t.blocker)+'</small>':""}</div>`;
 }
 function vdCryptoTradeReview(ticker,side,size){
+ if(busy||marketOrderBusy)return;
+ const p=marketPending();
+ if(p?.invalid){toast("Référence locale indisponible. Aucun ordre envoyé.");return;}
+ if(p&&p.scope===snapshot?.game?.marketOrderScope){marketPendingModal(p);return;}
  const asset=snapshot?.ui?.assets?.find(x=>x.ticker===ticker),t=asset?.tickets?.find(x=>x.side===side&&x.selection===size);
  if(!t||t.blocker){toast(t?.blocker??"Devis indisponible. Actualise les cotations.");return;}
  const buy=side==="buy";
@@ -139,7 +143,7 @@ function vdCryptoTradeReview(ticker,side,size){
   ${row("Caisse estimée après ordre",money(t.cashAfter))}${row("Solde libre après ordre",unit(t.freeAfter,ticker,6))}
   ${!buy&&t.capLimited?"<p>Le plafond de la place réduit la quantité cédée. Le reste reste dans ton portefeuille.</p>":""}
   ${buy?"<p>Revendre immédiatement au même cours coûterait "+money(t.roundTrip)+". Les gains minés et la position vendable restent distincts des euros en caisse.</p>":"<p>Les unités placées en garantie ne sont pas cédées.</p>"}
-  <p>Aucun mouvement avant confirmation. Si le cours ou ton solde change, reviens au ticket.</p>
+  <p>Aucun mouvement avant confirmation. En cas de coupure, vérifie le reçu avec la même référence.</p>
   <div class=group>${button("crypto-trade-confirm",buy?"Confirmer l’achat":"Confirmer la vente",`data-k="${e(ticker)}" data-side="${t.side}" data-size="${t.selection}" data-q="${e(t.token)}"`,"primary")}${button("close","Annuler","","ghost")}</div></section>`);
 }
 function cryptoRetours(g,u){
@@ -464,26 +468,35 @@ let marketOrderBusy=false;
 const marketIsRef=x=>typeof x==="string"&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(x);
 const marketActionLabels={
  block:"Achat d’un bloc d’actions",blockSell:"Vente d’un bloc d’actions",
- carbonBuy:"Achat de 500 quotas CO₂",carbonSell:"Vente de 500 quotas CO₂"
+ carbonBuy:"Achat de 500 quotas CO₂",carbonSell:"Vente de 500 quotas CO₂",
+ cryptoBuy:"Achat crypto",cryptoSell:"Vente crypto"
 };
+const marketCryptoAction=type=>type==="cryptoBuy"||type==="cryptoSell";
+function marketValidCrypto(q){
+ return marketCryptoAction(q.type)&&typeof q.k==="string"&&/^[A-Z0-9]{1,12}$/.test(q.k)&&
+  typeof q.quote==="string"&&q.quote.startsWith("ct:")&&q.quote.length<=180&&
+  (q.type==="cryptoBuy"?[10,50,200].includes(q.amount):[25,50,100].includes(q.percent));
+}
+const marketPendingLabel=q=>marketActionLabels[q.type]+(marketCryptoAction(q.type)?" · "+q.k:"");
 function marketPending(){
  try{
   const raw=localStorage.getItem(marketPendingKey);if(raw===null)return null;
   const q=JSON.parse(raw);
   if(!Object.hasOwn(marketActionLabels,q.type)||!marketIsRef(q.requestRef)||!(q.scope==="legacy"||marketIsRef(q.scope)))return {invalid:true};
   if(q.type.startsWith("block")&&(!Number.isSafeInteger(q.id)||q.id<0))return {invalid:true};
+  if(marketCryptoAction(q.type)&&!marketValidCrypto(q))return {invalid:true};
   return q;
  }catch{return {invalid:true};}
 }
 function marketPendingPanel(tab){
- if(!["rivals","carbon"].includes(tab))return "";
+ if(!["rivals","carbon","cryptomarket"].includes(tab))return "";
  const p=marketPending();
  return !p?"":p.invalid?'<p class=warn>La référence locale est illisible. Aucun nouvel ordre direct ne sera envoyé depuis ce navigateur.</p>':
-  '<div class="tile mkt-pending" role=status><strong>Ordre direct à vérifier</strong><p>'+e(marketActionLabels[p.type])+'</p>'+
+  '<div class="tile mkt-pending" role=status><strong>Ordre direct à vérifier</strong><p>'+e(marketPendingLabel(p))+'</p>'+
   button("market-order-status","Vérifier le même reçu","","primary")+'</div>';
 }
 function marketPendingModal(q,msg="Aucun nouvel ordre n’est envoyé par la lecture du reçu."){
- modal('<div class=label>MARCHÉS / COMMANDE À VÉRIFIER</div><h2>'+e(marketActionLabels[q.type])+'</h2>'+
+ modal('<div class=label>MARCHÉS / COMMANDE À VÉRIFIER</div><h2>'+e(marketPendingLabel(q))+'</h2>'+
   row("Référence",e(q.requestRef))+'<p>'+e(msg)+'</p><div class=group>'+button("market-order-status","Vérifier le reçu","","primary")+
   button("market-order-retry","Reprendre la même référence","","ghost")+button("close","Fermer","","ghost")+'</div>');
 }
@@ -504,7 +517,7 @@ function marketRenderReceipt(q){
  modal('<div class=label>MARCHÉS / REÇU SERVEUR</div><h2>'+e(q.status==="completed"?"Ordre enregistré":"Ordre refusé")+'</h2>'+
   row("Référence",e(q.id))+row("Heure simulée",e(caseMoment(q.at)))+
   row("Mouvement de caisse",e(new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR",signDisplay:"exceptZero"}).format(q.amountCents/100)))+
-  row("Variation de position",e(new Intl.NumberFormat("fr-FR",{signDisplay:"exceptZero"}).format(q.quantity))+' '+e(q.unit))+
+  row("Variation de position",e(new Intl.NumberFormat("fr-FR",{signDisplay:"exceptZero",maximumFractionDigits:marketCryptoAction(q.type)?12:0}).format(q.quantity))+' '+e(q.unit))+
   '<p>'+e(q.message)+'</p>'+button("close","Fermer","","ghost"));
 }
 async function marketOrderUi(kind,btn,pick){
@@ -521,13 +534,20 @@ async function marketOrderUi(kind,btn,pick){
   }
   if(kind==="confirm"&&q){voltUseDialogIntent(intent,()=>marketPendingModal(q));return;}
   if(kind==="confirm"){
-   if(!Object.hasOwn(marketActionLabels,pick.k)||pick.k.startsWith("block")&&(!Number.isSafeInteger(Number(pick.id))||pick.id===""))return;
-   q={type:pick.k,...(pick.k.startsWith("block")?{id:Number(pick.id)}:{}),requestRef:crypto.randomUUID(),scope};
+   let payload;
+   if(pick?.side==="buy"||pick?.side==="sell"){
+    payload={type:pick.side==="buy"?"cryptoBuy":"cryptoSell",k:pick.k,quote:pick.q,[pick.side==="buy"?"amount":"percent"]:Number(pick.size)};
+    if(!marketValidCrypto(payload))return;
+   }else{
+    if(!Object.hasOwn(marketActionLabels,pick?.k)||marketCryptoAction(pick.k)||pick.k.startsWith("block")&&(!Number.isSafeInteger(Number(pick.id))||pick.id===""))return;
+    payload={type:pick.k,...(pick.k.startsWith("block")?{id:Number(pick.id)}:{})};
+   }
+   q={...payload,requestRef:crypto.randomUUID(),scope};
    try{localStorage.setItem(marketPendingKey,JSON.stringify(q));}
    catch{toast("Impossible de conserver la référence. Aucun ordre envoyé.");return;}
   }
   if(!q)return;
-  const route=q.type.startsWith("block")?"rivals":"carbon";
+  const route=marketCryptoAction(q.type)?"cryptomarket":q.type.startsWith("block")?"rivals":"carbon";
   const x=kind==="status"?await api("/api/market-order/status",{id:q.requestRef,scope}):
    await api("/api/play",{op:"action",view:route,action:q});
   const receipt=x?.marketReceipt;

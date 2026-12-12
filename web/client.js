@@ -8,7 +8,7 @@ const time=c=>"J"+c.day+" · "+String(c.hourInt).padStart(2,"0")+":"+String(c.mi
 const when=ms=>new Intl.DateTimeFormat("fr-FR",{dateStyle:"short",timeStyle:"short",timeZone:"Europe/Paris"}).format(ms);
 const views={overview:"Accueil",map:"Atlas",ops:"Conduite",plant:"Installations",connections:"Raccordements",projects:"Projets",market:"Banque",fuels:"Énergie",arena:"Arène",mining:"Minage",cryptomarket:"Crypto",rivals:"Actions",carbon:"CO₂",marketref:"Repères réels",powerdesk:"Contrats",tenders:"Appels d’offres",advisory:"Conseil",archive:"Archives",log:"Journaux",guide:"Tutoriel",wiki:"Wiki",sources:"Sources",agenda:"Agenda",operator:"Opérateur",settings:"Réglages"};
 let voltOperatorCheck="",voltOperatorCheckBusy=false;
-let tab="overview",zone=0,snapshot=null,busy=false,active=false,polling=false,lastSpeed=1,toastTask,setupSeed=null,rotateSeed=null;
+let tab="overview",zone=0,snapshot=null,busy=false,active=false,polling=false,lastSpeed=1,setupSeed=null,rotateSeed=null;
 const button=(a,t,d="",cl="")=>`<button class="btn ${cl}" data-a="${a}" ${!/(?:^|\s)type\s*=/.test(d)?'type="button" ':""}${d}>${t}</button>`;
 const row=(l,v)=>`<div class="row"><span>${l}</span><b>${v}</b></div>`;
 const card=(title,body,label="")=>`<section class="card">${label?`<div class="label">${label}</div>`:""}<h2>${title}</h2>${body}</section>`;
@@ -25,7 +25,41 @@ const pinInput='<label>Mot de passe ou ancien PIN<input name="pin" type="passwor
 const newPass=(name,label)=>`<label>${label}<input name="${name}" type="password" minlength="12" maxlength="256" required autocomplete="new-password"></label>`;
 const passHelp='<p class="meta">Au moins 12 caractères, dont une majuscule (A–Z), un chiffre (0–9) et un caractère spécial, par exemple !, &amp; ou *.</p>';
 const codeInput='<label>Code de l’authentificateur (6 chiffres)<input name="code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="one-time-code"></label>';
-function toast(x){clearTimeout(toastTask);$("toast").textContent=x;toastTask=setTimeout(()=>{$("toast").textContent="";},4100);}
+// A native modal makes the rest of the document inert, regardless of z-index.
+// Move the same stack into its top layer, and back on close without losing notices.
+function voltNotificationsPlace(dialog=null){
+ const host=$("volt-notifications");
+ const target=dialog??document.body;
+ if(host&&host.parentNode!==target)target.append(host);
+}
+function toast(message){
+ const stack=$("toast");
+ if(!stack||message==null||message==="")return;
+ const text=String(message);
+ if([...stack.children].some(n=>n.querySelector("[role=status]").textContent===text))return;
+ const item=document.createElement("section"),status=document.createElement("div"),dismiss=document.createElement("button");
+ item.className="volt-toast-card";status.setAttribute("role","status");
+ dismiss.type="button";dismiss.className="volt-toast-dismiss";
+ dismiss.setAttribute("aria-label","Fermer la notification");dismiss.textContent="×";
+ let timer=0;
+ const expire=()=>{
+  if(item.matches(":hover,:focus-within")){timer=setTimeout(expire,1500);return;}
+  item.remove();
+ };
+ dismiss.addEventListener("click",()=>{
+  const hadFocus=document.activeElement===dismiss;
+  const next=item.nextElementSibling??item.previousElementSibling;
+  clearTimeout(timer);item.remove();
+  if(hadFocus)(next?.querySelector("button")??$("modal")?.querySelector("button:not(.volt-toast-dismiss)")??$("os-window-bar"))?.focus({preventScroll:true});
+ });
+ item.append(status,dismiss);stack.prepend(item);status.textContent=text;
+ while(stack.children.length>4){
+  const oldest=[...stack.children].reverse().find(n=>!n.contains(document.activeElement));
+  if(!oldest)break;
+  oldest.remove();
+ }
+ timer=setTimeout(expire,9000);
+}
 let voltUpdatePending=null, voltVersionProbe=null, voltLastProbe=-Infinity;
 const voltVersionValid=v=>/^[a-f0-9]{16}$/.test(v??"");
 let voltServerBuild=null;
@@ -184,7 +218,9 @@ function operations(g,u){
  const entries=groups.map(([k,n,desc])=>{const x=u.client[k];
  return `<article class=tile><div class=label>${desc}</div><h3>${n}</h3>${row("Demande après effacement",unit(x.requested,"MW"))}${row("Alimentée",unit(x.served,"MW"))}${row("Non desservie",unit(x.unserved,"MW"))}</article>`;}).join("");
  const incident=u.incident?`<p class=warn><b>${u.incident.exercise?"Exercice en cours":"Incident simulé en cours"}</b> · rétablissement dans ${remain(u.incident.at,g.t)}.</p>${button("intervene","Intervention prioritaire · "+money(u.repairCost),u.incident.expedite||u.incident.at-g.t<=36?"disabled":"","primary")}`:`<p>Aucun incident actif.</p>${button("exercise","Lancer un exercice",g.t<u.exerciseAt?"disabled":"","ghost")}${g.t<u.exerciseAt?`<p class=meta>Prochain exercice dans ${remain(u.exerciseAt,g.t)}.</p>`:""}`;
- return operationsAlert(g,u)+operationsReadout(g,u)+(typeof scadaSectorPanel==="function"&&uiVisibleShell()?scadaSectorPanel(g,u):"")+inspectionDesk(g,u.inspections,"ops")+`<div class=layout><div class=stack>${gridTraces(u)}${card("Priorités de fourniture",`<p>En cas de déficit, le réseau maintient d’abord les services essentiels, puis les habitations. Le minage ne consomme rien si la demande réseau est déjà en défaut.</p><div class=tiles>${entries}</div>`+row("Demande brute",unit(u.originalDemand,"MW"))+row("Énergie cumulée non desservie aux prioritaires",unit(u.criticalEnergy,"MWh")),"Conduite du réseau")}${card("Effacement industriel",`<p>Une partie des sites industriels accepte de réduire sa demande en cas de manque. Maximum 2 h par jour simulé. La réduction est rémunérée, pas comptée comme une coupure.</p>`+row("Demande réduite maintenant",unit(g.flex,"MW"))+row("Temps utilisé aujourd’hui",unit(u.flexUsed,"min",0)+" / "+unit(u.flexCapacity,"min",0))+row("Indemnité",unit(u.flexRate,"€/MWh",0))+row("Énergie totale effacée",unit(u.flexEnergy,"MWh"))+button("flex",u.flexOn?"Désactiver l’effacement":"Autoriser l’effacement","","primary"))}</div><aside class=stack>${plantEventCard(g,u.plantEvent)}${card("Interconnexion",row("Capacité disponible",unit(u.available,"MW"))+row("Capacité nominale",unit(u.normal,"MW"))+incident+"<p class=meta>Incidents et délais de réparation simulés. Le vent est issu des archives.</p>","Astreinte")}</aside></div>`;
+ const alerts=operationsAlert(g,u),readout=operationsReadout(g,u),transport=typeof scadaSectorPanel==="function"&&uiVisibleShell()?scadaSectorPanel(g,u):"";
+ const synopsis=$("main")?.dataset.deskPilot==="scada"?transport+"<details class=vd-desk-secondary><summary>Équilibre détaillé et réglages de sécurité</summary>"+alerts+readout+"</details>":alerts+readout+transport;
+ return synopsis+inspectionDesk(g,u.inspections,"ops")+`<div class=layout><div class=stack>${gridTraces(u)}${card("Priorités de fourniture",`<p>En cas de déficit, le réseau maintient d’abord les services essentiels, puis les habitations. Le minage ne consomme rien si la demande réseau est déjà en défaut.</p><div class=tiles>${entries}</div>`+row("Demande brute",unit(u.originalDemand,"MW"))+row("Énergie cumulée non desservie aux prioritaires",unit(u.criticalEnergy,"MWh")),"Conduite du réseau")}${card("Effacement industriel",`<p>Une partie des sites industriels accepte de réduire sa demande en cas de manque. Maximum 2 h par jour simulé. La réduction est rémunérée, pas comptée comme une coupure.</p>`+row("Demande réduite maintenant",unit(g.flex,"MW"))+row("Temps utilisé aujourd’hui",unit(u.flexUsed,"min",0)+" / "+unit(u.flexCapacity,"min",0))+row("Indemnité",unit(u.flexRate,"€/MWh",0))+row("Énergie totale effacée",unit(u.flexEnergy,"MWh"))+button("flex",u.flexOn?"Désactiver l’effacement":"Autoriser l’effacement","","primary"))}</div><aside class=stack>${plantEventCard(g,u.plantEvent)}${card("Interconnexion",row("Capacité disponible",unit(u.available,"MW"))+row("Capacité nominale",unit(u.normal,"MW"))+incident+"<p class=meta>Incidents et délais de réparation simulés. Le vent est issu des archives.</p>","Astreinte")}</aside></div>`;
 }
 function marketView(g,u){
  const o=u.offer;
@@ -546,6 +582,7 @@ function paintView(x,force=false){
  if(hubScreen==="game"&&x.game.hq){pcRouteSync(tab);navigation();}
  $("game").dataset.view=hubScreen==="game"?(typeof pcDirectory!=="undefined"&&pcDirectory?"department-"+pcDirectory:tab):hubScreen;
  if(hubScreen!=="game"&&hubScreen!=="configure"){
+  delete $("main").dataset.deskPilot;
   $("nav").hidden=true;if(force||!$("game").firstElementChild)$("game").innerHTML=hubRefView(x);else if(hubScreen==="home")updateHubValues(x.game);return;
  }
  if(x.game.hq===null){$("nav").hidden=true;euroReplace($("game"),campaignView(x));return;}
@@ -560,9 +597,13 @@ function paintView(x,force=false){
  if(typeof pcDirectory!=="undefined"&&pcDirectory){
   if(briefEl){briefEl.replaceChildren();briefEl.voltBrief="";}$("advisory-rail")?.replaceChildren();$("agency-panel")?.replaceChildren();
   $("post-section-index")?.replaceChildren();if($("post-section-index"))$("post-section-index").voltRaw="";
+  if(typeof uiDeskPilot==="function")uiDeskPilot(x.game,x.ui);
   pcShowDirectory($("viewpanel"),x.game);return;
  }
  if($("advisory-rail"))$("advisory-rail").innerHTML=voltShowMarketBrief(tab)&&x.game.consult&&tab!=="advisory"?consultBanner(x.game.consult):"";
+ if(typeof uiDeskPilot==="function")uiDeskPilot(x.game,x.ui);
+ if(typeof uiCampaignStatus==="function")uiCampaignStatus(x.game);
+ if($("vd-desk-context")&&$("vd-campaign-status")?.parentElement!==$("vd-desk-context"))$("vd-desk-context").prepend($("vd-campaign-status"));
  const editing=document.activeElement?.closest("#viewpanel input,#viewpanel select,#viewpanel textarea");
  const panel=$("viewpanel"), patchScope=tab+"/"+(pcPart(tab)??"");
  const miningForm=tab==="mining"&&mineTab==="configure";
@@ -576,7 +617,7 @@ function paintView(x,force=false){
   return;
  }
  const r={overview:companyDesk,map:atlasDashboard,ops:operations,plant:plantView,connections:connectionsDesk,market:bankPortal,powerdesk:contractsRetours,cryptomarket:cryptoRetours,carbon:carbonRegistry,arena:arenaRetours,marketref:marketObservatory,advisory:advisoryScreen,guide:guideView,archive:hubArchive,mining:mineWorkshop,rivals:equityRetours,log:hubJournal,sources:sourcesView,fuels:energyRetours,tenders:(g,u)=>nuclearCampaignPanel(g,u.nuclearCampaign)+tenderBoard(g,u),projects:projectBoard,wiki:wikiView,agenda:vdAgendaDesk,operator:voltOperatorDesk,settings:voltPreferencesDesk};
- if(typeof marketPendingPanel==="function"&&["rivals","carbon"].includes(tab)){
+ if(typeof marketPendingPanel==="function"&&["rivals","carbon","cryptomarket"].includes(tab)){
   const render=r[tab];
   r[tab]=(g,u)=>marketPendingPanel(tab)+render(g,u);
  }
@@ -798,8 +839,10 @@ function modal(mark){
  const d=$("modal");
  voltDialogGeneration++;
  if(!d.open){voltDialogReturn=voltDialogIntentOpener??document.activeElement;voltDialogReturnPlace=voltDialogSession+":"+voltDialogPlace();}
+ if($("volt-notifications")?.parentNode===d)voltNotificationsPlace();
  d.innerHTML=mark;
  if(!d.open)d.showModal();
+ if($("volt-notifications"))voltNotificationsPlace(d);
 }
 function openRotate(){
  rotateSeed=seed();
@@ -815,6 +858,7 @@ $("modal").addEventListener("close",()=>{
  const target=voltDialogReturn;
  const samePlace=voltDialogReturnPlace===voltDialogSession+":"+voltDialogPlace();
  voltDialogReturn=null;voltDialogReturnPlace=null;
+ if($("volt-notifications")?.parentNode===d)voltNotificationsPlace();
  d.replaceChildren();
  if(samePlace&&target?.isConnected){target.focus({preventScroll:true});return;}
  if(document.activeElement===document.body||document.activeElement===d){
@@ -1867,7 +1911,7 @@ document.addEventListener("click",async ev=>{
    if(!voltDialogIsCurrent(intent))return;
    if(!q){if(r?.ok&&!r.rejected)toast("Capacité indisponible, aucun débit.");return;}
    const site=r.ui?.workshop?.powerContracts?.find(x=>x.z===q.z);
-   const deficit=minePowerDeficit(Number.isFinite(q.priorityShortageMW)?q:site);
+   const deficit=minePowerDeficit(Number.isFinite(q.priorityShortageMW)?q:site,r.game);
    modal('<section class="tile"><h2>Devis de puissance · '+(q.authority==="region"?"Région":"Commune")+'</h2>'+
     (site?row("Secteur",e(site.label)):"")+row("Plafond d’import",unit(q.kw,"kW",0))+row("À la signature puis tous les 30 jours simulés",unit(q.monthly*1000,"€",2))+
     '<p>Électricité consommée en supplément. Le réseau alimente d’abord les clients. '+(q.spotCeiling!==null?'En Auto, l’import des fermes est coupé au-dessus de '+q.spotCeiling+' €/MWh.':'En manuel, aucun plafond de prix pour l’électricité importée.')+'</p>'+
@@ -2099,18 +2143,7 @@ document.addEventListener("click",async ev=>{
  if(type==="supply-confirm"||type==="supply-status"){await supplyReceiptAction(a.id,type==="supply-confirm");return;}
  if(type==="mkt-stock-focus"||type==="mkt-coin-focus"){if(vdMarketsFocus(type==="mkt-stock-focus"?"stock":"coin",a.k)&&snapshot)show(snapshot,true);return;}
  if(type==="crypto-trade-review"){vdCryptoTradeReview(a.k,a.side,Number(a.size));return;}
- if(type==="crypto-trade-confirm"){
-  if(!["buy","sell"].includes(a.side)||!a.q||busy||b.disabled)return;
-  const intent=voltBeginDialogIntent(b);
-  b.disabled=true;
-  try{
-   const buy=a.side==="buy",size=Number(a.size);
-   const r=await command({op:"action",action:{type:buy?"cryptoBuy":"cryptoSell",k:a.k,quote:a.q,...(buy?{amount:size}:{percent:size})}});
-   if(r?.ok&&!r.rejected&&voltDialogIsCurrent(intent)&&$("modal").open)$("modal").close();
-   if(r?.rejected)voltUseDialogIntent(intent,()=>vdCryptoTradeReview(a.k,a.side,size));
-  }finally{if(b.isConnected)b.disabled=false;}
-  return;
- }
+ if(type==="crypto-trade-confirm"){await marketOrderUi("confirm",b,a);return;}
  if(["block","blockSell","carbonBuy","carbonSell"].includes(type)){
   if(!busy&&!marketOrderBusy)marketReviewDirect(type,Number(a.id));
   return;
@@ -2118,7 +2151,7 @@ document.addEventListener("click",async ev=>{
  if(["market-order-confirm","market-order-retry","market-order-status"].includes(type)){
   await marketOrderUi(type.slice("market-order-".length),b,a);return;
  }
- if(type==="cryptoBuy"){await command({op:"action",action:{type,k:a.k,amount:Number(a.amount)}});return;}
+ if(type==="cryptoBuy"){vdCryptoTradeReview(a.k,"buy",Number(a.amount));return;}
  if(type==="fleetSeed"){await command({op:"action",action:{type,k:minePick.seed}});return;}
  if(type==="competition-resume-view"){
   competitionResumePending=null;$("modal").close();pcAlertFocus="ops";pcGo("ops");return;

@@ -1,5 +1,5 @@
-const a=require("node:assert/strict"),vm=require("node:vm"),fs=require("node:fs");
-const G=vm.runInNewContext(["hubs.js","mining.js","campaign-setup.js","grid.js"].map(n=>fs.readFileSync("engine/"+n,"utf8")).join("\n")+"\nGRID");
+const a=require('node:assert/strict');
+const G=require('./load-grid-for-aid.cjs');
 const s=G.fresh();s.cash=90000;
 const q=G.projectAidOffer(s,"hydro",0);
 a.deepEqual(Object.keys(q),["municipal","intercommunal","department","region","state"]);

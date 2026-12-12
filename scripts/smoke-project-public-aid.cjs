@@ -1,5 +1,5 @@
-const a=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const G=vm.runInNewContext(["hubs.js","mining.js","campaign-setup.js","grid.js"].map(n=>fs.readFileSync("engine/"+n,"utf8")).join("\n")+"\n;GRID");
+const a=require('node:assert/strict');
+const G=require('./load-grid-for-aid.cjs');
 const make=()=>G.configure(G.campaign(),"aix","easy","producer");
 const ready=make(),gas=G.projectAidOffer(ready,"gas",0),hydro=G.projectAidOffer(ready,"hydro",0);
 a.ok(gas.municipal.amount>0);a.equal(gas.state.eligible,false);a.ok(hydro.state.amount>0);

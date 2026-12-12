@@ -2605,7 +2605,7 @@ function projectAidOffer(s,k,z,budget=buildQuote(s,k,z).cost){
  const deptLabel={hydro:"Hydraulique et accès",battery:"Réserve et continuité",solar:"Équipements solaires de proximité"}[deptPriority];
  const linked=s.linked.includes(z), rural=terrain!=="urban";
  return {
-  municipal:base("municipal","Soutien de proximité","Projets utiles au secteur ; priorité locale variable.",k!=="oil"&&k!=="nuclear"&&local.reward>0,2400,k===local.priority?.095:green?.055:k==="gas"?.035:.02,144,"Filière exclue ou aide communale temporairement fermée.",k===local.priority?.18:k==="gas"?-.07:0,null,counts("municipal",p=>p.z===z)>0),
+  municipal:base("municipal","Soutien de proximité","Projets utiles au secteur ; priorité locale variable.",k!=="oil"&&k!=="nuclear"&&local.reward>0,2400,k===local.priority?.095:green?.055:k==="gas"?.035:.02,144,k==="oil"||k==="nuclear"?"Le programme communal exclut le fioul et le nucléaire.":"Le guichet communal est temporairement fermé après une attribution ou une prime.",k===local.priority?.18:k==="gas"?-.07:0,null,counts("municipal",p=>p.z===z)>0),
   intercommunal:base("intercommunal","Continuité territoriale","Stockage, solaire ou hydraulique sur un secteur déjà raccordé.",linked&&["battery","solar","hydro"].includes(k),3000,.08,216,!linked?"Le secteur doit avoir une liaison en service.":"Filière non retenue par ce programme.",k==="battery"?.12:.05,localWindow,counts("intercommunal")>=1),
   department:base("department",deptLabel,"Secteur hors zone urbaine ; hydraulique ou filière prioritaire du cycle.",rural&&(k==="hydro"||k===deptPriority),3500,.095,336,!rural?"Ce programme demande un secteur hors zone urbaine.":"Cette filière n’est pas prioritaire dans la fenêtre actuelle.",k===deptPriority?.17:.05,depWindow,counts("department")>=1),
   region:base("region",regName,regCriteria,budget>=3000&&regTypes.includes(k),6500,.13,480,budget<3000?"Le budget doit atteindre 3 M€.":"Filière hors du programme régional en cours.",.035,regWindow,counts("region")>=2),
@@ -3542,8 +3542,16 @@ function publicProjects(s){
  const legacy=s.plants.map(p=>legacyProject(s,p)).filter(Boolean);
  return {fleetTicker:mineTicker("BTC"),orivoltTotal:(s.mining.sideWallet?.BTC??0)+s.mining.wallet,offers:zoneList(s).map((_,z)=>municipal(s,z)),opportunities:projectOpportunities(s),projects:[...legacy,...s.projects].map(({financeDecisionAt,permitDecisionAt,...q})=>{
   const a=s.plants.find(p=>p.id===q.asset),working=["finance","blocked"].includes(q.stage);
+  const aidOptions=working?Object.entries(projectCurrentAidOffers(s,q)).flatMap(([key,x])=>{
+   if(q.aids?.[key])return [];
+   if(key==="municipal"&&(q.reward||q.opportunity))return [{...x,key,eligible:false,amount:0,availability:"criteria",
+    reason:q.reward?"Ce dossier prévoit déjà une prime municipale conditionnée à la mise en service.":"Ce dossier relève d’une opportunité territoriale avec sa propre prime."}];
+   return [{key,...x}];
+  }):[];
+  const aidBlocker=!working?(q.seq<0?"Cet ouvrage existait avant l’ouverture d’un dossier de financement.":"Les nouvelles demandes se déposent au montage financier, avant le permis.") :
+    !aidOptions.length?"Tous les guichets ont déjà été sollicités pour ce dossier.":null;
   return {...q,cancelOffer:projectCancelQuote(s,q),name:assetSpec(q).name,place:zoneAt(s,q.z).name,cost:projectCost(q),baseCost:assetSpec(q).cost,capacity:assetSpec(q).cap,terrain:q.siteInfo??null,
-   capital:working?projectMoney(s,q):null,aidCap:Math.floor(projectCost(q)*AID_CUMUL),aidPriority:working?Object.keys(q.aids??{}).map(key=>projectAidPriorityQuote(s,q,key)).filter(Boolean):[],aidOptions:working?Object.entries(projectCurrentAidOffers(s,q)).filter(([k])=>!q.aids?.[k]&&!(k==="municipal"&&(q.reward||q.opportunity))).map(([key,x])=>({key,...x})):[],permitExtras:permitExtras(s,q),permitRisk:s.difficulty==="realistic"&&q.stage==="permit"?Math.round(1000*permitRisk(q))/10:null,
+   capital:working?projectMoney(s,q):null,aidCap:Math.floor(projectCost(q)*AID_CUMUL),aidPriority:working?Object.keys(q.aids??{}).map(key=>projectAidPriorityQuote(s,q,key)).filter(Boolean):[],aidOptions,aidBlocker,permitExtras:permitExtras(s,q),permitRisk:s.difficulty==="realistic"&&q.stage==="permit"?Math.round(1000*permitRisk(q))/10:null,
    worksPlan:q.stage==="approved"?Math.round(assetSpec(q).days*288)+(q.siteInfo?.extraHours??0)*12:null,
    connection:a?{id:a.id,on:a.on,ready:a.readyAt,wireAt:a.wireAt??null,needsHighVoltage:needsHighLine(s,a),legacy:a.wireAt===undefined,linked:s.linked.includes(a.z),price:wireCost(a),affordable:s.cash>=wireCost(a),repairUntil:a.repairUntil??0,wear:a.wear??0}:null,
    expressOffer:priorityQuote(s,q),detail:q.stage==="done"&&a?(a.on?"Installation en service.":a.wireAt===null?"Chantier livré. Raccordement manuel requis.":a.wireAt>s.t?"Raccordement en cours.":"Raccordée, en attente d’un démarrage manuel."):q.detail};})};
