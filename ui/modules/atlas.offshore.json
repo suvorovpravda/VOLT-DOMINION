@@ -1,0 +1,1 @@
+{"schemaVersion":1,"id":"atlas.offshore","appId":"atlas","label":"Concessions maritimes","order":40,"route":{"path":"/app/atlas.offshore","aliases":["#poste-offshore"]},"nav":{"placement":"tab","keywords":["mer","offshore","concession","fondation","câble sous-marin"],"shortcut":null},"legacy":{"view":"offshore"}}

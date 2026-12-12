@@ -173,6 +173,39 @@ function minePowerPanel(sites){
    minePowerDeficit(s)+details+" "+links+'</article>';
  }).join("")+'</div></section>';
 }
+function mineChiaRollup(report){
+ if(!report?.totals?.farms)return "";
+ const fmt=(n,u,d)=>mineCalcFmt(n,u,d);
+ const rows=[[{...report.totals,siteName:"Tous les sites"},true],...report.sites.map(site=>[site,false])].map(([r,total])=>
+  '<tr'+(total?' class=vd-chia-total':'')+'><th scope=row>'+e(r.siteName??("Secteur "+r.site))+'</th><td>'+r.poweredFarms+' / '+r.farms+
+  '</td><td>'+fmt(r.powerW,"W",2)+' · '+fmt(r.importPowerW,"W",2)+' importés</td><td>'+fmt(r.energyKWh,"kWh",5)+
+  '</td><td>'+fmt(r.lifetimeKWh,"kWh",3)+'</td><td>'+r.activePlots+' / '+r.plots+'</td><td>'+r.queuedPlots+
+  (r.waitingFarms?' · '+r.waitingFarms+' ferme(s) en attente':'')+'</td><td>'+fmt(r.projectedXCHPerDay,"XCH/j",8)+
+  '</td><td>'+fmt(r.paidXCH,"XCH",8)+' · '+fmt(r.pendingXCH,"en attente",8)+'</td></tr>').join("");
+ return '<section class="card vd-chia-site-report" aria-label="Relevé Chia par site"><h3>Chia · bilan par site</h3>'+
+  '<p class=meta>Relevé simulé : '+e(caseMoment(report.atTick))+' · Pas de '+e(report.stepMinutes)+' minutes. Actifs signifie terminés et alimentés. Rendement extrapolé, pas un versement.</p>'+
+  '<div class=mkt-scroll role=region tabindex=0 aria-label="Site, énergie, plots, rendement et portefeuille"><table class=mkt-table><thead><tr>'+
+  '<th scope=col>Site</th><th scope=col>Fermes alimentées</th><th scope=col>Puissance fournie et importée</th><th scope=col>Énergie du pas</th><th scope=col>Énergie cumulée</th>'+
+  '<th scope=col>Plots actifs / terminés</th><th scope=col>File de plots</th><th scope=col>Rendement estimé</th><th scope=col>Versés / en attente</th>'+
+  '</tr></thead><tbody>'+rows+'</tbody></table></div></section>';
+}
+function mineChiaFarmReport(f){
+ const r=f.report;if(!r)return "";
+ const fmt=(n,u,d)=>mineCalcFmt(n,u,d),q=r.queue,m=r.economics;
+ const states={empty:"Aucune",running:"En cours",paused:"En pause","waiting-delivery":"Disques en livraison","waiting-power":"En attente d’alimentation"};
+ const kind={client:"Mission client",farm:"Pour la ferme",delivery:"Disques préparés",none:""};
+ return row("Plots actifs",r.activePlots+" / "+r.plots+" terminés")+
+  row("Puissance importée et énergie à ce pas",fmt(r.importPowerW,"W",2)+" · "+fmt(r.energyKWh,"kWh",5))+
+  row("Dont énergie importée, déjà facturée au réseau",fmt(r.importEnergyKWh,"kWh",5)+" · "+fmt(r.importCostEUR,"€",6))+
+  row("File de plots",e(states[q.status])+ (q.kind!=="none"?" · "+e(kind[q.kind])+" · "+q.remainingPlots+" restant(s)":"")+
+   (q.deadlineTick!=null?" · "+e(caseMoment(q.deadlineTick)):""))+
+  row("Rendement à la puissance actuelle",fmt(r.projectedXCHPerKWh,"XCH/kWh",8))+
+  '<div class=mine-contract><h4>Seuil électrique de la ferme</h4>'+
+  row("Coût maximal estimé de l’électricité",fmt(m.breakEvenEURPerMWh,"€/MWh",2))+
+  row("Tarif spot de référence (pas courant)",fmt(m.spotEURPerMWh,"€/MWh",2))+
+  row("À cette cadence, sur 24 h alimentées",fmt(m.nominalEnergyPerDayKWh,"kWh",3)+" · "+fmt(m.nominalSaleEURPerDay,"€ nets de frais",4))+
+  '<p class=meta>Valeur estimée des XCH des plots déjà terminés si la ferme est alimentée en continu, après frais de pool et de vente ; hors matériel, abonnement, prestation de plotting et autres charges. Ne garantit ni la vente, ni sa marge.</p></div>';
+}
 function mineChiaScreen(model,workshop,game={}){
  if(!model)return "<p>Farming indisponible pour le moment.</p>";
  const fmt=(n,u,p=2)=>mineCalcFmt(n,u,p);
@@ -185,7 +218,7 @@ function mineChiaScreen(model,workshop,game={}){
   const margin=cashReceived-(f.gridImportEUR??0)-(f.electricityEUR??0);
   const afterEquipment=Number.isFinite(f.costEUR)?margin-f.costEUR:null;
   const stopped=game.speed===0&&!game.shift;
-  const title=f.bottleneck==="line"?"Ligne du site saturée":reason[f.why]??"Alimentée";
+  const title=f.bottleneck==="line"?"Ligne du site saturée":reason[f.why]??(f.privateKW>0?"Alimentée par liaison privée":"Alimentée");
   const demand=f.plotJob?.status==="active"?f.plotJob.progress:f.progress;
   const duration=Number.isFinite(f.plotHours)&&f.plotHours>0?Math.round(f.plotHours*60):null;
   const work=duration===null?"":Math.min(duration,Math.max(0,Math.floor((demand??0)*60+1e-6)))+" min sur "+duration+" min de calcul";
@@ -194,10 +227,11 @@ function mineChiaScreen(model,workshop,game={}){
   const ctl=(k,label)=>button("chia-control",label,'data-k="'+k+'" data-id="'+f.id+'"',"ghost");
   return `<section class=mine-contract id="chia-farm-${f.id}"><h3>Ferme nº ${f.id} · ${e(f.siteName??"Siège")}</h3>
  ${row("État",e(title))}${plotting}${f.hardware?row("Serveur et mémoire",e(f.hardware.cpuName)+" · "+f.hardware.ram+" Go")+row("Refroidissement",e(f.hardware.coolingName)):""}${row("Capacité installée",fmt(f.tb,"To",0))}${row("Plots terminés",f.plots+" / "+f.target)}
- ${row("Puissance réellement fournie",fmt(f.kw*1000,"W",0)+" / "+fmt(f.requestedKW*1000,"W",0))}${row("Énergie consommée depuis le début",fmt(f.energyKWh,"kWh",3))}
+ ${row("Puissance réellement fournie",fmt(f.kw*1000,"W",0)+" / "+fmt(f.requestedKW*1000,"W",0))}${f.privateKW>0?row("Dont liaison électrique privée",fmt(f.privateKW*1000,"W",2)):""}${row("Énergie consommée depuis le début",fmt(f.energyKWh,"kWh",3))}
  ${row("Part des achats d’électricité déjà incluse au relevé",fmt(f.gridImportEUR??0,"€"))}${f.electricityEUR?row("Anciennes factures hors réseau",fmt(f.electricityEUR,"€")):""}${row("Acquisitions TTC",fmt(f.costEUR,"€"))}
  ${row("Solde versé",fmt(f.xch,"XCH",8))}${row("En attente du versement",fmt(f.pendingXCH,"XCH",8))}
  ${row("Production estimée",fmt(f.projectedDaily,"XCH/j",8))}${row("Ventes encaissées",fmt(f.receiptsEUR,"€"))}
+ ${mineChiaFarmReport(f)}
  <div class=mine-contract><h4>Résultat de la ferme</h4>
  ${row("Marge encaissée après électricité",fmt(margin,"€"))}${row("Solde après le matériel",afterEquipment===null?"Non disponible":fmt(afterEquipment,"€"))}
  <p class=meta>Hors XCH conservés ou en attente, électricité produite sur place et abonnements mutualisés.</p></div>
@@ -206,15 +240,16 @@ function mineChiaScreen(model,workshop,game={}){
  ${f.plotJob?.status==="active"?row("Travail client",f.plotJob.done+" / "+f.plotJob.plots+" plots · échéance "+e(caseMoment(f.plotJob.due))):f.plotJob?.status==="delivered"?row("Dernière mission","Livrée et réglée"):f.plotJob?.status==="expired"?row("Dernière mission","Délai dépassé, aucun règlement"):""}
  ${row("Prestations encaissées",fmt(f.serviceCashEUR??0,"€"))}
  ${f.clientOffer?row("Prochaine mission",f.clientOffer.plots+" plots · "+fmt(f.clientOffer.payEUR,"€")+" à la livraison")+" "+button("chia-service-review","Examiner l’offre client",'type="button" data-id="'+f.id+'"',"primary"):""}</div>
- <div class=group>${f.paused?ctl("resume","Reprendre"):ctl("pause","Mettre en pause")}${ctl("auto",f.autoSell?"Conserver les XCH":"Vendre automatiquement")}${f.xch>0?ctl("sell","Vendre le solde XCH"):""}</div></section>`;
+ <div class=group>${f.paused?ctl("resume","Reprendre"):ctl("pause","Mettre en pause")}${button("xch-open-market","Vendre ou programmer",'type="button" data-id="'+f.id+'"',"ghost")}</div></section>`;
  };
  const fleetSummary=desk?'<section class="card vd-chia-fleet" aria-label="Relevé des fermes Chia"><h3>Fermes Chia · dernier relevé</h3>'+
-  '<div class=mkt-scroll role=region tabindex=0 aria-label="Plots, puissance et soldes Chia"><table class=mkt-table><thead><tr><th scope=col>Ferme</th><th scope=col>État</th><th scope=col>Plots</th><th scope=col>Puissance</th><th scope=col>XCH versés</th><th scope=col>En attente</th></tr></thead><tbody>'+
+  '<div class=mkt-scroll role=region tabindex=0 aria-label="Plots, puissance et soldes Chia"><table class=mkt-table><thead><tr><th scope=col>Ferme</th><th scope=col>État</th><th scope=col>Plots</th><th scope=col>Puissance</th><th scope=col>XCH versés</th><th scope=col>En attente</th><th scope=col>Électricité · seuil</th></tr></thead><tbody>'+
   (model.farms.length?model.farms.map(f=>'<tr><th scope=row><button class="btn ghost" type=button data-desk-local="chia" data-id="'+f.id+'">nº '+f.id+' · '+e(f.siteName??"Siège")+'</button></th>'+
    '<td><span class="chip '+(f.kw>0?'good':'warn')+'">'+e(f.bottleneck==="line"?"Ligne saturée":reason[f.why]??(f.kw>0?"Alimentée":"Non alimentée"))+'</span></td>'+
-   '<td>'+f.plots+' / '+f.target+'</td><td>'+fmt(f.kw*1000,"W",0)+'</td><td>'+fmt(f.xch,"XCH",8)+'</td><td>'+fmt(f.pendingXCH,"XCH",8)+'</td></tr>').join(""):'<tr><td colspan=6>Aucune ferme en portefeuille.</td></tr>')+'</tbody></table></div></section>':"";
+   '<td>'+f.plots+' / '+f.target+'</td><td>'+fmt(f.kw*1000,"W",0)+'</td><td>'+fmt(f.xch,"XCH",8)+'</td><td>'+fmt(f.pendingXCH,"XCH",8)+'</td><td>'+fmt(f.report?.economics?.breakEvenEURPerMWh,"€/MWh",2)+'</td></tr>').join(""):'<tr><td colspan=7>Aucune ferme en portefeuille.</td></tr>')+'</tbody></table></div></section>':"";
  return `<section id="chia-farming-main" class=mine-contract><h2>Chia (XCH) · Farming sur disque</h2>
  ${game.speed===0&&!game.shift?'<p class="warn" role="status">Horloge en pause : ni les plots ni les livraisons n’avancent.</p>':""}
+ ${mineChiaRollup(model.report)}
  ${fleetSummary}
  ${hardwareOrderPanel({...workshop,hardwareOrders:workshop?.hardwareOrders?.filter(q=>q.family==="chia")??[]})}
  <div class=group>${button("view","Vérifier l’alimentation",'data-v="ops" type="button"',"ghost")}${button("mine-tab","Revenir à Nouveau lot",'data-k="configure" type="button"',"ghost")}${button("mine-tab","Marché du matériel",'data-k="market" type="button"',"ghost")}${button("mine-tab","Voir le portefeuille",'data-k="wallet" type="button"',"ghost")}</div>

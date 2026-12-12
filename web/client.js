@@ -6,7 +6,7 @@ const unit=(n,u,d=1)=>n==null?"—":f(n,d)+" "+u;
 const money=n=>Math.abs(n)>=1000?unit(n/1000,"M€",2):unit(n,"k€",1);
 const time=c=>"J"+c.day+" · "+String(c.hourInt).padStart(2,"0")+":"+String(c.minute).padStart(2,"0");
 const when=ms=>new Intl.DateTimeFormat("fr-FR",{dateStyle:"short",timeStyle:"short",timeZone:"Europe/Paris"}).format(ms);
-const views={overview:"Accueil",map:"Atlas",ops:"Conduite",plant:"Installations",connections:"Raccordements",projects:"Projets",market:"Banque",fuels:"Énergie",arena:"Arène",mining:"Minage",cryptomarket:"Crypto",rivals:"Actions",carbon:"CO₂",marketref:"Repères réels",powerdesk:"Contrats",tenders:"Appels d’offres",advisory:"Conseil",archive:"Archives",log:"Journaux",guide:"Tutoriel",wiki:"Wiki",sources:"Sources",agenda:"Agenda",operator:"Opérateur",settings:"Réglages"};
+const views={overview:"Accueil",map:"Atlas",offshore:"Atlas maritime",upstream:"Amont combustibles",ops:"Conduite",plant:"Installations",connections:"Raccordements",projects:"Projets",market:"Banque",fuels:"Énergie",arena:"Arène",mining:"Minage",xchmarket:"Marché XCH",cryptomarket:"Crypto",rivals:"Actions",carbon:"CO₂",marketref:"Repères réels",powerdesk:"Contrats",tenders:"Appels d’offres",advisory:"Conseil",archive:"Archives",log:"Journaux",guide:"Tutoriel",wiki:"Wiki",sources:"Sources",agenda:"Agenda",operator:"Opérateur",settings:"Réglages"};
 let voltOperatorCheck="",voltOperatorCheckBusy=false;
 let tab="overview",zone=0,snapshot=null,busy=false,active=false,polling=false,lastSpeed=1,setupSeed=null,rotateSeed=null;
 const button=(a,t,d="",cl="")=>`<button class="btn ${cl}" data-a="${a}" ${!/(?:^|\s)type\s*=/.test(d)?'type="button" ':""}${d}>${t}</button>`;
@@ -381,14 +381,16 @@ function minePortfolio(g,v){
  let freeNet=0,pledgedGross=0,custodyGross=0,unpricedFree=false;
  const coins=w.assets.map(a=>{
   const pledge=Math.min(a.side,Math.max(0,v.pledged?.[a.id]??0)),free=Math.max(0,a.side-pledge),legacy=a.legacy??0;
-  const custody=Math.min(free,Math.max(0,v.bankCustody?.[a.id]??0)),net=a.price==null?null:(free*.99+legacy)*a.price/1000;
+  const custody=Math.min(free,Math.max(0,v.bankCustody?.[a.id]??0)),chia=a.source==="chia";
+  const net=chia?(a.liquidation?.amountCents??0)/100000:a.price==null?null:(free*.99+legacy)*a.price/1000;
+  const sellable=chia?(a.liquidation?.xchAtoms??0)/100000000:free+legacy;
   if(net!=null){freeNet+=net;pledgedGross+=pledge*a.price/1000;custodyGross+=custody*a.price/1000;}
   else if(free+legacy>1e-11)unpricedFree=true;
   const amounts=`<strong>${qty(a.balance,a.id)}</strong>${a.source==="chia"&&a.pending>0?`<small>${qty(a.pending,a.id)} en attente, hors solde</small>`:""}${custody>0?`<small>En garde bancaire, libre : ${qty(custody,a.id)}</small>`:""}${pledge>0?`<small>Nanti : ${qty(pledge,a.id)}</small>`:""}${a.legacy>0?`<small>Dont parc d’origine : ${qty(a.legacy,a.id)}</small>`:""}`;
   const price=a.price==null?"Non coté":unit(a.price,"€",a.price<1?6:2);
   const sales=a.source==="chia"?"<small>Encaissements regroupés par ferme</small>":`<small>Vente automatique : ${qty(a.autoUnits,a.id)}</small><small>Manuelles : ${qty(a.manualUnits,a.id)}</small>`;
-  const choices=a.source==="chia"?button("mine-tab","Voir les fermes Chia",'data-k="chia" type="button"',"ghost"):`${free>1e-11&&a.price!=null?button("fleetSell","Vendre tout le solde libre",`data-k="${e(a.id)}" type="button"`,"ghost"):""}${a.legacy>1e-11&&a.price!=null?button("mineSell","Vendre le solde d’origine",'type="button"',"ghost"):""}`;
-  return `<tr><th scope=row>${e(a.label)} <small>${e(a.id)}</small></th><td>${amounts}</td><td>${e(price)}</td><td>${moneyCell(a.value)}</td><td><strong>${qty(free+legacy,a.id)}</strong><small>${moneyCell(net)} net estimé</small></td><td>${qty(a.produced,a.id)}</td><td>${sales}</td><td>${a.source==="chia"?"—":qty(a.bought,a.id)}</td><td>${choices||"—"}</td></tr>`;
+  const choices=a.source==="chia"?button("mine-tab","Voir les fermes Chia",'data-k="chia" type="button"',"ghost")+button("xch-open-market","Marché XCH",'type="button"',"ghost"):`${free>1e-11&&a.price!=null?button("fleetSell","Vendre tout le solde libre",`data-k="${e(a.id)}" type="button"`,"ghost"):""}${a.legacy>1e-11&&a.price!=null?button("mineSell","Vendre le solde d’origine",'type="button"',"ghost"):""}`;
+  return `<tr><th scope=row>${e(a.label)} <small>${e(a.id)}</small></th><td>${amounts}</td><td>${e(price)}</td><td>${moneyCell(a.value)}</td><td><strong>${qty(sellable,a.id)}</strong><small>${moneyCell(net)} net estimé${chia?" · au carnet":""}</small></td><td>${qty(a.produced,a.id)}</td><td>${sales}</td><td>${a.source==="chia"?"—":qty(a.bought,a.id)}</td><td>${choices||"—"}</td></tr>`;
  }).join("");
  const movements=w.recent.map(x=>`<tr><td>${e(minePortfolioDate(x.at))}</td><td>${x.kind==="buy"?"Achat":"Vente"}<small>${e(x.venue??"Portefeuille")}</small></td><td>${qty(x.units,x.ticker)}</td><td><b>${x.kind==="buy"?"−":"+"}${moneyCell(x.cash)}</b></td></tr>`).join("");
  const note=w.complete?"La production inclut les jetons revendus automatiquement, même s’ils ne sont jamais entrés dans le portefeuille.":"Les soldes et les encaissements globaux sont conservés. La production affichée inclut le parc d’origine (cumul conservé) et les lots suivis depuis "+minePortfolioDate(w.from)+". Aucun volume historique manquant n’est compté comme nul.";
@@ -402,7 +404,7 @@ function minePortfolio(g,v){
  <dl class=mine-portfolio-breakdown><div><dt>Ventes automatiques à la production</dt><dd>${moneyCell(w.autoCash)}</dd></div><div><dt>Ventes manuelles</dt><dd>${moneyCell(w.manualCash)}</dd></div>${w.assets.some(a=>a.source==="chia")?`<div><dt>Ventes Chia · tous modes</dt><dd>${moneyCell(w.chiaCash)}</dd></div>`:""}<div><dt>Achats de jetons payés</dt><dd>${moneyCell(w.paid)}</dd></div></dl>
  <p class=meta>${e(tracked)} pour ce détail. L’achat de machines, les loyers, l’énergie et l’entretien ne sont pas des achats de jetons. Une vente manuelle peut porter sur des jetons minés ou achetés.</p></section>
  <div class=mine-portfolio-notice><strong>Comment lire les volumes</strong><p>${e(note)} Une unité minée ou détenue n’est pas un euro encaissé.</p></div>
- <section class="card mine-portfolio-section"><p class=label>03 · DÉTAIL PAR JETON</p><h3>Soldes, cours et production</h3><div class=mine-portfolio-scroll tabindex="0" aria-label="Tableau défilant des actifs"><table><thead><tr><th scope=col>Actif</th><th scope=col>Solde total</th><th scope=col>Cours par jeton</th><th scope=col>Valeur brute</th><th scope=col>Solde libre · vente nette</th><th scope=col>Production suivie</th><th scope=col>Quantités vendues</th><th scope=col>Achats suivis</th><th scope=col>Ordres</th></tr></thead><tbody>${coins}</tbody></table></div><p class=meta>La conversion de l’atelier applique 1 % de commission au solde libre des lots. Le parc d’origine conserve son règlement distinct. Les cours sont issus des données rejouées ; Chia utilise le cours du farming de la partie. Seuls les XCH versés sont vendables.</p></section>
+ <section class="card mine-portfolio-section"><p class=label>03 · DÉTAIL PAR JETON</p><h3>Soldes, cours et production</h3><div class=mine-portfolio-scroll tabindex="0" aria-label="Tableau défilant des actifs"><table><thead><tr><th scope=col>Actif</th><th scope=col>Solde total</th><th scope=col>Cours par jeton</th><th scope=col>Valeur brute</th><th scope=col>Solde libre · vente nette</th><th scope=col>Production suivie</th><th scope=col>Quantités vendues</th><th scope=col>Achats suivis</th><th scope=col>Ordres</th></tr></thead><tbody>${coins}</tbody></table></div><p class=meta>La conversion de l’atelier applique 1 % de commission au solde libre des lots. Le parc d’origine conserve son règlement distinct. Les cours sont issus des données rejouées ; Chia utilise le marché simulé de la partie. Seuls les XCH versés et couverts par le carnet d’achats entrent dans l’estimation de vente nette.</p></section>
  <section class="card mine-portfolio-section"><h3>Derniers règlements manuels</h3>${movements?`<div class=mine-portfolio-scroll><table><thead><tr><th scope=col>Horloge</th><th scope=col>Opération</th><th scope=col>Quantité</th><th scope=col>Trésorerie</th></tr></thead><tbody>${movements}</tbody></table></div>`:"<p>Aucun ordre détaillé n’apparaît dans ce relevé. Les ventes Chia sont regroupées par ferme.</p>"}<p class=meta>Les ventes automatiques, plus fréquentes, sont additionnées et apparaissent dans le tableau plutôt qu’une ligne par production.</p></section></section>`;
 }
 function mineWorkshop(g,u){
@@ -616,8 +618,13 @@ function paintView(x,force=false){
   if(editing&&tab==="mining"&&typeof scadaChartStation==="function")scadaChartStation(panel,x,tab,pcPart(tab));
   return;
  }
- const r={overview:companyDesk,map:atlasDashboard,ops:operations,plant:plantView,connections:connectionsDesk,market:bankPortal,powerdesk:contractsRetours,cryptomarket:cryptoRetours,carbon:carbonRegistry,arena:arenaRetours,marketref:marketObservatory,advisory:advisoryScreen,guide:guideView,archive:hubArchive,mining:mineWorkshop,rivals:equityRetours,log:hubJournal,sources:sourcesView,fuels:energyRetours,tenders:(g,u)=>nuclearCampaignPanel(g,u.nuclearCampaign)+tenderBoard(g,u),projects:projectBoard,wiki:wikiView,agenda:vdAgendaDesk,operator:voltOperatorDesk,settings:voltPreferencesDesk};
- if(typeof marketPendingPanel==="function"&&["rivals","carbon","cryptomarket"].includes(tab)){
+ const r={overview:companyDesk,map:atlasDashboard,offshore:lot4OffshoreScreen,upstream:lot4UpstreamScreen,ops:operations,plant:plantView,connections:connectionsDesk,market:bankPortal,powerdesk:contractsRetours,cryptomarket:cryptoRetours,xchmarket:xchMarketScreen,carbon:carbonRegistry,arena:arenaRetours,marketref:marketObservatory,advisory:advisoryScreen,guide:guideView,archive:hubArchive,mining:mineWorkshop,rivals:equityRetours,log:hubJournal,sources:sourcesView,fuels:energyRetours,tenders:(g,u)=>nuclearCampaignPanel(g,u.nuclearCampaign)+tenderBoard(g,u),projects:projectBoard,wiki:wikiView,agenda:vdAgendaDesk,operator:voltOperatorDesk,settings:voltPreferencesDesk};
+ if(typeof lot4ConduitePanels==="function"&&tab==="ops"){const original=r.ops;r.ops=(g,u)=>original(g,u)+lot4ConduitePanels(u);}
+ if(typeof lot4OffshoreScreen==="function"&&tab==="connections"&&x.ui.offshore?.sites.length){const original=r.connections;r.connections=(g,u)=>card("Raccordement sous-marin",'<p>Consulte la longueur, les pertes et le plafond du câble marin avant d’engager un lot.</p>'+button("view","Planifier un raccordement offshore",'data-v="offshore"',"ghost"))+original(g,u);}
+ if(typeof privateLinksDesk==="function"&&tab==="connections"){const render=r.connections;r.connections=(g,u)=>privateLinksDesk(g,u)+render(g,u);}
+ if(typeof privateLinksDesk==="function"&&tab==="ops"&&x.ui.privateLinks?.links.length){const render=r.ops;r.ops=(g,u)=>render(g,u)+privateLinksDesk(g,u);}
+ if(typeof privateLinksAtlas==="function"&&tab==="map"){const render=r.map;r.map=(g,u)=>render(g,u)+privateLinksAtlas(g,u);}
+ if(typeof marketPendingPanel==="function"&&["rivals","carbon","cryptomarket","xchmarket","offshore","upstream","connections","ops"].includes(tab)){
   const render=r[tab];
   r[tab]=(g,u)=>marketPendingPanel(tab)+render(g,u);
  }
@@ -2142,6 +2149,37 @@ document.addEventListener("click",async ev=>{
  if(type==="hedge-confirm"||type==="hedge-status"){await hedgeReceiptAction(a.id,type==="hedge-confirm");return;}
  if(type==="supply-confirm"||type==="supply-status"){await supplyReceiptAction(a.id,type==="supply-confirm");return;}
  if(type==="mkt-stock-focus"||type==="mkt-coin-focus"){if(vdMarketsFocus(type==="mkt-stock-focus"?"stock":"coin",a.k)&&snapshot)show(snapshot,true);return;}
+ if(type==="private-atlas-jump"){ev.preventDefault();$("vd-atlas-private-links")?.scrollIntoView({block:"start"});return;}
+ if(type==="private-link-quote"){await privateLinkQuoteUi(b,a);return;}
+ if(type==="lot4-sea-scope"){if(["europe","france","coast"].includes(a.k)){lot4MaritimeScope=a.k;show(snapshot,true);}return;}
+ if(type==="lot4-site"){if(snapshot?.ui?.offshore?.sites.some(s=>s.id===a.site)){lot4MaritimeSite=a.site;if(tab==="offshore")show(snapshot,true);else pcGo("offshore");}return;}
+ if(type==="lot4-quote"){await lot4QuoteUi(b,a);return;}
+ if(type==="xch-open-market"||type==="xch-farm"){
+  const id=Number(a.id);
+  if(id>0&&!snapshot?.ui?.xchMarket?.farms?.some(f=>f.farmId===id))return;
+  xchSelectedFarm=id>0?id:null;
+  if(tab==="xchmarket")show(snapshot,true);else pcGo("xchmarket");
+  return;
+ }
+ if(type==="xch-quote"){await xchQuoteUi(b);return;}
+ if(type==="xch-receipt"){xchDetail(a.ref,snapshot?.ui);return;}
+ if(type==="xch-plan-review"){
+  const request=xchTicket();if(!request)return;
+  modal('<div class=label>MARCHÉS / VENTE PROGRAMMÉE</div><h2>Programmer · ferme nº '+request.id+'</h2>'+
+   row("Plafond par clôture",e(xchDisplay(request.xchAtoms)))+row("Cours limite",e(request.limitPriceCents?xchEUR(request.limitPriceCents)+" / XCH":"Au marché"))+
+   '<p>Une tentative à chaque clôture du pool. Le solde versé et la profondeur sont vérifiés par le moteur. Si le carnet ne peut pas exécuter le volume au cours demandé, aucun XCH n’est vendu.</p>'+
+   button("xch-plan-confirm","Confirmer la consigne",'data-id="'+request.id+'" data-atoms="'+request.xchAtoms+'" data-limit="'+request.limitPriceCents+'"',"primary")+button("close","Annuler","","ghost"));
+  return;
+ }
+ if(type==="xch-plan-confirm"||type==="xch-plan-off"){
+  if(busy||b.disabled)return;
+  const off=type==="xch-plan-off",intent=voltBeginDialogIntent(b);b.disabled=true;
+  try{
+   const result=await command({op:"action",action:{type:"xchSchedule",id:Number(a.id),mode:off?"off":"daily",xchAtoms:Number(a.atoms),limitPriceCents:Number(a.limit)}});
+   if(result?.ok&&!result.rejected&&voltDialogIsCurrent(intent)&&$("modal").open)$("modal").close();
+  }finally{if(b.isConnected)b.disabled=false;}
+  return;
+ }
  if(type==="crypto-trade-review"){vdCryptoTradeReview(a.k,a.side,Number(a.size));return;}
  if(type==="crypto-trade-confirm"){await marketOrderUi("confirm",b,a);return;}
  if(["block","blockSell","carbonBuy","carbonSell"].includes(type)){

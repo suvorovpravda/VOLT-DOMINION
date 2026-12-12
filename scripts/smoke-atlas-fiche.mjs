@@ -16,7 +16,7 @@ const stage={id:"euro-stage",contains:node=>pins.includes(node),querySelector:s=
 const document={
  documentElement:{dataset:{}},
  querySelectorAll(){return [];},
- querySelector:sel=>sel==="dialog[open]"&&dialog.open?dialog:null,
+ querySelector:sel=>sel==="dialog[open]"&&dialog.open?dialog:sel==="#euro-selection"?selection:null,
  addEventListener(name,fn){(handlers[name]??=[]).push(fn);}, activeElement:null,
  getElementById(id){return id==="euro-stage"?stage:id==="euro-selection"?selection:id==="modal"?dialog:id==="vd-roadmap"?null:stub;},
 };
@@ -48,7 +48,7 @@ run(`
  active=true;hubScreen="game";tab="map";mapscope="local";zone=0;
  snapshot={game:{hq:"aix"},ui:{zones:[{z:0,geo:[5.44,43.53]}],competitors:[{i:8,z:0,ownership:"base",geo:[5.44,43.53]}]}};
  show=()=>setFiche(euAssetId!==null||euroRivalKey!==null);
- workspaceKeyboard=()=>false;pcHandleKey=()=>false;voltCommandKeyboard=()=>false;
+ uiShellKeyboard=()=>false;workspaceKeyboard=()=>false;pcHandleKey=()=>false;voltCommandKeyboard=()=>false;
  hubPause=()=>"Pause";modal=()=>testPause();
  euroFocus=()=>{};euroReset=()=>{throw Error("cadrage perdu")};
  euroInit("test-aix","local",[{z:0,geo:[5.44,43.53]}]);
