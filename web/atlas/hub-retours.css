@@ -2,11 +2,17 @@
 @media(max-width:760px){.hub-home,.hub-lesson,.hub-wiki-shell{grid-template-columns:1fr}.hub-home h1{font-size:clamp(3.2rem,12vw,5rem)}.hub-home-card{max-width:580px}.hub-ledger li{grid-template-columns:1fr;gap:.22rem}.hub-home{min-height:unset}.hub-pause-buttons{grid-template-columns:1fr}}
 #game:has(.eum-layout)>#agency-panel{order:6}
 
-.vd-roadmap{width:min(44rem,80vw);max-width:100%;display:grid;gap:.8rem}
+#modal:has(.vd-roadmap){width:min(61rem,calc(100vw - 24px));max-height:88dvh;overflow:auto}
+.vd-roadmap{width:100%;display:grid;gap:.8rem}
+@media(min-width:870px){
+ .vd-roadmap{grid-template-columns:1fr 1fr}
+ .vd-roadmap>.hub-pause-head,.vd-roadmap>footer,.vd-roadmap-lane:not([data-status^="delivered-"]){grid-column:1/-1}
+}
 .vd-roadmap h2,.vd-roadmap h3,.vd-roadmap p{margin:.2rem 0}
 .vd-roadmap-lane{padding:.65rem .85rem;border:1px solid #ffffff33;border-inline-start:.25rem solid #7de0ce;border-radius:.6rem}
 .vd-roadmap-lane[data-status="preview"]{border-inline-start-color:#f2c775}
 .vd-roadmap-lane[data-status="next"]{border-inline-start-color:#a3baff}
+.vd-roadmap-status{display:inline-block;margin:.15rem 0 .15rem .35rem;padding:.15rem .45rem;border:1px solid currentColor;border-radius:.4rem;font-size:.85em;overflow-wrap:anywhere}
 .vd-roadmap-lane ul{margin:.5rem 0;padding-inline-start:1.2rem}
 .vd-roadmap-lane li+li{margin-top:.6rem}
 .vd-roadmap-lane p{max-width:65ch;overflow-wrap:anywhere}

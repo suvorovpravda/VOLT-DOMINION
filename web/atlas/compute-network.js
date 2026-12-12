@@ -210,7 +210,7 @@ function mineChiaScreen(model,workshop,game={}){
  if(!model)return "<p>Farming indisponible pour le moment.</p>";
  const fmt=(n,u,p=2)=>mineCalcFmt(n,u,p);
  const desk=typeof $==="function"&&$("main")?.dataset?.deskPilot==="mining";
- const reason={paused:"En pause",disconnected:"Site non raccordé",capacity:"Pas assez de courant disponible pour cette ferme",delivery:"Disques préparés en livraison","network-first":"Coupure réseau : clients prioritaires"};
+ const reason={paused:"En pause",disconnected:"Site non raccordé",capacity:"Pas assez de courant disponible pour cette ferme",delivery:"Disques préparés en livraison","network-first":"Coupure réseau : clients prioritaires","spot-threshold":"Effacement : plafond d’import spot dépassé"};
  const clientMarkets=new Map((model.clientMarkets??[]).map(m=>[m.z,m]));
  const render=f=>{
   const localMarket=clientMarkets.get(f.site);

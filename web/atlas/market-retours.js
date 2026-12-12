@@ -294,15 +294,15 @@ function vdArenaIntel(g,benchmark){
  <details class=intel-compare data-live-details=intel-benchmark${typeof liveDisclosures!=="undefined"&&liveDisclosures.has("intel-benchmark")?" open":""}><summary>Comparer avec mon entreprise</summary>${vdArenaBenchmark(scoped)}</details></section>`;
 }
 function arenaRetours(g,u){
- const intelligence=vdArenaMode==="intelligence";
- const tabs=`<nav class="group arena-mode" aria-label="Sections de l’Arène">${button("arena-intelligence-tab","Interconnexions et prix",`data-k="market" aria-pressed="${!intelligence}"`,intelligence?"ghost":"primary")}${button("arena-intelligence-tab","Veille concurrentielle",`data-k="intelligence" aria-pressed="${intelligence}"`,intelligence?"primary":"ghost")}</nav>`;
- return marketOperatorNav("arena")+tabs+(intelligence?vdArenaIntel(g,u.integrity&&u.benchmark?{...u.benchmark,integrity:u.benchmark.integrity??u.integrity}:u.benchmark):geoBulletin(u)+arenaScreen(g,u)+`<div class="mkt-operator-note"><strong>Comment lire la feuille de prix</strong><p>Un écart entre deux zones ne suffit pas à arbitrer : seules tes interconnexions te donnent accès à un marché, dans la limite des MW disponibles. Une cotation négative rend l’import moins cher sans effacer les frais d’accès.</p><div class=group>${button("view","Ouvrir le guichet des combustibles",'data-v="fuels"')}${button("view","Comparer les garanties d’achat",'data-v="powerdesk"')}</div></div>`)+concessionRegister(g,u);
+ const intelligence=vdArenaMode==="intelligence",ppa=vdArenaMode==="ppa";
+ const tabs=`<nav class="group arena-mode" aria-label="Sections de l’Arène">${button("arena-intelligence-tab","Interconnexions et prix",`data-k="market" aria-pressed="${!intelligence&&!ppa}"`,intelligence||ppa?"ghost":"primary")}${button("arena-intelligence-tab","Veille concurrentielle",`data-k="intelligence" aria-pressed="${intelligence}"`,intelligence?"primary":"ghost")}${button("arena-intelligence-tab","PPA industriels",`data-k="ppa" aria-pressed="${ppa}"`,ppa?"primary":"ghost")}</nav>`;
+ return marketOperatorNav("arena")+tabs+(ppa?ppaDesk(g,u.ppa):intelligence?vdArenaIntel(g,u.integrity&&u.benchmark?{...u.benchmark,integrity:u.benchmark.integrity??u.integrity}:u.benchmark):geoBulletin(u)+arenaScreen(g,u)+`<div class="mkt-operator-note"><strong>Comment lire la feuille de prix</strong><p>Un écart entre deux zones ne suffit pas à arbitrer : seules tes interconnexions te donnent accès à un marché, dans la limite des MW disponibles. Une cotation négative rend l’import moins cher sans effacer les frais d’accès.</p><div class=group>${button("view","Ouvrir le guichet des combustibles",'data-v="fuels"')}${button("view","Comparer les garanties d’achat",'data-v="powerdesk"')}</div></div>`)+concessionRegister(g,u);
 }
 if(typeof document!=="undefined")document.addEventListener("click",ev=>{
  const b=ev.target?.closest?.('button[data-a^="arena-intelligence-"]');
  if(!b||b.disabled||tab!=="arena"||!snapshot)return;
  const type=b.dataset.a,key=b.dataset.k;
- if(type==="arena-intelligence-tab"&&["market","intelligence"].includes(key))vdArenaMode=key;
+ if(type==="arena-intelligence-tab"&&["market","intelligence","ppa"].includes(key))vdArenaMode=key;
  else if(type==="arena-intelligence-scope"&&Object.hasOwn(vdIntelScopes,key)){vdArenaScope=key;vdArenaRival="";}
  else if(type==="arena-intelligence-rival"&&/^[a-zA-Z0-9-]+$/.test(key))vdArenaRival=key;
  else return;
@@ -591,4 +591,159 @@ async function marketOrderUi(kind,btn,pick){
  try{if(navigator.locks?.request)await navigator.locks.request(marketPendingLock,run);else await run();}
  catch{const pending=marketPending();if(pending&&!pending.invalid)voltUseDialogIntent(intent,()=>marketPendingModal(pending,"Réponse interrompue. Vérifie le reçu ou reprends strictement cette référence."));}
  finally{marketOrderBusy=false;if(btn?.isConnected)btn.disabled=false;}
+}
+
+const ppaReasons={"public-first":"Effacé · desserte publique prioritaire","disconnected":"Secteur non raccordé",
+ "spot-ceiling":"En veille · seuil spot dépassé","capacity":"Puissance résiduelle insuffisante"};
+const ppaDraft={z:null,kind:"industrial",mw:2,days:30,rate:100};
+let ppaPreview=null,ppaEndPreview=null,ppaFeedback="",ppaWorking=false,ppaLast=null,ppaSafeRetry=false,ppaPendingMemory=null;
+const ppaPendingKey="volt.ppa.pending.v1";
+const ppaEUR=c=>unit(c/100,"€",2);
+function ppaPending(){
+ try{return JSON.parse(localStorage.getItem(ppaPendingKey)??"null")??ppaPendingMemory;}catch{return ppaPendingMemory;}
+}
+function ppaRemember(a){
+ ppaPendingMemory=a;
+ try{if(a)localStorage.setItem(ppaPendingKey,JSON.stringify(a));else localStorage.removeItem(ppaPendingKey);}catch{}
+}
+const ppaInputs=form=>{const d=new FormData(form);return {z:Number(d.get("z")),kind:String(d.get("kind")),mw:Number(d.get("mw")),days:Number(d.get("days")),rate:Number(d.get("rate"))};};
+function ppaConduite(d){
+ if(!d)return "";
+ const x=d.totals;
+ return `<section class="card vd-ppa-panel" id="vd-ppa-live"><p class=label>Conduite / Fourniture directe</p><h2>PPA industriels</h2>
+ <p>Les clients publics sont servis avant les contrats bilatéraux. Chaque pas déficitaire est comptabilisé en Banque.</p>
+ ${row("Engagement",unit(x.contractedMW,"MW",2))}${row("Puissance livrée",unit(x.deliveredMW,"MW",2))}${row("Effacée ou non livrée",unit(x.withheldMW,"MW",2))}
+ ${row("Facturé au dernier pas projeté",ppaEUR(x.revenueCents))}${row("Pénalité au même pas",ppaEUR(x.penaltyCents))}
+ ${d.contracts.filter(q=>q.status==="active"&&q.current?.reason).map(q=>row(e(q.buyer),e(ppaReasons[q.current.reason]??q.current.reason))).join("")}
+ ${button("pc-part","Ouvrir les PPA dans Marchés",'data-v="arena" data-k="ppa"',"ghost")}</section>`;
+}
+function ppaDesk(g,d){
+ if(!d)return `<section id="vd-ppa-desk" class=card><h2>PPA industriels</h2><p>Données contractuelles indisponibles.</p></section>`;
+ const sites=d.sites,selected=sites.some(s=>s.z===ppaDraft.z)?ppaDraft.z:sites[0]?.z,
+  q=ppaPreview,ending=ppaEndPreview,pending=ppaPending(),scope=g.marketOrderScope??"legacy";
+ const selectedBuyer=d.customers.find(x=>x.kind===ppaDraft.kind)??d.customers[0];
+ const quoted=q&&q.ok&&g.t<q.validUntil&&q.scope===scope,
+  locked=Boolean(ppaWorking||pending), state=(ok)=>ok?"":'disabled',
+  date=t=>typeof caseMoment==="function"?caseMoment(t):"Tick "+t;
+ return `<section class="mkt-terminal vd-ppa-panel" id="vd-ppa-desk">
+ <p class=label>Marchés / Fourniture bilatérale</p><h2>PPA industriels B2B</h2>
+ <p>Négocie un prix fixe par MWh livré avec une industrie ou un centre de données. La capacité publique passe d’abord. Tout MWh contractuel non livré entraîne la pénalité prévue, y compris si le plafond spot s’active.</p>
+ <p class=meta>La livraison utilise le surplus réellement transportable. Un complément spot est admissible si son coût livré n’excède pas le prix signé. Pas de recette pour une énergie non livrée.</p>
+ <div class=tiles><article class=tile><h3>Négocier un contrat</h3>
+ <form id="vd-ppa-negotiate" class="vd-ppa-form">
+  <label>Secteur<select name="z" required>${sites.map(s=>`<option value="${s.z}" ${s.z===selected?"selected":""}>${e(s.place)}</option>`).join("")}</select></label>
+  <label>Client<select name="kind" required>${d.customers.map(b=>`<option value="${b.kind}" ${b.kind===ppaDraft.kind?"selected":""}>${e(b.label+" · "+b.buyer)}</option>`).join("")}</select></label>
+  <label>Puissance (MW)<input name="mw" type="number" min="1" max="28" step="1" required value="${e(ppaDraft.mw)}"></label>
+  <label>Durée (jours simulés)<input name="days" type="number" min="7" max="180" step="1" required value="${e(ppaDraft.days)}"></label>
+  <label>Tarif fixe (€/MWh)<input name="rate" type="number" min="85" max="170" step="1" required value="${e(ppaDraft.rate)}"></label>
+  <button type="submit" class="btn primary" ${state(sites.length&&!locked)}>Calculer le devis</button>
+ </form>
+ <p class=meta>Plage indicative du client sélectionné : ${selectedBuyer.minRate} à ${selectedBuyer.maxRate} €/MWh.</p>
+ ${q?.ok===false?`<p class=warn>${e(q.reason)}</p>`:quoted?`<section aria-label="Devis PPA" class="card"><h4>${e(q.buyer)} · ${e(q.place)}</h4>
+ ${row("Puissance et durée",unit(q.mw,"MW",0)+" · "+unit(q.days,"jours",0))}${row("Tarif fixe",unit(q.rate,"€/MWh livré",0))}
+ ${row("Pénalité de livraison",unit(q.penaltyRate,"€/MWh non livré",0))}${row("Indemnité de résiliation anticipée",ppaEUR(q.terminationCents))}
+ ${row("Validité de la proposition",e(date(q.validUntil)))}<p>Aucun débit ni paiement à la signature. Le contrat commence à la confirmation.</p>
+ ${button("ppa-sign","Confirmer la signature",state(!locked),"primary")}</section>`:q?.ok?"<p>Ce devis a expiré. Recalcule-le avant de signer.</p>":""}</article>
+ <article class=tile><h3>Situation au pas courant</h3>
+ ${row("Puissance engagée",unit(d.totals.contractedMW,"MW",2))}${row("Puissance livrée",unit(d.totals.deliveredMW,"MW",2))}
+ ${row("Non livrée",unit(d.totals.withheldMW,"MW",2))}${row("Vente au tarif signé",ppaEUR(d.totals.revenueCents))}
+ ${row("Pénalité comptable",ppaEUR(d.totals.penaltyCents))}
+ <p>Sur 5 minutes simulées. Le résultat est enregistré avec les flux d’exploitation du relevé bancaire.</p>
+ ${button("pc-part","Voir le relevé banque",'data-v="market" data-k="statement"',"ghost")}
+ </article></div>
+ <p id="vd-ppa-feedback" role=status>${e(ppaFeedback)}</p>
+ ${pending?`<div class=warn><p>Ordre PPA à vérifier. Aucune nouvelle référence ne peut être créée tant que le statut est inconnu.</p>
+ ${button("ppa-check","Vérifier le reçu",state(!ppaWorking),"primary")}${ppaSafeRetry&&pending.scope===scope?button("ppa-retry","Rejouer exactement le même ordre",state(!ppaWorking),"ghost"):""}
+ ${pending.scope!==scope?button("ppa-forget","Écarter la référence de l’ancienne campagne",state(!ppaWorking),"ghost"):""}</div>`:""}
+ ${ppaLast?`<div class=card aria-label="Reçu serveur"><strong>${e(ppaLast.message)}</strong><p>Référence : ${e(ppaLast.id)} · ${ppaEUR(ppaLast.amountCents)}</p></div>`:""}
+ <h3>Registre contractuel</h3>
+ ${d.contracts.length?`<div class=tiles>${d.contracts.map(c=>`<article class=tile data-ppa-contract="${c.id}">
+ <h4>${e(c.buyer)} · PPA nº ${c.id}</h4><p>${e(c.place)} · ${c.status==="active"?"Actif":c.status==="ended"?"Résilié":"Échu"}</p>
+ ${row("Puissance et tarif",unit(c.mw,"MW",0)+" · "+unit(c.rate,"€/MWh",0))}
+ ${row("Début / Échéance",e(date(c.startAt)+" / "+date(c.endAt)))}${row("Pénalité",unit(c.penaltyRate,"€/MWh non livré",0))}
+ ${row("Livraison cumulée",unit(c.stats.deliveredMWh,"MWh",3))}${row("Total vendu / pénalisé",ppaEUR(c.stats.revenueCents)+" / "+ppaEUR(c.stats.penaltyCents))}
+ ${c.current?.reason?`<p><b>${e(ppaReasons[c.current.reason]??c.current.reason)}</b> · ${unit(c.current.withheldMW,"MW",2)} non livrés</p>`:""}
+ <p class=meta>Reçu de signature : ${e(c.signedRef)}${c.endedRef?" · Résiliation : "+e(c.endedRef):""}</p>
+ ${c.termination?button("ppa-review-end","Examiner la résiliation",`data-id="${c.id}" ${state(!locked)}`,"ghost"):""}
+ ${ending?.id===c.id&&ending.scope===scope?`<section class=card><p>Résiliation immédiate : ${ppaEUR(ending.feeCents)} d’indemnité. Plus de fourniture ni pénalité à compter de la confirmation.</p>
+ ${button("ppa-end","Confirmer la résiliation",state(!locked&&ending.affordable),"danger")}
+ ${button("ppa-close-end","Annuler","","ghost")}</section>`:""}
+ </article>`).join("")}</div>`:"<p>Aucun PPA enregistré.</p>"}</section>`;
+}
+function ppaDraw(){
+ if(tab==="arena"&&vdArenaMode==="ppa"&&snapshot)show(snapshot,true);
+}
+async function ppaLookup(action){
+ ppaWorking=true;ppaSafeRetry=false;
+ try{
+  const x=await api("/api/ppa/status",{id:action.requestRef,scope:action.scope});
+  if(!x.ok){ppaFeedback=x.error??"Statut indisponible.";return;}
+  if(x.ppaReceipt){
+   ppaLast=x.ppaReceipt;ppaFeedback=x.ppaReceipt.message;ppaRemember(null);
+   ppaPreview=null;ppaEndPreview=null;
+   await read(true);
+  }else{ppaFeedback="Aucun reçu confirmé. Tu peux rejouer exactement le même ordre.";ppaSafeRetry=true;}
+ }catch{ppaFeedback="Vérification indisponible : l’ordre reste en attente.";}
+ finally{ppaWorking=false;ppaDraw();}
+}
+async function ppaSubmit(action){
+ ppaWorking=true;ppaSafeRetry=false;ppaRemember(action);
+ ppaFeedback="Vérification de la demande en cours…";ppaDraw();
+ try{
+  const x=await api("/api/play",{op:"action",view:"arena",action});
+  if(x.ppaReceipt){
+   ppaLast=x.ppaReceipt;ppaFeedback=x.ppaReceipt.message;ppaRemember(null);ppaPreview=null;ppaEndPreview=null;
+   if(tab==="arena"&&vdArenaMode==="ppa")show(x,true);
+  }else if(x.ok&&x.rejected&&x.ppaDeferred===false){
+   ppaFeedback=x.msg??"Ordre refusé sans effet.";
+   ppaRemember(null);ppaPreview=null;ppaEndPreview=null;
+  }else ppaFeedback=x.error??x.msg??"Statut incertain. Vérifie le même reçu.";
+ }catch{ppaFeedback="Réponse perdue. Vérifie la même référence avant tout nouvel ordre.";}
+ finally{ppaWorking=false;ppaDraw();}
+}
+if(typeof document!=="undefined"){
+ document.addEventListener("input",ev=>{
+  const form=ev.target?.closest?.("#vd-ppa-negotiate");
+  if(form)Object.assign(ppaDraft,ppaInputs(form));
+ });
+ document.addEventListener("submit",async ev=>{
+  const form=ev.target;
+  if(form?.id!=="vd-ppa-negotiate")return;
+  ev.preventDefault();
+  if(ppaWorking||ppaPending())return;
+  ppaWorking=true;ppaPreview=null;ppaFeedback="";
+  Object.assign(ppaDraft,ppaInputs(form));
+  try{
+   const x=await api("/api/play",{op:"ppaQuote",view:"arena",quote:{...ppaDraft}});
+   ppaPreview=x.ui?.ppaQuote?{...x.ui.ppaQuote,scope:x.game?.marketOrderScope??"legacy"}:{ok:false,reason:x.error??x.msg??"Devis indisponible."};
+  }catch{ppaPreview={ok:false,reason:"Devis indisponible. Aucun engagement."};}
+  finally{ppaWorking=false;ppaDraw();}
+ });
+ document.addEventListener("click",ev=>{
+  const b=ev.target?.closest?.('button[data-a^="ppa-"]');
+  if(!b||b.disabled||ppaWorking||tab!=="arena"||vdArenaMode!=="ppa")return;
+  ev.preventDefault();ev.stopImmediatePropagation();
+  const type=b.dataset.a,scope=snapshot?.game?.marketOrderScope??"legacy",pending=ppaPending();
+  if(type==="ppa-check"&&pending){void ppaLookup(pending);return;}
+  if(type==="ppa-retry"&&pending?.scope===scope&&ppaSafeRetry){void ppaSubmit(pending);return;}
+  if(type==="ppa-forget"&&pending&&pending.scope!==scope){ppaRemember(null);ppaFeedback="Référence de l’ancienne campagne écartée.";ppaDraw();return;}
+  if(pending)return;
+  if(type==="ppa-review-end"){
+   const c=snapshot?.ui?.ppa?.contracts.find(x=>x.id===Number(b.dataset.id));
+   if(c?.termination)ppaEndPreview={...c.termination,scope};
+   ppaDraw();return;
+  }
+  if(type==="ppa-close-end"){ppaEndPreview=null;ppaDraw();return;}
+  if(type==="ppa-sign"&&ppaPreview?.ok&&ppaPreview.scope===scope&&snapshot.game.t<ppaPreview.validUntil){
+   const {z,kind,mw,days,rate,token}=ppaPreview;
+   const values={z,kind,mw,days,rate}, form=document.getElementById("vd-ppa-negotiate");
+   if(form&&JSON.stringify(ppaInputs(form))!==JSON.stringify(values)){
+    ppaPreview=null;ppaFeedback="Les conditions ont changé : recalcule le devis.";ppaDraw();return;
+   }
+   void ppaSubmit({type:"ppaSign",...values,quote:token,requestRef:crypto.randomUUID(),scope});return;
+  }
+  if(type==="ppa-end"&&ppaEndPreview?.affordable&&ppaEndPreview.scope===scope){
+   void ppaSubmit({type:"ppaEnd",id:ppaEndPreview.id,quote:ppaEndPreview.token,requestRef:crypto.randomUUID(),scope});return;
+  }
+ },true);
 }

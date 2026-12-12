@@ -33,3 +33,10 @@
 #vd-tick-charts details{margin-top:.6rem}
 [data-ui-theme=markets] .mkt-read-brief{border-inline-start:3px solid var(--vd-ui-accent);margin-block:.65rem 1rem}
 [data-ui-theme=markets] .mkt-read-brief h3{margin-block:.25rem .5rem}
+
+/* Sector labels and storage headers stay legible at narrow desktop widths. */
+.vd-scada-scroll .vd-scada-zone-name{display:block;white-space:normal}
+.vd-scada-scroll .vd-scada-hvdc{display:inline-block;margin-block-start:.24rem;padding:.15rem .36rem;
+ border:1px solid currentColor;border-radius:.38rem;font-weight:650;white-space:nowrap}
+.vd-scada-scroll thead th{white-space:normal;overflow-wrap:normal;hyphens:none}
+.vd-scada-scroll .vd-scada-storage-head span{display:block;white-space:nowrap}

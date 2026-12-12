@@ -44,6 +44,23 @@ jobs:
       - run: node scripts/smoke-private-sinks.cjs
       - run: node scripts/e2e/private-link-worker.mjs
       - run: node scripts/e2e/upstream-gas-worker.mjs
+      - run: node scripts/smoke-lot6-ccgt.cjs
+      - run: node scripts/smoke-lot6-ccgt-worker.mjs
+      - run: node scripts/smoke-lot6-hvdc.cjs
+      - run: VD_HVDC_FIXTURE=/tmp/volt-hvdc-fixture.json node scripts/e2e/lot6-hvdc-worker.mjs
+      - run: node scripts/smoke-lot6-storage.cjs
+      - run: node scripts/smoke-lot6-storage-worker.mjs
+      - run: node scripts/smoke-lot6-scada-layout.cjs
+      - run: node scripts/smoke-lot6-merit.cjs
+      - run: node scripts/smoke-lot6-merit-worker.mjs
+      - run: node scripts/smoke-lot6-ppa.cjs
+      - run: node scripts/e2e/lot6-ppa-worker.mjs
+      - run: node scripts/e2e/lot6-ppa-dispatch-worker.mjs
+      - run: node scripts/smoke-lot6-debt.cjs
+      - run: node scripts/e2e/lot6-debt-worker.mjs
+      - run: node scripts/smoke-lot6-patrimony.cjs
+      - run: node scripts/e2e/lot6-patrimony-worker.mjs
+      - run: node scripts/e2e/lot6-debt-patrimony-worker.mjs
       - run: npm install --no-save --no-package-lock playwright@1.58.2
       - run: npx playwright install --with-deps chromium
       - run: VD_SYNTHETIC=1 node scripts/regression-desktop-width.cjs
@@ -57,3 +74,15 @@ jobs:
           node scripts/smoke-vitals-ui.cjs
           node scripts/e2e/lot5-aid-desk-browser.cjs
           VD_LOT5_POLISH=1 VD_COPY=/tmp/volt-polish-fixture.json node scripts/recette-joueur-v182.cjs
+      - name: Recette Chromium des infrastructures Lot 6
+        run: |
+          export CHROMIUM="$(node -e 'process.stdout.write(require("playwright").chromium.executablePath())')"
+          VD_HVDC_FIXTURE=/tmp/volt-hvdc-fixture.json node scripts/e2e/lot6-infrastructure-browser.cjs
+      - name: Recette Chromium PPA, préséance et liaisons
+        run: |
+          export CHROMIUM="$(node -e 'process.stdout.write(require("playwright").chromium.executablePath())')"
+          node scripts/e2e/lot6-ppa-dispatch-browser.cjs
+      - name: Recette Chromium remboursement, refinancement et patrimoine
+        run: |
+          export CHROMIUM="$(node -e 'process.stdout.write(require("playwright").chromium.executablePath())')"
+          node scripts/e2e/lot6-bank-patrimony-browser.cjs
