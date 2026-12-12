@@ -29,3 +29,6 @@ jobs:
       - run: node scripts/smoke-restructuring.cjs
       - run: node scripts/smoke-game-agenda.cjs
       - run: node scripts/smoke-server.mjs
+      - run: npm install --no-save --no-package-lock playwright@1.58.2
+      - run: npx playwright install --with-deps chromium
+      - run: VD_SYNTHETIC=1 node scripts/regression-desktop-width.cjs

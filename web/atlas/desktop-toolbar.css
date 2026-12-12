@@ -68,7 +68,7 @@
 #main:not([data-os-window=desktop],[data-os-window=minimized]):has(> #nav:not([hidden]) .pc-nav-tree) #game[data-view=mining] .mine-page > .mine-tabs:not(:has(button:not([data-a=mine-tab]:is([data-k=fleet],[data-k=configure],[data-k=sites],[data-k=market],[data-k=wallet],[data-k=history])))),
 #main:not([data-os-window=desktop],[data-os-window=minimized]):has(> #nav:not([hidden]) .pc-nav-tree) #game[data-view=arena] .arena-mode:not(:has(button:not([data-a=arena-intelligence-tab]:is([data-k=market],[data-k=intelligence])))){display:none!important}
 @media(min-width:1170px){
- #main[data-os-ready=yes]:not([hidden],[data-os-window=desktop],[data-os-window=minimized]):has(> #nav:not([hidden]) .pc-nav-tree){
+ #main[data-os-ready=yes]:not([hidden],[data-os-window=desktop],[data-os-window=minimized],[data-desk-pilot]):has(> #nav:not([hidden]) .pc-nav-tree){
   display:grid;grid-template-columns:minmax(185px,clamp(198px,18vw,255px)) minmax(0,1fr);grid-template-areas:"window window" "tools tools" "side alert" "side display" "foot foot";grid-template-rows:auto auto auto minmax(0,1fr) auto;align-items:start;
  }
  #main[data-os-ready=yes] > .os-window-bar{grid-area:window}
@@ -97,11 +97,11 @@
 #main #nav .pc-nav-actions button{white-space:nowrap;overflow-wrap:normal;flex-wrap:nowrap}
 #main #nav .pc-nav-actions .pc-nav-search{gap:.18rem}
 @media(min-width:1170px){
- :root[data-menu-placement=right] #main[data-os-ready=yes]:not([hidden],[data-os-window=desktop],[data-os-window=minimized]):has(> #nav:not([hidden]) .pc-nav-tree){
+ :root[data-menu-placement=right] #main[data-os-ready=yes]:not([hidden],[data-os-window=desktop],[data-os-window=minimized],[data-desk-pilot]):has(> #nav:not([hidden]) .pc-nav-tree){
   grid-template-columns:minmax(0,1fr) minmax(185px,clamp(198px,18vw,255px));grid-template-areas:"window window" "tools tools" "alert side" "display side" "foot foot";
  }
  :root[data-menu-placement=right] #main[data-os-ready=yes] > #nav.nav:has(.pc-nav-shell):not([hidden]){margin:10px clamp(8px,1vw,18px) 12px 0}
- :root[data-menu-placement=top] #main[data-os-ready=yes]:not([hidden],[data-os-window=desktop],[data-os-window=minimized]):has(> #nav:not([hidden]) .pc-nav-tree){
+ :root[data-menu-placement=top] #main[data-os-ready=yes]:not([hidden],[data-os-window=desktop],[data-os-window=minimized],[data-desk-pilot]):has(> #nav:not([hidden]) .pc-nav-tree){
   grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"window window" "nav tools" "alert alert" "display display" "foot foot";
  }
  :root[data-menu-placement=top] #main[data-os-ready=yes] > #nav.nav:has(.pc-nav-shell):not([hidden]){
