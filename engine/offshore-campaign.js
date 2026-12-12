@@ -5,6 +5,8 @@ function offshoreCampaignSites(s){
 function offshoreCampaignQuote(s,siteId,foundation,units){
  const site=offshoreCampaignSites(s).find(x=>x.id===siteId);
  if(!site)return {ok:false,reason:'Cette concession simulée ne dépend pas de ton siège.'};
+ const occupied=s.rule==='rivals'&&typeof COMPETITION!=='undefined'?COMPETITION.position(s.competition,siteId,s.t):null;
+ if(occupied&&!s.rivals[occupied.i]?.acquired&&!s.offshoreProjects?.[siteId])return {ok:false,reason:'Option détenue par '+occupied.rivalName+' : consulte le journal de la concurrence.'};
  const p=s.offshoreProjects?.[siteId],progress=p?offshoreCampaignProgress(s,p):{next:'award'};
  if(!progress.next)return {ok:false,reason:'Aucun lot n’est disponible à ce stade.'};
  if(p&&(foundation!==undefined&&foundation!==p.quote.foundation||units!==undefined&&units!==p.quote.units))
@@ -63,7 +65,9 @@ function offshoreCampaignView(s,options={}){
  return {simulated:true,sites:offshoreCampaignSites(s).map(x=>{
   const p=s.offshoreProjects?.[x.id], foundations=Object.keys(offshoreFoundation).filter(f=>offshoreQuote(x.id,f,1).ok);
   const nextQuote=p?offshoreCampaignQuote(s,x.id):null;
-  return {...x,foundations,project:p?{quote:p.quote,journal:p.journal,...offshoreCampaignProgress(s,p),
+  const pvt=s.rule==='rivals'&&typeof COMPETITION!=='undefined'?COMPETITION.position(s.competition,x.id,s.t):null;
+  const competition=pvt&&!s.rivals[pvt.i]?.acquired?{rivalName:pvt.rivalName,until:pvt.until,state:pvt.state}:null;
+  return {...x,foundations,competition,project:p?{quote:p.quote,journal:p.journal,...offshoreCampaignProgress(s,p),
    token:nextQuote.ok?nextQuote.token:null,nextQuote:nextQuote.ok?nextQuote:null,supply:supply[x.id]}:null};
  })};
 }

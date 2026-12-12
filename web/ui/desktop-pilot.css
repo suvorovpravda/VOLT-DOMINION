@@ -230,3 +230,120 @@ html[data-ui-shell=os] #main[data-desk-pilot=atlas] .eum:not(.eu-wide) .eum-stag
 
 /* Atlas's sticky status bar must not cover the private-link heading after a jump. */
 #main[data-desk-pilot="atlas"] #viewpanel #vd-atlas-private-links{padding-top:18px;scroll-margin-top:16px}
+
+#main[data-desk-pilot] #viewpanel .vd-competition-journal{scroll-margin-top:16px;padding-top:16px}
+.vd-competition-journal h3{margin-top:1rem}
+.vd-competition-journal [data-competition-offer]{margin:.5rem 0}
+.vd-competition-journal [data-competition-zone] small{display:inline-block;margin-left:.3rem;font-weight:400}
+.vd-competition-journal table td{font-variant-numeric:tabular-nums}
+
+/* Crisis workstation: the work surface and drawer do not widen the window. */
+#main[data-desk-pilot] #vd-desk-drawer{
+ box-sizing:border-box;min-width:0;max-width:100%;overflow-x:hidden;overflow-y:auto;overflow-wrap:anywhere
+}
+#main[data-desk-pilot] #vd-desk-context,#main[data-desk-pilot] #vd-desk-work{min-width:0;max-width:100%}
+#vd-crisis-alert{background:var(--pilot-card);border:1px solid var(--pilot-border);padding:.6rem;border-radius:8px}
+.vd-crisis{min-width:0;overflow-wrap:anywhere;padding:1rem;border:1px solid #45719166;border-radius:12px;margin-bottom:1rem;background:var(--pilot-card,#111b2c)}
+.vd-crisis header,.vd-crisis-controls{display:flex;flex-wrap:wrap;gap:.55rem;align-items:center;justify-content:space-between}
+.vd-crisis h2{margin:.2rem 0 .65rem}
+.vd-crisis h3{margin:0 0 .35rem;font-size:.9rem}
+.vd-crisis :is(p,small){font-size:.78rem;line-height:1.42}
+.vd-crisis-kpis,.vd-crisis-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:.5rem}
+.vd-crisis-options{grid-template-columns:repeat(auto-fit,minmax(min(100%,188px),1fr))}
+.vd-crisis :is(.vd-crisis-kpis>div,.vd-crisis-options>article){background:var(--pilot-side,#121f32);border:1px solid var(--pilot-border,#718aa444);border-radius:8px;padding:.6rem;min-width:0}
+.vd-crisis-kpis small{display:block;margin-top:.25rem}
+.vd-crisis strong{font-variant-numeric:tabular-nums}
+.vd-crisis-chart{margin:.65rem 0}
+.vd-crisis-chart svg{width:100%;height:auto;max-height:135px;display:block}
+.vd-crisis-chart polyline{fill:none;stroke-width:2;vector-effect:non-scaling-stroke}
+.vd-crisis-chart figcaption{display:flex;flex-wrap:wrap;gap:.8rem;font-size:.72rem}
+.vd-crisis-chart figcaption span:first-child{color:#fbbf24}
+.vd-crisis-chart figcaption span:nth-child(2){color:#38bdf8}
+.vd-crisis-options>div{display:grid;gap:.4rem;align-content:start;min-width:0}
+.vd-crisis-options article{background:var(--pilot-side,#121f32);border:1px solid var(--pilot-border,#718aa444);border-radius:8px;padding:.5rem .6rem;min-width:0}
+.vd-crisis-options article p{margin:.27rem 0}
+.vd-crisis-option-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:.15rem .5rem;justify-content:space-between}
+.vd-crisis-option-head h3{margin:0}
+.vd-crisis-option-head strong{white-space:nowrap;text-wrap:nowrap}
+.vd-bank-compare{margin:0 0 .65rem;min-width:0;padding:.85rem}
+.vd-bank-compare header h3{margin:.18rem 0}
+.vd-bank-compare header small{color:var(--pilot-primary);font-size:.68rem;letter-spacing:.075em}
+.vd-bank-compare p{font-size:.81rem;line-height:1.4;margin:.35rem 0}
+.vd-bank-compare-scroll{max-width:100%;overflow-x:auto;margin-top:.5rem}
+.vd-bank-compare table{width:100%;min-width:635px;text-align:left;font-size:.77rem}
+.vd-bank-compare :is(td,th){padding:.42rem .48rem;vertical-align:middle}
+.vd-bank-compare td:nth-child(-n+4){white-space:nowrap;font-variant-numeric:tabular-nums}
+.vd-bank-compare :is(td,th) small{display:block;margin-top:.15rem;font-size:.68rem}
+.vd-bank-compare tbody tr:nth-child(even){background:var(--pilot-surface)}
+.vd-bank-security-notes{display:flex;gap:.7rem;flex-wrap:wrap;margin-top:.45rem}
+.vd-bank-security-notes p{flex:1 1 230px;padding:.45rem;border:1px solid var(--pilot-border);border-radius:7px}
+.vd-bank-due-highlight{outline:2px solid #5893d4;outline-offset:-2px}
+
+/* One vital-signs rail, shared across desktop apps. Dedicated row prevents
+ * scroll/self-stretch or long deadline labels from shrinking the work surface. */
+html[data-ui-shell="os"] #main[data-workspace="on"][data-desk-pilot][data-desk-vitals="on"][data-os-ready=yes]:not([data-os-window=desktop],[data-os-window=minimized]){
+ grid-template-rows:46px 34px minmax(0,1fr);
+}
+html[data-ui-shell="os"] #main[data-workspace="on"][data-desk-pilot][data-desk-vitals="on"][data-os-ready=yes]:not([data-os-window=desktop],[data-os-window=minimized])>#game{
+ grid-area:3/1;
+}
+#vd-desk-vitals{display:none}
+html[data-ui-shell="os"] #main[data-workspace="on"][data-desk-pilot][data-desk-vitals="on"][data-os-ready=yes]:not([data-os-window=desktop],[data-os-window=minimized])>#vd-desk-vitals{
+ grid-area:2/1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,.94fr) minmax(0,1.36fr);align-items:stretch;
+ min-width:0;box-sizing:border-box;height:34px;line-height:1.1;overflow:hidden;border-bottom:1px solid var(--pilot-border);
+ background:var(--pilot-side);color:var(--pilot-ink);font-variant-numeric:tabular-nums;
+}
+#vd-desk-vitals :where(button){border:0;background:none;color:inherit;min-width:0;font:inherit;cursor:pointer}
+#vd-desk-vitals :where(button):hover{background:var(--pilot-selected)}
+#vd-desk-vitals :where(button):focus-visible{outline:2px solid var(--pilot-primary);outline-offset:-2px}
+#vd-desk-vitals .vd-vital-link{display:flex;align-items:center;gap:6px;justify-content:flex-start;padding-inline:9px;min-width:0;white-space:nowrap;overflow:hidden}
+#vd-desk-vitals>.vd-vital-link{border-inline-end:1px solid var(--pilot-border)}
+#vd-desk-vitals .vd-vital-label{font-size:.63rem;color:var(--pilot-muted);font-weight:690}
+#vd-desk-vitals .vd-vital-value{font-size:.74rem;color:var(--pilot-ink);font-weight:760;white-space:nowrap}
+#vd-desk-vitals .vd-vital-flow,#vd-desk-vitals .vd-vital-date{font-size:.64rem;font-weight:710;white-space:nowrap}
+#vd-desk-vitals .vd-vital-date{color:var(--pilot-muted)}
+#vd-desk-vitals .vd-vital-tag{padding:3px 5px;border:1px solid currentColor;border-radius:5px;font-size:.60rem;line-height:1;white-space:nowrap}
+#vd-desk-vitals [data-tone="warning"]{color:#fbbf86}
+#vd-desk-vitals [data-tone="success"]{color:#72e6b1}
+#vd-desk-vitals [data-tone="attention"]{color:#a8ccff}
+#main:is([data-desk-pilot=bank],[data-desk-pilot=admin]) #vd-desk-vitals [data-tone="warning"]{color:#9a3412}
+#main:is([data-desk-pilot=bank],[data-desk-pilot=admin]) #vd-desk-vitals [data-tone="success"]{color:#076545}
+#main:is([data-desk-pilot=bank],[data-desk-pilot=admin]) #vd-desk-vitals [data-tone="attention"]{color:#174b82}
+#vd-desk-vitals .vd-vital-next{display:flex;min-width:0}
+#vd-desk-vitals .vd-vital-next .vd-vital-link{flex:1;min-width:0}
+#vd-desk-vitals .vd-vital-event{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#vd-desk-vitals .vd-vital-alerts{flex:none;min-width:32px;padding:0 6px;border-inline-start:1px solid var(--pilot-border);font-size:.69rem}
+@media(max-width:1040px){
+ #vd-desk-vitals .vd-vital-link{padding-inline:6px;gap:4px}
+ #vd-desk-vitals .vd-vital-tag{padding:3px 4px}
+ #vd-desk-vitals #vd-vital-market:has(.vd-vital-tag) .vd-vital-label{display:none}
+}
+@media(max-width:780px){
+ #vd-desk-vitals .vd-vital-label{display:none}
+ #vd-desk-vitals .vd-vital-date,#vd-desk-vitals .vd-vital-flow{font-size:.59rem}
+}
+@media(max-width:560px){
+ html[data-ui-shell="os"] #main[data-desk-pilot][data-desk-vitals="on"]>#vd-desk-vitals{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,.96fr) minmax(0,1fr)}
+ #vd-desk-vitals .vd-vital-link{gap:3px;padding-inline:3px;flex-direction:column;align-items:flex-start;justify-content:center;overflow:hidden}
+ #vd-desk-vitals .vd-vital-link>*{max-width:100%}
+ #vd-desk-vitals .vd-vital-value{font-size:.65rem}
+ #vd-desk-vitals .vd-vital-tag{font-size:.52rem;padding:1px 2px}
+ #vd-desk-vitals .vd-vital-alerts{min-width:22px;padding-inline:3px;font-size:.59rem}
+}
+/* Keep the preliminary aid checker in the Administration light theme. */
+#main[data-desk-pilot=admin] #game #viewpanel #project-aid-desk .project-aid-card{
+ background:#fff;color:#0f172a;border-color:#d8e1ec;
+}
+#main[data-desk-pilot=admin] #game #viewpanel #project-aid-desk .project-aid-card header small{color:#475a73}
+#main[data-desk-pilot=admin] #game #viewpanel #project-aid-desk :is(.label,.meta){color:#284b7d}
+#main[data-desk-pilot=admin] #game #viewpanel #project-aid-desk button.primary{background:#1d4e9b;color:white;border-color:#15417f}
+/* Let narrow municipality tiles stack the label above the value. */
+#main[data-desk-pilot=admin] #game #viewpanel #project-aid-desk .project-aid-card>.row{
+ display:grid;grid-template-columns:minmax(0,1fr);gap:.12rem;align-items:start;justify-content:stretch
+}
+#main[data-desk-pilot=admin] #game #viewpanel #project-aid-desk .project-aid-card>.row>span{
+ max-width:none;min-width:0;white-space:nowrap;word-break:normal;overflow-wrap:normal
+}
+#main[data-desk-pilot=admin] #game #viewpanel #project-aid-desk .project-aid-card>.row>b{
+ max-width:none;min-width:0;text-align:start;overflow-wrap:anywhere
+}

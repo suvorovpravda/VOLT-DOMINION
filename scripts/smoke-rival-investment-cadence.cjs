@@ -1,7 +1,7 @@
 "use strict";
 const a=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
 const files=[...fs.readFileSync("scripts/build.py","utf8").split("\n").find(x=>x.startsWith("inputs=")).matchAll(/root\/'(engine\/[^']+)'/g)].map(x=>x[1]);
-const {G,day,reserve}=vm.runInNewContext(files.map(x=>fs.readFileSync(x,"utf8").replace("return {zones,types,","return {rivalDay,rivalReserveConcession,zones,types,")).join("\n")+"\n({G:GRID,day:GRID.rivalDay,reserve:GRID.rivalReserveConcession})",{});
+const {G,day,reserve}=vm.runInNewContext(files.map(x=>fs.readFileSync(x,"utf8").replace(/return \{(?=[^;\n]*\bzones,types,catalogue,)/,"return {rivalDay,rivalReserveConcession,")).join("\n")+"\n({G:GRID,day:GRID.rivalDay,reserve:GRID.rivalReserveConcession})",{structuredClone});
 function caseSave(cash){
  const s=G.configure(G.campaign("normal","rivals"),"aix","easy","producer",{guide:false});
  s.t=181*288-96;

@@ -27,8 +27,19 @@ jobs:
       - run: node scripts/smoke-roadmap.cjs
       - run: node scripts/smoke-capital-recovery.cjs
       - run: node scripts/smoke-restructuring.cjs
+
       - run: node scripts/smoke-game-agenda.cjs
+      - run: node scripts/smoke-agenda-week-targets.cjs
+      - run: node scripts/smoke-inspection-agenda.cjs
+      - run: node scripts/smoke-lot5-aid-desk.cjs
+      - run: VD_POLISH_FIXTURE=/tmp/volt-polish-fixture.json node scripts/e2e/compared-credit-worker.mjs
       - run: node scripts/smoke-server.mjs
+      - run: node scripts/smoke-energy-crisis.cjs
+      - run: VD_CRISIS_FIXTURE=/tmp/volt-crise-fixture.json node scripts/e2e/energy-crisis-worker.mjs
+      - run: node scripts/smoke-competition-journal.cjs
+      - run: node scripts/smoke-competition-campaign.cjs
+      - run: node scripts/smoke-rival-investment-cadence.cjs
+      - run: node scripts/e2e/competition-worker.mjs
       - run: node scripts/smoke-private-links.cjs
       - run: node scripts/smoke-private-sinks.cjs
       - run: node scripts/e2e/private-link-worker.mjs
@@ -36,3 +47,13 @@ jobs:
       - run: npm install --no-save --no-package-lock playwright@1.58.2
       - run: npx playwright install --with-deps chromium
       - run: VD_SYNTHETIC=1 node scripts/regression-desktop-width.cjs
+      - name: Recette Chromium du scénario de crise
+        run: |
+          export CHROMIUM="$(node -e 'process.stdout.write(require("playwright").chromium.executablePath())')"
+          VD_CRISIS_UI=1 VD_COPY=/tmp/volt-crise-fixture.json node scripts/recette-joueur-v182.cjs
+      - name: Recette Chromium Agenda, Banque, Aides et ruban
+        run: |
+          export CHROMIUM="$(node -e 'process.stdout.write(require("playwright").chromium.executablePath())')"
+          node scripts/smoke-vitals-ui.cjs
+          node scripts/e2e/lot5-aid-desk-browser.cjs
+          VD_LOT5_POLISH=1 VD_COPY=/tmp/volt-polish-fixture.json node scripts/recette-joueur-v182.cjs

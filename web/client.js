@@ -606,6 +606,7 @@ function paintView(x,force=false){
  if(typeof uiDeskPilot==="function")uiDeskPilot(x.game,x.ui);
  if(typeof uiCampaignStatus==="function")uiCampaignStatus(x.game);
  if($("vd-desk-context")&&$("vd-campaign-status")?.parentElement!==$("vd-desk-context"))$("vd-desk-context").prepend($("vd-campaign-status"));
+ if(typeof crisisAlert==="function")crisisAlert(x.game.energyCrisis);
  const editing=document.activeElement?.closest("#viewpanel input,#viewpanel select,#viewpanel textarea");
  const panel=$("viewpanel"), patchScope=tab+"/"+(pcPart(tab)??"");
  const miningForm=tab==="mining"&&mineTab==="configure";
@@ -624,7 +625,13 @@ function paintView(x,force=false){
  if(typeof privateLinksDesk==="function"&&tab==="connections"){const render=r.connections;r.connections=(g,u)=>privateLinksDesk(g,u)+render(g,u);}
  if(typeof privateLinksDesk==="function"&&tab==="ops"&&x.ui.privateLinks?.links.length){const render=r.ops;r.ops=(g,u)=>render(g,u)+privateLinksDesk(g,u);}
  if(typeof privateLinksAtlas==="function"&&tab==="map"){const render=r.map;r.map=(g,u)=>render(g,u)+privateLinksAtlas(g,u);}
- if(typeof marketPendingPanel==="function"&&["rivals","carbon","cryptomarket","xchmarket","offshore","upstream","connections","ops"].includes(tab)){
+ if(typeof competitionJournal==="function"){
+  if(tab==="rivals"){const render=r.rivals;r.rivals=(g,u)=>competitionJournal(g,u,"markets")+render(g,u);}
+  if(tab==="map"){const render=r.map;r.map=(g,u)=>render(g,u)+competitionJournal(g,u,"atlas");}
+  if(tab==="offshore"){const render=r.offshore;r.offshore=(g,u)=>render(g,u)+competitionJournal(g,u,"atlas");}
+ }
+ if(typeof crisisPanel==="function"&&["ops","mining","arena","marketref","powerdesk","rivals"].includes(tab)){const render=r[tab];r[tab]=(g,u)=>crisisPanel(g,u,tab)+render(g,u);}
+ if(typeof marketPendingPanel==="function"&&["rivals","carbon","cryptomarket","xchmarket","offshore","upstream","connections","ops","mining","map","market"].includes(tab)){
   const render=r[tab];
   r[tab]=(g,u)=>marketPendingPanel(tab)+render(g,u);
  }
@@ -707,6 +714,8 @@ function paintView(x,force=false){
  refreshCast(tab,x.game);
  if(tab==="map"&&mapscope==="local"&&x.game.hq==="aix")updateCamera();
  if(benchmarkTarget)euroFocus(benchmarkTarget.geo,70);
+ vdAgendaBankResolve(tab);
+ if(typeof vdAgendaResolveExact==="function")vdAgendaResolveExact(x,tab);
 }
 async function read(force=false){
  if(!active||snapshot?.game.hq===null&&!force)return;
@@ -730,7 +739,17 @@ async function read(force=false){
  }catch{uiConnectionSet("Connexion interrompue · dernier relevé");if(force)toast("Connexion au serveur interrompue.");}
  finally{polling=false;if(read.again){read.again=false;queueMicrotask(()=>void read(true));}}
 }
-let competitionResumePending=null;
+let competitionResumePending=null,vdAgendaBankTarget=null;
+function vdAgendaBankResolve(view){
+ if(!vdAgendaBankTarget)return;
+ if(view!=="market"||vdBankTab!=="credit"){vdAgendaBankTarget=null;return;}
+ if(snapshot?.view!=="market")return;
+ const t=vdAgendaBankTarget;vdAgendaBankTarget=null;
+ if(t.kind==="loan"){openTermSchedule(t.id,t.at);return;}
+ const el=$("vd-bank-term-offer-"+t.id);
+ if(el){el.scrollIntoView({block:"nearest"});el.focus({preventScroll:true});}
+ else toast("L’offre n’est plus disponible.");
+}
 function competitionResumeMarkup(q,payload){
  const label=payload.op==="shift"?"Activer la veille sans répondre":"Reprendre sans répondre";
  return '<div class="modal-card"><p class=label>CONDUITE / DÉCISION CONCURRENTIELLE</p><h2>Une offensive attend ta réponse</h2>'+
@@ -1018,7 +1037,11 @@ document.addEventListener("click",async ev=>{
   const q=vdAgendaFind(snapshot?.game,snapshot?.ui,a.key)??(type==="agenda-follow"&&vdAgendaSelection?.key===a.key&&vdAgendaSelection.target.kind==="fuel"?vdAgendaSelection:null);if(!q){toast("Le rappel a changé. Consulte l’Agenda.");return;}
   if(type==="agenda-detail"){vdAgendaSelection=q;modal(vdAgendaDetail(q,snapshot.game.t));return;}
   if(type==="agenda-seen"){if(q.markable&&!q.seen){const x=await command({op:"action",action:{type:"agendaSeen",key:q.key}});if(x?.ok&&!x.rejected&&$("modal")?.open)$("modal").close();}return;}
-  const t=q.target;$("modal").close();
+  const t=q.target;if($("modal").open)$("modal").close();
+  if(["loan","credit-offer"].includes(t.kind)&&Number.isSafeInteger(t.id)&&t.id>0){
+   vdAgendaBankTarget={...t};workspaceGoto("market","credit");return;
+  }
+  if(typeof vdAgendaFollowExact==="function"&&vdAgendaFollowExact(t))return;
   if(t.kind==="heat"){
    const prospect=snapshot?.ui?.atlasInvest?.prospects?.find(x=>x.key===t.ref);
    if(prospect){atlasHeatContext=prospectIdentity(prospect);atlasImplantContext={h:null,point:{pt:[prospect.lon,prospect.lat],country:prospect.country},home:false};modal(atlasHeatDialog(prospect,snapshot.game.cash,snapshot.ui.atlasInvest.financing));}
@@ -1344,13 +1367,15 @@ document.addEventListener("click",async ev=>{
   if(!x||snapshot.game.t>=x.expires){toast("Cette proposition n’est plus ouverte.");return;}
   openProjectBudget(x.k,x.z,snapshot.game,snapshot.ui,x.model,x);return;
  }
+ if(type==="project-aid-check"){if(projectAidDeskSelect(snapshot))show(snapshot,true);return;}
+ if(type==="project-aid-budget"){openProjectAidDeskBudget(snapshot);return;}
  if(type==="project-budget"){openProjectBudget(a.k,Number(a.z),snapshot?.game,snapshot?.ui,a.model??"");return;}
  if(type==="project-budget-confirm"){
   if(busy)return;
   const z=Number(a.z), model=a.model??"", offer=a.opportunity??"", intent=projectDepositIntent(a.quote,offer);
   if(!intent||intent.unavailable||intent.ambiguous){toast("Vérifie le dossier dans Projets avant tout nouvel acompte.");return;}
   const pending=intent.pending;
-  const picked=snapshot?.ui.catalog?.find(x=>catalogueKey(x,a.k,model)), actual=picked?.quotes?.[z];
+  const actual=(!offer?projectAidDeskQuote(snapshot?.ui?.projectAidDesk,a.k,model,z):null)??snapshot?.ui?.catalog?.find(x=>catalogueKey(x,a.k,model))?.quotes?.[z];
   if(!pending&&(!actual||actual.allowed===false)){toast(actual?.reason??"Le devis n’est plus disponible. Rouvre le catalogue.");return;}
   if(!pending&&a.quote!==actual.materials?.token){toast("La cotation a changé. Annule puis rouvre le devis ; aucun nouvel acompte.");return;}
   if(!pending&&snapshot.game.cash<actual.deposit){toast("Trésorerie insuffisante pour l’acompte.");return;}
@@ -1394,12 +1419,8 @@ document.addEventListener("click",async ev=>{
   try{const r=await command({op:"action",action:act});if(r?.ok&&!r.rejected&&$("modal").open)$("modal").close();}
   finally{b.disabled=false;}return;
  }
+ if(type==="bank-compare-amount"){const a1=Number(a.amount);if([0,500,2000,5000].includes(a1)){vdBankCompareAmount=a1;show(snapshot,true);}return;}
  if(type==="multi-credit-review"){openMultiCredit(a.k,Number(a.amount));return;}
- if(type==="multi-credit-sign"){
-  b.disabled=true;try{const r=await command({op:"action",action:{type:"externalCreditSign",k:a.k,amount:Number(a.amount),quote:a.q}},true);
-   if(r?.ok&&!r.rejected&&$("modal").open)$("modal").close();
-  }finally{b.disabled=false;}return;
- }
  if(type==="bank-refi-review"){openBankRefinance(a.k,Number(a.term));return;}
  if(type==="bank-refi-sign"){
   b.disabled=true;try{const r=await command({op:"action",action:{type:"bankRefinance",k:a.k,term:Number(a.term),quote:a.q}},true);
@@ -2149,6 +2170,9 @@ document.addEventListener("click",async ev=>{
  if(type==="hedge-confirm"||type==="hedge-status"){await hedgeReceiptAction(a.id,type==="hedge-confirm");return;}
  if(type==="supply-confirm"||type==="supply-status"){await supplyReceiptAction(a.id,type==="supply-confirm");return;}
  if(type==="mkt-stock-focus"||type==="mkt-coin-focus"){if(vdMarketsFocus(type==="mkt-stock-focus"?"stock":"coin",a.k)&&snapshot)show(snapshot,true);return;}
+ if(type==="crisis-review"){crisisReview(b,a);return;}
+ if(type==="competition-jump"){ev.preventDefault();document.querySelector("[data-competition-journal]")?.scrollIntoView({block:"start"});return;}
+ if(type==="competition-offer-review"){if(typeof competitionOfferReview==="function")await competitionOfferReview(b,a);return;}
  if(type==="private-atlas-jump"){ev.preventDefault();$("vd-atlas-private-links")?.scrollIntoView({block:"start"});return;}
  if(type==="private-link-quote"){await privateLinkQuoteUi(b,a);return;}
  if(type==="lot4-sea-scope"){if(["europe","france","coast"].includes(a.k)){lot4MaritimeScope=a.k;show(snapshot,true);}return;}

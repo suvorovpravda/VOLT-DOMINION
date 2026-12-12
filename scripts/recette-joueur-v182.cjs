@@ -14,7 +14,11 @@ const capture=process.env.VD_CAPTURE||'';
 const pilot=process.env.VD_DESKTOP_PILOT==='1'||process.env.VD_DESKTOP_PILOT==='suite';
 const extension=process.env.VD_DESKTOP_PILOT==='suite';
 const lot4=process.env.VD_XCH_LOT4==='1';
-const industrial=process.env.VD_OFFSHORE_LOT4==='1', dedicated=process.env.VD_PRIVATE_LINKS, publication=process.env.VD_PUBLICATION_READONLY==='1';
+const consolidationUI=process.env.VD_LOT5_CONSOLIDATION==='1';
+const polishUI=process.env.VD_LOT5_POLISH==='1';
+const crisisUI=process.env.VD_CRISIS_UI==='1';
+const competitionUI=process.env.VD_COMPETITION_UI==='1';
+const industrial=process.env.VD_OFFSHORE_LOT4==='1', dedicated=process.env.VD_PRIVATE_LINKS, publication=consolidationUI||process.env.VD_PUBLICATION_READONLY==='1';
 
 const origin='https://recette-volt-joueur.invalid';
 const input=process.env.VD_COPY;
@@ -30,7 +34,7 @@ const nround=n=>Number.isFinite(n)?Math.round(n*1e6)/1e6:null;
 (async()=>{
  const dir=mkdtempSync(join(tmpdir(),'volt-isole-')),db=new DatabaseSync(join(dir,'joueur.sqlite'));
  const now=Date.now;let ms=now(),browser;
- const snapshots=new Map(),history=[],errors=[],timings=[],during=[],blockedRemote=new Set();let fault=false,cutNextCrypto=false,cryptoCut=null,releaseCrypto;
+ const snapshots=new Map(),history=[],errors=[],timings=[],during=[],blockedRemote=new Set();let fault=false,cutNextCrypto=false,cryptoCut=null,releaseCrypto,cutNextCredit=false,creditCut=null;
  try{
   db.exec(readFileSync(join(__dirname,'../drizzle/0000_player.sql'),'utf8'));
   const DB={prepare(sql){return {bind(...a){const p=db.prepare(sql);return {first:async()=>p.get(...a)??null,run:async()=>p.run(...a),all:async()=>({results:p.all(...a)})}}}},async batch(q){db.exec('BEGIN');try{const r=[];for(const x of q)r.push(await x.run());db.exec('COMMIT');return r}catch(e){db.exec('ROLLBACK');throw e}}};
@@ -45,7 +49,7 @@ const nround=n=>Number.isFinite(n)?Math.round(n*1e6)/1e6:null;
   assert.equal(row().game,payload);
   const pristine=row();
   const isolatedFlags=[];
-  if(!publication&&(seed.shift||seed.autoContinue||seed.backgroundLease)){
+  if((!publication||consolidationUI)&&(seed.shift||seed.autoContinue||seed.backgroundLease)){
    isolatedFlags.push(...['shift','autoContinue','backgroundLease'].filter(k=>seed[k]));
    const s={...seed,shift:null,autoContinue:false};delete s.backgroundLease;
    db.prepare('UPDATE mw_player SET game=? WHERE id=1').run(JSON.stringify(s));
@@ -53,8 +57,8 @@ const nround=n=>Number.isFinite(n)?Math.round(n*1e6)/1e6:null;
   const version=await worker.fetch(new Request(origin+'/api/version'),env);
   log('source',{build:(await version.json()).version,sha256:envelope.sha256,bytes:envelope.bytes,t:seed.t,cashKEUR:nround(seed.cash),owned:seed.owned,linked:seed.linked,batteries:seed.plants.filter(p=>p.k==='battery').length,isolatedFlags});
   Date.now=()=>ms;
-  browser=await chromium.launch({executablePath:process.env.CHROMIUM||'/tmp/chromium',headless:true,args:['--no-sandbox','--disable-dev-shm-usage',...((capture||lot4||industrial||dedicated||publication)?['--disable-gpu']:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])]});
-  const ctx=await browser.newContext({viewport:{width:1440,height:pilot||lot4||industrial||dedicated||publication?900:1000},serviceWorkers:'block'});
+  browser=await chromium.launch({executablePath:process.env.CHROMIUM||'/tmp/chromium',headless:true,args:['--no-sandbox','--disable-dev-shm-usage',...((capture||lot4||industrial||dedicated||publication||competitionUI||crisisUI||polishUI)?['--disable-gpu']:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])]});
+  const ctx=await browser.newContext({viewport:{width:1440,height:pilot||lot4||industrial||dedicated||publication||competitionUI||crisisUI||polishUI?900:1000},serviceWorkers:'block'});
   await ctx.addInitScript(()=>localStorage.setItem('volt-ui-shell-v1','os'));
   await ctx.route('**/*',async route=>{
    const rq=route.request(),u=new URL(rq.url());
@@ -69,6 +73,9 @@ const nround=n=>Number.isFinite(n)?Math.round(n*1e6)/1e6:null;
     const raw=Buffer.from(await r.arrayBuffer()),dt=performance.now()-s;
     if(a&&u.pathname.startsWith('/api/')){
      let j={};try{j=JSON.parse(raw)}catch{}
+     if(cutNextCredit&&a.action?.type==='externalCreditSign'){
+      cutNextCredit=false;creditCut={action:a.action,receipt:j.marketReceipt};return route.abort("connectionreset");
+     }
      if(cutNextCrypto&&["cryptoBuy","xchSell"].includes(a.action?.type)){
       cutNextCrypto=false;cryptoCut={action:a.action,receipt:j.marketReceipt};
       await Promise.race([new Promise(resolve=>{releaseCrypto=resolve;}),wait(5000)]);
@@ -128,8 +135,240 @@ const nround=n=>Number.isFinite(n)?Math.round(n*1e6)/1e6:null;
   async function escape(){if(await dialog.count()){await page.keyboard.press('Escape');await idle();}}
   const spot=()=>snapshots.get('ops')?.ui.sectorTransport??[];
   function currentFinancial(){const st=game();return {tick:st.t,cashKEUR:nround(st.cash),depot:(st.fuelInfrastructure??[]).length,co2:nround(st.co2Bank??st.quotas??NaN),assets:st.plants.length}}
-  await page.goto(origin+(industrial?'/#poste-offshore':dedicated?'/#poste-connections':'/#poste-ops'),{waitUntil:'domcontentloaded',timeout:45000});
-  await page.locator(industrial?'#game[data-view="offshore"] .vd-maritime-map':dedicated?'#vd-private-links':'#game[data-view="ops"] #vd-scada-sector').waitFor({timeout:industrial?20000:45000});
+  await page.goto(origin+(polishUI?'/#poste-agenda':industrial?'/#poste-offshore':dedicated?'/#poste-connections':competitionUI?'/#poste-rivals':'/#poste-ops'),{waitUntil:'domcontentloaded',timeout:45000});
+  await page.locator(polishUI?'#vd-agenda-title':industrial?'#game[data-view="offshore"] .vd-maritime-map':dedicated?'#vd-private-links':competitionUI?'[data-competition-journal=markets]':crisisUI?'[data-crisis-panel]':'#game[data-view="ops"] #vd-scada-sector').waitFor({timeout:industrial?20000:45000});
+  if(polishUI){
+   const snap=name=>page.screenshot({path:join(out,name+'.png'),animations:'disabled'});
+   const agenda=()=>snapshots.get('agenda');
+   const vitals=page.locator('#vd-desk-vitals');
+   await vitals.waitFor();
+   assert.equal(await page.locator('.vd-agenda-calendar>li').count(),7);
+   assert(agenda().ui.agenda.some(x=>x.target.kind==='competition-offer'));
+   const resize=[];
+   for(const [width,height] of [[960,900],[1280,1440],[1440,900]]){
+    await page.setViewportSize({width,height});await page.waitForTimeout(130);
+    const size=await vitals.evaluate(el=>{const r=el.getBoundingClientRect(),bar=document.getElementById('os-window-bar').getBoundingClientRect(),
+     game=document.getElementById('game').getBoundingClientRect(),buttons=[...el.querySelectorAll('.vd-vital-link')].map(b=>b.getBoundingClientRect().top);
+     return {height:r.height,top:r.top,barBottom:bar.bottom,gameTop:game.top,rows:new Set(buttons).size,right:r.right,left:r.left,body:document.documentElement.scrollWidth};});
+    assert(size.height<=36&&size.height>0&&size.top>=size.barBottom-1&&Math.abs(size.gameTop-size.top-size.height)<2&&size.rows===1&&size.body<=width+1,JSON.stringify(size));
+    resize.push({width,height,...size});
+    if(width!==1440)await snap(width===960?'01-Ruban-960':'02-Ruban-1280x1440');
+   }
+   await snap('03-Agenda-OS');
+   await page.locator('.vd-agenda-row-actions').first().evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+   await snap('07-Agenda-raccourcis');
+   const follow=async(target,view,targetSelector)=>{
+    if(snapshotView()!=='agenda')await route('agenda',null,'#vd-agenda-title');
+    const q=agenda().ui.agenda.find(x=>x.target.kind===target);
+    const reference=row();
+    await page.locator('[data-a="agenda-follow"]').filter({visible:true}).evaluateAll((nodes,key)=>{
+     const match=nodes.find(x=>x.dataset.key===key);if(!match)throw Error('Raccourci introuvable : '+key);match.click();
+    },q.key);
+    await page.waitForFunction(v=>snapshot?.view===v,view);
+    await page.locator(targetSelector).waitFor();
+    assert.deepEqual(row(),reference);
+   };
+   function snapshotView(){return pageRefLast;}
+   let pageRefLast='agenda';
+   await page.locator('[data-a="agenda-type"][data-k="bank"]').click();
+   assert.equal(await page.locator('[data-agenda-event="travaux"]').count(),0);
+   await page.locator('[data-a="agenda-type"][data-k="all"]').click();
+   await follow('loan','market','dialog[open] .vd-term-schedule');
+   const schedule=await dialog.innerText();assert.match(schedule,/Échéancier du prêt nº 1/);
+   assert.equal(await dialog.locator('tr[aria-current="date"]').count(),1);
+   await escape();pageRefLast='market';
+   await follow('upstream','upstream','#vd-upstream-71');
+   assert.equal(await page.evaluate(()=>document.activeElement?.id),'vd-upstream-71');
+   pageRefLast='upstream';
+   await follow('competition-offer','rivals','[data-competition-offer="90"]');
+   await page.locator('[data-competition-offer="90"][data-agenda-targeted="yes"]').waitFor();
+   pageRefLast='rivals';
+
+   await page.locator('#vd-vital-bank').click();
+   await page.waitForFunction(()=>snapshot?.view==='market');
+   await route('market','providers','#vd-bank-compare');
+   const table=page.locator('#vd-bank-compare');
+   await table.evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
+   await snap('04-Banque-comparatif');
+   const quoted=snapshots.get('market').ui.multiCredit.offers.find(q=>q.amount===500&&q.ok);
+   const pre=game(), debt0=pre.debt, cash0=pre.cash;
+   await table.locator('[data-bank-compared="'+quoted.id+'"] button').click();
+   await dialog.getByRole('button',{name:'Signer ce prêt',exact:true}).waitFor();
+   assert.equal(game().debt,debt0);
+   cutNextCredit=true;
+   await dialog.getByRole('button',{name:'Signer ce prêt',exact:true}).click();
+   await dialog.getByRole('button',{name:'Reprendre la même référence',exact:true}).waitFor();
+   assert.equal(creditCut.receipt.status,'completed');
+   const committed=row();
+   assert.equal(game().debt-debt0,quoted.amount);
+   await dialog.getByRole('button',{name:'Reprendre la même référence',exact:true}).click();
+   await dialog.getByText('Prêt souscrit',{exact:true}).waitFor();
+   assert.deepEqual(row(),committed);
+   assert.equal(Math.round((game().cash-cash0)*100000),(quoted.amount-quoted.fee)*100000);
+   await snap('05-Banque-recu-apres-coupure');
+   await escape();
+
+   await route('projects','files','#project-aid-desk');
+   const aid=page.locator('#project-aid-desk'), beforeAid=row();
+   await aid.locator('#vd-aid-model').selectOption({value:'solar:'});
+   await aid.locator('#vd-aid-sector').selectOption({value:'0'});
+   await aid.getByRole('button',{name:'Vérifier l’éligibilité',exact:true}).click();
+   await aid.getByText('Éligible au dépôt',{exact:true}).first().waitFor();
+   await aid.evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
+   await snap('06-Administration-aides');
+   await aid.locator('.project-aid-grid').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+   await snap('08-Administration-guichets');
+   await aid.locator('#vd-aid-sector').selectOption({value:'2'});
+   await aid.getByRole('button',{name:'Vérifier l’éligibilité',exact:true}).click();
+   await aid.getByText('Dépôt indisponible',{exact:true}).waitFor();
+   assert.deepEqual(row(),beforeAid);
+
+   await page.locator('#vd-vital-network').click();
+   await page.waitForFunction(()=>snapshot?.view==='ops');
+   await page.locator('#vd-vital-market').click();
+   await page.waitForFunction(()=>snapshot?.view==='fuels');
+   await page.locator('#vd-vital-agenda').click();
+   await page.waitForFunction(()=>snapshot?.view==='agenda');
+   await page.locator('#vd-vitals-alerts').click();
+   await page.locator('#vd-desk-drawer').waitFor();
+   await page.locator('#vd-desk-drawer [data-desk-toggle=close]').click();
+   const old=await page.locator('#vd-vital-bank').getAttribute('aria-label');
+   assert((await speed(4)).ok);
+   assert.equal(await advance(4),4);
+   const live=await page.locator('#vd-vital-bank').getAttribute('aria-label');
+   assert.notEqual(live,old);
+   const unexpected=errors.filter(x=>x.type!=='console'||!x.error?.includes('ERR_CONNECTION_RESET'));
+   assert.deepEqual(unexpected,[]);
+   log('lot5-polish-ui',{resize,targets:['prêt 1','bassin 71','offre concurrentielle 90'],credit:true,netPaidCents:creditCut.receipt.amountCents,
+    aid:['éligible','hors concession'],ticks:4,vitalBefore:old,vitalAfter:live,errors:unexpected});
+   return;
+  }
+  if(crisisUI){
+   const panel=page.locator('[data-crisis-panel]');
+   const snap=name=>page.screenshot({path:join(out,name+'.png'),animations:'disabled'});
+   await panel.getByRole('heading',{name:'Choc énergétique 2022',exact:true}).waitFor();
+   await page.locator('.vd-crisis-chart').waitFor();
+   const base=snapshots.get('ops').ui.energyCrisis;
+   assert.equal(base.active,true);assert(base.history.length>=5);
+   assert.equal(await panel.locator('article h3').count(),5);
+   await panel.evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
+   await snap('01-Conduite-comparateur');
+   await route('arena',null,'[data-crisis-panel]');
+   assert.equal(snapshots.get('arena').ui.energyCrisis.spotEURPerMWh,base.spotEURPerMWh);
+   assert.deepEqual(snapshots.get('arena').ui.energyCrisis.history,base.history);
+   await panel.evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
+   await snap('02-Marche-graphique-choc');
+   await route('mining','chia','[data-crisis-panel]');
+   assert.deepEqual(snapshots.get('mining').ui.energyCrisis,base);
+   const review=panel.locator('[data-a="crisis-review"][data-choice="sleep"]');
+   await review.click({timeout:10000});
+   await dialog.getByRole('button',{name:'Confirmer la consigne',exact:true}).waitFor();
+   assert(!history.some(h=>h.action==='crisisApply'));
+   await snap('03-Mise-en-veille-Chia-confirmation');
+   const rev0=row().rev;
+   await dialog.getByRole('button',{name:'Confirmer la consigne',exact:true}).click({timeout:10000});
+   await dialog.getByText('Référence',{exact:true}).waitFor({timeout:12000});
+   assert(row().rev>rev0);assert.equal(game().crisisPolicy.k,'sleep');
+   assert.equal(history.filter(h=>h.action==='crisisApply'&&h.receipt?.status==='completed').length,1);
+   await escape();
+   await page.setViewportSize({width:780,height:900});
+   const alert=page.locator('#vd-desk-alerts');
+   await alert.click({timeout:10000});
+   const drawer=page.locator('#vd-desk-drawer');await drawer.waitFor();
+   const bounds=await drawer.evaluate(el=>({visible:!el.hidden,scroll:el.scrollWidth,client:el.clientWidth,
+    left:el.getBoundingClientRect().left,right:el.getBoundingClientRect().right,vw:window.innerWidth,
+    body:document.documentElement.scrollWidth}));
+   assert(bounds.visible&&bounds.left>=0&&bounds.right<=bounds.vw&&bounds.body<=bounds.vw+1&&bounds.scroll<=bounds.client+1,JSON.stringify(bounds));
+   await drawer.getByText(/Choc 2022 ·/).waitFor();
+   await snap('04-Alertes-fenetre-etroite');
+   assert.deepEqual(errors,[]);
+   log('crisis-ui',{basePrice:base.spotEURPerMWh,chartSamples:base.history.length,views:['ops','arena','mining'],bounds,errors});
+   return;
+  }
+  if(competitionUI){
+   const snap=name=>page.screenshot({path:join(out,name+'.png'),animations:'disabled'});
+   const base=snapshots.get('rivals').ui.competition;
+   assert(base.offers.some(o=>o.kind==='partnership')&&base.offers.some(o=>o.kind==='buyout'));
+   assert(base.entries.some(o=>o.kind==='marché public'));
+   const market=page.locator('[data-competition-journal="markets"]');
+   await market.getByRole('heading',{name:'Journal de la concurrence',exact:true}).waitFor();
+   await market.evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
+   await snap('01-Marche-journal-concurrentiel');
+   await market.getByRole('region',{name:'Journal des mouvements concurrents'}).evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
+   await snap('04-Mouvements-et-appels-doffres');
+   await route('map','local','[data-competition-journal="atlas"]');
+   const atlas=page.locator('[data-competition-journal="atlas"]');
+   assert.deepEqual(snapshots.get('map').ui.competition,base);
+   await atlas.getByText(/Positions et implantations/).evaluate(el=>el.click());
+   await atlas.evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
+   await snap('02-Atlas-position-et-prix');
+   const q=base.offers.find(o=>o.kind==='partnership');
+   await atlas.locator('[data-competition-offer="'+q.id+'"]').getByRole('button',{name:'Examiner l’offre',exact:true}).click({timeout:12000});
+   await dialog.getByRole('button',{name:'Confirmer le partenariat',exact:true}).waitFor({timeout:10000});
+   const pre=game().cash;
+   assert.equal(history.filter(h=>h.action==='competitionAccept').length,0);
+   await snap('03-Revue-offre-partenariat');
+   await dialog.getByRole('button',{name:'Confirmer le partenariat',exact:true}).click({timeout:15000});
+   await dialog.getByText('Référence',{exact:true}).waitFor({timeout:10000});
+   assert.equal(history.filter(h=>h.action==='competitionAccept'&&h.receipt?.status==='completed').length,1);
+   assert.equal(Math.round((pre-game().cash)*100000),q.amountCents);
+   assert.deepEqual(errors,[]);
+   log('competition-ui',{movementCount:base.entries.length,offers:base.offers.length,pos:base.positions.length,confirmedCents:q.amountCents,errors});
+   return;
+  }
+  if(consolidationUI){
+   const before=row();
+   const checks=[
+    ['ops',null,'#vd-scada-sector','Conduite'],
+    ['rivals',null,'[data-competition-journal="markets"]','Journal concurrentiel'],
+    ['map','local','[data-competition-journal="atlas"]','Atlas et journal'],
+    ['agenda',null,'#vd-agenda-title','Agenda'],
+    ['market','providers','#vd-bank-compare','Prêts comparés'],
+    ['mining','chia','#chia-farming-main','Minage et Chia'],
+    ['projects','files','#project-aid-desk','Aides avant dépôt']
+   ];
+   const visited=[];
+   for(const [view,part,selector,label] of checks){
+    await route(view,part,selector);
+    const v=page.locator('#vd-desk-vitals');
+    await v.waitFor();
+    const reading=snapshots.get(view);assert(reading?.game?.vitals);
+    assert.equal(reading.game.t,seed.t);assert.equal(reading.game.cash,seed.cash);
+    visited.push(label);
+   }
+   const aid=page.locator('#project-aid-desk');
+   await aid.locator('#vd-aid-model').selectOption({value:'solar:'});
+   await aid.locator('#vd-aid-sector').selectOption({value:'0'});
+   await aid.getByRole('button',{name:'Vérifier l’éligibilité',exact:true}).click();
+   await aid.locator('.project-aid-card').first().waitFor();
+   const labelChecks=[];
+   for(const width of [960,1280,1440]){
+    await page.setViewportSize({width,height:width===1280?1440:900});
+    const measured=await aid.locator('.project-aid-card>.row>span').evaluateAll(nodes=>nodes.map(el=>{
+     const r=document.createRange();r.selectNodeContents(el);const box=el.getBoundingClientRect();
+     return {label:el.textContent,lines:r.getClientRects().length,widthOk:[...r.getClientRects()].every(r=>r.width<=box.width+1),
+      nowrap:getComputedStyle(el).whiteSpace==="nowrap"};
+    }));
+    assert(measured.length>0&&measured.every(m=>m.nowrap&&m.lines===1&&m.widthOk),JSON.stringify({width,measured}));
+    labelChecks.push({width,labels:measured.length,singleLine:true});
+    if(width===1440){
+     await aid.locator('.project-aid-card').first().evaluate(el=>{
+      el.scrollIntoView({block:'start',behavior:'instant'});
+      const work=document.getElementById('vd-desk-work');if(work)work.scrollTop=Math.max(0,work.scrollTop-10);
+     });
+     await page.screenshot({path:join(out,'Cartes-aides-corrigees.png'),animations:'disabled'});
+    }
+   }
+   const after=row();
+   assert.deepEqual(after,before);assert.equal(after.speed,0);
+   const normalized=JSON.parse(before.game), originalState=JSON.parse(payload);
+   for(const k of isolatedFlags.length?['shift','autoContinue','backgroundLease']:[]){delete normalized[k];delete originalState[k];}
+   assert.deepEqual(normalized,originalState,"Seuls les indicateurs d’horloge peuvent changer sur la copie gelée");
+   assert.equal(db.prepare('PRAGMA integrity_check').get().integrity_check,'ok');
+   assert.equal(sha(readFileSync(input)),sha(original));assert.deepEqual(errors,[]);
+   log('lot5-consolidation-copy',{visited,labelChecks,readOnlyBytes:true,clockFlagsIsolated:isolatedFlags,sqlite:'ok',clock:seed.t,errors});
+   return;
+  }
   if(publication){
    const checked=[];
    const steps=[['mining','chia','.vd-chia-site-report','Farming Chia multi-sites'],

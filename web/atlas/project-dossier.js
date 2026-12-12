@@ -71,6 +71,65 @@ function openProjectAidPriority(p,key,g){
   button("project-aid-priority-confirm","Confirmer · "+money(q.fee),`data-id="${p.seq}" data-k="${e(key)}" data-fee="${q.fee}"`,"primary")+
   button("close","Garder le délai normal","","ghost")+'</div>');
 }
+// Read-only before a deposit; the Worker owns all the terms and blockers.
+let projectAidDeskChoice=null;
+const projectAidDeskModelKey=m=>m.k+":"+(m.model??"");
+// Decode a single server quote; no client-side eligibility or amount calculation.
+function projectAidDeskQuote(d,k,model,z){
+ const m=d?.catalog?.find(x=>catalogueKey(x,k,model)), raw=m?.quotes?.[z];
+ if(!raw)return null;
+ const [cost,deposit,aidCap,token,terrain,km,transport,extraHours,totalDays,loadMW,gridMW,needsHighVoltage,blockerRefs,aidRefs]=raw;
+ const blockers=blockerRefs.map(i=>d.blockerTerms[i]);
+ const aids=Object.fromEntries(aidRefs.map(([i,amount],n)=>[d.aidKeys[n],{...d.aidTerms[i],amount}]));
+ return {cost,deposit,aidCap,terrain,km,transport,extraHours,totalDays,loadMW,gridMW,needsHighVoltage,
+  materials:{...m.materials,token},blocked:!!blockers.length,allowed:!blockers.length,reason:blockers[0]??null,blockers,aids};
+}
+function projectAidDeskCandidate(d){
+ if(!d?.catalog?.length||!d.sectors?.length)return null;
+ const sector=d.sectors.find(s=>s.z===projectAidDeskChoice?.z)??d.sectors.find(s=>s.owned)??d.sectors[0];
+ const model=d.catalog.find(m=>projectAidDeskModelKey(m)===projectAidDeskChoice?.model)??d.catalog[0];
+ const quote=projectAidDeskQuote(d,model.k,model.model,sector.z);
+ return quote?{sector,model,quote}:null;
+}
+function projectAidDeskSelect(snapshot){
+ const d=snapshot?.ui?.projectAidDesk, root=document.getElementById("project-aid-desk");
+ const raw=root?.querySelector('[name=aid-sector]')?.value, model=root?.querySelector('[name=aid-model]')?.value, z=Number(raw);
+ if(raw==null||!d?.sectors?.some(s=>s.z===z)||!d.catalog?.some(m=>projectAidDeskModelKey(m)===model))return false;
+ projectAidDeskChoice={z,model};
+ return true;
+}
+function openProjectAidDeskBudget(snapshot){
+ const d=snapshot?.ui?.projectAidDesk, c=projectAidDeskCandidate(d);
+ if(!c?.quote.allowed)return;
+ const model={...c.model,quotes:{[c.sector.z]:c.quote}};
+ openProjectBudget(model.k,c.sector.z,snapshot.game,{...snapshot.ui,catalog:[model]},model.model);
+}
+function projectAidDeskPanel(d){
+ const c=projectAidDeskCandidate(d);if(!c)return "";
+ const {sector,model,quote}=c, spec=selected=>selected?" selected":"";
+ const choices='<div class=group><label>Secteur <select id=vd-aid-sector name=aid-sector>'+d.sectors.map(s=>
+  '<option value="'+s.z+'"'+spec(s.z===sector.z)+'>'+e(s.name+(s.owned?"":" · hors concession"))+'</option>').join("")+
+  '</select></label><label>Installation <select id=vd-aid-model name=aid-model>'+d.catalog.map(m=>
+  '<option value="'+e(projectAidDeskModelKey(m))+'"'+spec(projectAidDeskModelKey(m)===projectAidDeskModelKey(model))+'>'+e(m.name)+'</option>').join("")+
+  '</select></label>'+button("project-aid-check","Vérifier l’éligibilité","","primary")+'</div>';
+ const verdict=quote.allowed?'<p>Une demande est possible seulement pour les guichets indiqués « Éligible au dépôt ». Cela ne constitue pas un accord.</p>':
+  '<div role=status class=warn><strong>Dépôt indisponible</strong><ul>'+(quote.blockers??[quote.reason]).filter(Boolean).map(r=>'<li>'+e(r)+'</li>').join("")+
+  '</ul><p>Les aides ci-dessous restent indicatives tant que ces conditions ne sont pas remplies.</p></div>';
+ const cards=Object.entries(quote.aids).map(([key,a])=>{
+  const state=a.eligible?(quote.allowed?"Éligible au dépôt":"Critères du guichet satisfaits · dépôt bloqué"):
+   ({closed:"Guichet fermé",budget:"Enveloppe déjà engagée",criteria:"Critères non remplis",limit:"Montant indisponible"})[a.availability]??"Non éligible";
+  return '<article class="project-aid-card"><header><div><strong>'+e(dossierAidName(key,a))+'</strong><small>'+e(a.program)+'</small></div><span class=chip>'+e(state)+'</span></header>'+
+   '<p>'+e(a.reason)+'</p>'+row("Conditions",e(a.conditions))+row("Aide estimée",a.eligible?money(a.amount):"Non mobilisable")+
+   row("Fenêtre",e(dossierAidWindow(a)))+(a.eligible?row("Instruction",e(projectDuration(a.ticks))):"")+'</article>';
+ }).join("");
+ return '<section class="tile project-aid-board" id=project-aid-desk aria-labelledby=project-aid-desk-title><p class=label>ADMINISTRATION / FINANCEMENT PUBLIC</p>'+
+  '<h3 id=project-aid-desk-title>Aides avant dépôt</h3><p>Vérifie un projet avant tout acompte et avant le permis. Ce diagnostic ne crée ni dossier, ni demande, ni mouvement de caisse.</p>'+
+  choices+'<h4>'+e(model.name)+' · '+e(sector.name)+'</h4><p class=meta>Conditions au '+e(caseMoment(d.at))+'. Recalcul au dépôt.</p>'+verdict+
+  row("Budget estimé",money(quote.cost))+row("Acompte éventuel",money(quote.deposit))+row("Cumul maximal des aides (30 %)",money(quote.aidCap))+
+  '<p>Une aide accordée est affectée au chantier et réduit le reste à financer. Une prime de mise en service est distincte.</p>'+
+  (cards?'<div class=project-aid-grid>'+cards+'</div>':"")+
+  (quote.allowed?'<div class=group>'+button("project-aid-budget","Ouvrir le montage financier sans déposer","","primary")+'</div>':"")+'</section>';
+}
 function projectAidCalendar(u){
  const rows=(u.aidCalendar??[]).map(a=>row(e(dossierAidName(a.key,a)),e(a.program)+" · "+e(dossierAidWindow(a)))).join("");
  return rows?card("Calendrier des aides","<p>Les guichets à dates fixes ferment une journée de jeu entre deux campagnes. Chaque programme a ses critères.</p>"+rows,"GUICHETS PUBLICS"):"";
@@ -280,6 +339,7 @@ function projectBoard(g,u){
  const mining=(current.length?'<div class=project-list>'+current.map(lot).join("")+'</div>':"")+
   (delivered.length?'<details class=mine-project-archive data-live-details="mining-archives"'+(liveDisclosures.has("mining-archives")?' open':'')+'><summary>Livrés · '+delivered.length+'</summary><p class=meta>Matériel livré. Retrouve ici un lot à consulter ou à remettre en service.</p><div class=project-list>'+delivered.map(lot).join("")+'</div></details>':"");
  return venue("Registre des projets","Consulte chaque pièce du dossier, de l’engagement à la mise en service.","training","URBANISME / TRAVAUX")
+ +((!area||["files","municipal"].includes(area))?projectAidDeskPanel(u.projectAidDesk):"")
  +`<div class="layout vd-admin-project-layout" data-admin-scope="${e(area??"")}"><div class=stack${area==="municipal"?" hidden":""}><section id="project-opportunities"${hide("opportunities")}>${typeof projectOpportunityBoard==="function"?projectOpportunityBoard(g,u):""}</section><section id="energy-project-files"${hide("files")}>${card("Dossiers énergétiques",`<div class=project-list>${active||"<p>Aucun dossier en cours. Choisis un site dans Installations pour déposer une demande.</p>"}</div>${archive}${cancelled}`)}</section><section id="mining-project-files"${hide("mining")}>${card("Projets de minage",mining?`<div class=project-list>${mining}</div>`:'<p>Aucun projet de minage enregistré.</p>'+button("view","Ouvrir l’atelier de minage",'data-v="mining"',"ghost"))}</section></div><aside class=stack id="vd-admin-collectivities"${hide("municipal")}>${projectAidCalendar(u)}${card("Collectivités",`<div class=project-list>${u.offers.map(o=>`<article class=tile><div class=label>${e(o.status)}</div><h3>${e(o.place)}</h3>${admin&&Number.isSafeInteger(o.activityAt)?row("Dernière décision ou mouvement enregistré",e(caseMoment(o.activityAt))):""}${row("Demande de la zone",unit(o.demand,"MW"))}${row("Filière recherchée",e(({solar:"Solaire",wind:"Éolien",hydro:"Hydraulique",battery:"Stockage"})[o.priority]))}${row("Prime de mise en service",o.reward?money(o.reward):"Aucune")}</article>`).join("")}</div>`,"Portail des collectivités")}</aside></div>`;
 }
 const escapeDossier=id=>e(String(Math.abs(id)).padStart(4,"0")+(id<0?"-R":""));

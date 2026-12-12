@@ -139,6 +139,38 @@ function vdBankPortalInbox(g,u,b){
  const l=letters[ev.type]??["Avis de l’agence","Votre établissement a déposé un message sécurisé.","Répondre"];
  return card(e(l[0]),`<p>${e(l[1])}</p>${row("Réponse attendue sous",remain(ev.at,g.t))}<div class="group">${button("bankReply",e(l[2]),'data-k="accept"'+(ev.type==="credit"&&u.credit?.status?.reason?" disabled":""),"primary")}${button("bankReply","Classer",'data-k="decline"')}</div>`,"COURRIER REÇU");
 }
+let vdBankCompareAmount=500;
+const vdBankExactAmount=n=>Number.isFinite(n)?new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR"}).format(n*1000):"Non proposé";
+function vdBankComparison(g,u){
+ const m=u.multiCredit;if(!m?.establishments?.length)return "";
+ const products=m.guarantees, fmt=vdBankExactAmount, rate=n=>Number.isFinite(n)?unit(n*100,"%",2):"—";
+ const buttons=[500,2000,5000,0].map(a=>button("bank-compare-amount",a?money(a):"Maximum par prêteur",
+  'data-amount="'+a+'" aria-pressed="'+(a===vdBankCompareAmount)+'"',a===vdBankCompareAmount?"primary":"ghost")).join("");
+ const cell=(b)=>{
+  const options=m.offers.filter(x=>x.id===b.id), q=vdBankCompareAmount?options.find(x=>x.amount===vdBankCompareAmount):options.find(x=>x.isMax);
+  const review=q?.ok?button("multi-credit-review","Examiner le prêt",'data-k="'+e(b.id)+'" data-amount="'+q.amount+'"',"ghost"):
+    '<small>'+e(q?.reason??b.reason??"Aucune offre mobilisable.")+'</small>';
+  return '<tr data-bank-compared="'+e(b.id)+'"><th scope=row>'+e(b.name)+'</th><td>'+e(rate(b.rate))+'</td><td>'+e(fmt(b.mobilisable))+
+   '</td><td>'+b.term+' mois</td><td>Sans nantissement <small>Frais et capacité de remboursement</small></td><td>'+
+   (q?.ok?'<strong>'+e(fmt(q.payment))+'</strong><small>sur '+e(fmt(q.amount))+'</small>':"Non proposé")+'</td><td>'+review+'</td></tr>';
+ };
+ const current=u.bankProfile?.name??"Banque du compte";
+ const crypto=products?.crypto;
+ const currentRows='<tr><th scope=row>'+e(current)+'<small>Ligne du compte</small></th><td>'+e(rate(u.loanRate))+'</td><td>'+e(fmt(u.credit?.available??0))+
+  '</td><td>Pas de durée fixe</td><td>Sans nantissement</td><td>Pas de mensualité fixe</td><td>'+vdBankTabControl("credit","Voir la ligne")+'</td></tr>'+
+  (crypto?'<tr><th scope=row>'+e(current)+'<small>Crédit garanti</small></th><td>'+e(rate(crypto.rate))+'</td><td>'+e(fmt(crypto.max))+
+   '</td><td>'+crypto.term+' mois</td><td>Nantissement crypto<small>'+e(crypto.tickers.join(" · "))+'</small></td><td>'+
+   (crypto.quoted?e(fmt(crypto.quoted.payment))+'<small>sur '+e(fmt(crypto.quoted.amount))+'</small>':'Non proposé')+
+   '</td><td>'+vdBankTabControl("collateral","Voir la garantie")+'</td></tr>':"");
+ return '<section class="card vd-bank-compare" id="vd-bank-compare"><header><small>FINANCEMENTS / CONDITIONS DU GROUPE</small><h3>Comparer les prêts et les garanties</h3></header>'+
+  '<p>À capital égal, compare le taux fixe et la mensualité. Le plafond mobilisable est calculé sur les engagements actuels, pas sur le plafond public du produit.</p>'+
+  '<div class=group role=group aria-label="Capital à comparer">'+buttons+'</div>'+
+  '<div class=vd-bank-compare-scroll tabindex=0 aria-label="Tableau comparatif défilable"><table class=matrix><thead><tr><th scope=col>Établissement</th><th scope=col>Taux annuel</th>'+
+  '<th scope=col>Mobilisable</th><th scope=col>Durée</th><th scope=col>Garantie</th><th scope=col>Mensualité estimée</th><th scope=col>Devis</th></tr></thead><tbody>'+
+  m.establishments.map(cell).join("")+currentRows+'</tbody></table></div>'+
+  (products?'<div class=vd-bank-security-notes><p><b>Trésorerie :</b> '+e(products.cash.label)+(products.cash.available?" Un dossier au comité peut demander une réserve ; elle ne vaut pas un accord.":" Le dossier avec réserve est accessible en mode réaliste.")+
+  '</p><p><b>Actifs physiques :</b> '+e(products.physical.label)+(products.physical.available?" Une offre est visible en Redressement.":" Aucune offre de ce type actuellement.")+'</p></div>':"")+'</section>';
+}
 function vdBankPortalProviders(g,u){
  const refinance=u.refinance??{},multi=u.multiCredit??{},book=u.bankBook??[],balance=multi.breakdown??[];
  const refi=vdBankUnique(refinance.offers,q=>q.id+":"+q.term), loans=vdBankUnique(multi.offers,q=>q.id+":"+q.amount);
@@ -167,7 +199,7 @@ function vdBankPortalProviders(g,u){
    ${!active&&!r.length&&book.some(x=>x.id===id)?button("bank-transfer-review","Examiner le transfert · 35 k€",`data-k="${e(id)}" ${u.bankSwitch?"":"disabled"}`,"ghost"):""}
   </article>`;
  };
- return card("Comparer les établissements",'<p>La marge restante sous un plafond n’est pas un accord de prêt. Les frais, le taux et les conditions propres à chaque offre sont détaillés dans sa fiche.</p>'+
+ return vdBankComparison(g,u)+card("Détail des établissements et refinancements",'<p>La marge restante sous un plafond n’est pas un accord de prêt. Les frais, le taux et les conditions propres à chaque offre sont détaillés dans sa fiche.</p>'+
   (refi.length?row("Encours de la ligne à reprendre",num(refinance.amount))+row("Autres prêts conservés",num(refinance.fixed))+
    '<p>Un refinancement rembourse l’ancienne ligne ; il ne verse pas de liquidités au groupe. Une mensualité inclut aussi du capital : ne la compare pas aux seuls intérêts actuels.</p>':"")+
   (lenders.length?'<div class="vd-bank-provider-grid">'+lenders.map(sheet).join("")+'</div>':'<p>Aucun prêteur proposé.</p>'));
@@ -189,12 +221,12 @@ const termValue=v=>unit(v,"k€",3);
 function vdTermBank(g,u){
  const terms=u.credit?.termBank;if(!terms)return "";
  const o=terms.offer,active=vdBankUnique(terms.loans,l=>l.id).filter(l=>l.balance>0);
- const ready=o?card("Offre de prêt à signer",
+ const ready=o?'<div id="vd-bank-term-offer-'+o.id+'" tabindex="-1">'+card("Offre de prêt à signer",
   row("Versement sur le compte",money(o.amount))+row("Durée et taux fixe",o.term+" mois · "+unit(o.rate*100,"%",2))+
   row("Mensualité du prêt",termValue(o.payment))+row("Offre valable jusqu’au",caseMoment(o.expires))+
   '<p>Aucune dette tant que tu n’as pas signé. Première échéance 30 jours simulés après signature.</p>'+
   (!o.canAccept?'<p class=warn>Le compte ne remplit plus les conditions de signature : vérifie la réserve, le plafond et les échéances impayées.</p>':"")+
-  button("term-review","Examiner et signer",'data-id="'+o.id+'" '+(o.canAccept?"":"disabled"),"primary")):"";
+  button("term-review","Examiner et signer",'data-id="'+o.id+'" '+(o.canAccept?"":"disabled"),"primary"))+"</div>":"";
  if(!active.length&&!ready)return "";
  const loans=active.map(l=>'<article class=tile><div class=label>PRÊT #'+l.id+'</div><h3>'+ (l.lateSince!=null?"Échéance impayée":l.refinanced?"Dette refinancée":"Prêt en cours")+'</h3>'+
   (l.lenderName?row("Prêteur",e(l.lenderName)):"")+row("Capital restant",money(l.balance))+row("Taux annuel de ce prêt",unit(l.rate*100,"%",2))+(l.refinanceFrom?row("Ancienne ligne reprise",e(l.refinanceFrom.bank)+" · "+unit(l.refinanceFrom.annual*100,"%",2)):"")+row("Échéances réglées",l.paid+" / "+l.term)+
@@ -231,7 +263,7 @@ function updateTermRepay(){
  $("vd-repay-preview").textContent=!valid?"Choisis un montant compris entre 1 et "+unit(d.max,"k€",0)+".":"Caisse juste après : "+termValue(d.cash-n)+(d.low==null?"":" · Point bas J+30 estimé après paiement : "+termValue(d.low-n))+". "+(d.low!=null&&n>d.low?"Attention : risque de manque à une échéance.":Number.isFinite(u?.loanRate)?"Intérêts mensuels évités (estimation) : "+termValue(n*u.loanRate/12)+".":"");
  return valid?n:null;
 }
-function openTermSchedule(id){
+function openTermSchedule(id,at){
  const l=snapshot?.ui?.credit?.termBank?.loans.find(x=>x.id===id);
  if(!l?.schedule?.length){toast("Aucune échéance restante pour ce prêt.");return;}
  const total=l.schedule.reduce((sum,x)=>sum+x.total,0),interest=l.schedule.reduce((sum,x)=>sum+x.interest,0);
@@ -240,8 +272,9 @@ function openTermSchedule(id){
  ${row("Capital restant",termValue(l.balance))}${row("Intérêts restants estimés",termValue(interest))}${row("Total restant à payer",termValue(total))}
  <div class=vd-term-schedule tabindex="0" aria-label="Tableau des échéances restantes"><table class=matrix>
  <thead><tr><th scope=col>Nº</th><th scope=col>Date</th><th scope=col>Capital</th><th scope=col>Intérêts</th><th scope=col>Total</th><th scope=col>Capital après paiement</th></tr></thead>
- <tbody>${l.schedule.map(x=>`<tr><th scope=row>${e(x.number)}</th><td>${e(caseMoment(x.at))}</td><td>${e(termValue(x.principal))}</td><td>${e(termValue(x.interest))}</td><td>${e(termValue(x.total))}</td><td>${e(termValue(x.remaining))}</td></tr>`).join("")}</tbody></table></div>
+ <tbody>${l.schedule.map(x=>`<tr${x.at===at?' aria-current="date" class="vd-bank-due-highlight"':""}><th scope=row>${e(x.number)}</th><td>${e(caseMoment(x.at))}</td><td>${e(termValue(x.principal))}</td><td>${e(termValue(x.interest))}</td><td>${e(termValue(x.total))}</td><td>${e(termValue(x.remaining))}</td></tr>`).join("")}</tbody></table></div>
  <div class=group>${button("close","Fermer",'type="button"',"ghost")}</div>`);
+ $("modal")?.querySelector(".vd-bank-due-highlight")?.scrollIntoView({block:"nearest"});
 }
 function openTermReview(id){
  const o=snapshot?.ui?.credit?.termBank?.offer;
@@ -351,9 +384,12 @@ function vdCreditStatus(g,u){
 function openMultiCredit(id,amount){
  const q=snapshot?.ui?.multiCredit?.offers.find(x=>x.id===id&&x.amount===amount);
  if(!q?.ok){toast(q?.reason??"Cette offre n’est plus disponible.");return;}
+ const pending=marketPending();
+ if(pending?.invalid){toast("Référence locale illisible. Aucun prêt signé.");return;}
+ if(pending?.scope===snapshot?.game?.marketOrderScope){marketPendingModal(pending);return;}
  modal(`<p class=label>PRÊT / ÉTABLISSEMENT PARTENAIRE</p><h2>${e(q.name)} · examiner le prêt</h2><p>Ton compte courant ne change pas de banque. Tu reçois le montant du prêt après signature ; le débit des frais est enregistré séparément.</p>
  ${row("Capital versé",money(q.amount))}${row("Frais",money(q.fee))}${row("Taux annuel fixe",unit(q.rate*100,"%",2))}${row("Mensualité et durée",money(q.payment)+" · "+q.term+" mois")}${row("Intérêts totaux pour la banque",money(q.interest))}${row("Premier prélèvement","Dans 30 jours de jeu")}
- <div class=group>${button("multi-credit-sign","Signer ce prêt",`data-k="${e(q.id)}" data-amount="${q.amount}" data-q="${e(q.quote)}"`,"primary")}${button("close","Annuler","","ghost")}</div>`);
+ <div class=group>${button("market-order-confirm","Signer ce prêt",`data-k="externalCreditSign" data-lender="${e(q.id)}" data-amount="${q.amount}" data-q="${e(q.quote)}"`,"primary")}${button("close","Annuler","","ghost")}</div>`);
 }
 function atlasFinancePanel(g,u){
  const q=atlasFinanceRead(g.hq);if(!q)return "";
@@ -374,7 +410,7 @@ function vdBankCreditDeck(g,u){
  const c=u.credit??{},deposit=u.difficulty==="realistic";
  const enabled=deposit&&!u.funding&&g.t>=u.fundingAgain&&!c.status?.reason&&!c.termBank?.arrears&&!c.termBank?.offer&&c.room>=500&&g.cash>=40;
  const fileNote=!deposit?"Le dépôt d’un dossier auprès du comité est disponible en mode réaliste. Les tirages autorisés restent accessibles ci-dessous.":u.funding?"Un dossier est déjà en cours d’étude.":c.termBank?.offer?"Une offre attend ta signature.":c.status?.reason||c.termBank?.arrears?"Les nouveaux crédits sont suspendus.":g.t<u.fundingAgain?"Prochain dépôt possible dans "+remain(u.fundingAgain,g.t)+".":c.room<500?"La capacité d’emprunt est insuffisante pour un nouveau dossier.":g.cash<40?"Prévoyez 40 k€ pour les frais de dossier.":"Un accord ouvre une offre à signer. Les échéances du nouveau prêt sont ensuite prélevées automatiquement.";
- return `${atlasFinancePanel(g,u)}${vdCreditStatus(g,u)}<div class="vd-bank-credit-options">
+ return `${atlasFinancePanel(g,u)}${vdBankComparison(g,u)}${vdCreditStatus(g,u)}<div class="vd-bank-credit-options">
  ${card("Investissement à long terme",`<p>Crédit demandé au nom du groupe pour ses investissements. Il alimente la trésorerie après signature ; il ne valide ni ne finance automatiquement un chantier précis.</p><p class=meta>${e(fileNote)}</p><button class="btn primary" type=button data-credit-mode="file" data-credit-use="investment" data-credit-purpose="investment" ${enabled?"":"disabled"}>Demander un crédit d’investissement</button>`,"CRÉDIT DU GROUPE")}
  ${card("Financement d’un chantier",`<p>Pour financer une construction précise, ouvrez son dossier dans Projets. Le budget, les autorisations et les étapes restent rattachés à ce chantier.</p>${button("view","Ouvrir Projets",'data-v="projects"',"ghost")}`,"DOSSIER INDIVIDUEL")}
  </div>${vdBankTabControl("collateral","Explorer les garanties crypto")}${vdBankTabControl("providers","Comparer les établissements")}${vdTermBank(g,u)}${fundingCard(g,u)}`;

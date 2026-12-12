@@ -466,7 +466,7 @@ function geoBulletin(u){
 const marketPendingKey="volt.market.request.v1", marketPendingLock="volt-market-request";
 let marketOrderBusy=false;
 const marketIsRef=x=>typeof x==="string"&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(x);
-const marketActionLabels={privateLinkBuild:"Construction d’une liaison privée",
+const marketActionLabels={externalCreditSign:"Souscription d’un prêt",crisisStart:"Déclencher le scénario 2022",crisisApply:"Arbitrage énergétique",competitionAccept:"Accord avec un concurrent",privateLinkBuild:"Construction d’une liaison privée",
  block:"Achat d’un bloc d’actions",blockSell:"Vente d’un bloc d’actions",
  carbonBuy:"Achat de 500 quotas CO₂",carbonSell:"Vente de 500 quotas CO₂",
  cryptoBuy:"Achat crypto",cryptoSell:"Vente crypto",xchSell:"Vente XCH au marché",offshoreApply:"Concession offshore",offshoreAdvance:"Lot offshore",upstreamBuild:"Construction amont",upstreamActivate:"Exploitation amont"
@@ -481,6 +481,13 @@ function marketValidXch(q){
  return Number.isSafeInteger(q.id)&&q.id>0&&Number.isSafeInteger(q.xchAtoms)&&q.xchAtoms>0&&
   Number.isSafeInteger(q.limitPriceCents)&&q.limitPriceCents>=0&&typeof q.quote==="string"&&/^xch1(?::[0-9]+){7}$/.test(q.quote);
 }
+const marketCreditValid=q=>q.type==="externalCreditSign"&&typeof q.k==="string"&&/^[a-z]{1,20}$/.test(q.k)&&
+ Number.isInteger(q.amount)&&q.amount>=500&&q.amount<=18000&&typeof q.quote==="string"&&/^multi-[a-z]+-[a-z]+(?:-\d{1,14}){5}$/.test(q.quote);
+const marketCrisis=type=>["crisisStart","crisisApply"].includes(type);
+const marketCrisisValid=q=>marketCrisis(q.type)&&
+ (q.type==="crisisStart"?["moderate","reference","severe"]:["sleep","storage","market"]).includes(q.k)&&
+ typeof q.quote==="string"&&/^ec1:(?:start:[0-9]{1,12}|(?:sleep|battery|fuel|private|market):[0-9]{1,12}:[a-f0-9]{8})$/.test(q.quote);
+const marketCompetitionValid=q=>Number.isSafeInteger(q.id)&&q.id>0&&typeof q.quote==="string"&&/^ci1(?::[a-z0-9-]+){6}$/.test(q.quote);
 const marketLot4=type=>["offshoreApply","offshoreAdvance","upstreamBuild","upstreamActivate","privateLinkBuild"].includes(type);
 const marketPendingLabel=q=>marketActionLabels[q.type]+(q.type==="xchSell"?" · ferme nº "+q.id:marketCryptoAction(q.type)?" · "+q.k:"");
 function marketPending(){
@@ -489,12 +496,12 @@ function marketPending(){
   const q=JSON.parse(raw);
   if(!Object.hasOwn(marketActionLabels,q.type)||!marketIsRef(q.requestRef)||!(q.scope==="legacy"||marketIsRef(q.scope)))return {invalid:true};
   if(q.type.startsWith("block")&&(!Number.isSafeInteger(q.id)||q.id<0))return {invalid:true};
-  if(marketCryptoAction(q.type)&&!marketValidCrypto(q)||q.type==="xchSell"&&!marketValidXch(q)||marketLot4(q.type)&&!lot4Payload(q))return {invalid:true};
+  if(marketCryptoAction(q.type)&&!marketValidCrypto(q)||q.type==="xchSell"&&!marketValidXch(q)||marketLot4(q.type)&&!lot4Payload(q)||q.type==="competitionAccept"&&!marketCompetitionValid(q)||marketCrisis(q.type)&&!marketCrisisValid(q)||q.type==="externalCreditSign"&&!marketCreditValid(q))return {invalid:true};
   return q;
  }catch{return {invalid:true};}
 }
 function marketPendingPanel(tab){
- if(!["rivals","carbon","cryptomarket","xchmarket","offshore","upstream","connections","ops"].includes(tab))return "";
+ if(!["rivals","carbon","cryptomarket","xchmarket","offshore","upstream","connections","ops","mining","map","market"].includes(tab))return "";
  const p=marketPending();
  return !p?"":p.invalid?'<p class=warn>La référence locale est illisible. Aucun nouvel ordre direct ne sera envoyé depuis ce navigateur.</p>':
   '<div class="tile mkt-pending" role=status><strong>Ordre direct à vérifier</strong><p>'+e(marketPendingLabel(p))+'</p>'+
@@ -519,11 +526,15 @@ function marketReviewDirect(type,id){
   button("close","Annuler","","ghost")+'</div>');
 }
 function marketRenderReceipt(q){
- modal('<div class=label>MARCHÉS / REÇU SERVEUR</div><h2>'+e(q.status==="completed"?"Ordre enregistré":"Ordre refusé")+'</h2>'+
+ const credit=q.type==="externalCreditSign"?(q.credit??null):null;
+ const eur=c=>new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR"}).format(c/100);
+ modal('<div class=label>'+(q.type==="externalCreditSign"?"BANQUE":"MARCHÉS")+' / REÇU SERVEUR</div><h2>'+e(q.type==="externalCreditSign"?(q.status==="completed"?"Prêt souscrit":"Prêt refusé"):(q.status==="completed"?"Ordre enregistré":"Ordre refusé"))+'</h2>'+
   row("Référence",e(q.id))+row("Heure simulée",e(caseMoment(q.at)))+
   (q.type==="xchSell"&&Number.isSafeInteger(q.grossCents)?row("Produit brut",e(xchEUR(q.grossCents)))+row("Frais",e(xchEUR(q.feeCents))):"")+
   row("Mouvement de caisse",e(new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR",signDisplay:"exceptZero"}).format(q.amountCents/100)))+
-  (marketLot4(q.type)?"":row("Variation de position",e(new Intl.NumberFormat("fr-FR",{signDisplay:"exceptZero",maximumFractionDigits:q.type==="xchSell"?8:marketCryptoAction(q.type)?12:0}).format(q.quantity))+' '+e(q.unit)))+
+  (credit?row("Contrat","nº "+credit.loanId+" · "+e(credit.lender))+row("Capital versé",e(eur(credit.principalCents)))+
+   row("Frais débités",e(eur(credit.feeCents)))+row("Mensualité",e(eur(credit.paymentCents)))+row("Première échéance",e(caseMoment(credit.due))):"")+
+  (q.type==="externalCreditSign"||marketCrisis(q.type)||marketLot4(q.type)||q.type==="competitionAccept"?"":row("Variation de position",e(new Intl.NumberFormat("fr-FR",{signDisplay:"exceptZero",maximumFractionDigits:q.type==="xchSell"?8:marketCryptoAction(q.type)?12:0}).format(q.quantity))+' '+e(q.unit)))+
   '<p>'+e(q.message)+'</p>'+button("close","Fermer","","ghost"));
 }
 async function marketOrderUi(kind,btn,pick){
@@ -541,7 +552,13 @@ async function marketOrderUi(kind,btn,pick){
   if(kind==="confirm"&&q){voltUseDialogIntent(intent,()=>marketPendingModal(q));return;}
   if(kind==="confirm"){
    let payload;
-   if(marketLot4(pick?.k)){
+   if(pick?.k==="externalCreditSign"){
+    payload={type:pick.k,k:pick.lender,amount:Number(pick.amount),quote:pick.q};if(!marketCreditValid(payload))return;
+   }else if(marketCrisis(pick?.k)){
+    payload={type:pick.k,k:pick.choice,quote:pick.q};if(!marketCrisisValid(payload))return;
+   }else if(pick?.k==="competitionAccept"){
+    payload={type:pick.k,id:Number(pick.id),quote:pick.q};if(!marketCompetitionValid(payload))return;
+   }else if(marketLot4(pick?.k)){
     const info=lot4Payload(pick);if(!info)return;
     payload={...info,...(info.type==="upstreamActivate"?{}:{quote:pick.q})};
    }else if(pick?.k==="xchSell"){
@@ -559,13 +576,13 @@ async function marketOrderUi(kind,btn,pick){
    catch{toast("Impossible de conserver la référence. Aucun ordre envoyé.");return;}
   }
   if(!q)return;
-  const route=marketLot4(q.type)?(q.type==="privateLinkBuild"?"connections":q.type.startsWith("offshore")?"offshore":"upstream"):q.type==="xchSell"?"xchmarket":marketCryptoAction(q.type)?"cryptomarket":q.type.startsWith("block")?"rivals":"carbon";
+  const route=q.type==="externalCreditSign"?"market":marketCrisis(q.type)?"ops":q.type==="competitionAccept"?"rivals":marketLot4(q.type)?(q.type==="privateLinkBuild"?"connections":q.type.startsWith("offshore")?"offshore":"upstream"):q.type==="xchSell"?"xchmarket":marketCryptoAction(q.type)?"cryptomarket":q.type.startsWith("block")?"rivals":"carbon";
   const x=kind==="status"?await api("/api/market-order/status",{id:q.requestRef,scope}):
    await api("/api/play",{op:"action",view:route,action:q});
   const receipt=x?.marketReceipt;
   if(receipt?.id===q.requestRef){
    try{if(marketPending()?.requestRef===q.requestRef)localStorage.removeItem(marketPendingKey);}catch{}
-   if(typeof read==="function"&&tab===route)void read();
+   if(typeof read==="function"&&(tab===route||marketCrisis(q.type)&&tab==="mining"||q.type==="competitionAccept"&&["map","offshore"].includes(tab)))void read();
    if(!voltUseDialogIntent(intent,()=>marketRenderReceipt(receipt)))toast(receipt.status==="completed"?"Ordre enregistré. Le relevé sera actualisé.":"Ordre refusé. Aucun mouvement pour cette référence.");
    return;
   }

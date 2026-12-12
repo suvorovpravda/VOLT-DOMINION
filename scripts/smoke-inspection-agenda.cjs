@@ -1,6 +1,7 @@
 const assert=require("node:assert/strict"), vm=require("node:vm"),fs=require("node:fs");
-const src=["hubs.js","mining.js","campaign-setup.js","grid.js"].map(k=>fs.readFileSync("engine/"+k,"utf8")).join("\n")+"\n;GRID";
-const G=vm.runInNewContext(src);
+const files=[...fs.readFileSync("scripts/build.py","utf8").match(/^inputs=\[(.*)\]$/m)[1].matchAll(/root\/'([^']+)'/g)].map(m=>m[1]);
+const src=files.map(k=>fs.readFileSync(k,"utf8")).join("\n")+"\n;GRID";
+const G=vm.runInNewContext(src,{structuredClone});
 const inspect=(s,id)=>s.plants.find(a=>a.id===id);
 const now=G.fresh();const first=G.publicInspections(now);
 assert.equal(first.upcoming.length,3);

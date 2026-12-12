@@ -8,3 +8,29 @@
 .vd-agenda-events li{display:flex;justify-content:space-between;align-items:center;gap:14px;padding-block:8px;border-bottom:1px solid rgba(150,178,210,.18)}
 .vd-agenda-events p{margin:3px 0}
 @media(max-width:660px){.vd-agenda-calendar{grid-template-columns:repeat(4,minmax(0,1fr))}.vd-agenda-banner,.vd-agenda-events li{align-items:flex-start;flex-wrap:wrap}}
+/* Agenda campaign week: stable simulated-day grid and separate action queue. */
+.vd-agenda-week .vd-agenda-calendar>li{min-width:0;border:1px solid var(--line,#47566b);border-radius:9px;padding:.28rem}
+.vd-agenda-week .vd-agenda-calendar>li[data-today=true]{border-color:var(--accent,#61bcee)}
+.vd-agenda-week .vd-agenda-calendar .btn{display:grid;justify-items:start;text-align:start;gap:.12rem;padding:.55rem;line-height:1.2}
+.vd-agenda-week .vd-agenda-calendar .btn strong{font-size:1.12rem}
+.vd-agenda-week .vd-agenda-calendar .btn small{opacity:.85;font-size:.75rem}
+.vd-agenda-week .vd-agenda-calendar ul{margin:.4rem .2rem;padding:0;list-style:none;font-size:.75rem;line-height:1.25}
+.vd-agenda-week .vd-agenda-calendar ul li{padding:.2rem .16rem;overflow-wrap:anywhere}
+.vd-agenda-week .vd-agenda-calendar ul [data-priority=late],.vd-agenda-week .vd-agenda-calendar ul [data-priority=urgent]{color:var(--warn,#edb776)}
+.vd-agenda-filters{display:flex;flex-wrap:wrap;align-items:end;gap:.6rem .8rem}
+.vd-agenda-filters fieldset{min-width:0;border:1px solid var(--line,#47566b);border-radius:8px;margin:0;padding:.4rem .55rem}
+.vd-agenda-filters legend{padding:0 .22rem;font-weight:600}
+@media(max-width:440px){.vd-agenda-week .vd-agenda-calendar{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.vd-agenda-row-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:.25rem}
+@media(max-width:860px){.vd-agenda-row-actions{justify-content:flex-start}}
+#viewpanel .vd-agenda-week{padding:.8rem;margin-bottom:.55rem}
+#viewpanel .vd-agenda-week h2{margin:.16rem 0 .25rem}
+#viewpanel .vd-agenda-week p{margin:.35rem 0;font-size:.8rem}
+#viewpanel .vd-agenda-week .vd-agenda-calendar .btn{display:flex;justify-content:space-between;align-items:center;min-height:34px;padding:.3rem}
+.vd-agenda-week .vd-agenda-count{white-space:nowrap;font-variant-numeric:tabular-nums;font-size:.72rem;padding:.13rem .34rem;border-radius:6px;background:#7088a52b}
+#viewpanel .vd-agenda-week .vd-agenda-calendar ul{margin:.22rem .1rem;min-height:1.85rem}
+#viewpanel .vd-agenda-week .vd-agenda-calendar ul li{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#viewpanel .vd-agenda-filters{gap:.35rem;align-items:center}
+#viewpanel .vd-agenda-filters fieldset{padding:.21rem .35rem}
+#viewpanel .vd-agenda-filters .btn{font-size:.73rem;padding:.28rem .48rem;min-height:27px}
+#viewpanel [data-agenda-targeted=yes]{outline:2px solid var(--accent,#6ac9e9);outline-offset:-2px}

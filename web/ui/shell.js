@@ -138,7 +138,7 @@ function uiShellKeyboard(ev){
  const panel=$("modal");
  if(ev.key==="Escape"&&!panel?.open){
   const drawer=$("vd-desk-drawer");
-  if(drawer&&!drawer.hidden){drawer.hidden=true;const trigger=$("vd-desk-alerts");trigger?.setAttribute("aria-expanded","false");trigger?.focus();ev.preventDefault();return true;}
+  if(drawer&&!drawer.hidden){uiDeskDrawerState(drawer,true);uiDeskFocusDrawerOrigin();ev.preventDefault();return true;}
   const menu=document.querySelector?.("#os-top details[open]");
   if(menu){menu.open=false;menu.querySelector("summary")?.focus();ev.preventDefault();return true;}
  }
@@ -240,11 +240,75 @@ function uiDeskKpis(app,g,u){
  }
  return [];
 }
+
+// The ribbon formats the same server projection on every desktop route. It
+// never reconstructs cash flow, power balance, urgency or market pressure.
+const uiVitalMoney=(n,suffix="",signed=false)=>{
+ if(!Number.isFinite(n))return "—";
+ const a=Math.abs(n), sign=n<0?"−":signed&&n>0?"+":"";
+ return sign+(a>=1000000?f(a/1000000,2)+" M€":a>=1000?f(a/1000,2)+" k€":f(a,2)+" €")+suffix;
+};
+const uiVitalExact=(n,suffix="")=>Number.isFinite(n)?f(n,2)+" €"+suffix:"Non communiqué";
+function uiVitalsMarkup(g){
+ const v=g.vitals??{}, event=v.nextEvent;
+ const validEvent=Number.isSafeInteger(event?.tick)&&typeof event?.label==="string"&&event.label.trim();
+ const count=Number.isSafeInteger(v.criticalCount)&&v.criticalCount>=0?v.criticalCount:null;
+ const power=n=>Number.isFinite(n)?f(n,3):"—";
+ const spot=Number.isFinite(v.spotEURPerMWh)?f(v.spotEURPerMWh,2)+" €/MWh":"—";
+ const critical=Number.isFinite(v.unservedPriorityPowerMW)&&v.unservedPriorityPowerMW>0;
+ const eventTitle=validEvent?event.label:"Aucune échéance critique";
+ const date=validEvent?caseMoment(event.tick):"";
+ const pressure=[v.energyCrisis?"Choc":"",v.competition?"Pression":""].filter(Boolean).join(" + ");
+ const pressureBadge=v.energyCrisis&&v.competition?"Choc + IA":pressure;
+ const impact=v.energyCrisis?"warning":v.competition?"attention":"";
+ const flow=Number.isFinite(v.operatingEURPerHour)&&v.operatingEURPerHour!==0?(v.operatingEURPerHour<0?"warning":"success"):"";
+ const tag=(s,tone)=>'<span class=vd-vital-tag'+(tone?' data-tone="'+tone+'"':'')+'>'+e(s)+'</span>';
+ const key=(id,module,name,label,html)=>'<button type=button class=vd-vital-link id="vd-vital-'+id+'" data-ui-module="'+module+'" aria-label="'+e(name)+'" title="'+e(name)+'"><span class=vd-vital-label>'+label+'</span>'+html+'</button>';
+ const value=(text,cls="")=>'<strong class="vd-vital-value '+cls+'">'+e(text)+'</strong>';
+ const cash=uiVitalMoney(v.cashEUR), flux=uiVitalMoney(v.operatingEURPerHour,"/h",true);
+ const grid=power(v.injectedPowerMW)+" / "+power(v.demandPowerMW)+" MW";
+ const gap=critical?"−"+power(v.unservedPriorityPowerMW)+" MW":"";
+ const alertLabel=count===null?"Alertes critiques : nombre inconnu":count+" "+(count===1?"alerte critique":"alertes critiques");
+ return key("bank","bank.market-overview","Banque · Caisse disponible : "+uiVitalExact(v.cashEUR)+" · Solde d’exploitation : "+uiVitalExact(v.operatingEURPerHour,"/h"),"Caisse",value(cash)+
+    '<span class=vd-vital-flow'+(flow?' data-tone="'+flow+'"':'')+'>'+e(flux)+'</span>')+
+  key("network","scada.ops","Conduite · Production injectée / demande : "+grid+(critical?" · Déficit prioritaire : "+power(v.unservedPriorityPowerMW)+" MW non servis":""),"Réseau",value(grid)+(gap?tag(gap,"warning"):""))+
+  key("market","markets.fuels-spot","Marchés · Prix spot au siège : "+spot+(pressure?" · "+pressure:""),"Spot",value(spot)+(pressure?tag(pressureBadge,impact):""))+
+  '<div class=vd-vital-next>'+
+    key("agenda","agenda.agenda","Agenda · "+eventTitle+(date?" · "+date:""),"Échéance",value(eventTitle,"vd-vital-event")+
+      (date?'<span class=vd-vital-date>'+e(date)+'</span>':""))+
+    '<button type=button class=vd-vital-alerts id=vd-vitals-alerts data-desk-toggle=show aria-controls=vd-desk-drawer aria-expanded="'+String($("vd-desk-drawer")?.hidden===false)+'" aria-label="'+e(alertLabel+" · Ouvrir le tiroir Alertes")+'" title="'+e(alertLabel)+'"'+(count>0?' data-tone="warning"':'')+'>⚑ <strong>'+e(count??"—")+'</strong></button></div>';
+}
+function uiDeskVitals(main,g,enabled){
+ let host=$("vd-desk-vitals");
+ if(!enabled||!g?.vitals){
+  if(host)host.remove();
+  delete main.dataset.deskVitals;
+  return;
+ }
+ if(!host){
+  host=document.createElement("section");
+  host.id="vd-desk-vitals";host.setAttribute("aria-label","Informations vitales de la campagne");
+  $("os-window-bar")?.after(host);
+ }
+ main.dataset.deskVitals="on";
+ uiPatchMarkup(host,uiVitalsMarkup(g));
+}
+let uiDeskDrawerOrigin=null;
+function uiDeskDrawerState(drawer,hidden){
+ drawer.hidden=hidden;
+ for(const id of ["vd-desk-alerts","vd-vitals-alerts"])$(id)?.setAttribute("aria-expanded",String(!hidden));
+}
+function uiDeskFocusDrawerOrigin(){
+ const target=uiDeskDrawerOrigin?.isConnected?uiDeskDrawerOrigin:$("vd-desk-alerts");
+ target?.focus();uiDeskDrawerOrigin=null;
+}
+
 function uiDeskPilot(g,u){
  const main=$("main"),game=$("game"),pane=$("viewpanel"),sections=$("vd-work-sections");
  if(!main||!game||!pane||!sections)return;
  const module=uiShellCurrent(tab,pcPart(tab),pcDirectory), app=uiRegistry.app(module?.appId??"home");
  const enabled=uiVisibleShell()&&!pcDirectory&&uiDeskApps.has(app.id);
+ uiDeskVitals(main,g,enabled);
  let layout=$("vd-desktop-layout");
  if(!enabled){
   delete main.dataset.deskPilot;
@@ -278,18 +342,19 @@ function uiDeskPilot(g,u){
  top.hidden=!showHeading&&!kpis.length;
  const route=module?.id??app.id,work=$("vd-desk-work"),drawer=$("vd-desk-drawer");
  const activator=$("vd-desk-alerts");
- if(work.dataset.route!==route){work.dataset.route=route;work.scrollTop=0;drawer.hidden=true;}
+ if(work.dataset.route!==route){work.dataset.route=route;work.scrollTop=0;uiDeskDrawerState(drawer,true);uiDeskDrawerOrigin=null;}
  if(activator){activator.hidden=false;activator.setAttribute("aria-expanded",String(!drawer.hidden));
-  const active=g.shortage>.05||!!g.safety||Boolean(g.agenda?.unread);
+  const active=g.shortage>.05||!!g.safety||!!g.energyCrisis?.active||Boolean(g.agenda?.unread);
   activator.classList.toggle("vd-desk-alert-active",active);}
 }
 function uiDeskClick(ev){
  const key=ev.target.closest?.("[data-desk-toggle],[data-desk-local]");if(!key)return;
- const toggle=key.dataset.deskToggle,drawer=$("vd-desk-drawer"),open=$("vd-desk-alerts");
+ const toggle=key.dataset.deskToggle,drawer=$("vd-desk-drawer");
  if(toggle&&drawer){
-  drawer.hidden=toggle==="close"||!drawer.hidden;
-  open?.setAttribute("aria-expanded",String(!drawer.hidden));
-  if(drawer.hidden)open?.focus();else drawer.querySelector("button")?.focus();
+  const hidden=toggle==="close"||!drawer.hidden;
+  if(!hidden)uiDeskDrawerOrigin=key;
+  uiDeskDrawerState(drawer,hidden);
+  if(hidden)uiDeskFocusDrawerOrigin();else drawer.querySelector("button")?.focus();
  }
  const local=key.dataset.deskLocal;
  if(local==="chia"&&/^\d+$/.test(key.dataset.id??"")){const dest=$("chia-farm-"+key.dataset.id);dest?.scrollIntoView({block:"start"});const h=dest?.querySelector("h3");if(h){h.tabIndex=-1;h.focus({preventScroll:true});}}

@@ -347,7 +347,7 @@ sqlite.prepare("UPDATE mw_player SET game=? WHERE id=1").run(routeCheckSave);
  assert.equal(reply.game.cash,3376-off.fee);assert.equal(reply.ui.bankStatement.rows[0].amount,-off.fee);
  const third=reply.ui.multiCredit.offers.find(x=>x.id==="neon"&&x.amount===500);
  assert.ok(third?.ok,third?.reason);
- const ext=(await play({op:"action",action:{type:"externalCreditSign",k:third.id,amount:third.amount,quote:third.quote}},"market")).j;
+ const ext=(await play({op:"action",action:{type:"externalCreditSign",k:third.id,amount:third.amount,quote:third.quote,requestRef:"9ef206ef-4b39-4dd5-b20c-5775ba4ed816"}},"market")).j;
  assert.ok(ext.ok&&!ext.rejected,ext.msg);assert.equal(ext.ui.bankActive,"boreal");
  assert.equal(ext.ui.debt,50500);assert.equal(ext.ui.multiCredit.otherDebt,500);
  assert.equal(ext.game.cash,reply.game.cash+500-third.fee);

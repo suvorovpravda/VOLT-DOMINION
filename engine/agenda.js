@@ -27,7 +27,7 @@ function campaignAgenda(s,finance,{assetSpec,zoneAt,publicThreat}){
   }
  }
  for(const q of (s.projects??[])){
-  const date=q.at, code="p"+q.seq, target={kind:"project",id:q.seq};
+  const date=q.at, code="p"+q.seq, target={kind:"project",id:q.seq,z:q.z,stage:q.stage};
   if(["finance","permit","build"].includes(q.stage)&&date>0){
    const kind=q.stage==="build"?"travaux":"dossier",title={finance:"Décision de financement prévue",permit:"Décision de permis prévue",build:"Livraison du chantier prévue"}[q.stage];
    add(kind,code+":"+q.stage,date,title,assetSpec(q).name+" · "+zoneAt(s,q.z).name,target,{overdue:true});
@@ -57,8 +57,13 @@ function campaignAgenda(s,finance,{assetSpec,zoneAt,publicThreat}){
  for(const sale of s.fuelDispatches??[])if(sale.ref&&Number.isSafeInteger(sale.depotId)&&Number.isSafeInteger(sale.z)&&Object.hasOwn(fuels,sale.depotKey))
   fuelReminder({key:sale.depotKey,id:sale.depotId,z:sale.z},"sale",sale.amount,sale.at,sale.ref,"pending",0,sale.proceeds);
  for(const j of s.fuelAgendaDone??[])if(j.at>=now-7*288)fuelReminder(j,j.op,j.value,j.at,j.ref,"completed",j.seq,j.proceeds);
+ for(const a of s.upstream?.sites??[]){
+  const title=a.formation==="gas"?"Bassin gazier":"Gisement de pétrole", place=zoneAt(s,a.z).name;
+  if(a.readyAt>now)add("travaux","upstream:"+a.id,a.readyAt,"Livraison · "+title.toLowerCase(),title+" nº "+a.id+" · "+place,{kind:"upstream",id:a.id},{deadline:true});
+  else if(a.repairUntil>now)add("incident","upstream:"+a.id,a.repairUntil,"Reprise · "+title.toLowerCase(),title+" nº "+a.id+" · "+place,{kind:"upstream",id:a.id},{deadline:true});
+ }
  for(const l of (s.links??[]))add("reseau","l"+l.z,l.at,"Réception de ligne prévue",zoneAt(s,l.z).name,{kind:"line",z:l.z,at:l.at},{overdue:true});
- if(s.bid)add("contrat","c"+s.bid.z,s.bid.at,"Décision sur la concession",zoneAt(s,s.bid.z).name,{kind:"map"},{overdue:true});
+ if(s.bid)add("contrat","c"+s.bid.z,s.bid.at,"Décision sur la concession",zoneAt(s,s.bid.z).name,{kind:"map",z:s.bid.z},{overdue:true});
  for(const b of (s.mining?.buildings??[]))if(["review","decision","building","works","permit","hearing"].includes(b.stage)&&b.at>0)
   add(b.stage==="building"||b.stage==="works"?"travaux":"dossier","min"+b.id,b.at,b.stage==="building"||b.stage==="works"?"Livraison des locaux de minage":"Décision sur les locaux de minage","Implantation nº "+b.id,{kind:"mining"},{overdue:true});
  if(s.exchangeReady>0)add("reseau","exchange",s.exchangeReady,"Renforcement d’interconnexion","Mise en service de la capacité supplémentaire.",{kind:"connections"},{overdue:true});
@@ -90,14 +95,30 @@ function campaignAgenda(s,finance,{assetSpec,zoneAt,publicThreat}){
   add("finance","capital-governance",recovery.managementEligibleAt,"Réexamen de la gestion possible","Les critères de retour à la gestion peuvent être examinés dans Banque.",{kind:"rescue"});
  if(recovery?.streak>=14&&(recovery.book?.state||recovery.book?.private)&&recovery.buybackEligibleAt!=null)
   add("finance","capital-buyback",recovery.buybackEligibleAt,"Examiner un rachat de capital","Le prix et la réserve à protéger sont calculés dans le dossier.",{kind:"rescue"});
- if(s.termOffer?.expires>now)add("finance","offer",s.termOffer.expires,"Expiration de l’offre de prêt","Aucun tirage tant que tu n’acceptes pas.",{kind:"credit"},{deadline:true});
+ if(s.termOffer?.expires>now){
+  const o=s.termOffer, exact=Number.isSafeInteger(o.id)&&o.id>0;
+  add("finance","offer"+(exact?":"+o.id:""),o.expires,"Expiration de l’offre de prêt"+(exact?" nº "+o.id:""),
+   "Consulte les conditions de la banque. Aucun tirage tant que tu n’acceptes pas.",
+   exact?{kind:"credit-offer",id:o.id,at:o.expires}:{kind:"credit"},{deadline:true});
+ }
+ if(s.rule==="rivals")for(const offer of s.competition?.offers??[]){
+  if(!Number.isSafeInteger(offer.id)||offer.id<1||offer.expires<=now)continue;
+  const label=offer.kind==="buyout"?"l’offre de rachat":offer.kind==="partnership"?"l’offre de partenariat":"la proposition";
+  add("contrat","competition:"+offer.id,offer.expires,"Expiration de "+label,
+   [offer.rivalName,offer.place].filter(Boolean).join(" · "),{kind:"competition-offer",id:offer.id,at:offer.expires},
+   {deadline:true,amount:Number.isSafeInteger(offer.amountCents)?offer.amountCents/100000:null});
+ }
  if(s.funding?.at>0)add("finance","funding",s.funding.at,"Décision de la banque attendue","Un dossier de financement est en instruction.",{kind:"credit"},{overdue:true});
  for(const x of finance){
   if(x.fuelAgenda||!x.amount||!Number.isSafeInteger(x.originalAt??x.at))continue;
   const at=x.originalAt??x.at, code=Array.from(x.part+":"+String(x.id??"")+":"+x.label).reduce((h,c)=>Math.imul(h^c.charCodeAt(0),16777619)>>>0,2166136261);
   const topic=x.part==="check"?"reseau":x.part==="nuclear"?"travaux":"finance";
-  add(topic,"f"+code,at,x.label,x.amount>0?"Montant à payer":"Encaissement prévu",
-   {kind:x.part==="check"?"plant":x.part==="nuclear"?"tenders":"statement",...(x.part==="check"&&Number.isSafeInteger(x.id)&&x.id>0?{id:x.id}:{})},{amount:x.amount,overdue:x.amount>0,deadline:x.amount>0});
+  const valid=Number.isSafeInteger(x.id)&&x.id>0;
+  const target=x.part==="check"&&valid?{kind:"plant",id:x.id,at,section:"inspection"}:
+   x.part==="loan"&&valid?{kind:"loan",id:x.id,at}:
+   x.part==="loan"&&["public-advance","rescue"].includes(x.id)?{kind:"rescue",ref:x.id,at}:
+   {kind:x.part==="check"?"plant":x.part==="nuclear"?"tenders":"statement"};
+  add(topic,"f"+code,at,x.label,x.amount>0?"Montant à payer":"Encaissement prévu",target,{amount:x.amount,overdue:x.amount>0,deadline:x.amount>0});
  }
  return [...items.values()].sort((a,b)=>agendaOrder[a.priority]-agendaOrder[b.priority]||a.at-b.at||a.key.localeCompare(b.key));
 }

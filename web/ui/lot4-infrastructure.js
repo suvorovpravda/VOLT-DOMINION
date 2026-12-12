@@ -7,7 +7,7 @@ const lot4Stage={award:"Concession attribuée",port:"Base portuaire prête",wind
 const lot4Legs={award:"Instruction de concession",port:"Base portuaire",windfarm:"Fondations et parc",cable:"Raccordement sous-marin",commission:"Mise en service"};
 function lot4StageText(site){
  const p=site.project;
- if(!p)return "Consultation maritime";
+ if(!p)return site.competition?(site.competition.state==="pilot"?"Pilote concurrent · ":"Option concurrente · ")+site.competition.rivalName:"Consultation maritime";
  if(p.pending)return (lot4Legs[p.stage]??"Lot")+" · en cours";
  if(p.stage==="online"&&!p.supply?.shoreConnected)return "En service · poste côtier hors réseau";
  return lot4Stage[p.stage]??"En instruction";
@@ -38,7 +38,7 @@ function lot4OffshoreScreen(g,u){
  const p=site.project, power=(data.power??[]).map(x=>({...x,name:data.sites.find(s=>s.id===x.site)?.name}));
  const scopes=[["europe","Europe"],["france","France"],["coast","Secteurs côtiers"]].map(([k,label])=>button("lot4-sea-scope",label,'data-k="'+k+'" aria-pressed="'+String(lot4MaritimeScope===k)+'"',lot4MaritimeScope===k?"primary":"ghost")).join("");
  const roster=data.sites.map(x=>'<tr><th scope=row>'+button("lot4-site",e(x.name),'data-site="'+e(x.id)+'" aria-pressed="'+String(site.id===x.id)+'"',site.id===x.id?"primary":"ghost")+'</th><td>'+e(lot4StageText(x))+'</td><td>'+unit(x.depthM,"m",0)+'</td><td>'+unit(x.km,"km",0)+'</td><td>'+unit(x.windMeanMS,"m/s",1)+'</td></tr>').join("");
- const defaults=p?'<p class=meta>Dimensions figées après attribution.</p>':
+ const defaults=site.competition&&!p?'<p class=warn>Le concurrent détient le droit jusqu’au ' + e(caseMoment(site.competition.until)) + '. Consulte le journal : les offres sont facultatives.</p>':p?'<p class=meta>Dimensions figées après attribution.</p>':
   '<div class=vd-lot4-form><label>Fondations<select id=vd-offshore-foundation>'+site.foundations.map(x=>'<option value="'+e(x)+'">'+(x==="fixed"?"Posées":"Flottantes")+'</option>').join("")+
   '</select></label><label>Nombre d’éoliennes<input id=vd-offshore-units type=number min=1 max="'+site.maxUnits+'" value=1></label></div>'+
   button("lot4-quote","Étudier l’implantation",'data-op="offshoreApply" data-site="'+e(site.id)+'"',"primary");
@@ -62,7 +62,7 @@ function lot4UpstreamScreen(g,u){
  const projects=m.assets.map(a=>{
   const d=a.design,last=a.last??{},tot=a.totals;
   const btn=a.stage==="stopped"||a.stage==="active"?button("lot4-quote",a.on?"Arrêter":"Mettre en service",'data-op="upstreamActivate" data-id="'+a.id+'" data-enable="'+(!a.on?1:0)+'"',"primary"):"";
-  return '<section class=card><p class=label>'+e(a.place)+' · '+e(a.logistics)+'</p><h3>'+e(d.label)+' · nº '+a.id+'</h3><p><span class="chip '+(a.stage==="active"?"good":a.stage==="incident"?"warn":"")+'">'+e(lot4Stage[a.stage]??a.stage)+'</span></p>'+
+  return '<section class=card id="vd-upstream-'+a.id+'" tabindex="-1"><p class=label>'+e(a.place)+' · '+e(a.logistics)+'</p><h3>'+e(d.label)+' · nº '+a.id+'</h3><p><span class="chip '+(a.stage==="active"?"good":a.stage==="incident"?"warn":"")+'">'+e(lot4Stage[a.stage]??a.stage)+'</span></p>'+
    (a.stage==="construction"?row("Livraison",e(caseMoment(a.readyAt))):a.stage==="incident"?row("Reprise après réparation",e(caseMoment(a.repairUntil))):"")+
    '<div class=vd-lot4-kpis><div><small>Brut non combustible</small><strong>'+lot4Volume(a.raw,a.unit+" équiv.")+'</strong></div><div><small>Traité en attente d’évacuation</small><strong>'+lot4Volume(a.product,a.unit)+'</strong></div><div><small>Entré dans le dépôt</small><strong>'+lot4Volume(tot.shipped,a.unit)+'</strong></div></div>'+
    row("Extraction au dernier pas",lot4Flow(last.extract,a.unit))+row("Traitement au dernier pas",lot4Flow(last.produced,a.unit))+row("Évacuation au dernier pas",lot4Flow(last.shipped,a.unit))+

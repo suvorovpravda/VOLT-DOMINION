@@ -262,7 +262,8 @@ function commandBarView(s,p,runway,credit){
 function viewState(s,p,v,speed){
  const game={rule:s.rule,hq:s.hq,business:s.business,level:GRID.levelOf(s).label,reading:p.w.loadRegion,listing:GRID.playerListing(s),tutorial:GRID.tutorialState(s),worth:GRID.groupValue(s),cash:s.cash,rep:s.rep,t:s.t,carbon:s.generated?Math.round(s.em*1000/s.generated):0,cover:s.demand?100*s.sold/s.demand:100,speed,...summary(p),incident:!!s.incident};
  game.miningPowerAlerts=miningPowerAlerts(s,p);
- if(["rivals","carbon","cryptomarket","xchmarket","offshore","upstream","connections","ops"].includes(v))game.marketOrderScope=marketScope(s);
+ game.energyCrisis=GRID.crisisView(s,p);
+ if(["rivals","carbon","cryptomarket","xchmarket","offshore","upstream","connections","ops","map","arena","mining","market"].includes(v))game.marketOrderScope=marketScope(s);
  game.safety=s.safeFlag??null;game.clockPolicy=s.clockPolicy??"protect";game.clockNotice=s.clockNotice&&s.t-s.clockNotice.at<288?s.clockNotice:null;game.shift=s.shift?{until:s.shift.until,hours:s.shift.hours??12}:null;game.shiftPreference=shiftHours(s);game.checkpointAt=s.manualSavedAt??null;game.releve=s.releve??null;
  const projectsPending=s.projects.filter(q=>["approved","blocked"].includes(q.stage)).length, wirePending=s.plants.filter(p=>p.readyAt<=s.t&&(!GRID.wired(p,s.t)||p.wireAt!==undefined&&!p.on)).length;
  const cityPending=s.mining.buildings.filter(b=>["question","approved","hearing"].includes(b.stage)||b.sideDeal?.state==="offer").length;
@@ -270,6 +271,8 @@ function viewState(s,p,v,speed){
  const ui={};
  if(["offshore","map","ops","connections"].includes(v))ui.offshore=lot4OffshoreProjection(s,p);
  if(["upstream","fuels","ops"].includes(v))ui.upstream=GRID.lot4UpstreamView(s);
+ if(["map","rivals","arena","offshore"].includes(v))ui.competition=GRID.competitionView(s,p);
+ if(["ops","mining","arena","marketref","powerdesk","rivals"].includes(v))ui.energyCrisis=GRID.crisisView(s,p,v==="ops"||v==="mining",true);
  if(["map","connections","ops"].includes(v)&&s.hq!==null)ui.privateLinks=GRID.privateLinkView(s,p);
  if(["mining","xchmarket"].includes(v))ui.xchMarket=xchCampaignProjection(s,z=>GRID.zoneAt(s,z).name);
  if(["plant","market","mining"].includes(v))ui.agentMood=GRID.publicStaff(s,v);
@@ -283,6 +286,16 @@ function viewState(s,p,v,speed){
  if(v==="agenda")ui.agenda=agenda;
  if(v==="fuels")ui.fuelAgenda=agenda.filter(x=>x.target.kind==="fuel");
  game.commandBar=commandBarView(s,p,runway,creditDecision);
+ const nextVital=agenda.filter(x=>x.at>=s.t&&x.at<=s.t+30*288&&
+   (x.kind==="travaux"||x.kind==="reseau"&&x.target.kind==="line"||x.target.kind==="loan"||x.target.kind==="rescue"&&!!x.target.ref))
+  .sort((a,b)=>a.at-b.at||a.key.localeCompare(b.key))[0];
+ const unservedPriorityPowerMW=p.client.critical.unserved+p.client.domestic.unserved;
+ game.vitals={cashEUR:s.cash*1000,operatingEURPerHour:p.net*1000/GRID.STEP,
+  injectedPowerMW:Math.max(0,p.output-(p.privateLinks??[]).reduce((n,l)=>n+(l.sentMW??0),0)),
+  demandPowerMW:p.demand,unservedPriorityPowerMW,spotEURPerMWh:p.powerPrice,energyCrisis:!!p.crisis.active,
+  competition:Math.abs(p.aiPriceDelta)>1e-6,nextEvent:nextVital?{label:nextVital.title,tick:nextVital.at}:null,
+  criticalCount:activeAgenda.filter(x=>["urgent","late"].includes(x.priority)).length+
+    Number(unservedPriorityPowerMW>.005)+Number(!!p.crisis.active)+Number(!!s.incident)};
  game.post={creditBlock:GRID.atlasCreditAccess(s)||creditDecision.status?.reason||null,plants:s.plants.length,online:s.plants.filter(a=>a.on&&(p.powers[a.id]??0)>0).length,linked:s.linked.length,lines:s.links.length,
   projects:s.projects.filter(d=>!["done","refused","cancelled"].includes(d.stage)).length,works:s.projects.filter(d=>d.stage==="build").length,
   rivals:s.rule==="solo"?0:s.rivals.filter(r=>!r.acquired).length,listed:Object.values(s.stakes??{}).filter(v=>v>0).length,heat:Object.keys(s.prospectDeals??{}).length,
@@ -351,7 +364,7 @@ function viewState(s,p,v,speed){
   const labels=new Map(s.plants.map(a=>[a.id,GRID.assetSpec(a).name+" #"+a.id+" · "+GRID.zoneAt(s,a.z).name]));
   ui.liveAssets=p.assets;
   ui.liveHistory=(s.assetHistory??[]).map(({t,assets,storage,grid})=>({t,assets,storage,grid}));
-  ui.liveGrid={spotMW:p.imported-p.fixedMW,coveredMW:p.fixedMW,spotPrice:p.importPrice,gasMarginal:p.marginal,spotOn:s.marketOn};
+  ui.liveGrid={spotMW:p.imported-p.fixedMW,coveredMW:p.fixedMW,spotPrice:p.importPrice,gasMarginal:p.marginal,spotOn:s.marketOn||p.marketOn};
   ui.batteries=p.batteries.map(b=>({...b,sources:b.sources.map(r=>({...r,label:r.groupId?"Groupe gaz nº "+r.groupId:r.id?labels.get(r.id):r.id===0?"Import au comptant":"Surplus disponible du réseau"}))}));
   ui.storageArbitrage=s.storageArbitrage===true;
   ui.storageFlow={networkMW:p.batteries.reduce((n,b)=>n+b.toDemandMW,0),surplusMW:p.batteries.reduce((n,b)=>n+b.toSurplusMW,0),groupSaleMW:p.spot,spotPrice:p.powerPrice,curtailedMW:p.curtailed};
@@ -367,7 +380,7 @@ function viewState(s,p,v,speed){
    ui.hedgeReceipts=(s.hedgeOrders??[]).filter(d=>d.status==="completed").slice(0,6).map(d=>publicPricedOrder(d,s.t));
    ui.supplyReceipts=(s.supplyOrders??[]).filter(d=>d.status==="completed").slice(0,6).map(d=>publicPricedOrder(d,s.t));
   }
-  Object.assign(ui,GRID.bankingView(s,v==="market"),{closing:s.closing??[],imported:p.imported,spot:p.spot,marginal:p.marginal,importPrice:p.importPrice,exchange:s.exchange,difficulty:s.difficulty,credit:creditDecision,loanRate:GRID.levelOf(s).rate,grantUsed:s.grantsWon>0,funding:s.funding??null,fundingAgain:s.fundingSeenAt+288,exchangeReady:s.exchangeReady,marketOn:s.marketOn,debt:s.debt,fixedMW:p.fixedMW,hedge:s.hedge??null,offer:GRID.fixedOffer(),limit:GRID.localLimit(s),net:p.net/GRID.STEP,gross:p.gross/GRID.STEP,fuel:p.fuel/GRID.STEP,fine:p.fine/GRID.STEP,contract:s.contract?{name:s.contract.name,at:s.contract.at,target:s.contract.target,reward:s.contract.reward,served:s.contract.served,need:s.contract.need,cover:s.contract.need?100*s.contract.served/s.contract.need:null}:null});
+  Object.assign(ui,GRID.bankingView(s,v==="market"),{closing:s.closing??[],imported:p.imported,spot:p.spot,marginal:p.marginal,importPrice:p.importPrice,exchange:s.exchange,difficulty:s.difficulty,credit:creditDecision,loanRate:GRID.levelOf(s).rate,grantUsed:s.grantsWon>0,funding:s.funding??null,fundingAgain:s.fundingSeenAt+288,exchangeReady:s.exchangeReady,marketOn:p.marketOn,debt:s.debt,fixedMW:p.fixedMW,hedge:s.hedge??null,offer:GRID.fixedOffer(),limit:GRID.localLimit(s),net:p.net/GRID.STEP,gross:p.gross/GRID.STEP,fuel:p.fuel/GRID.STEP,fine:p.fine/GRID.STEP,contract:s.contract?{name:s.contract.name,at:s.contract.at,target:s.contract.target,reward:s.contract.reward,served:s.contract.served,need:s.contract.need,cover:s.contract.need?100*s.contract.served/s.contract.need:null}:null});
  }
  if(v==="market"){
   ui.hrTax=GRID.hrTaxView(s);
@@ -380,6 +393,16 @@ function viewState(s,p,v,speed){
   const projects=GRID.publicProjects(s).projects.filter(q=>q.capital).sort((a,b)=>(order[a.stage]??3)-(order[b.stage]??3)||b.seq-a.seq).slice(0,4);
   const tenders=GRID.publicTenders(s,p);
   ui.cryptoCollateral=GRID.cryptoCollateralView(s,p.w);
+  const cryptoMax=ui.cryptoCollateral.blocker?0:Math.max(0,...ui.cryptoCollateral.options.map(x=>x.max??0));
+  const cryptoSample=cryptoMax>0?GRID.cryptoCollateralQuote(s,Object.keys(MINE_BOOK.assets).find(k=>mineTicker(k)===ui.cryptoCollateral.options.find(x=>x.max===cryptoMax)?.ticker),Math.min(cryptoMax,500),p.w):null;
+  ui.multiCredit.guarantees={
+   cash:{terms:creditDecision.terms,reserves:creditDecision.reserves,max:creditDecision.room,
+     available:s.difficulty==="realistic",label:"Apport et réserve de trésorerie, pas de nantissement.",offer:creditDecision.termBank.offer},
+   physical:{available:!!ui.restructuring?.offers?.some(x=>x.kind==="secured"),label:"Actif en garantie uniquement dans un prêt de sauvetage, hors comparatif."},
+   crypto:{max:cryptoMax,term:ui.cryptoCollateral.term,tickers:ui.cryptoCollateral.options.filter(x=>x.share>0).map(x=>x.ticker),
+    rate:Math.round((GRID.levelOf(s).rate+.012)*1e6)/1e6, reason:ui.cryptoCollateral.blocker,
+    quoted:cryptoSample?.ok?{amount:cryptoSample.amount,payment:cryptoSample.payment}:null}};
+
   ui.financeGuide={projects:projects.map(q=>({seq:q.seq,name:q.name,gap:q.capital.gap,aidPending:q.capital.creditPending,aid:(q.aidOptions??[]).filter(a=>a.eligible).map(({key,label,program,amount})=>({key,label,program,amount}))})),
    missions:tenders.offers.slice().sort((a,b)=>a.bond-b.bond).slice(0,3).map(({name,bond,award,hours})=>({name,bond,award,hours})),missionActive:!!tenders.active};
  }
@@ -455,6 +478,7 @@ function viewState(s,p,v,speed){
  }),h2Margin:p.h2MarketValue-p.importPrice,h2Made:p.h2Made});
  if(v==="tenders")Object.assign(ui,GRID.publicTenders(s,p),{nuclearCampaign:GRID.publicNuclearCampaign(s,p)}); if(v==="projects"){
   const board=GRID.publicProjects(s);
+  ui.projectAidDesk=GRID.projectAidDesk(s);
   ui.aidCalendar=Object.entries(GRID.projectAidOffer(s,"hydro",0)).map(([key,{label,program,open,closesAt,reopensAt}])=>({key,label,program,open,closesAt,reopensAt}));
   ui.projectOpportunities=board.opportunities;
   ui.projectCredit=creditDecision.available;
@@ -488,8 +512,10 @@ const minePowerToken=x=>typeof x==="string"&&x.length<=100&&/^mp:\d+:[0-3]:(comm
 // evict a reference into an executable one; reject new orders if full.
 const marketOrderRef=id=>typeof id==="string"&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(id);
 const marketCryptoType=type=>type==="cryptoBuy"||type==="cryptoSell";
-const directMarketType=type=>lot4InfraOp(type)||type==="xchSell"||marketCryptoType(type)||["block","blockSell","carbonBuy","carbonSell"].includes(type);
-const marketTarget=action=>action.type==="privateLinkBuild"?action.sourceKey+">"+action.targetKey:lot4OffshoreOp(action.type)?action.site:action.type==="upstreamBuild"?action.formation+":"+action.z:marketCryptoType(action.type)?action.k:action.id??null;
+const crisisOperation=type=>type==="crisisStart"||type==="crisisApply";
+const externalCredit=type=>type==="externalCreditSign";
+const directMarketType=type=>externalCredit(type)||crisisOperation(type)||type==="competitionAccept"||lot4InfraOp(type)||type==="xchSell"||marketCryptoType(type)||["block","blockSell","carbonBuy","carbonSell"].includes(type);
+const marketTarget=action=>action.type==="privateLinkBuild"?action.sourceKey+">"+action.targetKey:lot4OffshoreOp(action.type)?action.site:action.type==="upstreamBuild"?action.formation+":"+action.z:marketCryptoType(action.type)||externalCredit(action.type)?action.k:action.id??null;
 function lot4Request(input){
  if(!input||!lot4InfraOp(input.type))return null;
  const {type,site,foundation,units,step,z,formation,id,on}=input;
@@ -502,16 +528,16 @@ function lot4Request(input){
  if(type==="upstreamBuild")return ["gas","oil"].includes(formation)&&Number.isSafeInteger(z)&&z>=0&&z<=3?{type,formation,z}:null;
  return Number.isSafeInteger(id)&&id>0&&id<2e9&&typeof on==="boolean"?{type,id,on}:null;
 }
-const marketCryptoTicket=action=>lot4InfraOp(action.type)?[action.quote??null,action.foundation??null,action.units??null,action.step??null,action.on??null,...(action.type==="privateLinkBuild"?[action.capacityMW]:[])]:action.type==="xchSell"?[action.quote,action.xchAtoms,action.limitPriceCents]:[action.quote,action.amount??action.percent];
-const marketHasTicket=type=>lot4InfraOp(type)||type==="xchSell"||marketCryptoType(type);
+const marketCryptoTicket=action=>crisisOperation(action.type)?[action.k,action.quote]:action.type==="competitionAccept"?[action.quote]:lot4InfraOp(action.type)?[action.quote??null,action.foundation??null,action.units??null,action.step??null,action.on??null,...(action.type==="privateLinkBuild"?[action.capacityMW]:[])]:action.type==="xchSell"?[action.quote,action.xchAtoms,action.limitPriceCents]:[action.quote,action.amount??action.percent];
+const marketHasTicket=type=>externalCredit(type)||crisisOperation(type)||type==="competitionAccept"||lot4InfraOp(type)||type==="xchSell"||marketCryptoType(type);
 const xchInput=input=>input&&Number.isSafeInteger(input.id)&&input.id>0&&input.id<2e9&&
  xchValidAtoms(input.xchAtoms,1)&&xchSafeInt(input.limitPriceCents??0,0,100000000)?{id:input.id,xchAtoms:input.xchAtoms,limitPriceCents:input.limitPriceCents??0}:null;
 const marketOrderLimit=1500;
 const marketScope=s=>s.marketOrderEpoch??"legacy";
 const marketOrderBook=s=>s.marketOrderReceipts??{};
 const marketOrderPublic=(id,r)=>({id,type:r.type,...(r.target===null?{}:{target:r.target}),status:r.rejected?"refused":"completed",at:r.at,
- amountCents:r.amountCents,quantity:r.quantity,...(r.type==="xchSell"&&Number.isSafeInteger(r.grossCents)?{grossCents:r.grossCents,feeCents:r.feeCents}:{}),unit:lot4InfraOp(r.type)?"opération":r.type==="xchSell"?"XCH":marketCryptoType(r.type)?mineTicker(r.target):r.target===null?"quotas":"actions",message:r.message});
-const marketPosition=(s,action)=>lot4InfraOp(action.type)?0:action.type==="xchSell"?(xchAtomsFromBalance(xchCampaignFarm(s,action.id)?.xch??0)??0):marketCryptoType(action.type)?s.mining?.sideWallet?.[action.k]??0:action.id===undefined?s.carbon.bank:(s.stakes?.[action.id]??0)*10000;
+ amountCents:r.amountCents,quantity:r.quantity,...(externalCredit(r.type)&&r.credit?{credit:r.credit}:{}),...(r.type==="xchSell"&&Number.isSafeInteger(r.grossCents)?{grossCents:r.grossCents,feeCents:r.feeCents}:{}),unit:(externalCredit(r.type)||crisisOperation(r.type)||lot4InfraOp(r.type)||r.type==="competitionAccept")?"opération":r.type==="xchSell"?"XCH":marketCryptoType(r.type)?mineTicker(r.target):r.target===null?"quotas":"actions",message:r.message});
+const marketPosition=(s,action)=>externalCredit(action.type)||crisisOperation(action.type)||lot4InfraOp(action.type)||action.type==="competitionAccept"?0:action.type==="xchSell"?(xchAtomsFromBalance(xchCampaignFarm(s,action.id)?.xch??0)??0):marketCryptoType(action.type)?s.mining?.sideWallet?.[action.k]??0:action.id===undefined?s.carbon.bank:(s.stakes?.[action.id]??0)*10000;
 function allowedAction(input){
  const k=typeof input.k==="string"&&input.k.length<20?input.k:"", z=Number.isInteger(input.z)&&input.z>=0&&input.z<=3?input.z:-1, id=Number.isInteger(input.id)&&input.id>=1&&input.id<2000000000?input.id:-1;
  const rivalIndex=Number.isInteger(input.id)&&input.id>=0?input.id:-1;
@@ -639,6 +665,10 @@ function allowedAction(input){
   case "minePowerSign":{const q=minePowerRequest(input);return q&&minePowerToken(input.quote)?{type:input.type,...q,quote:input.quote}:null;}
   case "minePowerCancel":return z>=0&&minePowerToken(input.quote)?{type:input.type,z,quote:input.quote}:null;
   case "chiaPlotService":return id>0&&typeof input.quote==="string"&&/^xp:\d+:\d+:\d+:\d+:\d+$/.test(input.quote)&&input.quote.length<80?{type:input.type,id,quote:input.quote}:null;
+  case "crisisStart":case "crisisApply":return marketOrderRef(input.requestRef)&&
+    (input.type==="crisisStart"?["moderate","reference","severe"]:["sleep","storage","market"]).includes(k)&&
+    typeof input.quote==="string"&&/^ec1:(?:start:[0-9]{1,12}|(?:sleep|battery|fuel|private|market):[0-9]{1,12}:[a-f0-9]{8})$/.test(input.quote)?{type:input.type,k,quote:input.quote,requestRef:input.requestRef}:null;
+  case "competitionAccept":return Number.isSafeInteger(input.id)&&input.id>0&&input.id<2e9&&marketOrderRef(input.requestRef)&&typeof input.quote==="string"&&input.quote.length<140&&/^ci1(?::[a-z0-9-]+){6}$/.test(input.quote)?{type:input.type,id:input.id,quote:input.quote,requestRef:input.requestRef}:null;
   case "privateLinkBuild":case "offshoreApply":case "offshoreAdvance":case "upstreamBuild":case "upstreamActivate":{
    const q=lot4Request(input);
    return q&&marketOrderRef(input.requestRef)&&(q.type==="upstreamActivate"||typeof input.quote==="string"&&input.quote.length<=180&&/^[a-z0-9:-]+$/.test(input.quote))?
@@ -667,7 +697,7 @@ function allowedAction(input){
   case "carbonBuy":case "carbonSell":return marketOrderRef(input.requestRef)?{type:input.type,requestRef:input.requestRef}:null;
   case "shadowReply":return ["accept","decline","report"].includes(k)?{type:input.type,k,roll:new DataView(rnd(4).buffer).getUint32(0)/4294967296}:null;
   case "bankEvidence":return id>=1&&id<=4?{type:input.type,id:id-1}:null;
-  case "externalCreditSign":return Object.hasOwn(BANKS,k)&&Number.isInteger(input.amount)&&input.amount>=500&&input.amount<=18000&&typeof input.quote==="string"&&/^multi-[a-z]+-[a-z]+(?:-\d{1,14}){5}$/.test(input.quote)?{type:input.type,k,amount:input.amount,quote:input.quote}:null;
+  case "externalCreditSign":return marketOrderRef(input.requestRef)&&Object.hasOwn(BANKS,k)&&Number.isInteger(input.amount)&&input.amount>=500&&input.amount<=18000&&typeof input.quote==="string"&&/^multi-[a-z]+-[a-z]+(?:-\d{1,14}){5}$/.test(input.quote)?{type:input.type,k,amount:input.amount,quote:input.quote,requestRef:input.requestRef}:null;
   case "bankRefinance":return ["meridienne","neon","sillon","boreal","rhenane","oriel","selene"].includes(k)&&[120,180,240].includes(input.term)&&typeof input.quote==="string"&&/^refi-[a-z]+-[a-z]+(?:-\d{1,14}){5}$/.test(input.quote)?{type:input.type,k,term:input.term,quote:input.quote}:null;
   case "hqContract":return Object.hasOwn(HQ_OPTIONS,k)&&(input.mode===undefined||["now","deferred"].includes(input.mode))?{type:input.type,k,mode:input.mode??"now"}:null;
   case "hqPayBill":return {type:input.type};
@@ -1100,6 +1130,9 @@ async function play(db,input,now){
  const privateRequest=requested==="privateLinkQuote"?lot4Request({...input.quote,type:"privateLinkBuild"}):null;
  if(requested==="privateLinkQuote"&&(!privateRequest||v!=="connections"))return failure("Paramètres de liaison privée invalides.",400);
  if(requested==="lot4Quote"&&(!q4||q4.type==="privateLinkBuild"||v!==lot4Route(q4.type)))return failure("Paramètres de devis du chantier invalides.",400);
+ if(externalCredit(action?.type)&&v!=="market")return failure("Confirme le prêt depuis Banque.",400);
+ if(crisisOperation(action?.type)&&!["ops","mining"].includes(v))return failure("Confirme l’arbitrage dans Conduite ou Minage.",400);
+ if(action?.type==="competitionAccept"&&v!=="rivals")return failure("Confirme l’offre dans Marchés.",400);
  if(lot4InfraOp(action?.type)&&v!==lot4Route(action.type))return failure("Ouvre le chantier concerné pour confirmer.",400);
  const xchRequest=requested==="xchQuote"&&v==="xchmarket"?xchInput(input.quote):null;
  if(requested==="xchQuote"&&!xchRequest||["xchSell","xchSchedule"].includes(action?.type)&&v!=="xchmarket")return failure("Ouvre le marché XCH et vérifie la quantité.",400);
@@ -1171,7 +1204,9 @@ async function play(db,input,now){
    }else rejected=true;
    if(protectedMarket){
     const xchFill=action.type==="xchSell"&&!rejected?c.s.mining.xchSales?.find(q=>q.ref===action.requestRef):null;
-    const receipt={type:action.type,...(xchFill?{grossCents:xchFill.grossCents,feeCents:xchFill.feeCents}:{}),target:marketTarget(action),...(marketHasTicket(action.type)?{ticket:marketCryptoTicket(action)}:{}),rejected,at:c.s.t,
+    const loan=externalCredit(action.type)&&!rejected?c.s.termLoans.find(l=>l.signRef===action.requestRef):null;
+    const receipt={type:action.type,...(loan?{credit:{loanId:loan.id,lender:loan.lenderName,principalCents:Math.round(loan.amount*100000),
+      feeCents:Math.round(loan.fee*100000),paymentCents:Math.round(loan.payment*100000),due:loan.due,term:loan.term,rate:loan.rate}}:{}),...(xchFill?{grossCents:xchFill.grossCents,feeCents:xchFill.feeCents}:{}),target:marketTarget(action),...(marketHasTicket(action.type)?{ticket:marketCryptoTicket(action)}:{}),rejected,at:c.s.t,
      amountCents:Math.round((c.s.cash-marketCash)*100000),quantity:(marketPosition(c.s,action)-position)/(action.type==="xchSell"?XCH_ATOMS_PER_XCH:1),message:note};
     (c.s.marketOrderReceipts??={})[action.requestRef]=receipt;
     c.changed=true;

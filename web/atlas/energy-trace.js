@@ -30,7 +30,7 @@ function energyCashTracePanel(t){
  ${row("Export",flow(electric.export)+" à "+vdTraceFmt(electric.export.rate,"€/MWh"))}
  ${row("Charge / décharge des batteries",flow(l.batteryCharge)+" / "+flow(l.batteryDischarge))}
  ${row("Déficit",flow(electric.deficit))}
- <p class=meta>Effet dans le cours spot du pas, avant arrondi : gaz ${vdTraceFmt(price.gas,"€/MWh")} ; fioul ${vdTraceFmt(price.oil,"€/MWh")}. Le marché, les concurrents et les incidents influent aussi sur le prix.</p>
+ <p class=meta>Effet dans le cours spot du pas, avant arrondi : gaz ${vdTraceFmt(price.gas,"€/MWh")} ; fioul ${vdTraceFmt(price.oil,"€/MWh")}. La concurrence contribue à hauteur de ${vdTraceFmt(price.rivals,"€/MWh")}.${Number.isFinite(price.gasCrisis)?" Prime du choc 2022 (après arrondi) : "+vdTraceFmt(price.gasCrisis,"€/MWh")+".":""} Les incidents peuvent aussi jouer.</p>
  </article><article class=tile><h3>3 · Usages en aval</h3>
  ${row("Minage, tous sites",flow(l.mining))}${row("Dont réseau du groupe",flow(l.miningGrid))}
  ${l.miningChia?row("Dont farming Chia (réseau du groupe)",chiaFlow(l.miningChia)):""}

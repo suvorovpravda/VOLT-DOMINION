@@ -1,7 +1,7 @@
 "use strict";
 const a=require("node:assert/strict"),vm=require("node:vm"),fs=require("node:fs");
-const keys=["history-2025","hubs","region-archive","mining-history","mining","climate-2025","campaign-setup","line-plans","madrid","grid"];
-const G=vm.runInNewContext(keys.map(k=>fs.readFileSync("engine/"+k+".js","utf8")).join("\n")+"\nGRID");
+const keys=[...fs.readFileSync("scripts/build.py","utf8").match(/^inputs=\[(.*)\]$/m)[1].matchAll(/root\/'([^']+)'/g)].map(m=>m[1]);
+const G=vm.runInNewContext(keys.map(k=>fs.readFileSync(k,"utf8")).join("\n")+"\nGRID",{structuredClone});
 a.equal(typeof G.multiCreditView,"function","Le guichet multi-prêteurs doit exister.");
 let s=G.configure(G.campaign("normal","rivals"),"aix","easy","producer",{guide:false});s.bank="meridienne";s.t=22000;s.rep=80;s.cash=4000;s.debt=50032;
 s.history=Array.from({length:20},()=>({m:3/12}));
