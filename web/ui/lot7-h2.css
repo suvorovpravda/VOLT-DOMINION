@@ -1,0 +1,15 @@
+.vd-h2 {display:grid;gap:1rem}
+.vd-h2 :is(h2,h3,h4,p) {margin:0}
+.vd-h2 .vd-h2-kpis,.vd-h2 .vd-h2-columns {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.75rem}
+.vd-h2 .vd-h2-kpis>div,.vd-h2 .vd-h2-box {border:1px solid var(--border,#35425a);border-radius:.7rem;background:var(--panel,rgba(13,25,45,.64));padding:.9rem;min-width:0}
+.vd-h2 .vd-h2-kpis strong {display:block;margin-top:.15rem}
+.vd-h2 .vd-h2-box {display:grid;align-content:start;gap:.7rem}
+.vd-h2 .vd-h2-form {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.65rem;align-items:end}
+.vd-h2 label {display:grid;gap:.25rem;font-weight:600}
+.vd-h2 :is(select,input:not([type=checkbox])) {box-sizing:border-box;width:100%;min-width:0}
+.vd-h2 .vd-h2-row {display:flex;justify-content:space-between;align-items:baseline;gap:.65rem;padding:.3rem 0;border-bottom:1px solid var(--border,#35425a)}
+.vd-h2 .vd-h2-row:last-child {border-bottom:0}
+.vd-h2 .vd-h2-row dd {margin:0;text-align:right;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.vd-h2 dl {margin:0}
+.vd-h2 .vd-h2-pill {display:inline-flex;border:1px solid currentColor;border-radius:999px;padding:.12rem .5rem;font-size:.82em}
+.vd-h2 #vd-h2-status:empty {display:none}

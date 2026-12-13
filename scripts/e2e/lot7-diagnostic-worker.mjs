@@ -1,0 +1,90 @@
+import assert from "node:assert/strict";
+import {DatabaseSync} from "node:sqlite";
+import {createHash,createHmac,randomUUID} from "node:crypto";
+import {readFileSync,writeFileSync} from "node:fs";
+import {pathToFileURL} from "node:url";
+
+const workerURL=process.env.VOLT_WORKER?pathToFileURL(process.env.VOLT_WORKER):new URL("../../dist/server/index.js",import.meta.url);
+const {default:worker}=await import(workerURL);
+const sqlite=new DatabaseSync(":memory:");
+sqlite.exec(readFileSync(new URL("../../drizzle/0000_player.sql",import.meta.url),"utf8"));
+const DB={prepare(sql){return {bind(...args){const s=sqlite.prepare(sql);return {
+ first:async()=>s.get(...args)??null,run:async()=>s.run(...args),all:async()=>({results:s.all(...args)})};}};},
+ async batch(q){sqlite.exec("BEGIN");try{const r=[];for(const f of q)r.push(await f.run());sqlite.exec("COMMIT");return r;}catch(e){sqlite.exec("ROLLBACK");throw e;}}};
+const origin="https://diagnostic-fixture.invalid",env={DB,MEGAWATT_AUTH_KEY:"1234567890abcdef".repeat(4)};
+let now=1796800000000;Date.now=()=>now;
+const nonce=Buffer.alloc(8);nonce.writeBigUInt64BE(BigInt(Math.floor(now/30000)));
+const otp=createHmac("sha1","12345678901234567890").update(nonce).digest();
+const code=String((otp.readUInt32BE(otp.at(-1)&15)&0x7fffffff)%1000000).padStart(6,"0");
+const call=(body,cookie,path="/api/play")=>worker.fetch(new Request(origin+path,{
+ method:"POST",headers:{Origin:origin,"Content-Type":"application/json",...(cookie?{Cookie:cookie}:{})},body:JSON.stringify(body)
+}),env);
+const setup=await call({pin:"Quartz!9Roche&27",seed:"GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",code},null,"/api/setup");
+assert.equal(setup.status,200);
+const cookie=setup.headers.get("set-cookie").split(";")[0];
+const hq=await call({op:"hq",hub:"aix",view:"projects",level:"easy",business:"producer",guide:false,worldSeed:"AIX-2021"},cookie);
+assert.equal(hq.status,200);assert.equal((await hq.json()).game.hq,"aix");
+const row=()=>sqlite.prepare("SELECT game,rev,speed FROM mw_player WHERE id=1").get();
+const current=()=>JSON.parse(row().game);
+const {default:vm}=await import("node:vm");
+const src=readFileSync(workerURL,"utf8");
+const G=vm.runInNewContext(src.slice(0,src.indexOf("const HTML="))+"\nGRID",{structuredClone});
+const update=s=>sqlite.prepare("UPDATE mw_player SET game=? WHERE id=1").run(JSON.stringify(s));
+const run=async(body={})=>{
+ const r=await call({op:"read",view:"arena",...body},cookie),j=await r.json();assert.equal(r.status,200,JSON.stringify(j));return j;
+};
+const pass=j=>assert.notEqual(j.rejected,true,JSON.stringify({msg:j.msg,error:j.error}));
+const close=(x,y,t=1e-6)=>assert.ok(Math.abs(x-y)<t,JSON.stringify({actual:x,expected:y}));
+const s=current();
+const plant=(id,k,z,more={})=>({id,k,z,on:true,readyAt:0,wireAt:0,wear:0,repairUntil:0,...more});
+s.cash=280000;s.t=4096;s.owned=[0,1];s.linked=[0,1];s.supplyHome=false;s.marketOn=true;s.exchange=120;
+s.gridRoutes={1:{voltage:"hvdc",capacityMW:150,lossRate:.01243,distanceKm:23.89}};
+s.rule="rivals";s.clockPolicy="notify";s.inspectionAutoRestart=true;s.bankLedger={start:s.t,opening:s.cash,clipped:false,rows:[]};
+s.plants=[plant(100,"nuclear",0),plant(101,"nuclear",0),plant(102,"nuclear",0),plant(103,"battery",1,{model:"stationary_10h"})];
+s.batteryBalances={103:72};s.batteryModes={103:"charge"};update(s);
+const stable=()=>sqlite.prepare("SELECT game,rev,speed,clock_at,lease_until FROM mw_player WHERE id=1").get();
+async function post(input,expected=200){
+ const r=await call(input,cookie); const j=await r.json(); assert.equal(r.status,expected,j.error??j.msg??input.op);return j;
+}
+const initial=stable();
+assert.equal((await call({op:"diagnosticRead",view:"ops"})).status,401);
+const d0=await post({op:"diagnosticRead",view:"ops"});
+assert.equal(d0.diagnostic.lastHour.observedTicks,0);
+assert.deepEqual(stable(),initial);
+const pd={op:"spotSimulate",view:"plant",candidates:[0,3000]};
+await post({...pd,candidates:[1,2,3,4,5]},400);
+const q=await post(pd);
+assert.equal(q.projection.ticks,12);
+assert.equal(q.projection.alternatives.length,2);
+assert.deepEqual(stable(),initial);
+const action={op:"spotApply",view:"plant",ceiling:0,guard:q.guard,requestRef:randomUUID()};
+const receipt=(await post(action)).receipt, after=stable();
+assert.equal(current().dispatchPolicy.spotCeil,0);
+assert.equal(after.rev,initial.rev+1);
+assert.deepEqual((await post(action)).receipt,receipt);
+assert.deepEqual(stable(),after);
+await post({...action,ceiling:1},409);
+await post({...action,requestRef:randomUUID()},409);
+const w2=await post({...pd,candidates:[3000]});
+await post({...action,ceiling:3000,guard:w2.guard,requestRef:randomUUID()});
+const after2=stable();
+assert.deepEqual((await post(action)).receipt,receipt);
+assert.deepEqual(stable(),after2,"le rejeu tardif ne rétablit pas le premier plafond");
+assert.equal(current().dispatchPolicy.spotCeil,3000);
+const history=current();
+delete history.diagnosticHistory;
+for(let i=0;i<12;i++)G.tick(history);
+update(history);
+const held=stable();
+const d1=await post({op:"diagnosticRead",view:"market"});
+assert.equal(d1.diagnostic.lastHour.observedTicks,12);
+assert.equal(d1.diagnostic.lastDay.observedTicks,12);
+assert.deepEqual(stable(),held);
+const move=sqlite.prepare("UPDATE mw_player SET speed=16,clock_at=?,lease_until=? WHERE id=1");move.run(now-30000,now+60000);
+const moving=stable();
+await post({op:"diagnosticRead",view:"ops"});
+await post(pd);
+assert.deepEqual(stable(),moving,"la lecture et le simulateur ne rattrapent jamais l'horloge");
+assert.equal(sqlite.prepare("PRAGMA integrity_check").get().integrity_check,"ok");
+console.log(JSON.stringify({diagnosticReadOnly:true,projectionReadOnly:true,activeClockReadOnly:true,lateReplaySafe:true,sqlite:"ok",validatedTicks:d1.diagnostic.lastHour.observedTicks}));
+sqlite.close();

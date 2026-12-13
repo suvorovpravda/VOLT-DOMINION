@@ -1,0 +1,14 @@
+.vd-diagnostic-dialog{max-inline-size:100%;overflow-wrap:anywhere}
+#modal:has(.vd-diagnostic-dialog){width:min(70rem,calc(100vw - 24px));max-height:89dvh}
+.vd-diagnostic-dialog h2,.vd-diagnostic-dialog h3{margin-block:.65rem .35rem}
+.vd-diagnostic-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(15rem,100%),1fr));gap:.25rem .75rem;margin-block:.65rem}
+.vd-diagnostic-period,.vd-diagnostic-dialog details{margin-block:.65rem;border:1px solid currentColor;border-radius:.5rem;padding:.55rem .7rem}
+.vd-diagnostic-period summary,.vd-diagnostic-dialog summary{font-weight:700;cursor:pointer}
+.vd-diagnostic-table{overflow:auto;max-width:100%;margin-block:.55rem}
+.vd-diagnostic-table table{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}
+.vd-diagnostic-table :is(th,td){padding:.42rem;text-align:left;border-block-end:1px solid color-mix(in srgb,currentColor 25%,transparent)}
+.vd-diagnostic-table tbody th{font-weight:500}
+.vd-diagnostic-table td:nth-child(2){white-space:nowrap}
+.vd-diagnostic-dialog #vd-spot-calibrate{margin-block:.8rem}
+.vd-diagnostic-dialog #vd-spot-calibrate input{max-inline-size:24rem;margin-inline-start:.55rem}
+.vd-diagnostic-flags{padding-inline-start:1.4rem}

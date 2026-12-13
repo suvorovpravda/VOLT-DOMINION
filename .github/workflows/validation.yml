@@ -61,6 +61,22 @@ jobs:
       - run: node scripts/smoke-lot6-patrimony.cjs
       - run: node scripts/e2e/lot6-patrimony-worker.mjs
       - run: node scripts/e2e/lot6-debt-patrimony-worker.mjs
+      - run: node scripts/smoke-lot7-diagnostic.cjs
+      - run: node scripts/smoke-lot7-spot-simulator.cjs
+      - run: node scripts/smoke-lot7-stress.cjs
+      - run: node scripts/e2e/lot7-diagnostic-worker.mjs
+      - run: node scripts/smoke-lot7-forwards.cjs
+      - run: node scripts/e2e/lot7-forwards-worker.mjs
+      - run: node scripts/smoke-lot7-hydrogen.cjs
+      - run: node scripts/smoke-lot7-nuclear.cjs
+      - run: node scripts/smoke-lot7-infra-finance.cjs
+      - run: node scripts/e2e/lot7-infrastructure-worker.mjs
+      - run: node scripts/smoke-lot7-compute.cjs
+      - run: node scripts/smoke-lot7-pq-grandfather.cjs
+      - run: node scripts/smoke-lot7-mix.cjs
+      - run: node scripts/smoke-lot7-research-mix.cjs
+      - run: node scripts/smoke-lot7-fission-finance.cjs
+      - run: VD_LOT7_MUTATION_LONG=1 node scripts/e2e/lot7-mutation-worker.mjs
       - run: npm install --no-save --no-package-lock playwright@1.58.2
       - run: npx playwright install --with-deps chromium
       - run: VD_SYNTHETIC=1 node scripts/regression-desktop-width.cjs
@@ -86,3 +102,19 @@ jobs:
         run: |
           export CHROMIUM="$(node -e 'process.stdout.write(require("playwright").chromium.executablePath())')"
           node scripts/e2e/lot6-bank-patrimony-browser.cjs
+      - name: Recette Chromium diagnostic et calibrage spot
+        run: |
+          export CHROMIUM="$(node -e 'process.stdout.write(require("playwright").chromium.executablePath())')"
+          node scripts/e2e/lot7-diagnostic-browser.cjs
+      - name: Recette Chromium couverture à terme électricité et gaz
+        run: |
+          export CHROMIUM="$(node -e 'process.stdout.write(require("playwright").chromium.executablePath())')"
+          node scripts/e2e/lot7-forwards-browser.cjs
+      - name: Recette Chromium hydrogène et nucléaire civil
+        run: |
+          export CHROMIUM="$(node -e 'process.stdout.write(require("playwright").chromium.executablePath())')"
+          node scripts/e2e/lot7-infrastructure-browser.cjs
+      - name: Recette Chromium calcul avancé et mix énergétique
+        run: |
+          export CHROMIUM="$(node -e 'process.stdout.write(require("playwright").chromium.executablePath())')"
+          node scripts/e2e/lot7-mutation-browser.cjs

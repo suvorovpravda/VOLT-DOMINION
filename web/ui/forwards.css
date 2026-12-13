@@ -1,0 +1,7 @@
+.vd-fw-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));align-items:end;gap:.65rem}
+.vd-fw-form label{min-width:0;display:flex;flex-direction:column;gap:.2rem}
+.vd-fw-form :is(input,select){width:100%;min-width:0;margin:0}
+.vd-fw-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.6rem;border-bottom:1px solid var(--edge);padding:.38rem 0}
+.vd-fw-row dd{margin:0;text-align:end;font-variant-numeric:tabular-nums}
+.vd-forwards :is(dt,dd,.meta,.warn,[role=status]){overflow-wrap:anywhere}
+.vd-fw-receipt{margin-block:.6rem}

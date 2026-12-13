@@ -104,6 +104,8 @@ function vdAgendaFind(g,u,k){
 let vdAgendaExactPending=null;
 function vdAgendaFollowExact(t){
  if(!t)return false;
+ if(t.kind==="lot7-project"){workspaceGoto("projects","files");return true;}
+ if(t.kind==="lot7-nuclear"){workspaceGoto("plant");return true;}
  if(t.kind==="project"&&Number.isSafeInteger(t.id)&&t.id>0){
   workspaceGoto("projects","files","project",t.id);return true;
  }

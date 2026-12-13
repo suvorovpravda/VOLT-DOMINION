@@ -26,6 +26,20 @@ function campaignAgenda(s,finance,{assetSpec,zoneAt,publicThreat}){
     q.name+" · "+(next?"Étape suivante : "+next.title:step?.title??""),target);
   }
  }
+ for(const q of (s.lot7Infra?.projects??[])){
+  if(!["review","building"].includes(q.status))continue;
+  add(q.status==="review"?"dossier":"travaux","l7infra"+q.id,q.dueTick,q.status==="review"?"Décision de permis · Lot 7":"Livraison d’ouvrage · Lot 7",
+   LOT7_INFRA.pName(q.kind)+" · "+zoneAt(s,q.z).name,{kind:"lot7-project",id:q.id},{overdue:true});
+ }
+ for(const a of (s.plants??[])){
+  if(!NUCLEAR_ADV.key(a))continue;
+  const cycle=a.nuclearAdvanced?.reload, name=assetSpec(a).name, target={kind:"lot7-nuclear",id:a.id};
+  const service=a.lot7Maintenance;
+  if(service?.startAt>=now)add("travaux","l7service:"+a.id+":start",service.startAt,"Arrêt programmé · maintenance civile",name,target);
+  if(service?.readyAt>=now)add("travaux","l7service:"+a.id+":end",service.readyAt,"Fin de maintenance programmée",name,target,{deadline:true});
+  if(cycle?.startAt>=now)add("travaux","l7reload:"+a.id+":start",cycle.startAt,"Arrêt programmé · rechargement civil",name,target);
+  if(cycle?.readyAt>=now)add("travaux","l7reload:"+a.id+":end",cycle.readyAt,"Reprise prévue · cycle rechargé",name,target,{deadline:true});
+ }
  for(const q of (s.projects??[])){
   const date=q.at, code="p"+q.seq, target={kind:"project",id:q.seq,z:q.z,stage:q.stage};
   if(["finance","permit","build"].includes(q.stage)&&date>0){

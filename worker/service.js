@@ -269,6 +269,16 @@ function viewState(s,p,v,speed){
  const cityPending=s.mining.buildings.filter(b=>["question","approved","hearing"].includes(b.stage)||b.sideDeal?.state==="offer").length;
  game.inbox={projects:projectsPending,wire:wirePending,city:cityPending,bank:s.bankAudit||s.bankEvent||s.shadow?.stage==="offer"?1:0};
  const ui={};
+ if(["ops","plant","projects","mining","market"].includes(v)){
+  const u4=GRID.mutationView(s,p);
+  ui.compute7={...u4.compute7,scope:marketScope(s)};ui.mix7={...u4.mix7,scope:marketScope(s)};
+  game.marketOrderScope=marketScope(s);
+ }
+ if(["ops","plant","fuels","projects"].includes(v)){
+  const more=GRID.lot7InfraView(s,p);
+  ui.greenH2={...more.greenH2,scope:marketScope(s)};ui.nuclearAdvanced={...more.nuclearAdvanced,scope:marketScope(s)};
+  game.marketOrderScope=marketScope(s);
+ }
  if(["offshore","map","ops","connections"].includes(v))ui.offshore=lot4OffshoreProjection(s,p);
  if(["upstream","fuels","ops"].includes(v))ui.upstream=GRID.lot4UpstreamView(s);
  if(v==="arena"||v==="ops")ui.ppa=GRID.ppaProjection(s,p);
@@ -469,6 +479,7 @@ function viewState(s,p,v,speed){
  if(v==="advisory"){ui.consulting=GRID.consultingView(s);ui.offers=Object.entries(AUDIT_BOOK).map(([key,o])=>({key,label:o.label,fee:GRID.consultingPrice(s,key)}));}
  if(["arena","fuels","carbon","overview"].includes(v))ui.geo=p.w.geo??null;
  if(v==="arena"){
+  ui.forwards=GRID.forwardPublic(s,p);
   ui.benchmark=companyBenchmark(s,p,game);
   const sample=p.w.hourSample??0, zones=[["FR","aix"],["BE","bruxelles"],["DE-LU","berlin"],["ES","madrid"]];
   ui.markets=zones.map(([id,hq])=>{
@@ -1126,7 +1137,188 @@ async function readPricedOrder(db,id,isLine=false){
  }
  return json({ok:true,order,...(gas?GRID.gasOrderFulfillment(s,order):{}),...(supply&&order.family==="supply"&&order.status==="completed"?{settlement:supplySettlement(s,order)}:{})});
 }
+const validCalibrationCeiling=x=>x===null||Number.isSafeInteger(x)&&x>=0&&x<=3000;
+const calibrationOps=new Set(["diagnosticRead","spotSimulate","spotApply"]);
+async function calibrationPlay(db,input,now){
+ const op=input.op, writing=op==="spotApply", diagnosis=op==="diagnosticRead";
+ if(diagnosis?!["ops","plant","market"].includes(input.view):input.view!=="plant")
+  return failure("Ouvre le poste correspondant dans Conduite ou Banque.",400);
+ if(writing&&(!validCalibrationCeiling(input.ceiling)||!marketOrderRef(input.requestRef)||
+    !Number.isSafeInteger(input.guard?.revision)||!Number.isSafeInteger(input.guard?.tick)||typeof input.guard?.scope!=="string"||input.guard.scope.length>64))
+  return failure("Référence ou plafond de calibrage invalide.",400);
+ if(!diagnosis&&!writing&&(!Array.isArray(input.candidates)||input.candidates.length<1||input.candidates.length>4||
+    input.candidates.some(x=>!validCalibrationCeiling(x))||new Set(input.candidates).size!==input.candidates.length))
+  return failure("Choisis de 1 à 4 plafonds distincts entre 0 et 3 000 €/MWh, ou un plafond désactivé.",400);
+ const row=await dbp(db,"SELECT game,rev,speed,clock_at,lease_until FROM mw_player WHERE id=1").first();
+ if(!row)return failure("Partie non initialisée.",409);
+ const s=JSON.parse(row.game);
+ if(s.hq===null)return failure("Choisis d’abord ton siège.",409);
+ // Read and projection operate on the last persisted tick, not on a clock read that may advance it.
+ if(diagnosis){
+  const snapshot=GRID.enrich(s);
+  return json({ok:true,diagnostic:GRID.diagnosticView(snapshot,GRID.preview(snapshot)),at:snapshot.t});
+ }
+ const guard={revision:row.rev,tick:s.t,scope:marketScope(s)};
+ if(!writing){
+  const projection=simulateSpotThresholds(GRID,s,{candidates:input.candidates,ticks:12});
+  return projection.ok?json({ok:true,projection,guard}):failure(projection.reason,400);
+ }
+ if(input.guard.scope!==guard.scope)return failure("La campagne a changé. Aucune consigne appliquée.",409);
+ const book=s.spotCalibrationReceipts??{}, prior=book[input.requestRef];
+ if(prior){
+  if(prior.ceiling!==input.ceiling||prior.guard.revision!==input.guard.revision||prior.guard.tick!==input.guard.tick)
+   return failure("Référence déjà utilisée pour un autre calibrage.",409);
+  return json({ok:true,receipt:prior});
+ }
+ if(input.guard.revision!==guard.revision||input.guard.tick!==guard.tick)
+  return failure("L’état de la campagne a changé. Relance la projection avant d’appliquer le plafond.",409);
+ if(Object.keys(book).length>=1024)return failure("Registre des reçus de calibrage plein. Aucune consigne appliquée.",409);
+ const c=clockStep(row,GRID.enrich(s),now);
+ if(c.pending>0||c.s.t!==guard.tick||c.changed)
+  return failure("L’horloge a avancé depuis le relevé. Mets en pause ou recalcule la projection.",409);
+ const projection=simulateSpotThresholds(GRID,c.s,{candidates:[input.ceiling],ticks:12}), result=projection.alternatives?.[0];
+ if(!result?.publicProtected)return failure(projection.reason??"Desserte publique dégradée dans la projection. Aucune consigne appliquée.",409);
+ let next=c.s;
+ if(projection.currentCeiling!==input.ceiling){
+  const [updated,message]=GRID.act(c.s,{type:"dispatchPolicy",k:projection.profile,spotCeil:input.ceiling});
+  if(updated===c.s)return failure(message,409);
+  next=updated;
+ }
+ const receipt={id:input.requestRef,guard,at:next.t,ceiling:input.ceiling,profile:projection.profile,
+  publicProtected:true,cashDeltaCents:result.cashDeltaCents,unchanged:projection.currentCeiling===input.ceiling};
+ (next.spotCalibrationReceipts??={})[input.requestRef]=receipt;
+ const saved=await dbp(db,"UPDATE mw_player SET game=?,rev=rev+1 WHERE id=1 AND rev=? RETURNING rev",JSON.stringify(next),row.rev).first();
+ if(!saved){
+  const latest=await dbp(db,"SELECT game FROM mw_player WHERE id=1").first();
+  const state=latest?JSON.parse(latest.game):null, replay=state?.spotCalibrationReceipts?.[input.requestRef];
+  if(state&&marketScope(state)===guard.scope&&replay&&replay.ceiling===input.ceiling&&
+     replay.guard.revision===guard.revision&&replay.guard.tick===guard.tick)return json({ok:true,receipt:replay});
+  return failure("Un autre ordre a changé la campagne. Relance la projection avant d’appliquer le plafond.",409);
+ }
+ return json({ok:true,receipt});
+}
+const forwardOps=new Set(["forwardsRead","forwardQuote","forwardOpen","forwardCloseQuote","forwardClose"]);
+async function forwardsPlay(db,input,now){
+ const op=input.op, subscription=op==="forwardOpen",writing=subscription||op==="forwardClose",buy=subscription||op==="forwardQuote";
+ const refuse=(error,definitive=true,status=409)=>json({ok:false,error,definitive},status);
+ if(input.view!=="arena")return refuse("Ouvre Marchés → Couverture / Marché à terme.",true,400);
+ if(buy&&!FORWARDS.normalize(input.quote).ok)return refuse(FORWARDS.normalize(input.quote).reason,true,400);
+ if(!buy&&op!=="forwardsRead"&&!marketOrderRef(input.id))return refuse("Référence de position invalide.",true,400);
+ if(writing&&(!marketOrderRef(input.requestRef)||typeof input.token!=="string"||!input.token.startsWith("fw:")||
+   input.token.length>220||typeof input.scope!=="string"||input.scope.length>64))return refuse("Ordre à terme incomplet.",true,400);
+ const row=await dbp(db,"SELECT game,rev,speed,clock_at,lease_until FROM mw_player WHERE id=1").first();
+ if(!row)return refuse("Partie non initialisée.");
+ const s=GRID.enrich(JSON.parse(row.game)),scope=marketScope(s);
+ if(s.hq===null)return refuse("Choisis d’abord ton siège.");
+ if(writing&&input.scope!==scope)return refuse("La campagne a changé. Aucun ordre à terme rejoué.");
+ const p=GRID.preview(s), ctx=GRID.forwardMarketContext(s,p);
+ if(op==="forwardsRead")return json({ok:true,forwards:GRID.forwardPublic(s,p),scope});
+ if(!writing){
+  const quote=buy?FORWARDS.quote(s,ctx,input.quote):FORWARDS.closeQuote(s,ctx,input.id);
+  return quote.ok?json({ok:true,quote,scope}):refuse(quote.reason);
+ }
+ const prior=s.forwards?.receipts.find(r=>r.requestId===input.requestRef);
+ // A durable replay returns its original receipt before evaluating quote freshness.
+ if(prior){
+  const result=GRID.forwardAction(s,p,op,input);
+  if(!result.ok)return refuse(result.reason);
+  const {replayed,...receipt}=result;
+  return json({ok:true,receipt,forwards:GRID.forwardPublic(s,p),scope});
+ }
+ const c=clockStep(row,s,now);
+ if(c.pending>0||c.s.t!==ctx.tick||c.changed)return refuse("L’horloge a avancé depuis le relevé. Mets en pause ou recalcule le devis.");
+ const result=GRID.forwardAction(s,p,op,input);
+ if(!result.ok)return refuse(result.reason);
+ const saved=await dbp(db,"UPDATE mw_player SET game=?,rev=rev+1 WHERE id=1 AND rev=? RETURNING rev",JSON.stringify(s),row.rev).first();
+ if(!saved){
+  const retry=await dbp(db,"SELECT game FROM mw_player WHERE id=1").first();
+  const latest=retry?GRID.enrich(JSON.parse(retry.game)):null;
+  if(latest&&marketScope(latest)===scope&&latest.forwards?.receipts.some(x=>x.requestId===input.requestRef)){
+   const p2=GRID.preview(latest), ret=GRID.forwardAction(latest,p2,op,input);
+   if(!ret.ok)return refuse(ret.reason);
+   const {replayed,...receipt}=ret;
+   return json({ok:true,receipt,forwards:GRID.forwardPublic(latest,p2),scope});
+  }
+  return refuse("Réseau occupé. Vérifie ton reçu avec la même référence.",false);
+ }
+ return json({ok:true,receipt:result,forwards:GRID.forwardPublic(s,p),scope});
+}
+async function infraPlay(db,input,now){
+ const refusal=(error,status=409,definitive=true)=>json({ok:false,error,definitive},status);
+ const quote=LOT7_INFRA.input(input.quote), writing=input.op==="infraOrder";
+ if(!["ops","plant","fuels","projects"].includes(input.view)||!quote||
+   writing&&(!marketOrderRef(input.requestRef)||typeof input.token!=="string"||input.token.length>1024||typeof input.scope!=="string"))
+  return refusal("Dossier ou référence de consigne invalide.",400);
+ if(["nuclearReload","nuclearPolicy","nuclearService"].includes(quote.kind)){
+  if(input.view!=="plant"&&input.view!=="ops")return refusal("Ouvre le pupitre nucléaire dans Conduite.",400);
+ }
+ const row=await dbp(db,"SELECT game,rev,speed,clock_at,lease_until FROM mw_player WHERE id=1").first();
+ if(!row)return refusal("Partie non initialisée.");
+ const s=GRID.enrich(JSON.parse(row.game)),scope=marketScope(s);
+ if(s.hq===null)return refusal("Choisis d’abord ton siège.");
+ if(!writing){
+  const terms=LOT7_INFRA.quote(s,quote,GRID.lot7InfraContext(s));
+  return terms.ok?json({ok:true,quote:terms,scope}):refusal(terms.reason);
+ }
+ if(input.scope!==scope)return refusal("La campagne a changé. Aucun ordre rejoué.");
+ const resultFor=state=>LOT7_INFRA.action(state,quote,input.token,input.requestRef,GRID.lot7InfraContext(state));
+ const publicResult=result=>{
+  if(!result.ok)return refusal(result.reason);
+  const {intent,...receipt}=result.receipt;
+  return json({ok:true,receipt,scope});
+ };
+ if(s.lot7Infra?.receipts.some(x=>x.id===input.requestRef))return publicResult(resultFor(s));
+ const t=s.t,c=clockStep(row,s,now);
+ if(c.pending>0||c.s.t!==t||c.changed)return refusal("L’horloge a avancé, recalcule le devis sur le relevé suivant.");
+ const result=resultFor(s);
+ if(!result.ok)return publicResult(result);
+ const saved=await dbp(db,"UPDATE mw_player SET game=?,rev=rev+1 WHERE id=1 AND rev=? RETURNING rev",JSON.stringify(s),row.rev).first();
+ if(saved)return publicResult(result);
+ const latest=await dbp(db,"SELECT game FROM mw_player WHERE id=1").first();
+ const state=latest?GRID.enrich(JSON.parse(latest.game)):null;
+ if(state&&marketScope(state)===scope&&state.lot7Infra?.receipts.some(x=>x.id===input.requestRef))return publicResult(resultFor(state));
+ return refusal("Réseau occupé. Réessaie avec la même référence.",409,false);
+}
+const mutationOps=new Set(["mix7Quote","mix7Order","compute7Quote","compute7Order"]);
+async function mutationPlay(db,input,now){
+ const isCompute=input.op.startsWith("compute"),writing=input.op.endsWith("Order");
+ const refusal=(error,status=409,definitive=true)=>json({ok:false,error,definitive},status);
+ const q=isCompute?input.quote:MUTATION7.input(input.quote);
+ if(!(isCompute?["mining","ops"]:["projects","plant","ops","market"]).includes(input.view)||!q||typeof q!=="object"||
+    writing&&(!marketOrderRef(input.requestRef)||typeof input.token!=="string"||input.token.length>2500||typeof input.scope!=="string"))
+  return refusal("Contexte ou ordre du Lot 7 invalide.",400);
+ const row=await dbp(db,"SELECT game,rev,speed,clock_at,lease_until FROM mw_player WHERE id=1").first();
+ if(!row)return refusal("Partie non initialisée.");
+ const s=GRID.enrich(JSON.parse(row.game)), scope=marketScope(s), intent=JSON.stringify([isCompute,q]), prev=()=>s.mutation7Receipts?.find(r=>r.id===input.requestRef);
+ if(s.hq===null)return refusal("Choisis d’abord ton siège.");
+ if(writing&&scope!==input.scope)return refusal("La campagne a changé. Aucun ordre rejoué.");
+ if(writing&&prev()){const r=prev();return r.intent===intent?json({ok:true,scope,receipt:r.receipt}):refusal("Référence déjà utilisée pour une autre opération.");}
+ const p=GRID.preview(s), c=isCompute?GRID.compute7Context(s,p.w):GRID.mutationContext(s);
+ let terms=isCompute?COMPUTE7.quote(s,c,q):MUTATION7.quote(s,q,c);
+ if(!terms.ok)return refusal(terms.reason);
+ if(isCompute)terms={...terms,token:"c7:"+s.t+":"+JSON.stringify(terms),message:q.kind==="upgrade"?"Mise à niveau fictive post-quantique.":"Contrat de calcul et couplage énergétique."};
+ if(!writing)return json({ok:true,scope,quote:terms});
+ if(terms.token!==input.token)return refusal("Le devis a changé. Recalcule le montant et le couplage.");
+ if((s.mutation7Receipts?.length??0)>=1024)return refusal("Registre des reçus plein ; aucun ordre envoyé.");
+ const before=s.t, step=clockStep(row,s,now);
+ if(step.pending>0||step.s.t!==before||step.changed)return refusal("L’horloge a avancé. Mets en pause ou recalcule le devis.");
+ const result=isCompute?COMPUTE7.act(s,c,q,input.requestRef,(amount,meta)=>GRID.mutationContext(s).post(amount,"Calcul C4 · modernisation post-quantique")):
+   MUTATION7.apply(s,q,terms,c);
+ if(!result.ok)return refusal(result.reason);
+ const receipt={...result,id:input.requestRef,kind:q.kind,at:s.t,message:result.message??terms.message};
+ (s.mutation7Receipts??=[]).push({id:input.requestRef,intent,receipt});
+ const saved=await dbp(db,"UPDATE mw_player SET game=?,rev=rev+1 WHERE id=1 AND rev=? RETURNING rev",JSON.stringify(s),row.rev).first();
+ if(saved)return json({ok:true,scope,receipt});
+ const latest=await dbp(db,"SELECT game FROM mw_player WHERE id=1").first();
+ const x=latest?JSON.parse(latest.game):null,recovered=x?.mutation7Receipts?.find(r=>r.id===input.requestRef);
+ if(x&&marketScope(x)===scope&&recovered?.intent===intent)return json({ok:true,scope,receipt:recovered.receipt});
+ return refusal("Écriture concurrente. Vérifie le reçu avec la même référence.",409,false);
+}
 async function play(db,input,now){
+ if(mutationOps.has(input.op))return mutationPlay(db,input,now);
+ if(input.op==="infraQuote"||input.op==="infraOrder")return infraPlay(db,input,now);
+ if(calibrationOps.has(input.op))return calibrationPlay(db,input,now);
+ if(forwardOps.has(input.op))return forwardsPlay(db,input,now);
  const v=VIEW.has(input.view)?input.view:"map";
  const requested=input.op;
  if(!["read","presence","speed","clockPolicy","action","hq","tutorial","guideNext","guideReplay","shift","releve","checkpoint","madridCustomQuote","xchQuote","ppaQuote","lot4Quote","privateLinkQuote","minePowerQuote","fleetResizeQuote","fleetQuote","fleetReadiness","creditQuote","debtQuote","cryptoCollateralQuote","lineQuote","gpuIssue","gpuConfirm","hardwareIssue","hardwareConfirm","lineIssue","cableIssue","turnkeyIssue","lineConfirm","gasMarketIssue","gasStockIssue","gasRenewIssue","gasExtendIssue","gasSaleIssue","gasMarketConfirm","hedgeIssue","hedgeConfirm","supplyIssue","supplyConfirm"].includes(requested))return failure("Action inconnue.",400);

@@ -33,6 +33,7 @@ function gpuEligibility(s,r,o){
  if(!r.online)return "Mets d’abord la baie en service.";
  if(!s.linked.includes(0))return "Raccordement du siège indisponible.";
  if(r.mode==="off")return "Choisis une source de courant avant de signer.";
+ if(COMPUTE7.rackBusy(s,r.id))return "Baie déjà engagée dans le pôle de calcul avancé.";
  if(gpuJobs(s).some(j=>j.rack===r.id&&j.status==="running"))return "Baie déjà engagée.";
  if(GPU_BOOK[r.model].vram<o.vram)return "Mémoire vidéo insuffisante : "+GPU_BOOK[r.model].vram+" Go disponibles, "+o.vram+" Go requis.";
  if(r.count*o.hours<o.volume)return "Capacité insuffisante pour respecter l’échéance.";
@@ -45,12 +46,13 @@ function gpuAction(s,a,pay,readProjection){
  if(a.type==="gpuRack"){
   const q=gpuRackQuote(a.k,a.count,a.deal);
   if(!q)return deny("Configuration de baie invalide.");
+  if(!s.linked.includes(0))return deny("Raccorde le siège avant tout nouveau déploiement GPU.");
   // Keep the operating registry bounded; expired leases with no job can be retired before a purchase.
   if(data.racks.filter(r=>r.end==null||r.end>s.t).length>=6)return deny("Six baies GPU actives au maximum.");
   if(!pay(q.cost,a.hardwareDebitRef))return deny("Trésorerie insuffisante pour la baie GPU.");
   data.racks=data.racks.filter(r=>r.end==null||r.end>s.t||data.jobs.some(j=>j.rack===r.id&&j.status==="running"));
   const at=s.t+q.hours*12;
-  data.capex+=q.cost;data.racks.push({id:data.seq++,...q,at,end:q.deal==="lease"?at+GPU_MONTH:null,online:false,mode:"surplus"});
+  data.capex+=q.cost;data.racks.push({id:data.seq++,...q,at,end:q.deal==="lease"?at+GPU_MONTH:null,online:false,mode:"surplus",energyIntegration:{sectorId:0,link:"curtailment",required:true}});
   return ok("Baie GPU commandée : mise à disposition dans "+q.hours+" h. Mise en service manuelle.");
  }
  const r=data.racks.find(x=>x.id===a.id);
@@ -68,7 +70,7 @@ function gpuAction(s,a,pay,readProjection){
  const continuity=gpuContinuity(s,r,o,readProjection?.()?.compute?.supply);
  if(continuity?.level==="blocked")return deny("Signature bloquée : la baie n’a pas de courant et sa capacité récente est trop faible. Aucun contrat signé.");
  if(continuity?.level==="high"&&a.acceptPowerRisk!==true)return deny("Risque électrique élevé. Rouvre le contrat et confirme le risque avant de signer.");
- data.jobs.unshift({id:data.seq++,offer:o.id,rack:r.id,client:o.client,task:o.task,volume:o.volume,rate:o.rate,total:o.total,penalty:o.penalty,
+ data.jobs.unshift({id:data.seq++,pqEnrolled:true,offer:o.id,rack:r.id,client:o.client,task:o.task,volume:o.volume,rate:o.rate,total:o.total,penalty:o.penalty,
   due:s.t+12*o.hours,progress:0,energy:0,cost:0,opportunity:0,status:"running",receipt:0,paidPenalty:0});
  data.jobs=data.jobs.filter((j,i)=>i<64||j.status==="running");
  return ok("Contrat GPU signé avec "+o.client+". Le règlement n’interviendra qu’à la livraison complète.");
@@ -78,14 +80,15 @@ function gpuDispatch(s,limits,step){
  let own=0,buy=0,service=0;const work=[];
  for(const j of jobs){
   const r=gpuStock(s).find(x=>x.id===j.rack),m=GPU_BOOK[r?.model];
-  if(!r||!m||!gpuReady(s,r)||r.mode==="off"||j.due<=s.t||!limits.served)continue;
-  const unitMW=m.kw/1000,maximum=Math.min(r.count,(j.volume-j.progress)/step)*unitMW;
+  if(!r||!m||!gpuReady(s,r)||r.mode==="off"||j.due<=s.t||!limits.served||r.energyIntegration&&limits.spotPaused)continue;
+  const pqFactor=COMPUTE7.pqFactor(s,j,r.id,s.t,MUTATION7.pqDeadlineTick);
+  const unitMW=m.kw/1000,maximum=Math.min(r.count,(j.volume-j.progress)/(step*pqFactor))*unitMW;
   const surplus=Math.max(0,limits.spare-own);
   const fromOwn=Math.max(0,Math.min(maximum,surplus));
   const extra=r.mode==="market"&&limits.tariff<=GPU_IMPORT_LIMIT?Math.max(0,Math.min(maximum-fromOwn,limits.importRoom-buy)):0;
   const mw=fromOwn+extra;if(!(mw>1e-10))continue;
-  const hours=Math.min(j.volume-j.progress,mw/unitMW*step);
-  const costService=hours*m.service/1000,importCost=extra*step*limits.tariff/1000;
+  const physicalHours=mw/unitMW*step,hours=Math.min(j.volume-j.progress,physicalHours*pqFactor);
+  const costService=physicalHours*m.service/1000,importCost=extra*step*limits.tariff/1000;
   const lostExport=Math.max(0,Math.min(limits.exportRoom,surplus)-Math.min(limits.exportRoom,surplus-fromOwn))*Math.max(0,limits.exportPrice)*step/1000;
   work.push({id:j.id,hours,energy:mw*step,cost:costService+importCost,opportunity:lostExport});
   own+=fromOwn;buy+=extra;service+=costService;

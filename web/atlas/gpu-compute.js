@@ -33,6 +33,7 @@ function gpuOrderModal(q,allowConfirm=false){
   ${row("Règlement à la livraison",gpuEuros(q.total))}${row("Pénalité",gpuEuros(q.penalty))}
   ${row("Valable jusqu’au",caseMoment(q.expires))}
   ${signed?row("Contrat enregistré","Nº "+q.contract):""}
+  ${issue?'<p class="meta">Nouveau contrat : dès le jalon post-quantique, le débit de travail d’une baie non modernisée tombe à 60 %. Les contrats déjà signés gardent leurs conditions.</p>':""}
   <p id=gpu-order-status role=status>${e(q.message??(allowConfirm?"La baie et les montants de ce devis ne changent pas avec la navigation.":"Statut à vérifier. Cette consultation ne signe rien."))}</p>
   ${issue&&allowConfirm?gpuContinuityDetails(q.continuity)+(blocked?button("view","Ouvrir la conduite réseau",'type="button" data-v="ops"',"primary"):button("gpu-client-confirm","Signer ce devis",`type="button" data-quote="${e(q.id)}"${high?" disabled":""}`,"primary")):""}
   ${gpuOrderActions(q)}${button("close","Fermer",'type="button"',"ghost")}</section>`);
@@ -129,6 +130,10 @@ function gpuReplacePanel(panel,html,force){
  const t=panel.ownerDocument.createElement("template");t.innerHTML=html;
  const fresh=t.content.querySelector("#gpu-compute");
  if(!old||!fresh){panel.replaceChildren(t.content);return;}
+ const newer=t.content.querySelector("#vd-c7-desk"), earlier=panel.querySelector("#vd-c7-desk");
+ if(earlier&&newer)gpuPatchDom(earlier,newer);
+ else if(newer)panel.prepend(newer);
+ else earlier?.remove();
  gpuPatchDom(old,fresh);
 }
 function gpuStartPanel(g,b){

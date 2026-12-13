@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "markets.arena-forwards",
+  "appId": "markets",
+  "label": "Couverture / Marché à terme",
+  "order": 33,
+  "route": {"path": "/app/markets.arena-forwards", "aliases": ["#poste-arena/forwards"]},
+  "nav": {"placement": "tab", "keywords": ["couverture", "gaz", "électricité", "forward"], "shortcut": null},
+  "legacy": {"view": "arena", "part": "forwards"}
+}

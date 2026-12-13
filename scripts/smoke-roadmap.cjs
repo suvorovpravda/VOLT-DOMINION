@@ -21,6 +21,26 @@ for(const name of ['Infrastructures avancées','PPA industriels et préséance',
 }
 assert.doesNotMatch(lot6,/non publié|En cours/);
 for(const name of ['CCGT','HVDC','longue durée','Remboursement anticipé','seuils d’effacement'])assert.ok(lot6.includes(name),name);
+const lot7=lane('lot7');
+assert.match(lot7,/^Lot 7 · Livré<\/h3>/);
+assert.equal((lot7.match(/<li>/g)??[]).length,4);
+assert.equal((lot7.match(/class="vd-roadmap-status"/g)??[]).length,4);
+assert.equal((lot7.match(/class="vd-roadmap-status">Livré/g)??[]).length,4);
+const lot8=lane("lot8");
+assert.equal((lot8.match(/class="vd-roadmap-status">Planifié · non publié/g)??[]).length,4);
+assert.match(lot8,/Three.js/);assert.match(lot8,/Tauri/);
+const nextChantiers=lot7.split('</li>').slice(0,4);
+for(const [i,[title,status,terms]] of [
+ ['Analyse et diagnostic complet','Livré',/réseau[\s\S]*?financier[\s\S]*?seuil d’effacement spot[\s\S]*?Conduite/],
+ ['Marché à terme et couverture (Hedging)','Livré',/électricité[\s\S]*?gaz[\s\S]*?Marchés[\s\S]*?bilan patrimonial/],
+ ['Hydrogène vert et nucléaire modulaire (SMR)','Livré',/électrolyse[\s\S]*?stockage souterrain[\s\S]*?puissance de base[\s\S]*?combustible[\s\S]*?refroidissement/],
+ ['Calcul distribué et mix énergétique avancé','Livré',/HPC[\s\S]*?DePIN[\s\S]*?provision[\s\S]*?R&D/]
+].entries()){
+ const entry=nextChantiers[i];
+ assert.ok(entry.includes(`<strong>Chantier ${i+1} · ${title}</strong>`),title);
+ assert.ok(entry.includes(`<span class="vd-roadmap-status">${status}</span>`),title);
+ assert.match(entry,terms,title);
+}
 for(const type of ['hub-roadmap','hub-roadmap-back']){
  const start=js.indexOf('if(type==="'+type+'")');
  assert.ok(start>=0,type);

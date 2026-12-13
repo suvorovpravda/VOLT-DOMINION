@@ -294,15 +294,15 @@ function vdArenaIntel(g,benchmark){
  <details class=intel-compare data-live-details=intel-benchmark${typeof liveDisclosures!=="undefined"&&liveDisclosures.has("intel-benchmark")?" open":""}><summary>Comparer avec mon entreprise</summary>${vdArenaBenchmark(scoped)}</details></section>`;
 }
 function arenaRetours(g,u){
- const intelligence=vdArenaMode==="intelligence",ppa=vdArenaMode==="ppa";
- const tabs=`<nav class="group arena-mode" aria-label="Sections de l’Arène">${button("arena-intelligence-tab","Interconnexions et prix",`data-k="market" aria-pressed="${!intelligence&&!ppa}"`,intelligence||ppa?"ghost":"primary")}${button("arena-intelligence-tab","Veille concurrentielle",`data-k="intelligence" aria-pressed="${intelligence}"`,intelligence?"primary":"ghost")}${button("arena-intelligence-tab","PPA industriels",`data-k="ppa" aria-pressed="${ppa}"`,ppa?"primary":"ghost")}</nav>`;
- return marketOperatorNav("arena")+tabs+(ppa?ppaDesk(g,u.ppa):intelligence?vdArenaIntel(g,u.integrity&&u.benchmark?{...u.benchmark,integrity:u.benchmark.integrity??u.integrity}:u.benchmark):geoBulletin(u)+arenaScreen(g,u)+`<div class="mkt-operator-note"><strong>Comment lire la feuille de prix</strong><p>Un écart entre deux zones ne suffit pas à arbitrer : seules tes interconnexions te donnent accès à un marché, dans la limite des MW disponibles. Une cotation négative rend l’import moins cher sans effacer les frais d’accès.</p><div class=group>${button("view","Ouvrir le guichet des combustibles",'data-v="fuels"')}${button("view","Comparer les garanties d’achat",'data-v="powerdesk"')}</div></div>`)+concessionRegister(g,u);
+ const intelligence=vdArenaMode==="intelligence",ppa=vdArenaMode==="ppa",forwards=vdArenaMode==="forwards";
+ const tabs=`<nav class="group arena-mode" aria-label="Sections de l’Arène">${button("arena-intelligence-tab","Interconnexions et prix",`data-k="market" aria-pressed="${!intelligence&&!ppa&&!forwards}"`,intelligence||ppa||forwards?"ghost":"primary")}${button("arena-intelligence-tab","Veille concurrentielle",`data-k="intelligence" aria-pressed="${intelligence}"`,intelligence?"primary":"ghost")}${button("arena-intelligence-tab","PPA industriels",`data-k="ppa" aria-pressed="${ppa}"`,ppa?"primary":"ghost")}${button("arena-intelligence-tab","Couverture / Marché à terme",`data-k="forwards" aria-pressed="${forwards}"`,forwards?"primary":"ghost")}</nav>`;
+ return marketOperatorNav("arena")+tabs+(forwards?forwardsDesk(g,u):ppa?ppaDesk(g,u.ppa):intelligence?vdArenaIntel(g,u.integrity&&u.benchmark?{...u.benchmark,integrity:u.benchmark.integrity??u.integrity}:u.benchmark):geoBulletin(u)+arenaScreen(g,u)+`<div class="mkt-operator-note"><strong>Comment lire la feuille de prix</strong><p>Un écart entre deux zones ne suffit pas à arbitrer : seules tes interconnexions te donnent accès à un marché, dans la limite des MW disponibles. Une cotation négative rend l’import moins cher sans effacer les frais d’accès.</p><div class=group>${button("view","Ouvrir le guichet des combustibles",'data-v="fuels"')}${button("view","Comparer les garanties d’achat",'data-v="powerdesk"')}</div></div>`)+concessionRegister(g,u);
 }
 if(typeof document!=="undefined")document.addEventListener("click",ev=>{
  const b=ev.target?.closest?.('button[data-a^="arena-intelligence-"]');
  if(!b||b.disabled||tab!=="arena"||!snapshot)return;
  const type=b.dataset.a,key=b.dataset.k;
- if(type==="arena-intelligence-tab"&&["market","intelligence","ppa"].includes(key))vdArenaMode=key;
+ if(type==="arena-intelligence-tab"&&["market","intelligence","ppa","forwards"].includes(key))vdArenaMode=key;
  else if(type==="arena-intelligence-scope"&&Object.hasOwn(vdIntelScopes,key)){vdArenaScope=key;vdArenaRival="";}
  else if(type==="arena-intelligence-rival"&&/^[a-zA-Z0-9-]+$/.test(key))vdArenaRival=key;
  else return;
@@ -323,7 +323,7 @@ function energyRetours(g,u){
  if(typeof scadaBrief==="function"&&uiVisibleShell()){
   const k=pcPart("fuels");
   if(k==="depot")return gasInfrastructureDesk(g,u.gasInfra?{...u.gasInfra,agenda:u.fuelAgenda}:null)||'<p>Projection des dépôts non disponible.</p>';
-  if(k==="h2")return hydrogenOperations(g,u,true);
+  if(k==="h2")return vdH2Desk(g,u)+hydrogenOperations(g,u,true);
  }
 
  return marketOperatorNav("fuels")+geoBulletin(u)+`<section class="mkt-terminal mkt-energy">${vdMarketHeader("energy","COMPTOIR PHYSIQUE / STOCKS & LIVRAISON","Bourse de l’énergie","Prix de campagne. Compare les coûts de livraison et de production avant de passer un ordre.","Zone de négociation",e(u.market??"—"))}<div class="mkt-operator-note"><strong>Comptant, stock et livraison</strong><p>Le spot règle tes échanges au poste d’interconnexion. Le gaz et le pétrole sont livrés dans un dépôt. L’hydrogène passe par un dépôt raccordé à l’électrolyseur. Les ventes prélèvent le stock effectivement livré. Les prix ci-dessous n’incluent ni la conversion électrique ni les quotas.</p><div class=group>${button("view","Comparer les zones de prix",'data-v="arena"')}${button("view","Ouvrir le registre des quotas",'data-v="carbon"')+button("pc-part","Suivre les flux vers la caisse",'data-v="fuels" data-k="trace"',"primary")}</div></div>${gasInfrastructureDesk(g,u.gasInfra?{...u.gasInfra,agenda:u.fuelAgenda}:null)}${exchangeView(g,u)}</section>`;
