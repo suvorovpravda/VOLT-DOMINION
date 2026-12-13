@@ -107,7 +107,7 @@ function madridCustomAct(n,a,pay){
  if(!pay(q.cost))return {ok:false,msg:"Trésorerie insuffisante."};
  const data=madridCommercialQuote(q.machine,q.asset,q.rigs,q.cooling);
  const at=n.t+data.delay,id=n.mining.fleetID++;
- n.mining.fleet.push({...data,madridSite:q.site,id,at,review:at+data.days*288,end:null,wireAt:0,slot:null,paused:true,started:false});
+ n.mining.fleet.push({...data,madridSite:q.site,pqEnrolled:true,energyIntegration:{link:"curtailment",required:true},id,at,review:at+data.days*288,end:null,wireAt:0,slot:null,paused:true,started:false});
  mineFleetJournal(n,n.mining.fleet.at(-1),"Commande personnalisée · Madrid.");
  return {ok:true,msg:"Lot "+id+" commandé à Madrid. Le démarrage reste manuel après livraison."};
 }
@@ -287,7 +287,7 @@ function madridAct(n,a,weather){
  const q=offer.q;
  if(!mineReprice(q.asset,weather(n.t,n.archiveOffset,n.hq))[0])return no("Archives de minage indisponibles.");
  n.cash-=q.cost;const at=n.t+q.delay,id=n.mining.fleetID++;
- n.mining.fleet.push({...q,id,at,review:at+q.days*288,end:null,wireAt:0,slot:null,paused:true,started:false});
+ n.mining.fleet.push({...q,pqEnrolled:true,energyIntegration:{link:"curtailment",required:true},id,at,review:at+q.days*288,end:null,wireAt:0,slot:null,paused:true,started:false});
  mineFleetJournal(n,n.mining.fleet.at(-1),"Commande pour ton site titulaire en Espagne.");
  return yes("Lot "+id+" commandé pour ton site de Madrid ("+q.cost+" k€). La mise en service reste manuelle.");
 }

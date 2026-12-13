@@ -1,0 +1,12 @@
+.vd-c7 {display:grid;gap:1rem}
+.vd-c7 :is(h2,h3,h4,p,dl) {margin:0}
+.vd-c7-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:.75rem}
+.vd-c7-box {min-width:0;display:grid;align-content:start;gap:.65rem;padding:.85rem;border:1px solid var(--border,#35425a);border-radius:.7rem;background:var(--panel,rgba(13,25,45,.64))}
+.vd-c7-form {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:.6rem;align-items:end}
+.vd-c7 label {display:grid;gap:.2rem;font-weight:600}
+.vd-c7 :is(select,input) {width:100%;min-width:0;box-sizing:border-box}
+.vd-c7 dl>div {display:flex;justify-content:space-between;align-items:baseline;gap:.8rem;padding:.35rem 0;border-bottom:1px solid var(--border,#35425a)}
+.vd-c7 dl>div:last-child {border-bottom:none}
+.vd-c7 dd {text-align:right;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;margin:0}
+.vd-c7 #vd-c7-status:empty {display:none}
+.vd-c7-actions {display:flex;flex-wrap:wrap;gap:.5rem}

@@ -633,6 +633,12 @@ function vdBankPatrimony(d){
  <div class="vd-bank-due-grid"><article><h4>Actifs</h4><dl>
  ${line("cash","Trésorerie disponible",eur(a.cash))}
  ${line("cashRestricted","Trésorerie affectée ou bloquée",eur(a.cashRestricted))}
+ ${line("wasteReserve","Dont fonds déchets cantonnés",eur(a.wasteReserve??0))}
+ ${line("biomassValue","Biomasse en stock",eur(a.biomassValue??0))}
+ ${line("whiteValue","H₂ natif · stock séparé",eur(a.whiteValue??0))}
+ ${line("tokenValue","Jetons ZK / DePIN · valeur indicative",eur(a.tokenValue??0))}
+ ${line("forwardMargin","Dont marge initiale des contrats à terme",eur(a.forwardMargin??0))}
+ ${line("forwardAsset","Contrats à terme · valeur latente positive",eur(a.forwardAsset??0))}
  ${line("fixed","Ouvrages et infrastructures · VNC",eur(a.fixed))}
  ${line("work","Travaux et avances immobilisés",eur(a.work))}
  ${line("stock","Stocks valorisés · amont et aval",eur(a.stock))}
@@ -645,10 +651,14 @@ function vdBankPatrimony(d){
  ${line("rescueDebt","Prêts de secours / relais",eur(l.rescueDebt))}
  ${line("overdraft","Découvert de trésorerie",eur(l.overdraft))}
  ${line("otherPayables","Autres sommes dues",eur(l.hqPayable+l.hrPayable))}
+ ${line("wasteProvision","Provision déchets de fission",eur(l.wasteProvision??0))}
+ ${line("forwardLiability","Contrats à terme · valeur latente négative",eur(l.forwardLiability??0))}
  ${line("totalLiabilities","Total des passifs","<strong>"+eur(l.total)+"</strong>")}
  ${line("blockedCash","Cautions bloquées en numéraire",eur(l.blockedCash))}
  ${line("blockedCrypto","Garanties en crypto bloquées",eur(l.blockedCrypto))}
  </dl><p class="meta">Les garanties restent à l’actif et sont rappelées ici pour mémoire, sans les déduire deux fois.</p></article></div>
+ ${d.forwards?.open||d.forwards?.realizedEUR?'<p class="meta">Marché à terme : '+e(d.forwards.open)+' position(s) ouverte(s), juste valeur nette '+eur(d.forwards.markEUR)+', résultat déjà réglé en caisse '+eur(d.forwards.realizedEUR)+'. La marge est comprise dans la trésorerie bloquée. Aucun double comptage.</p>':""}
+ ${a.fission?.obligationCents?'<p class="meta">Provision déchets : charge patrimoniale non décaissée, réserve cantonnée séparée. Besoin non financé '+eur(a.fission.unfundedCents/100)+'.</p>':""}
  <details><summary>Comprendre les ratios et les valorisations</summary>
  <p class="meta">Dette nette : ${eur(r.netDebt)} (dettes financières moins trésorerie disponible). Service J+30 : prêts ${eur(r.termDue)}, secours et relais ${eur(r.otherDue)}, intérêts estimés sur ligne tirée ${eur(r.lineInterest)}.</p>
  <p class="meta">Couverture : marge d’exploitation divisée par les intérêts prélevés sur les 168 dernières heures simulées complètes. ${r.coverageComplete?`Marge ${eur(r.marginEUR)} ; intérêts ${eur(r.interestEUR)}.`:`Historique incomplet (${r.coverageHours}/168 heures), ratio non calculé.`}</p>
@@ -1028,7 +1038,7 @@ function bankPortal(g,u){
  const labels={...vdBankSections,overview:p.summary,credit:p.credit,property:p.property,inbox:p.inbox};
  const nav=Object.entries(labels).map(([k,label])=>button("bank-tab",e(label)+(k==="inbox"&&u.bankEvent?' <span class="vd-bank-unread" aria-label="Nouveau message"></span>':k==="compliance"&&(u.bankAudit||u.integrity?.player?.some(x=>["control","audit"].includes(x.status)))?' <span class="vd-bank-unread" aria-label="Dossier en attente"></span>':""),`data-k="${k}" ${k===vdBankTab?'aria-current="page"':""}`)).join("");
  const section={
-  overview:()=>vdBankPortalOverview(g,u,id),
+  overview:()=>diagnosticEntry()+vdBankPortalOverview(g,u,id),
   statement:()=>vdBankStatement(g,u),
   credit:()=>vdBankCreditDeck(g,u),
   rescue:()=>vdRescuePanel(g,u.restructuring),

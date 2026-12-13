@@ -205,6 +205,7 @@ function mineWearTick(s,rows,step){
   if(l.serviceUntil&&l.serviceUntil<=s.t+1){
    const q=l.serviceJob;l.rdWear=Math.max(0,Math.min(100,q?.target??mineWearValue(l)));
    if(q?.swap){
+    if(q.pqEnrolled===true)l.pqEnrolled=true;
     l.cost=q.gross;l.serviceMaterialAt=s.t+1;l.resaleBasis=q.gross;l.machine=q.model??l.machine;
     if(l.groupProfiles&&!mineOverclock(l.machine,l.cooling)){
      for(const group of ["pool","solo"])if(l.groupProfiles[group]==="overclock")l.groupProfiles[group]="normal";
@@ -410,7 +411,7 @@ function chiaView(s,spot,power,names,options={}){
   const report=chiaFarmReport({site,siteName,plotCount:farm.plots,targetPlots:target,computeProgressHours:farm.progress,
    plotHours:x.plotHours,readyAtTick:farm.readyAt,atTick:s.t,job:farm.plotJob,paused:farm.paused,dispatch:supply,
    operatingPowerKW:chiaRequested(farm),lifetimeKWh:farm.energyKWh??0,lifetimeImportEUR:farm.gridImportEUR??0,
-   paidXCH:farm.xch??0,pendingXCH:farm.pendingXCH??0,poolXCHPerPlotDay,xchPriceCents:priceCents,spotEURPerMWh,stepHours,saleFeeRate:.01});
+   paidXCH:farm.xch??0,pendingXCH:farm.pendingXCH??0,poolXCHPerPlotDay:poolXCHPerPlotDay*COMPUTE7.pqFactor(s,farm,"chia-"+id,s.t,MUTATION7.pqDeadlineTick),xchPriceCents:priceCents,spotEURPerMWh,stepHours,saleFeeRate:.01});
   return {...farm,id,site,siteName,tb:x.tb,target,plotHours:x.plotHours,kw:supply?.kw??0,privateKW:supply?.privateKW??0,
    why:supply?.reason??null,bottleneck:supply?.bottleneck??null,clientOffer:chiaPlotServiceQuote(s,id,stock,market),
    requestedKW:farm.paused?0:chiaRequested(farm),projectedDaily:report.projectedXCHPerDay,report};
@@ -430,8 +431,10 @@ function chiaTick(s,dt,post,power,spot){
    f.energyKWh+=kWh;f.pendingKWh+=kWh;
    // Actual imported energy is charged by the shared grid, never debited twice.
    f.gridImportEUR=(f.gridImportEUR??0)+supply.boughtKW*dt*spot/1000;
+   const pqID="chia-"+chiaFarmId(f,i), deadline=MUTATION7.pqDeadlineTick;
+   const farmRate=COMPUTE7.pqFactor(s,f,pqID,s.t,deadline);
    if(job){
-    job.progress+=dt*(supply.pace??1);
+    job.progress+=dt*(supply.pace??1)*COMPUTE7.pqFactor(s,job,pqID,s.t,deadline);
     if(job.progress+1e-8>=x.plotHours){
      job.done++;job.progress=Math.max(0,job.progress-x.plotHours);
      if(job.done>=job.plots){
@@ -439,8 +442,8 @@ function chiaTick(s,dt,post,power,spot){
       post(s,job.payEUR/1000,"Plotting Chia · livraison client");f.serviceCashEUR=(f.serviceCashEUR??0)+job.payEUR;
      }
     }
-   }else if(f.plots<target){f.progress+=dt*(supply.pace??1);if(f.progress+1e-8>=x.plotHours){f.plots++;f.progress=f.hardware?Math.max(0,f.progress-x.plotHours):0;}}
-   f.pendingXCH+=f.plots*CHIA_PLOT_BYTES/1e12*chiaRate(s)*dt/24*(1-CHIA_POOL_FEE);
+   }else if(f.plots<target){f.progress+=dt*(supply.pace??1)*farmRate;if(f.progress+1e-8>=x.plotHours){f.plots++;f.progress=f.hardware?Math.max(0,f.progress-x.plotHours):0;}}
+   f.pendingXCH+=f.plots*CHIA_PLOT_BYTES/1e12*chiaRate(s)*dt/24*(1-CHIA_POOL_FEE)*farmRate;
   }
   if((s.t+1)%288!==0)continue;
   const eur=f.pendingEUR??0; // settle any previously accrued legacy bill exactly once

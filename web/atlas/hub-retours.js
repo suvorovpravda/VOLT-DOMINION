@@ -31,6 +31,18 @@ function hubPause(g){
  return `<section class=hub-pause><div class=hub-pause-head><p class=label>VOLT DOMINION / SESSION</p><h2>Menu de campagne</h2><p>${e(state)} · ${e(time(g.clock))}</p></div><div class=hub-pause-buttons>${button("close","Continuer sans changer l’horloge","","primary")}${button("display-settings","Apparence et thème")}${button("fullscreen",typeof fullDisplayLabel==="function"?fullDisplayLabel():"Plein écran",'aria-pressed="'+String(typeof fullDisplay==="function"&&fullDisplay())+'"',"ghost")}${button("hub-speed",g.speed||g.shift?"Mettre la campagne en pause":"Reprendre l’horloge",`data-k="${g.speed||g.shift?0:lastSpeed}"`)}${button("hub-save","Sauvegarder maintenant")}${button("hub-load","Charger la dernière sauvegarde")}${button("operator-open","Console opérateur")}${button("hub-home","Quitter vers l’accueil")}${button("hub-guide","Tutoriel")}${button("hub-wiki","Wiki")}${button("hub-roadmap","Feuille de route")}${button("logout","Se déconnecter")}</div><p class=meta>${g.checkpointAt?"Dernière sauvegarde manuelle : "+when(g.checkpointAt)+". ":""}Le serveur conserve automatiquement tes décisions. Charger ne remonte pas le temps et ne remplace pas ta campagne ; il récupère l’état enregistré.</p></section>`;
 }
 const vdRoadmap=[
+ ["Lot 8 · Planifié","lot8",[
+  ["Chantier 8.1 · Socle, Shell et diagnostic","Reçus sans saturation, cohérence patrimoniale et administrative, empreinte de livraison et parcours de diagnostic.","Planifié · non publié"],
+  ["Chantier 8.2 · Atlas 3D et WebGPU","Secteur 3D Three.js, ouvrages et réseau lisibles, caméra et replis graphiques.","Planifié · non publié"],
+  ["Chantier 8.3 · Console et boucles opérationnelles","Rejeu et console de diagnostic, débouchés pour l’hydrogène et la chaleur.","Planifié · non publié"],
+  ["Chantier 8.4 · Application PC","Installateur Tauri connecté à la même campagne, mise à jour signée et vérifiée.","Planifié · non publié"]
+ ]],
+ ["Lot 7 · Livré","lot7",[
+  ["Chantier 1 · Analyse et diagnostic complet","Diagnostic réseau et financier. Simule et calibre le seuil d’effacement spot dans Conduite avant de modifier les réglages.","Livré"],
+  ["Chantier 2 · Marché à terme et couverture (Hedging)","Couverture des prix de l’électricité et du gaz dans Marchés, avec intégration au bilan patrimonial.","Livré"],
+  ["Chantier 3 · Hydrogène vert et nucléaire modulaire (SMR)","Hydrogène vert : électrolyse et stockage souterrain. Parcs nucléaires et petits réacteurs modulaires : puissance de base, combustible et refroidissement.","Livré"],
+  ["Chantier 4 · Calcul distribué et mix énergétique avancé","IA/HPC avec SLA, ZK, DePIN, transition post-quantique et intégration au réseau. Nouveaux ouvrages industriels, provision déchets, et programmes R&D séparés.","Livré"]
+ ]],
  ["Lot 6 · Livré","delivered-lot6",[
   ["Chantier 1 · Infrastructures avancées","CCGT à haut rendement, interconnexions HVDC et stockage longue durée.","Livré"],
   ["Chantier 2 · PPA industriels et préséance","Contrats de fourniture B2B, préséance et seuils d’effacement dans Conduite.","Livré"],

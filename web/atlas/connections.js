@@ -195,7 +195,7 @@ function lineNetLabel(l){
  return unit(l.mw,"MW",3)+" / "+unit(l.capacity,"MW",3)+direction;
 }
 const dispatchProfileNames={automatic:"Automatique · coûts variables",local:"Préséance locale · stockage et CCGT",reserves:"Préserver les stocks et la réserve"};
-const dispatchStageNames={fixed:"Couverture fixe",storage:"Stockage",ccgt:"Cycle combiné · 58 %",gas:"Turbine simple · 41 %",oil:"Fioul de secours",spot:"Import spot"};
+const dispatchStageNames={h2:"Reconversion H₂",fixed:"Couverture fixe",storage:"Stockage",ccgt:"Cycle combiné · 58 %",gas:"Turbine simple · 41 %",oil:"Fioul de secours",spot:"Import spot"};
 function dispatchPolicyDesk(d){
  if(!d)return "";
  const stages=d.stages.map(x=>e(dispatchStageNames[x.key]??x.key)+" ("+liveValue(x.mobilizedMW,"MW")+")").join(" → ");
@@ -207,7 +207,7 @@ function dispatchPolicyDesk(d){
  ${row("Protection des charges",d.paused?"Effacement actif":"Pas d’effacement au titre du prix")}
  ${row("Import spot mobilisé pour la desserte publique",liveValue(d.publicSpotMW,"MW"))}
  <p class=meta>Ordre de mobilisation après la production de base : ${stages}. En mode automatique, le stockage peut aussi intervenir en appui local avant la mobilisation thermique.</p>
- ${button("dispatch-edit","Régler la préséance et le plafond","","primary")}</section>`;
+ <div class="group">${button("dispatch-edit","Régler la préséance et le plafond","","primary")}${button("spot-calibration","Simuler et calibrer le plafond","","ghost")}</div></section>`;
 }
 function dispatchPolicyDialog(d){
  if(!d)return;

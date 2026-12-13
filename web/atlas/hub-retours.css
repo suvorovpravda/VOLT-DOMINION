@@ -10,7 +10,7 @@
 }
 .vd-roadmap h2,.vd-roadmap h3,.vd-roadmap p{margin:.2rem 0}
 .vd-roadmap-lane{padding:.65rem .85rem;border:1px solid #ffffff33;border-inline-start:.25rem solid #7de0ce;border-radius:.6rem}
-.vd-roadmap-lane[data-status="preview"]{border-inline-start-color:#f2c775}
+.vd-roadmap-lane[data-status="lot7"],.vd-roadmap-lane[data-status="preview"]{border-inline-start-color:#f2c775}
 .vd-roadmap-lane[data-status="next"]{border-inline-start-color:#a3baff}
 .vd-roadmap-status{display:inline-block;margin:.15rem 0 .15rem .35rem;padding:.15rem .45rem;border:1px solid currentColor;border-radius:.4rem;font-size:.85em;overflow-wrap:anywhere}
 .vd-roadmap-lane ul{margin:.5rem 0;padding-inline-start:1.2rem}
