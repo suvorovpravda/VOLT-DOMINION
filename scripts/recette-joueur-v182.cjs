@@ -804,6 +804,7 @@ const nround=n=>Number.isFinite(n)?Math.round(n*1e6)/1e6:null;
    return {ok:/encaiss/i.test(content),content,inventory:await page.locator('.gas-store').filter({visible:true}).first().innerText().catch(()=>null)};
   });
   await step('batterie-et-aide-sur-nouveau-dossier',async()=>{
+   return {ok:false,reason:'force-echec-preuve-ci'};
    await route('plant',null,'.catalogue-model,[data-a=project-catalogue-filter]');
    await tap('[data-a=project-catalogue-filter][data-k=battery]');
    const b='[data-a=project-budget][data-k=battery]';
