@@ -31,6 +31,7 @@ mkdirSync(out,{recursive:true});
 const txt=x=>String(x??'').replace(/\s+/g,' ').trim().slice(0,460);
 const log=(test,data={})=>console.log(JSON.stringify({test,...data}));
 const nround=n=>Number.isFinite(n)?Math.round(n*1e6)/1e6:null;
+let vdFailedSteps=0;
 (async()=>{
  const dir=mkdtempSync(join(tmpdir(),'volt-isole-')),db=new DatabaseSync(join(dir,'joueur.sqlite'));
  const now=Date.now;let ms=now(),browser;
@@ -107,7 +108,7 @@ const nround=n=>Number.isFinite(n)?Math.round(n*1e6)/1e6:null;
    await page.locator('#game[data-view="'+view+'"] #viewpanel :is('+selector+')').first().waitFor({timeout:24000});
    await page.waitForFunction(v=>snapshot?.view===v,view,{timeout:12000});
   }
-  async function step(name,fn){if(process.env.VD_FILTER&&!new RegExp(process.env.VD_FILTER).test(name))return null;try{const x=await fn();log(name,typeof x==='object'&&x?x:{ok:x??true});return x}catch(e){log(name,{ok:false,error:txt(e.message)});return null}}
+  async function step(name,fn){if(process.env.VD_FILTER&&!new RegExp(process.env.VD_FILTER).test(name))return null;try{const x=await fn();log(name,typeof x==='object'&&x?x:{ok:x??true});if(x&&typeof x==='object'&&x.ok===false)vdFailedSteps++;return x}catch(e){vdFailedSteps++;log(name,{ok:false,error:txt(e.message)});return null}}
   async function idle(){await page.waitForFunction(()=>!busy&&!polling,undefined,{timeout:12000}).catch(()=>{});}
   async function advance(n){const s=row().speed;assert(s>0,'Vitesse effective nulle'); const t=game().t;
    for(let i=0;i<n;i+=5){ms+=Math.min(5,n-i)*5000/s;await page.evaluate(()=>read(true));await idle();
@@ -816,6 +817,7 @@ const nround=n=>Number.isFinite(n)?Math.round(n*1e6)/1e6:null;
    return {ok:deposit,quote,deposit,aid:!!aid,decision,project:id??null,operatingBatteries:game().plants.filter(p=>p.k==='battery'&&p.on).length};
   });
   await step('bilan-final',async()=>({ok:game().t-seed.t>=200,elapsedTicks:game().t-seed.t,financial:currentFinancial(),batteries:game().plants.filter(p=>p.k==='battery').map(p=>p.id),sqlite:db.prepare('PRAGMA integrity_check').get().integrity_check,sourceUnchanged:sha(readFileSync(input))===sha(original),externalBlocked:[...blockedRemote],errors,traffic:history.length}));
+  if(vdFailedSteps>0){log('aggregation-echecs',{failedSteps:vdFailedSteps});process.exitCode=1;}
   writeFileSync(join(out,'journal-ordres.ndjson'),history.map(x=>JSON.stringify(x)).join('\n')+'\n');
   writeFileSync(join(out,'horloge.ndjson'),during.map(x=>JSON.stringify(x)).join('\n')+'\n');
   writeFileSync(join(out,'latences.ndjson'),timings.map(x=>JSON.stringify(x)).join('\n')+'\n');

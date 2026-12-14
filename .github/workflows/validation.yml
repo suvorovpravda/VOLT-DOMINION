@@ -84,6 +84,10 @@ jobs:
         run: |
           export CHROMIUM="$(node -e 'process.stdout.write(require("playwright").chromium.executablePath())')"
           VD_CRISIS_UI=1 VD_COPY=/tmp/volt-crise-fixture.json node scripts/recette-joueur-v182.cjs
+      - name: Recette Chromium scénario par défaut (campagne jetable)
+        run: |
+          export CHROMIUM="$(node -e 'process.stdout.write(require("playwright").chromium.executablePath())')"
+          VD_COPY=/tmp/volt-crise-fixture.json node scripts/recette-joueur-v182.cjs
       - name: Recette Chromium Agenda, Banque, Aides et ruban
         run: |
           export CHROMIUM="$(node -e 'process.stdout.write(require("playwright").chromium.executablePath())')"
