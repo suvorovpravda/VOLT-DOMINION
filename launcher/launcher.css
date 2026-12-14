@@ -127,6 +127,26 @@ code{
 .mode .meta{display:block}
 .mode-todo{cursor:default;border-style:dashed}
 .mode-todo:hover{border-color:var(--line)}
+.mode.chosen{border-color:var(--volt);box-shadow:0 0 0 1px var(--volt-dim)}
+.limit-note{
+  margin:18px 0;
+  padding:14px 16px;
+  border:1px dashed var(--line);
+  border-radius:10px;
+  background:var(--bg);
+  color:var(--muted);
+  font-size:13px;
+}
+.limit-note b{color:var(--text)}
+.limit-note .todo-list{margin:6px 0 0}
+.limit-note .todo-list li{border-bottom:none;padding:4px 0}
+.danger-zone{
+  margin-top:18px;
+  padding:14px 16px;
+  border:1px solid #8a2c31;
+  border-radius:10px;
+  background:rgba(88,21,26,.25);
+}
 .todo-list{list-style:none;margin:8px 0;padding:0}
 .todo-list li{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line);color:var(--muted)}
 #toast{

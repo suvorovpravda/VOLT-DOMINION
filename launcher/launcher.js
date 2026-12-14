@@ -1,15 +1,20 @@
 "use strict";
-/* Lanceur PC — prototype 8.4a (non publié).
-   Connexion par le flux QR officiel du Worker (otpauth + code TOTP saisi par
-   l'exploitant), reprise et nouvelle partie contre IA (normal/souple).
-   Solo libre (entraînement) et multijoueur restent « À venir » : la version
-   actuelle du Worker impose la règle « Contre IA » et n'expose aucun serveur
-   multijoueur. Réglages validés par le Worker uniquement.
-   Aucune vérification TOTP locale, aucun contournement du QR, aucune
-   sauvegarde effacée sans confirmation saisie « EFFACER » + code. */
+/* Lanceur — prototype web du lanceur (non publié).
+   Trois flux séparés :
+   1. Reprendre la campagne existante (parcours normal).
+   2. Créer une première campagne : QR d'enrôlement officiel du Worker,
+      une seule fois ; le Worker crée la campagne « Contre IA · normal ».
+   3. Réinitialiser la campagne existante : action destructive, hors parcours
+      normal, confirmation « EFFACER » + code, choix normal/souple.
+   Le Worker ne conserve qu'une seule sauvegarde par joueur : pas de « Nouvelle
+   partie » dans le parcours normal. Solo libre, multijoueur et deuxième
+   campagne restent « À venir ». Réglages validés par le Worker uniquement.
+   Aucune vérification TOTP locale, aucun contournement du QR, aucun QR ni
+   secret régénéré à chaque connexion, aucune sauvegarde effacée sans
+   confirmation saisie « EFFACER » + code. */
 
 const $=(id)=>document.getElementById(id);
-const state={seed:null,snapshot:null,pending:null};
+const state={seed:null,snapshot:null,setupPending:false,pendingMode:null};
 
 const MONEY=(n)=>Number(n||0).toLocaleString("fr-FR")+" €";
 const DAY=(t)=>"J"+(Math.floor((Number(t||0)+96)/288)+1);
@@ -51,6 +56,7 @@ async function boot(){
     const x=await api("/api/status");
     if(!x.ok)throw new Error(x.error||"Statut illisible.");
     setNet("Serveur joignable",true);
+    state.setupPending=!!x.setup;
     if(x.authenticated)await enterHome();
     else if(x.setup)await openSetup();
     else openLogin();
@@ -61,7 +67,7 @@ async function boot(){
   }
 }
 
-/* ---- Configuration du compte : QR officiel ---- */
+/* ---- Flux 2 — Créer une première campagne : QR officiel, une seule fois ---- */
 const B32="ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
 function makeSeed(){
   return Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>B32[b&31]).join("");
@@ -96,14 +102,16 @@ async function submitSetup(ev){
   const x=await api("/api/setup",{pin,code,seed:state.seed});
   if(!x.ok){$("setup-error").textContent=x.error||"Configuration refusée par le serveur.";return;}
   state.seed=null;
-  toast("Compte créé — campagne contre IA normale prête (48 000 €).","ok");
+  state.setupPending=false;
+  toast("Compte créé — première campagne « Contre IA · normal » (48 000 €) créée par le Worker.","ok");
   await enterHome();
 }
 
-/* ---- Connexion : retour de session ---- */
+/* ---- Connexion d'un compte déjà configuré : PIN + code, pas de QR ---- */
 function openLogin(){
   $("login-form").reset();
   $("login-error").textContent="";
+  $("login-to-setup").hidden=!state.setupPending;
   show("login");
 }
 async function submitLogin(ev){
@@ -116,7 +124,7 @@ async function submitLogin(ev){
   await enterHome();
 }
 
-/* ---- Accueil ---- */
+/* ---- Flux 1 — Accueil : reprendre la campagne existante ---- */
 async function enterHome(){
   const x=await api("/api/play",{op:"read",view:"overview"});
   if(x.status===401){openLogin();toast("Session expirée — reconnecte-toi.","warn");return;}
@@ -136,33 +144,38 @@ function renderHome(g){
     +'<p class="meta">'+DAY(g.t)+' · capital '+MONEY(g.cash)+(g.business?" · "+g.business:"")+'</p>';
 }
 
-/* ---- Nouvelle partie (contre IA uniquement) ---- */
-function openNewGame(){
-  state.pending=null;
-  $("reset-panel").hidden=true;
+/* ---- Flux 3 — Réinitialiser la campagne existante (destructif, hors parcours) ---- */
+function openReset(){
+  state.pendingMode=null;
   $("reset-form").reset();
   $("reset-error").textContent="";
-  $("newgame-error").textContent="";
-  show("newgame");
+  $("reset-submit").disabled=true;
+  ["reset-mode-normal","reset-mode-souple"].forEach(id=>{
+    const b=$(id);
+    b.classList.remove("chosen");
+    b.setAttribute("aria-pressed","false");
+  });
+  show("reset");
 }
-function chooseMode(mode){
-  state.pending={mode:mode};
-  $("reset-panel").hidden=false;
-  $("reset-panel-title").textContent="Campagne contre IA (« "+mode+" ») — effacement puis création";
-  $("reset-form").reset();
-  $("reset-error").textContent="";
+function pickResetMode(mode){
+  state.pendingMode=mode;
+  $("reset-mode-normal").classList.toggle("chosen",mode==="normal");
+  $("reset-mode-normal").setAttribute("aria-pressed",mode==="normal"?"true":"false");
+  $("reset-mode-souple").classList.toggle("chosen",mode==="souple");
+  $("reset-mode-souple").setAttribute("aria-pressed",mode==="souple"?"true":"false");
+  $("reset-submit").disabled=false;
   $("reset-confirm").focus();
 }
 async function submitReset(ev){
   ev.preventDefault();
-  if(!state.pending)return;
+  if(!state.pendingMode)return;
   const confirm=$("reset-confirm").value,code=$("reset-code").value.trim();
   $("reset-error").textContent="";
   if(confirm!=="EFFACER"){$("reset-error").textContent="Tape EFFACER en majuscules pour confirmer l’effacement.";return;}
   if(!/^\d{6}$/.test(code)){$("reset-error").textContent="Code en 6 chiffres de ton application d’authentification.";return;}
-  const x=await api("/api/reset",{confirm,code,mode:state.pending.mode});
-  if(!x.ok){$("reset-error").textContent=x.error||"Création refusée par le serveur.";return;}
-  toast("Nouvelle exploitation « "+state.pending.mode+" » contre IA créée par le Worker.","ok");
+  const x=await api("/api/reset",{confirm,code,mode:state.pendingMode});
+  if(!x.ok){$("reset-error").textContent=x.error||"Réinitialisation refusée par le serveur.";return;}
+  toast("Campagne réinitialisée — nouvelle exploitation « Contre IA · "+state.pendingMode+" » créée par le Worker.","ok");
   await enterHome();
 }
 
@@ -235,16 +248,18 @@ async function logout(){
 
 document.addEventListener("DOMContentLoaded",()=>{
   $("setup-form").addEventListener("submit",submitSetup);
+  $("setup-cancel").addEventListener("click",()=>{show("login");$("login-to-setup").hidden=false;});
+  $("login-to-setup").addEventListener("click",openSetup);
   $("login-form").addEventListener("submit",submitLogin);
   $("reset-form").addEventListener("submit",submitReset);
-  $("home-new").addEventListener("click",openNewGame);
+  $("home-reset").addEventListener("click",openReset);
   $("home-settings").addEventListener("click",openSettings);
   $("home-recapBtn").addEventListener("click",openRecap);
   $("home-resume").addEventListener("click",()=>{location.href="/";});
   $("logout").addEventListener("click",logout);
   $("retry").addEventListener("click",boot);
-  $("mode-normal").addEventListener("click",()=>chooseMode("normal"));
-  $("mode-souple").addEventListener("click",()=>chooseMode("souple"));
+  $("reset-mode-normal").addEventListener("click",()=>pickResetMode("normal"));
+  $("reset-mode-souple").addEventListener("click",()=>pickResetMode("souple"));
   document.querySelectorAll("#screen-settings [data-speed]").forEach(b=>{
     b.addEventListener("click",()=>setSpeed(Number(b.dataset.speed)));
   });

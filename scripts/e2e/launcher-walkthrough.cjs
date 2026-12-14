@@ -1,8 +1,13 @@
 "use strict";
-/* Passerelle e2e du lanceur PC (8.4a). Harnais jetable : base SQLite en
-   mémoire, module Worker compilé, serveur statique pour /launcher/*,
-   Chromium via Playwright. Aucun fichier du jeu n'est modifié, aucune
-   sauvegarde réelle n'est touchée. */
+/* Passerelle e2e du lanceur — prototype web (non publié). Harnais jetable :
+   base SQLite en mémoire, module Worker compilé, serveur statique pour
+   /launcher/*, Chromium via Playwright. Aucune sauvegarde réelle n'est
+   touchée. Deux preuves exigées :
+   A. ouvrir le lanceur et annuler la configuration ne modifie rien
+      (aucun appel /api/setup, aucune ligne mw_player) ;
+   B. avec une campagne existante, le parcours normal (réglages, récapitulatif,
+      ouverture/fermeture de l'écran de réinitialisation) n'appelle jamais
+      /api/reset et laisse la campagne intacte. */
 const assert=require("node:assert/strict");
 const {DatabaseSync}=require("node:sqlite");
 const {createHmac}=require("node:crypto");
@@ -82,62 +87,124 @@ async function waitHome(page,timeout){
   const base="http://127.0.0.1:"+server.address().port;
   const say=(m)=>console.log("[walkthrough] "+m);
 
+  /* Instrumentation réseau : aucun appel destructif ne doit passer inaperçu. */
+  const calls={setup:0,reset:0,login:0,logout:0};
+  const watch=(page)=>page.on("request",(r)=>{
+    const u=r.url();
+    if(r.method()!=="POST")return;
+    if(u.endsWith("/api/setup"))calls.setup++;
+    else if(u.endsWith("/api/reset"))calls.reset++;
+    else if(u.endsWith("/api/login"))calls.login++;
+    else if(u.endsWith("/api/logout"))calls.logout++;
+  });
+  /* État directement en base : la preuve ne dépend pas de l'affichage. */
+  const dbCount=()=>sqlite.prepare("SELECT COUNT(*) AS c FROM mw_player").get().c;
+  const campaign=()=>{
+    const row=sqlite.prepare("SELECT game FROM mw_player").get();
+    if(!row||!row.game)return null;
+    try{const g=JSON.parse(row.game);return {cash:g.cash,rule:g.rule,hq:g.hq??null};}catch{return null;}
+  };
+
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM||undefined});
   try{
     const ctx=await browser.newContext();
     const page=await ctx.newPage();
+    watch(page);
 
-    /* 1. État initial : configuration QR */
+    /* 1. État initial : configuration QR, puis PREUVE A — annuler ne change rien */
     await page.goto(base+"/launcher/index.html");
     await page.waitForSelector("#screen-setup:not([hidden])",{timeout:15000});
-    const seed=(await page.textContent("#setup-manual")).trim();
-    assert.match(seed,/^[A-Z2-7]{32}$/,"clé manuelle base32 de 32 caractères");
+    const seed0=(await page.textContent("#setup-manual")).trim();
+    assert.match(seed0,/^[A-Z2-7]{32}$/,"clé manuelle base32 de 32 caractères");
     assert.ok(await page.$("#setup-qr svg"),"QR officiel rendu");
-    say("1. configuration : QR + clé manuelle OK");
+    assert.strictEqual(dbCount(),0,"aucune ligne mw_player avant configuration");
+    await page.click("#setup-cancel");
+    await page.waitForSelector("#screen-login:not([hidden])",{timeout:8000});
+    assert.strictEqual(calls.setup,0,"PREUVE A : annuler n'appelle jamais /api/setup");
+    assert.strictEqual(dbCount(),0,"PREUVE A : annuler ne crée aucune sauvegarde");
+    const l2s=await page.$("#login-to-setup");
+    assert.ok(l2s&&!(await l2s.isHidden()),"retour à la configuration proposé après annulation");
+    say("1. configuration QR affichée ; PREUVE A : « Annuler pour l'instant » ⇒ 0 appel /api/setup, 0 sauvegarde");
 
-    /* 2. Inscription PIN + code Worker */
+    /* 2. Retour à la configuration et inscription PIN + code Worker */
+    await page.click("#login-to-setup");
+    await page.waitForSelector("#screen-setup:not([hidden])",{timeout:8000});
+    const seed=(await page.textContent("#setup-manual")).trim();
+    assert.match(seed,/^[A-Z2-7]{32}$/,"nouvelle clé affichée après retour à la configuration");
     await page.fill("#setup-pin","Quartz!9Roche&27");
     await page.fill("#setup-again","Quartz!9Roche&27");
     await page.fill("#setup-code",await freshCode(seed));
     await page.click("#setup-submit");
-    await page.waitForSelector("#screen-home:not([hidden])",{timeout:15000});
-    say("2. inscription : compte créé, session Worker");
+    await waitHome(page);
+    assert.strictEqual(calls.setup,1,"un seul appel /api/setup sur toute la session");
+    say("2. inscription : compte créé, première campagne contre IA · normal (48 000 €)");
 
     /* 3. Récapitulatif initial : contre IA normal, 48 000 €, siège à choisir */
     let home=norm(await page.textContent("#home-recap"));
     assert.match(home,/Contre IA/);
     assert.match(home,/48 000/);
     assert.match(home,/Siège/);
-    say("3. récapitulatif : contre IA · 48 000 € · siège à choisir");
+    const camp0=campaign();
+    assert.ok(camp0,"campagne présente en base après configuration");
+    assert.strictEqual(camp0.cash,48000,"capital initial normal = 48 000");
+    assert.strictEqual(camp0.rule,"rivals","règle imposée par le Worker = Contre IA");
+    say("3. récapitulatif : contre IA · 48 000 € · siège à choisir (base vérifiée)");
 
-    /* 4. Nouvelle partie souple (65 000 €) */
-    await page.click("#home-new");
-    await page.waitForSelector("#screen-newgame:not([hidden])");
-    await page.click("#mode-souple");
+    /* 4. PREUVE B — le parcours normal ne déclenche aucun reset */
+    assert.strictEqual(await page.$("#home-new"),null,"aucun bouton « Nouvelle partie » sur l'accueil");
+    await page.click("#home-settings");
+    await page.waitForSelector("#screen-settings:not([hidden])");
+    await page.click("#settings-back");
+    await waitHome(page);
+    await page.click("#home-recapBtn");
+    await page.waitForSelector("#screen-recap:not([hidden])");
+    await page.click("#recap-back");
+    await waitHome(page);
+    await page.click("#home-reset");
+    await page.waitForSelector("#screen-reset:not([hidden])");
+    const rsLocked=await page.$("#reset-submit");
+    assert.ok(rsLocked&&await rsLocked.isDisabled(),"réinitialisation verrouillée tant qu'aucun mode n'est choisi");
+    await page.click("#reset-back");
+    await waitHome(page);
+    assert.strictEqual(calls.reset,0,"PREUVE B : parcours normal ⇒ 0 appel /api/reset");
+    const campB=campaign();
+    assert.deepStrictEqual(campB,camp0,"PREUVE B : campagne inchangée après navigation");
+    say("4. PREUVE B : réglages, récapitulatif, ouverture/fermeture de l'écran destructif ⇒ 0 /api/reset, campagne intacte");
+
+    /* 5. Réinitialisation explicite : garde EFFACER, puis campagne souple 65 000 € */
+    await page.click("#home-reset");
+    await page.waitForSelector("#screen-reset:not([hidden])");
+    await page.click("#reset-mode-souple");
+    const rsUnlocked=await page.$("#reset-submit");
+    assert.ok(rsUnlocked&&!(await rsUnlocked.isDisabled()),"bouton déverrouillé après choix du mode");
+    await page.fill("#reset-confirm","effacer");
+    await page.fill("#reset-code",await freshCode(seed));
+    await page.click("#reset-submit");
+    await page.waitForFunction(()=>document.getElementById("reset-error").textContent.trim()!=="",{timeout:8000});
+    const err1=norm(await page.textContent("#reset-error"));
+    assert.match(err1,/EFFACER/,"minuscules refusées par la garde");
+    assert.strictEqual(calls.reset,0,"garde EFFACER : aucun appel réseau");
     await page.fill("#reset-confirm","EFFACER");
     await page.fill("#reset-code",await freshCode(seed));
     await page.click("#reset-submit");
-    await page.waitForSelector("#screen-home:not([hidden])",{timeout:15000});
+    await waitHome(page);
+    assert.strictEqual(calls.reset,1,"un seul /api/reset, explicitement confirmé");
     home=norm(await page.textContent("#home-recap"));
     assert.match(home,/65 000/,"campagne souple créée");
-    say("4. nouvelle partie souple : 65 000 € (Worker)");
+    const camp1=campaign();
+    assert.strictEqual(camp1.cash,65000,"base : campagne souple 65 000 €");
+    say("5. réinitialisation explicite : « effacer » refusé sans réseau, puis EFFACER+code ⇒ souple 65 000 €");
 
-    /* 5. Modes honnêtes : solo libre et multijoueur « À venir », vs IA actifs */
-    await page.click("#home-new");
-    await page.waitForSelector("#screen-newgame:not([hidden])");
-    const solo=await page.$("#mode-solo");
-    assert.ok(solo,"carte solo libre présente");
-    assert.ok(await solo.evaluate(b=>b.disabled),"bouton solo libre désactivé");
-    const multi=await page.$("#mode-multi");
-    assert.ok(multi,"bouton multijoueur présent");
-    assert.ok(await multi.evaluate(b=>b.disabled),"bouton multijoueur désactivé");
-    assert.match(norm(await page.textContent("#screen-newgame")),/À venir/);
-    say("5. modes : solo libre et multijoueur « À venir », campagnes vs IA actives");
-
-    /* 6. Retour à l'accueil */
-    await page.click("#screen-newgame [data-back]");
-    await page.waitForSelector("#screen-home:not([hidden])");
-    say("6. retour à l'accueil depuis Nouvelle partie");
+    /* 6. Modes honnêtes : deuxième campagne, solo libre, multijoueur « À venir » */
+    const limit=norm(await page.textContent("#screen-home .limit-note"));
+    assert.match(limit,/une seule sauvegarde par joueur/);
+    assert.match(limit,/deuxième campagne/);
+    assert.match(limit,/Solo libre/);
+    assert.match(limit,/Multijoueur/);
+    assert.match(limit,/À venir/);
+    assert.strictEqual(await page.$("#mode-solo"),null,"aucun bouton solo trompeur");
+    assert.strictEqual(await page.$("#mode-multi"),null,"aucun bouton multijoueur trompeur");
+    say("6. limites honnêtes : 2e campagne, solo libre, multijoueur « À venir »");
 
     /* 7. Réglages : vitesse sans siège refusée honnêtement, horloge validée */
     await page.click("#home-settings");
@@ -152,36 +219,46 @@ async function waitHome(page,timeout){
     await page.click('[data-policy="notify"]');
     await page.waitForFunction((b)=>{const t=document.getElementById("toast");return !t.hidden&&t.textContent.replace(/[\s\u00A0\u202F]+/g," ").trim()!==b;},t7b.trim(),{timeout:8000}).catch(()=>null);
     say("   horloge : « "+norm(await page.textContent("#toast")).slice(0,80)+" »");
+    await page.click("#settings-back");
+    await waitHome(page);
 
     /* 8. Récapitulatif détaillé */
-    await page.click("#screen-settings [data-back]");
-    await page.waitForSelector("#screen-home:not([hidden])");
     await page.click("#home-recapBtn");
     await page.waitForSelector("#screen-recap:not([hidden])");
     const recap=norm(await page.textContent("#recap-body"));
     assert.match(recap,/Capital/);
     assert.match(recap,/Journée/);
-    say("8. récapitulatif détaillé affiché");
+    assert.match(recap,/65 000/);
+    say("8. récapitulatif détaillé affiché (souple 65 000 €)");
+    await page.click("#recap-back");
+    await waitHome(page);
 
-    /* 9. Reconnexion dans un nouveau contexte (reprise) */
+    /* 9. Reconnexion dans un nouveau contexte : PIN+code, aucun QR régénéré */
+    await page.click("#logout");
+    await page.waitForSelector("#screen-login:not([hidden])",{timeout:8000});
     const ctx2=await browser.newContext();
     const page2=await ctx2.newPage();
+    watch(page2);
     await page2.goto(base+"/launcher/index.html");
     await page2.waitForSelector("#screen-login:not([hidden])",{timeout:15000});
+    assert.strictEqual(await page2.$("#screen-login svg"),null,"aucun QR sur l'écran de connexion");
+    assert.strictEqual(await page2.$("#screen-login .qrbox"),null,"aucune boîte QR sur l'écran de connexion");
     await page2.fill("#login-pin","Quartz!9Roche&27");
     await page2.fill("#login-code",await freshCode(seed));
     await page2.click("#login-submit");
-    await page2.waitForSelector("#screen-home:not([hidden])",{timeout:15000});
+    await waitHome(page2);
     const h2=norm(await page2.textContent("#home-recap"));
-    assert.ok(/Solo libre|Contre IA/.test(h2),"état de reprise affiché");
-    say("9. reprise : connexion PIN+code, campagne retrouvée (« "+h2.slice(0,60)+" »)");
+    assert.match(h2,/Contre IA/,"campagne reprise après reconnexion");
+    assert.strictEqual(calls.setup,1,"PREUVE B : la reconnexion n'a régénéré ni QR ni clé (toujours 1 /api/setup)");
+    assert.strictEqual(calls.reset,1,"toujours un seul /api/reset sur toute la session");
+    say("9. reprise : connexion PIN+code sans QR, campagne souple retrouvée (« "+h2.slice(0,60)+" »)");
 
     /* 10. Déconnexion */
     await page2.click("#logout");
     await page2.waitForSelector("#screen-login:not([hidden])",{timeout:8000});
     say("10. déconnexion : retour à l'écran de connexion");
 
-    say("WALKTHROUGH PASS");
+    say("WALKTHROUGH PASS — preuve A (annuler ⇒ rien) et preuve B (parcours normal ⇒ 0 reset) vérifiées en base et réseau");
   }finally{
     await browser.close();
     server.close();

@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Volt Dominion · Lanceur PC</title>
+<title>Volt Dominion · Lanceur (prototype web)</title>
 <link rel="stylesheet" href="launcher.css">
 <script src="/assets/qrcode.js"></script>
 </head>
 <body>
 <header>
-  <div class="brand">VOLT DOMINION <span class="brand-sub">Lanceur PC</span></div>
+  <div class="brand">VOLT DOMINION <span class="brand-sub">Lanceur · prototype web</span></div>
   <div class="net"><span id="net-dot" data-ok="0" aria-hidden="true"></span><span id="net-label">Connexion…</span></div>
-  <div class="chip chip-proto">Prototype 8.4a · non publié</div>
+  <div class="chip chip-proto">Prototype web · non publié</div>
 </header>
 <main>
   <section id="screen-boot" aria-label="Chargement">
@@ -26,10 +26,11 @@
     </div>
   </section>
 
-  <section id="screen-setup" hidden aria-label="Configuration du compte">
+  <!-- FLUX 2 — Créer une première campagne : QR d'enrôlement, une seule fois. -->
+  <section id="screen-setup" hidden aria-label="Première configuration">
     <div class="card">
-      <h1>Configurer ton compte</h1>
-      <p class="meta">Scanne le QR avec ton application d'authentification, puis choisis un code PIN.</p>
+      <h1>Créer ta première campagne</h1>
+      <p class="meta">Scanne le QR avec ton application d'authentification, puis choisis un code PIN. Cette étape crée ta première campagne et n'est nécessaire <b>qu'une seule fois</b>. Ensuite, tu te connectes simplement avec ton PIN et le code de ton application — aucun QR n'est régénéré.</p>
       <div id="setup-qr" class="qrbox" aria-label="QR de configuration"></div>
       <details>
         <summary>Afficher la clé manuelle</summary>
@@ -46,15 +47,18 @@
           <input id="setup-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required>
         </label>
         <p id="setup-error" class="error" role="alert"></p>
-        <button id="setup-submit" class="btn primary" type="submit">Créer le compte</button>
+        <button id="setup-submit" class="btn primary" type="submit">Créer le compte et la première campagne</button>
       </form>
+      <button id="setup-cancel" class="btn ghost" type="button">Annuler pour l'instant</button>
+      <p class="meta">Annuler ne modifie rien : aucune compte n'est créé, aucune sauvegarde n'est touchée.</p>
     </div>
   </section>
 
+  <!-- Connexion d'un compte déjà configuré : PIN + code, pas de QR. -->
   <section id="screen-login" hidden aria-label="Connexion">
     <div class="card">
-      <h1>Reprendre la partie</h1>
-      <p class="meta">Entre ton code PIN et le code en 6 chiffres de ton application d'authentification.</p>
+      <h1>Se connecter</h1>
+      <p class="meta">Compte déjà configuré : entre ton code PIN et le code en 6 chiffres de ton application d'authentification. Aucun QR à scanner — ton application est déjà appairée.</p>
       <form id="login-form">
         <label>Code PIN
           <input id="login-pin" type="password" autocomplete="current-password" required>
@@ -65,80 +69,81 @@
         <p id="login-error" class="error" role="alert"></p>
         <button id="login-submit" class="btn primary" type="submit">Se connecter</button>
       </form>
+      <button id="login-to-setup" class="btn ghost" type="button" hidden>Première fois ici ? Revenir à la configuration QR</button>
     </div>
   </section>
 
+  <!-- Accueil : FLUX 1 (Reprendre) + limite de sauvegarde + zone destructive (FLUX 3). -->
   <section id="screen-home" hidden aria-label="Accueil">
     <div class="card">
       <h1>Exploitation</h1>
       <div id="home-recap" class="recap"></div>
       <div class="group">
-        <button id="home-resume" class="btn primary" type="button">Reprendre la partie</button>
-        <button id="home-new" class="btn" type="button">Nouvelle partie</button>
+        <button id="home-resume" class="btn primary" type="button">Reprendre la campagne</button>
         <button id="home-settings" class="btn" type="button">Réglages</button>
         <button id="home-recapBtn" class="btn ghost" type="button">Récapitulatif</button>
         <button id="logout" class="btn ghost" type="button">Se déconnecter</button>
       </div>
+
+      <div class="limit-note">
+        <p><b>Sauvegarde unique côté Worker.</b> Ta première campagne a été créée lors de la configuration QR. Le serveur actuel ne conserve qu'<b>une seule sauvegarde par joueur</b> : il n'y a donc pas de « Nouvelle partie » dans le parcours normal. Le solo libre, le multijoueur et une deuxième campagne sont :</p>
+        <ul class="todo-list">
+          <li>Créer une deuxième campagne <span class="chip">À venir</span></li>
+          <li>Solo libre · entraînement sans IA <span class="chip">À venir</span></li>
+          <li>Multijoueur <span class="chip">À venir</span></li>
+        </ul>
+      </div>
+
+      <div class="danger-zone">
+        <p class="warn">Hors parcours normal — action destructive sur la sauvegarde existante.</p>
+        <button id="home-reset" class="btn danger" type="button">Réinitialiser la campagne existante…</button>
+      </div>
     </div>
   </section>
 
-  <section id="screen-newgame" hidden aria-label="Nouvelle partie">
+  <!-- FLUX 3 — Réinitialiser la campagne existante : destructif, confirmation EFFACER + code. -->
+  <section id="screen-reset" hidden aria-label="Réinitialiser la campagne">
     <div class="card">
-      <h1>Nouvelle partie</h1>
-      <p class="meta">Chaque création efface la sauvegarde de campagne précédente. Le Worker crée une exploitation jetable et vérifie chaque réglage.</p>
+      <h1>Réinitialiser la campagne existante</h1>
+      <p class="warn">Action destructive, <b>hors parcours normal</b> : la sauvegarde actuelle est effacée, puis le Worker crée une nouvelle campagne contre IA. Comme une seule sauvegarde est conservée par joueur, c'est le seul moyen de repartir — d'où la confirmation ci-dessous.</p>
+      <h2>Nouvelle campagne après réinitialisation</h2>
       <div class="modes">
-        <button id="mode-normal" class="mode" type="button">
-          <b>Campagne contre IA · normal</b>
+        <button id="reset-mode-normal" class="mode" type="button" aria-pressed="false">
+          <b>Contre IA · normal</b>
           <span class="meta">48 000 € de départ · concurrents IA actifs</span>
         </button>
-        <button id="mode-souple" class="mode" type="button">
-          <b>Campagne contre IA · souple</b>
+        <button id="reset-mode-souple" class="mode" type="button" aria-pressed="false">
+          <b>Contre IA · souple</b>
           <span class="meta">65 000 € de départ · concurrents IA actifs</span>
         </button>
-        <div class="mode mode-todo">
-          <b>Solo libre · entraînement</b>
-          <span class="meta">La version actuelle du Worker impose la règle « Contre IA » ; l’API refuse le passage en entraînement solo.</span>
-          <button id="mode-solo" class="btn" type="button" disabled>À venir</button>
-        </div>
-        <div class="mode mode-todo">
-          <b>Multijoueur</b>
-          <span class="meta">Aucun serveur multijoueur côté Worker.</span>
-          <button id="mode-multi" class="btn" type="button" disabled>À venir</button>
-        </div>
       </div>
-      <div id="reset-panel" hidden>
-        <h2 id="reset-panel-title">Effacer et créer</h2>
-        <p class="warn">Cette action efface la sauvegarde de campagne actuelle. Le code en 6 chiffres de ton application est demandé par le Worker.</p>
-        <form id="reset-form">
-          <label>Tape <b>EFFACER</b> en majuscules pour confirmer
-            <input id="reset-confirm" autocomplete="off" required>
-          </label>
-          <label>Code en 6 chiffres
-            <input id="reset-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required>
-          </label>
-          <p id="reset-error" class="error" role="alert"></p>
-          <button id="reset-submit" class="btn danger" type="submit">Effacer et créer</button>
-        </form>
-      </div>
-      <p id="newgame-error" class="error" role="alert"></p>
-      <button class="btn ghost" type="button" data-back>Retour</button>
+      <form id="reset-form">
+        <label>Tape <b>EFFACER</b> en majuscules pour confirmer
+          <input id="reset-confirm" autocomplete="off" required>
+        </label>
+        <label>Code en 6 chiffres de ton application
+          <input id="reset-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required>
+        </label>
+        <p id="reset-error" class="error" role="alert"></p>
+        <button id="reset-submit" class="btn danger" type="submit" disabled>Réinitialiser la campagne</button>
+      </form>
+      <button id="reset-back" class="btn ghost" type="button" data-back>Annuler</button>
     </div>
   </section>
 
   <section id="screen-settings" hidden aria-label="Réglages">
     <div class="card">
-      <h1>Réglages</h1>
-      <p class="meta">Seuls les réglages validés par le Worker sont proposés. Le reste reste « À venir ».</p>
-      <h2>Vitesse du jeu</h2>
-      <div class="group" role="group" aria-label="Vitesse">
-        <button class="btn" type="button" data-speed="0">×0 (pause)</button>
+      <h1>Réglages validés par le Worker</h1>
+      <h2>Vitesse</h2>
+      <div class="modes">
+        <button class="btn" type="button" data-speed="0">Pause · ×0</button>
         <button class="btn" type="button" data-speed="1">×1</button>
         <button class="btn" type="button" data-speed="4">×4</button>
         <button class="btn" type="button" data-speed="16">×16</button>
       </div>
       <h2>Réaction aux alertes</h2>
-      <div class="group" role="group" aria-label="Réaction aux alertes">
-        <button class="btn" type="button" data-policy="protect">Protection (pause)</button>
+      <div class="modes">
+        <button class="btn" type="button" data-policy="protect">Protection immédiate</button>
         <button class="btn" type="button" data-policy="notify">Notification seule</button>
       </div>
       <h2>Autres réglages</h2>
@@ -148,7 +153,7 @@
         <li>Langue <span class="chip">À venir</span></li>
         <li>Raccourcis clavier <span class="chip">À venir</span></li>
       </ul>
-      <button class="btn ghost" type="button" data-back>Retour</button>
+      <button id="settings-back" class="btn ghost" type="button" data-back>Retour</button>
     </div>
   </section>
 
@@ -156,7 +161,7 @@
     <div class="card">
       <h1>Récapitulatif</h1>
       <div id="recap-body" class="recap"></div>
-      <button class="btn ghost" type="button" data-back>Retour</button>
+      <button id="recap-back" class="btn ghost" type="button" data-back>Retour</button>
     </div>
   </section>
 </main>
