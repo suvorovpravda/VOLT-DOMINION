@@ -85,7 +85,7 @@ async function openSetup(){
     const q=qrcode(0,"M");
     q.addData(otpauthUri(state.seed));
     q.make();
-    markup=q.createSvgTag({cellSize:5,margin:20,scalable:true,alt:"QR de configuration"})||"";
+    markup=q.createSvgTag({cellSize:5,margin:20,scalable:false,alt:"QR de configuration"})||"";
   }catch{markup="";}
   $("setup-qr").innerHTML=markup
     ||'<p class="warn">Bibliothèque QR indisponible : saisis la clé manuelle ci-dessus dans ton application d’authentification.</p>';
