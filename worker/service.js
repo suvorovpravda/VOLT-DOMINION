@@ -1491,7 +1491,8 @@ async function play(db,input,now){
    else{delete c.s.backgroundLease;c.lease=now+LIVE;}
    c.changed=true;
   }
-  if(op==="read"&&c.speed&&!c.s.backgroundLease&&c.lease<now+LIVE-2300&&c.lease>now){c.lease=now+LIVE;c.changed=true;}
+  /* Lecture passive (aperçu du lanceur) : refresh:false ⇒ pas de renouvellement du bail, pas d'écriture. Le chemin « Reprendre » (jeu) lit sans drapeau et conserve le renouvellement par défaut. */
+ if(op==="read"&&input.refresh!==false&&c.speed&&!c.s.backgroundLease&&c.lease<now+LIVE-2300&&c.lease>now){c.lease=now+LIVE;c.changed=true;}
   if(c.changed){
    const ok=await dbp(db,"UPDATE mw_player SET game=?,rev=rev+1,speed=?,clock_at=?,lease_until=? WHERE id=1 AND rev=? RETURNING rev",JSON.stringify(c.s),c.speed,c.at,c.lease,row.rev).first();
    if(!ok)continue;

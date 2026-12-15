@@ -126,7 +126,7 @@ async function submitLogin(ev){
 
 /* ---- Flux 1 — Accueil : reprendre la campagne existante ---- */
 async function enterHome(){
-  const x=await api("/api/play",{op:"read",view:"overview"});
+  const x=await api("/api/play",{op:"read",view:"overview",refresh:false});
   if(x.status===401){openLogin();toast("Session expirée — reconnecte-toi.","warn");return;}
   if(!x.ok||!x.game){
     $("home-recap").innerHTML='<p class="warn">Relevé de la campagne indisponible ('+((x&&x.error)||"erreur inconnue")+'). Relance le lanceur.</p>';
@@ -219,7 +219,7 @@ async function setPolicy(p){
 
 /* ---- Récapitulatif ---- */
 async function openRecap(){
-  const x=await api("/api/play",{op:"read",view:"overview"});
+  const x=await api("/api/play",{op:"read",view:"overview",refresh:false});
   if(!x.ok||!x.game){toast(x.error||"Relevé indisponible.","warn");return;}
   state.snapshot=x;
   const g=x.game;

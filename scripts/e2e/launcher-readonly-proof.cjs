@@ -5,19 +5,22 @@
    touchée. Deux essais séparés, exigés avant tout branchement de compte :
 
    ESSAI 1 — campagne en pause (speed=0, lease=0, état d'une partie fraîche) :
-     l'appel de lecture du lanceur (launcher.js : {op:"read",view:"overview"})
+     l'appel de lecture du lanceur (launcher.js : {op:"read",view:"overview",refresh:false})
      ne doit rien modifier — empreinte SHA-256 de la sauvegarde, tick (s.t),
      rev, speed, clock_at et lease_until identiques, y compris après avoir
      attendu la fenêtre LIVE complète (7 000 ms, worker/service.js L1).
 
-   ESSAI 2 — campagne active (speed=1) :
-     effets du bail relevés explicitement. Règle du serveur (service.js L1494) :
-     op:read étend le bail à now+LIVE uniquement si speed>0, pas de bail
-     d'arrière-plan, et bail restant < LIVE-2300 ms (soit < 4700 ms).
-     On pose donc un bail à 2 000 ms (réglage du harnais, tracé comme tel),
-     on lit : le bail doit sauter à ≈ now+7000 (rev +1, sauvegarde inchangée,
-     aucun tick tant que clock_at est frais). Une seconde lecture, bail plein,
-     doit être un pur non-événement (aucune écriture).
+   ESSAI 2 — campagne active (speed=1) : deux lectures, deux effets distincts.
+     Règle du serveur (service.js L1495) : un op:read sans refresh:false étend
+     le bail à now+LIVE uniquement si speed>0, pas de bail d'arrière-plan, et
+     bail restant < LIVE-2300 ms (soit < 4 700 ms).
+     2a — aperçu du lanceur (refresh:false, launcher.js L129) : la règle est
+     court-circuitée, le bail ne bouge pas, aucune écriture (rev et empreinte
+     inchangés) — c'est la lecture réellement émise par le lanceur.
+     2b — lecture « jeu » brute (sans drapeau) : la règle s'applique, le bail
+     saute à ≈ now+7000 (rev +1, sauvegarde inchangée, aucun tick tant que
+     clock_at est frais). Une seconde lecture jeu, bail plein, doit être un pur
+     non-événement (aucune écriture).
      Prérequis de l'essai 2 : op:hq (siège aix) — la règle L1410 interdit
      speed et toute commande tant que le siège est vide ; read y est excepté.
      Interdits sur les deux essais : aucun /api/reset, aucune commande métier
@@ -113,8 +116,20 @@ const sleep=(ms)=>new Promise(r=>setTimeout(r,ms));
   });
   const rel=(lease,now)=>"now"+(lease>now?"+":"")+((lease-now)/1000).toFixed(1).replace(".",",")+" s";
 
-  /* Lecture exacte du lanceur (launcher.js : api("/api/play",{op:"read",view:"overview"})). */
+  /* Lecture exacte du lanceur (launcher.js : api("/api/play",{op:"read",view:"overview",refresh:false})).
+     Aperçu passif : la règle L1495 est court-circuitée (refresh:false), aucune écriture. */
   const readOp=async(page)=>{
+    const r=await page.evaluate(async()=>{
+      const res=await fetch("/api/play",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({op:"read",view:"overview",refresh:false})});
+      let j=null;try{j=await res.json();}catch{}
+      return {status:res.status,ok:j&&j.ok===true};
+    });
+    assert.strictEqual(r.status,200,"op:read ⇒ HTTP 200 (status "+r.status+")");
+    assert.ok(r.ok,"op:read ⇒ réponse ok:true");
+  };
+  /* Lecture « jeu » brute (sans refresh:false) : seule forme qui déclenche le renouvellement du bail (L1495).
+     Construct du harnais — le lanceur, lui, n'émet que des lectures avec refresh:false. */
+  const readOpGame=async(page)=>{
     const r=await page.evaluate(async()=>{
       const res=await fetch("/api/play",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({op:"read",view:"overview"})});
       let j=null;try{j=await res.json();}catch{}
@@ -196,29 +211,41 @@ const sleep=(ms)=>new Promise(r=>setTimeout(r,ms));
     /* Réglage du harnais (jetable) : bail entamé, reste 2 000 ms < seuil 4 700 ms. */
     const leaseLow=Date.now()+2000;
     sqlite.prepare("UPDATE mw_player SET lease_until=? WHERE id=1").run(leaseLow);
-    say("ESSAI 2 · harnais : bail ramené à "+rel(leaseLow,Date.now())+" (sous le seuil L1494 : reste < 4 700 ms)");
+    say("ESSAI 2 · harnais : bail ramené à "+rel(leaseLow,Date.now())+" (sous le seuil L1495 : reste < 4 700 ms)");
 
+    /* 2a — aperçu du lanceur (refresh:false) : la règle L1495 est court-circuitée,
+       aucune écriture n'est attendue (bail, rev et empreinte inchangés). */
+    const beforeA=row();
+    const tA=Date.now();
+    await readOp(page);
+    const afterA=row();
+    assert.strictEqual(afterA.lease_until,beforeA.lease_until,"ESSAI 2a : aperçu refresh:false ⇒ bail non renouvelé");
+    assert.strictEqual(afterA.rev,beforeA.rev,"ESSAI 2a : aperçu ⇒ aucune écriture (rev inchangé)");
+    assert.strictEqual(fingerprint(afterA).sha,fingerprint(beforeA).sha,"ESSAI 2a : aperçu ⇒ sauvegarde inchangée");
+    say("ESSAI 2a PASS · aperçu du lanceur (refresh:false) : bail inchangé ("+rel(afterA.lease_until,tA)+"), rev et empreinte inchangés");
+
+    /* 2b — lecture « jeu » brute (sans drapeau) : la règle s'applique, le bail saute à ≈ now+LIVE. */
     const before=row();
     const tRead=Date.now();
-    await readOp(page);
+    await readOpGame(page);
     const after=row();
     const leaseAfter=after.lease_until;
-    assert.ok(leaseAfter>leaseLow+3000,"ESSAI 2 : bail étendu par la lecture ("+rel(leaseLow,tRead)+" → "+rel(leaseAfter,tRead)+")");
-    assert.ok(leaseAfter<=tRead+LIVE+2500,"ESSAI 2 : bail étendu à ≈ now+LIVE ("+rel(leaseAfter,tRead)+")");
-    assert.strictEqual(after.rev,before.rev+1,"ESSAI 2 : exactement une écriture (rev +1)");
-    assert.strictEqual(after.speed,1,"ESSAI 2 : speed inchangé par la lecture");
-    assert.strictEqual(fingerprint(after).sha,fingerprint(before).sha,"ESSAI 2 : sauvegarde inchangée (aucun tick : clock_at frais, due=0)");
-    say("ESSAI 2 PASS · effet du bail relevé : "+rel(leaseLow,tRead)+" → "+rel(leaseAfter,tRead)+" (Δ ≈ +"+((leaseAfter-leaseLow)/1000).toFixed(1).replace(".",",")+" s), rev +1, sauvegarde intacte");
+    assert.ok(leaseAfter>leaseLow+3000,"ESSAI 2b : bail étendu par la lecture jeu ("+rel(leaseLow,tRead)+" → "+rel(leaseAfter,tRead)+")");
+    assert.ok(leaseAfter<=tRead+LIVE+2500,"ESSAI 2b : bail étendu à ≈ now+LIVE ("+rel(leaseAfter,tRead)+")");
+    assert.strictEqual(after.rev,before.rev+1,"ESSAI 2b : exactement une écriture (rev +1)");
+    assert.strictEqual(after.speed,1,"ESSAI 2b : speed inchangé par la lecture");
+    assert.strictEqual(fingerprint(after).sha,fingerprint(before).sha,"ESSAI 2b : sauvegarde inchangée (aucun tick : clock_at frais, due=0)");
+    say("ESSAI 2b PASS · effet du bail relevé : "+rel(leaseLow,tRead)+" → "+rel(leaseAfter,tRead)+" (Δ ≈ +"+((leaseAfter-leaseLow)/1000).toFixed(1).replace(".",",")+" s), rev +1, sauvegarde intacte");
 
-    /* Seconde lecture, bail plein : non-événement attendu. */
+    /* Seconde lecture jeu, bail plein : non-événement attendu. */
     await sleep(1100);
     const before2=row();
-    await readOp(page);
+    await readOpGame(page);
     const after2=row();
-    assert.strictEqual(after2.lease_until,before2.lease_until,"ESSAI 2 : seconde lecture, bail déjà plein ⇒ non modifié");
-    assert.strictEqual(after2.rev,before2.rev,"ESSAI 2 : seconde lecture ⇒ aucune écriture (rev inchangé)");
-    assert.strictEqual(fingerprint(after2).sha,fingerprint(before2).sha,"ESSAI 2 : seconde lecture ⇒ sauvegarde inchangée");
-    say("ESSAI 2 · seconde lecture (bail plein) : aucun effet, aucune écriture");
+    assert.strictEqual(after2.lease_until,before2.lease_until,"ESSAI 2b : seconde lecture, bail déjà plein ⇒ non modifié");
+    assert.strictEqual(after2.rev,before2.rev,"ESSAI 2b : seconde lecture ⇒ aucune écriture (rev inchangé)");
+    assert.strictEqual(fingerprint(after2).sha,fingerprint(before2).sha,"ESSAI 2b : seconde lecture ⇒ sauvegarde inchangée");
+    say("ESSAI 2b · seconde lecture (bail plein) : aucun effet, aucune écriture");
 
     /* Remise en pause (contrôle tracé). */
     await controlOp(page,{op:"speed",speed:0});
@@ -233,12 +260,13 @@ const sleep=(ms)=>new Promise(r=>setTimeout(r,ms));
     assert.strictEqual(sqlite.prepare("SELECT COUNT(*) AS c FROM mw_player").get().c,1,"une seule campagne mw_player");
     const tally={};
     for(const x of posts.filter(x=>x.path==="/api/play"))tally[x.op]=(tally[x.op]||0)+1;
-    /* read:6 = 1 (rendu de l'accueil du lanceur à l'enrôlement, launcher.js L129)
-       + 3 (essai 1) + 2 (essai 2). hq/speed : contrôles explicites du test. */
-    assert.deepEqual(tally,{hq:1,read:6,speed:2},"INTERDIT : seuls read (lanceur), hq et speed (contrôles explicites du test) — aucune commande métier parasite (ni action, ni rule, ni aucune autre)");
+    /* read:7 = 1 (rendu de l'accueil du lanceur à l'enrôlement, launcher.js L129)
+       + 3 (essai 1) + 3 (essai 2 : 2a aperçu + 2b lecture jeu + seconde lecture jeu).
+       hq/speed : contrôles explicites du test. */
+    assert.deepEqual(tally,{hq:1,read:7,speed:2},"INTERDIT : seuls read (lanceur), hq et speed (contrôles explicites du test) — aucune commande métier parasite (ni action, ni rule, ni aucune autre)");
     assert.strictEqual(count("/api/setup"),1,"un seul /api/setup (enrôlement)");
-    say("Interdits vérifiés : 0 reset (réseau+audit), ops play = read (lanceur) + hq/speed (contrôles explicites du test), 1 seule sauvegarde");
-    say("READONLY-PROOF PASS — essai 1 (pause : empreinte+tick inchangés) et essai 2 (actif : effets du bail tracés, aucun reset, aucune commande parasite)");
+    say("Interdits vérifiés : 0 reset (réseau+audit), ops play = read (aperçus lanceur + lectures jeu du harnais) + hq/speed (contrôles explicites du test), 1 seule sauvegarde");
+    say("READONLY-PROOF PASS — essai 1 (pause : empreinte+tick inchangés) et essai 2 (actif : 2a aperçu sans effet, 2b lecture jeu étend le bail, aucun reset, aucune commande parasite)");
   }finally{
     await browser.close();
     server.close();

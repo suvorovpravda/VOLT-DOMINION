@@ -26,6 +26,11 @@ for(const s of ["/api/status","/api/setup","/api/login","/api/reset","EFFACER"])
   ok(js.includes(s),"launcher.js référence "+s);
 ok(js.includes('op:"speed"')&&js.includes('op:"clockPolicy"'),"réglages via les ops validés du Worker");
 
+/* Aperçu sans prolongation : les lectures d'aperçu du lanceur portent refresh:false ;
+   le renouvellement du bail est réservé au chemin « Reprendre » (navigation vers /). */
+ok(/op:"read",view:"overview",refresh:false/.test(js),"lectures d'aperçu (accueil et récapitulatif) portent refresh:false");
+ok(!/op:"read",view:"overview"\}/.test(js),"aucune lecture d'aperçu ne prolonge le bail (refresh absent)");
+
 /* Aucun calcul TOTP local, aucun contournement du QR */
 ok(!/createHmac|subtle\.sign|writeBigUInt64|readUInt32BE|hotp|totp\(/i.test(js),"aucun calcul TOTP local");
 ok(!/localStorage|sessionStorage|document\.cookie/.test(js),"aucune persistance locale de secrets");
