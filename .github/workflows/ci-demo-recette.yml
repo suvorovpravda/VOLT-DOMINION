@@ -1,0 +1,46 @@
+# Démo CI autonome — Volt Dominion (chantier audit, décembre 2026).
+#
+# Ce workflow NE SE DÉCLENCHE QUE PAR workflow_dispatch : jamais sur pull_request
+# ni sur push. Il ne peut donc pas rendre rouge la CI d'une PR livrable, et
+# l'injection d'échec n'est jamais fusionnée dans la branche de livrable par
+# voie de ce fichier.
+#
+# Deux exécutions à produire (deux liens de runs à conserver) :
+#   1. dispatch sans « injecter_echec »      → exécution NOMINALE, job VERT attendu
+#   2. dispatch avec « injecter_echec=true » → échec Playwright INJECTÉ, job ROUGE attendu
+#
+# L'injection vit uniquement dans scripts/ci-demo-recette.cjs (jamais dans la
+# recette réelle ni dans validation.yml). Après revue, ce workflow de démo peut
+# être retiré du dépôt sans toucher au reste de la CI.
+name: Démo CI — nominal vs échec injecté
+on:
+  workflow_dispatch:
+    inputs:
+      injecter_echec:
+        description: 'Injecter un échec Playwright (démo seule — job ROUGE attendu)'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: volt-demo-ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  demo:
+    name: Démo recette (nominal vs injecté)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: npm install --no-save --no-package-lock playwright@1.58.2
+      - run: npx playwright install --with-deps chromium
+      - name: Exécution nominale (attendu : VERT)
+        if: ${{ !inputs.injecter_echec }}
+        run: node scripts/ci-demo-recette.cjs --mode nominal
+      - name: Exécution avec échec Playwright injecté (attendu : ROUGE)
+        if: ${{ inputs.injecter_echec }}
+        run: node scripts/ci-demo-recette.cjs --mode injecte
