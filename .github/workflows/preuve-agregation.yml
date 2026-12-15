@@ -1,0 +1,105 @@
+name: Preuve d'agrégation recette (rouge/vert)
+
+# BRANCHE DE PREUVE TEMPORAIRE — HORS PR FINALE.
+#
+# Objectif : démontrer que le correctif d'agrégation des échecs de la recette
+# (commit « fix(ci): agréger les échecs de la recette et lancer le scénario par
+# défaut ») produit un VRAI rouge quand un échec survient et un VRAI vert quand
+# la recette passe, sur le même SHA et le même socle d'exécution.
+#
+# Méthode :
+# - Deux jobs indépendants (aucune dépendance entre eux), même SHA, mêmes
+#   versions Node (24), Playwright (1.58.2) et Chromium.
+# - Job « Nominal » : la vraie scripts/recette-joueur-v182.cjs, scénario par
+#   défaut (campagne jetable), toutes les étapes -> VERT attendu.
+# - Job « Injectée » : la MÊME recette, strictement non modifiée. L'échec est
+#   injecté par la variable d'environnement déjà prévue au code :
+#   VD_FILTER='^bilan-final$'. Seule l'étape bilan-final s'exécute ; aucun tick
+#   n'ayant avancé, elle renvoie ok:false (elapsedTicks=0 < 200) -> exactement
+#   1 échec agrégé (log aggregation-echecs {failedSteps:1}) -> code de sortie 1
+#   -> ROUGE attendu.
+#
+# Contraintes respectées :
+# - Aucun continue-on-error, aucun « || true », aucun pipeline avalant le code
+#   de sortie : l'échec du job vient directement du code de sortie de la recette.
+# - Les journaux ndjson sont archivés même en cas d'échec (if: always()).
+# - Annulation entre exécutions désactivée (cancel-in-progress: false).
+# - Ce workflow ne se déclenche que sur la branche de preuve, jamais sur main.
+
+on:
+  push:
+    branches: [proof-ci-agregation]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: preuve-agregation-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  recette-nominal:
+    name: Nominal — vert attendu
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        env:
+          GIT_DEFAULT_HASH: sha256
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Construction du Worker (build.py)
+        run: python3 scripts/build.py
+      - name: Campagne jetable (fixture d'export)
+        run: VD_CRISIS_FIXTURE=/tmp/volt-crise-fixture.json node scripts/e2e/energy-crisis-worker.mjs
+      - name: Playwright 1.58.2 + Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.58.2
+          npx playwright install --with-deps chromium
+      - name: Recette nominale (scénario par défaut, toutes les étapes)
+        run: |
+          export CHROMIUM="$(node -e 'process.stdout.write(require("playwright").chromium.executablePath())')"
+          VD_COPY=/tmp/volt-crise-fixture.json node scripts/recette-joueur-v182.cjs
+      - name: Archiver les journaux (même en cas d'échec)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: journaux-nominal-${{ github.sha }}
+          path: /tmp/volt-player/results
+          if-no-files-found: warn
+
+  recette-injectee:
+    name: Injectée — rouge attendu (1 échec agrégé)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        env:
+          GIT_DEFAULT_HASH: sha256
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Construction du Worker (build.py)
+        run: python3 scripts/build.py
+      - name: Campagne jetable (fixture d'export)
+        run: VD_CRISIS_FIXTURE=/tmp/volt-crise-fixture.json node scripts/e2e/energy-crisis-worker.mjs
+      - name: Playwright 1.58.2 + Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.58.2
+          npx playwright install --with-deps chromium
+      - name: Recette injectée — VD_FILTER='^bilan-final$' (échec unique, recette non modifiée)
+        run: |
+          export CHROMIUM="$(node -e 'process.stdout.write(require("playwright").chromium.executablePath())')"
+          VD_FILTER='^bilan-final$' VD_COPY=/tmp/volt-crise-fixture.json node scripts/recette-joueur-v182.cjs
+      - name: Archiver les journaux (même en cas d'échec)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: journaux-injectee-${{ github.sha }}
+          path: /tmp/volt-player/results
+          if-no-files-found: warn
