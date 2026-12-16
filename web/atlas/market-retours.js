@@ -94,18 +94,30 @@ function vdIssuerExplanation(issuer){
   changes+vdValuationDecisions(issuer,low,amount)+(totals.length?'<details><summary>Voir de quoi se compose la valeur actuelle</summary>'+
    totals.map(([k,n])=>row(vdValuationParts[k][0],amount(n))).join("")+'</details>':"");
 }
-function vdGroupMarket(m){
+function vdGroupIncome(x){
+ if(!x)return "Aucun dividende minoritaire dans cette version";
+ if(x.kind!=="euroControl")return "Résultat intégré au groupe · pas de dividende séparé";
+ if(!Number.isFinite(x.paid))return "Pas encore de clôture connue";
+ const date=Number.isSafeInteger(x.lastDistribution)?" · "+caseMoment(x.lastDistribution):"";
+ return x.paid>0?"Dernier versement : "+money(x.paid)+date:"Aucun versement à la dernière clôture"+date;
+}
+function vdGroupMarket(m,book=[]){
  if(!m?.holding)return "";
  const h=m.holding;
- const rows=m.filiales.map(x=>'<tr><th scope=row>'+button("mkt-stock-focus",e(x.ticker),'data-k="'+x.id+'"',"ghost")+' '+e(x.name)+'</th><td>'+unit(x.share,"%")+'</td><td>'+unit(x.float,"%")+'</td><td>'+e(x.wrapperName??(x.kind==="fusion"?"Fusion intégrée":"Intégrée à la holding"))+'</td><td>'+(x.paid==null?"Pas de distribution":money(x.paid))+'</td><td>'+(x.fundShare==null?"—":unit(x.fundShare,"%"))+'</td></tr>').join("");
+ const positions=[...m.filiales,...book.filter(x=>!x.acquired&&x.owned>0).map(x=>({...x,id:x.i,share:x.owned,float:null}))];
+ const rows=positions.map(x=>{
+  const ownership=x.kind==="euroControl"?"Filiale contrôlée":x.kind?"Société intégrée":"Participation minoritaire";
+  const details=x.kind?(x.wrapperName??(x.kind==="fusion"?"Fusion intégrée":"Intégrée à la holding")):Number.isFinite(x.value)?"Valeur indicative : "+money(x.value):"Valeur non disponible";
+  return '<tr><th scope=row>'+button("mkt-stock-focus",e(x.ticker),'data-k="'+x.id+'"',"ghost")+' '+e(x.name)+'</th><td>'+unit(x.share,"%")+'</td><td>'+(x.float==null?"—":unit(x.float,"%"))+'</td><td><strong>'+e(ownership)+'</strong><br>'+e(details)+'</td><td>'+e(vdGroupIncome(x.kind?x:null))+'</td><td>'+(x.fundShare==null?"—":unit(x.fundShare,"%"))+'</td></tr>';
+ }).join("");
  const events=m.events.map(x=>'<li><strong>'+e(x.name)+' · '+e(vdSigned(x.pressure/100,n=>unit(n,"%")))+'</strong> : '+e(x.cause)+'. Fin au plus tard '+e(caseMoment(x.until))+'. '+e(x.exit)+'</li>').join("");
  return '<section id=vd-group-market tabindex="-1" aria-label="Marché du groupe">'+card("Marché du groupe · "+e(h.ticker),
- row("Place de la holding",e(h.place??"—"))+row("Cours simulé de la holding",unit(h.price,"€/action",2))+
+ row("Place de la holding",e(h.place??"—"))+row("Indicateur de cours (non négociable)",h.value<=0?"Non calculé · valeur nette non positive":unit(h.price,"€/action",2))+
  row("Valeur nette de référence",money(h.value))+row("Prime / décote temporaire",vdSigned(h.pressure/100,n=>unit(n,"%")))+
  '<p>Cotation indicative sur 1 million d’actions. L’effet de marché ne verse pas d’argent et ne change ni la dette ni les garanties. Les actions de la holding ne sont pas négociables par le joueur dans cette version.</p>'+
  (events?'<h4>Pourquoi le cours réagit</h4><ul>'+events+'</ul>':'<p>Aucun effet d’opération encore actif.</p>')+
- (rows?'<div class=mkt-scroll tabindex=0 role=region aria-label="Participations du groupe"><table class=mkt-table><thead><tr><th scope=col>Société</th><th scope=col>Détention totale</th><th scope=col>Flottant</th><th scope=col>Structure</th><th scope=col>Dernière distribution</th><th scope=col>Droits sur le Fonds Nordhavn</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<p>Aucune filiale acquise.</p>')+
- '<p class=meta>La quote-part Nordhavn indique les droits économiques, pas un dépôt disponible. Les distributions de la filiale, le crédit nucléaire et les primes signées sont distincts.</p>',"BOURSE / HOLDING ET FILIALES")+'</section>';
+ (rows?'<div class=mkt-scroll tabindex=0 role=region aria-label="Participations du groupe"><table class=mkt-table><thead><tr><th scope=col>Société</th><th scope=col>Détention totale</th><th scope=col>Flottant</th><th scope=col>Structure</th><th scope=col>Revenus de la participation</th><th scope=col>Droits sur le Fonds Nordhavn</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<p>Aucune participation ni filiale acquise.</p>')+
+ '<p class=meta>La quote-part Nordhavn indique les droits économiques, pas un dépôt disponible. Les distributions de la filiale, le crédit nucléaire et les primes signées sont distincts. Le dernier versement n’est pas un cumul.</p>'+button("workspace-target","Ouvrir le relevé bancaire",'data-v="market" data-k="statement"',"ghost"),"BOURSE / HOLDING ET FILIALES")+'</section>';
 }
 function equityRetours(g,u){
  if(!Array.isArray(u.rivals))return marketOperatorNav("rivals")+card("Bourse des sociétés",'<p role="status">Chargement des cotations…</p>');
@@ -122,7 +134,7 @@ function equityRetours(g,u){
  const note=r.acquired?(r.subsidiary?.kind==="euroControl"?"Filiale de "+r.subsidiary.share+" % · "+r.subsidiary.country+". Le parc reste sur place.":"Valeur retirée après intégration au groupe.") :r.units&&!Number.isFinite(r.avg)?"Prix d’achat historique incomplet : on ne peut pas calculer la plus-value. Cela n’empêche pas de céder tes blocs.":"Le gain latent ne déduit pas le courtage de vente. Le gain réalisé correspond aux cessions dont le coût est enregistré.";
  const blocks=Math.floor((r.units??0)/50000), common=u.deal?"Une opération sur le capital est déjà en instruction.":g.rule==="solo"?"Négociation désactivée en entraînement.":"";
  const buyBlock=common||(listed&&filiale.float<5?"Moins de 5 % du capital restent dans le flottant.":r.owned>=45?"Plafond de 45 % atteint.":g.cash<r.block?"Il manque "+money(r.block-g.cash)+" pour acheter un bloc.":"");
- const sellBlock=common||(!blocks?"Tu ne détiens aucun bloc de cette société.":"");
+ const sellBlock=common||(!blocks?(listed?"Le bloc de contrôle ne se cède pas dans ce ticket. Aucun bloc de marché détenu.":"Tu ne détiens aucun bloc de cette société."):"");
  const international=r.scope==="europe"?"Prise de contrôle par négociation avec le vendeur, pas par OPA locale.":r.scope&&r.scope!=="local"?"Les titres sont négociables. Le rachat hors Europe reste fermé.":"";
  const opaStop=common||international||(g.cash<1350?"Il manque "+money(1350-g.cash)+" pour déposer une OPA minimale, frais inclus.":"");
  const mergeStop=common||international||(!u.canMerge?"Deux secteurs raccordés et 72 % de réputation sont nécessaires.":g.cash<2200?"Il manque "+money(2200-g.cash)+" pour déposer une demande de fusion.":"");
@@ -130,14 +142,14 @@ function equityRetours(g,u){
  const d=u.deal, pending=d?`<p><b>${e(d.kind==="opa"?"Offre publique":"Projet de fusion")}</b> · décision dans ${remain(d.at,g.t)}</p>`:"<p>Aucune opération en instruction.</p>";
  return marketOperatorNav("rivals")+`<section class="mkt-terminal mkt-equity">${vdMarketHeader("equity","HALL DES VALEURS / MARCHÉS INTERNATIONAUX","Bourse des sociétés","Marché de campagne en équivalent euros : négocie des blocs et suis leur rendement. OPA régionales et reprises européennes négociées.","Trésorerie",money(g.cash))}
  <nav class=group aria-label="Sous-marchés des actions">${button("pc-part","Marché du groupe",'data-v="rivals" data-k="group"',"ghost")}${button("pc-part","Cotations des sociétés",'data-v="rivals" data-k="stocks"',"ghost")}</nav>
- ${vdGroupMarket(u.groupMarket)}
+ ${vdGroupMarket(u.groupMarket,book)}
  <div class=mkt-desk><div class=stack>${desktop?"":group}${card("Liste de négociation",`<div class=mkt-scroll tabindex=0 role=region aria-label="Cotations des sociétés"><table class=mkt-table><thead><tr><th scope=col>Titre</th><th scope=col>Dernier</th><th scope=col>24 h</th><th scope=col>Participation</th></tr></thead><tbody>${table}</tbody></table></div>`,"COTATIONS")}
  ${card(e(r.name),`<div class=mkt-quote-head><b>${unit(r.stock,"€",2)}</b><span class="${vdMoveTone(r.change)}">${vdSigned(r.change,n=>unit(n,"%",2))}</span></div>${vdMarketPlot(points,"€",n=>f(n,2))}<p class=meta>${interval} · ${e(r.place)} · Capitalisation ${money(r.worth)}</p><p>${e(r.last)}</p>`,"GRAPHE / HEURES DE CAMPAGNE")}</div>
  <section class=stack>${desktop&&group?'<details class=vd-desk-secondary><summary>Valorisation de mon entreprise · DMW</summary>'+group+'</details>':""}${card("Position",row("Titres détenus",unit(r.units,"actions",0))+row("Prix de revient moyen",unit(r.avg,"€/action",2))+row("Valeur de la position",money(r.value))+row("Gain latent",`<span class=${vdMoveTone(r.unrealized)}>${vdSigned(r.unrealized,money)}</span>`)+row("Gain réalisé sur coût suivi",`<span class=${vdMoveTone(r.realized)}>${vdSigned(r.realized,money)}</span>`)+`<p class=meta>${note}</p>`)}
  ${card("Ticket de négociation · "+e(r.name),`<p>Un bloc de 50 000 actions représente 5 % du capital. Courtage de 1,2 % dans chaque sens, inclus dans les montants.</p>${order}`)}
  ${card("Opérations sur le capital",pending+row("Filiales intégrées",u.subs?.length??0)+
  (u.subs??[]).filter(q=>q.kind==="euroControl").map(q=>`<div class=tile><strong>${e(q.name)} · ${unit(q.share,"%")}</strong><p>${e(q.country)} · ${unit(q.capacity,"MW",1)} locaux</p>
- <p>${e(q.structure?.name??"Structure")} · ${e(q.structure?.regimeName??"")} · ${q.accounts?.last?"Dernier versement : "+money(q.accounts.last.paid):"Pas encore de clôture distribuable."}</p></div>`).join("")+`<p class=meta>Fusion : deux secteurs raccordés et une réputation d’au moins 72 %. L’offre peut être refusée.</p>`)}</section></div></section>`;
+ <p>${e(q.structure?.name??"Structure")} · ${e(q.structure?.regimeName??"")} · ${q.accounts?.last?.paid>0?"Dernier versement : "+money(q.accounts.last.paid):q.accounts?.last?"Aucun versement à la dernière clôture.":"Pas encore de clôture connue."}</p></div>`).join("")+`<p class=meta>Fusion : deux secteurs raccordés et une réputation d’au moins 72 %. L’offre peut être refusée.</p>`)}</section></div></section>`;
 }
 function vdCryptoTicket(t,ticker){
  const buy=t.side==="buy",label=buy?"Étudier l’achat · "+money(t.selection):"Étudier la vente · "+t.selection+" %";
