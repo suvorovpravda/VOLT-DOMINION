@@ -36,7 +36,8 @@
 | Administration | — | oui (V197 navy + project-aid navy) | oui | post-merge AA : 425 vérifs 0 échec (mac) / 402/0 (ubuntu) — preuves `05-admin-projects-navy-0-fails.png` (avant merge) + `contrast-audit-postmerge-2026-12-16.json` | non | — | étendre la DA aux vues admin restantes |
 | Marchés | — | oui (slice 1 DA : §9 theme-cyan-aa — navy markets, accent cyan, jetons pilot alignés Banque) | oui | slice 1 (build `a43a6642f39953f9`) : 205 vérifs 0 échec (mac) · 182/0 (ubuntu) — preuves `10-marches-avant.png` / `13-marches-apres-navy.png` | non | — | étendre la DA aux autres marchés (profondeurs J2+ : ct-offer, bench-table, intel-*) |
 | Minage | — | oui (slice 2 DA : §10 theme-cyan-aa — navy mining, accent cyan, jetons --mine-* réorientés) | oui | slice 2 (build `cfc5c2a200b307d4`) : 88 vérifs 0 échec (mac) · 65/0 (ubuntu) — preuves `11-minage-avant.png` / `14-minage-apres-navy.png` | non | — | étendre la DA aux profondeurs minage (mine-console, profit-panel, lot-index) |
-| Atlas / Agenda | — | non (vues existantes, DA non étendue) | oui | post-merge AA 0 échec les deux skins (mac · ubuntu) : Atlas 205/0 · 182/0 ; Agenda 93/0 · 70/0 | non | DA visuelle à étendre — contraste AA déjà conforme | étendre jetons DA écran par écran |
+| Atlas | — | oui (slice 3 DA : §11 theme-cyan-aa — chrome atlas navy, jetons pilot surchargés, états carte DA) | oui | slice 3 (build `53e5eba0a4b010e6`) : 205 vérifs 0 échec (mac) · 182/0 (ubuntu) — preuves `09-atlas-avant.png` / `15-atlas-apres-navy.png` | non | — | étendre la DA aux panneaux profonds (comparaison, périmètre, inspecteur) |
+| Agenda | — | non (vue existante, DA non étendue) | oui | post-merge AA 0 échec les deux skins (mac · ubuntu) : Agenda 93/0 · 70/0 | non | DA visuelle à étendre — contraste AA déjà conforme | étendre jetons DA écran par écran |
 
 > Défauts a11y **structurels** relevés par axe-core (§5) — sémantique `dl`, headings, landmarks, ARIA — indépendants de la DA. PR #28 les a corrigés sur Conduite/Opérateur (banc : 0 violation) ; ceux restants sur Banque/Admin (headings, ARIA barres d'outils) sont toujours ouverts — passe dédiée plus tard, hors périmètre contraste.
 
@@ -63,6 +64,8 @@ Historique (mesures d'avant merge, build `a087cef81b4c67ac`) : Accueil/hub 112/0
 Rejeu slice 1 DA Marchés (build `a43a6642f39953f9`, 2026-12-16) — pilote nommé `scripts/a11y/contrast-run.cjs` (écran × skin, JSON, exit 1 si échec) : Marchés 205/0 (mac) · 182/0 (ubuntu) ; hub témoin 105/0 · 82/0. Invariant conservé : 0 échec.
 
 Rejeu slice 2 DA Minage (build `cfc5c2a200b307d4`, 2026-12-16) — Minage 88/0 (mac) · 65/0 (ubuntu). Invariant conservé : 0 échec.
+
+Rejeu slice 3 DA Atlas (build `53e5eba0a4b010e6`, 2026-12-16) — Atlas 205/0 (mac) · 182/0 (ubuntu). Invariant conservé : 0 échec.
 
 Racines identifiées et corrigées :
 1. `web/ui/desktop-pilot.css` — « light theme » V183 du bureau d'aide projet (cartes `#fff`, libellés hérités `#9fb0c8` → 2,2:1) : 18 échecs AA sur `#poste-projects`. Bloc neutralisé, règles structurelles conservées.

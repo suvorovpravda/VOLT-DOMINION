@@ -380,3 +380,62 @@ html[data-ui-shell="os"][data-ui-theme="mining"] #viewpanel .mine-sign{border-co
 
 /* 10.4 bandeau de stats et grille de travail : dégradés codés en dur -> navy */
 html[data-ui-shell="os"][data-ui-theme="mining"] #viewpanel :is(.mine-stat-strip>div,.mine-work-grid>section){background:linear-gradient(135deg,#0e1626,#101a2c);border-color:#1f2d47}
+
+/* ---------- 11. Atlas (thème « atlas ») : chrome legacy -> navy DA ----------
+   Troisième tranche. La surface carte (.eum) suit déjà les jetons §1 ; restent
+   legacy : barre d'outils graphite, cartes/KPI atlas (bordures #496177 de
+   player-finish.css), panneaux d'inspection / comparaison / périmètre, pins et
+   états d'actifs sur la carte. La géographie de la carte (frontières, rivières,
+   toponymes) garde volontairement sa palette géographique.
+   100 % réversible : retirer ce bloc suffit. */
+
+/* 11.1 accent « pilot » d'Atlas -> cyan DA (même mécanisme que §9/§10) */
+html[data-ui-shell="os"][data-ui-theme="atlas"] #main[data-desk-pilot][data-workspace="on"][data-os-ready=yes]:not([data-os-window=desktop],[data-os-window=minimized]){
+  --pilot-primary:#7df3ff;
+}
+
+/* 11.2 barre d'outils et en-tête atlas : graphite -> navy DA */
+html[data-ui-shell="os"][data-ui-theme="atlas"] #viewpanel .eum-toolbar{background:linear-gradient(154deg,#0e1626,#0b1220 65%);border-color:#1f2d47;color:#e6edf6}
+html[data-ui-shell="os"][data-ui-theme="atlas"] #viewpanel :is(.vd-atlas-head,.vd-atlas-head h2){color:#e6edf6}
+html[data-ui-shell="os"][data-ui-theme="atlas"] #viewpanel :is(.vd-atlas-kicker,.vd-atlas-head .label){color:#7df3ff}
+html[data-ui-shell="os"][data-ui-theme="atlas"] #viewpanel :is(.vd-atlas-source,.vd-atlas-vector-status){color:#9fb0c8}
+html[data-ui-shell="os"][data-ui-theme="atlas"] #viewpanel :is(.vd-atlas-vector-bar,.vd-atlas-vector-deck){background:#0e1626;border-color:#1f2d47}
+
+/* 11.3 cartes et KPI : bordures legacy (player-finish #496177) et radiaux -> navy DA */
+html[data-ui-shell="os"][data-ui-theme="atlas"] #game :is(.card,.tile,.mapcard){background:linear-gradient(154deg,#0e1626,#0b1220 65%);border-color:#1f2d47;color:#e6edf6}
+/* Les cartes atlas sont d'abord posées par desktop-pilot.css:88 (#main[…]
+   #viewpanel :is(.card,.tile,…), spécificité (2,2,0)) et la bordure mac par
+   macos-renewal.css:9 (:root[…] #main[…] #game :is(.card,.tile), (2,3,1)) :
+   aucune règle explicite ne peut les battre -> on surcharge LEURS jetons.
+   Le bloc de jetons pilot a une spécificité (1,7,0) : il faut la même longue
+   liste d'attributs que §9.1 (+ le thème) pour passer devant. */
+html[data-ui-shell="os"][data-ui-theme="atlas"] #main[data-desk-pilot][data-workspace="on"][data-os-ready=yes]:not([data-os-window=desktop],[data-os-window=minimized]){--pilot-card:#0e1626;--pilot-border:#1f2d47;--pilot-surface:#0b1220;--pilot-side:#0b1220}
+html[data-ui-shell="os"][data-ui-theme="atlas"]{--vd-hairline:#1f2d47}
+html[data-ui-shell="os"][data-ui-theme="atlas"] #viewpanel .atlas-kpi{border-color:#1f2d47;background:linear-gradient(154deg,#0e1626,#0b1220 65%)}
+html[data-ui-shell="os"][data-ui-theme="atlas"] #viewpanel :is(.atlas-kpi span,.atlas-inspect-head small,.atlas-asset-row small,.wear-status small){color:#9fb0c8}
+html[data-ui-shell="os"][data-ui-theme="atlas"] #viewpanel .atlas-kpi strong{color:#e6edf6}
+html[data-ui-shell="os"][data-ui-theme="atlas"] #viewpanel .atlas-inspect-actions{border-color:#1f2d47}
+
+/* 11.4 tableau de comparaison et guide de périmètre : teal -> navy + états DA */
+html[data-ui-shell="os"][data-ui-theme="atlas"] #viewpanel .atlas-comparison thead{background:#0e1626}
+html[data-ui-shell="os"][data-ui-theme="atlas"] #viewpanel .atlas-comparison :is(th,td){border-color:#1f2d47}
+html[data-ui-shell="os"][data-ui-theme="atlas"] #viewpanel .atlas-comparison th small{color:#7df3ff}
+html[data-ui-shell="os"][data-ui-theme="atlas"] #viewpanel .atlas-comparison td:nth-child(2){background:rgba(61,220,151,.10);color:#e6edf6}
+html[data-ui-shell="os"][data-ui-theme="atlas"] #viewpanel .atlas-scope-guide{border-color:#1f2d47;background:#0e1626}
+html[data-ui-shell="os"][data-ui-theme="atlas"] #viewpanel .atlas-scope-guide dt{color:#9fb0c8}
+html[data-ui-shell="os"][data-ui-theme="atlas"] #viewpanel .atlas-authority{border-inline-start-color:#3ddc97}
+
+/* 11.5 carte : pins d'actifs, lecture large, rangs d'actifs, états -> navy + états DA */
+html[data-ui-shell="os"][data-ui-theme="atlas"] #viewpanel :is(.eu-asset-pin,.eu-asset-group>small){background:rgba(14,22,38,.96);border-color:#1f2d47}
+html[data-ui-shell="os"][data-ui-theme="atlas"] #viewpanel .eu-asset-pin:hover,html[data-ui-shell="os"][data-ui-theme="atlas"] #viewpanel .eu-asset-pin:focus-visible{background:#2a4160}
+html[data-ui-shell="os"][data-ui-theme="atlas"] #viewpanel #euro-wide-readout{border-color:#1f2d47;background:rgba(11,18,32,.94)}
+html[data-ui-shell="os"][data-ui-theme="atlas"] #viewpanel .atlas-asset-row{border-color:#1f2d47}
+html[data-ui-shell="os"][data-ui-theme="atlas"] #viewpanel .atlas-asset-row.selected{border-color:#22d3ee;background:rgba(34,211,238,.10)}
+html[data-ui-shell="os"][data-ui-theme="atlas"] #viewpanel :is(.state-build,.state-wiring,.state-inspection){color:#f5b84d}
+html[data-ui-shell="os"][data-ui-theme="atlas"] #viewpanel .state-unwired{color:#f76d6d}
+html[data-ui-shell="os"][data-ui-theme="atlas"] #viewpanel .state-on{color:#3ddc97}
+html[data-ui-shell="os"][data-ui-theme="atlas"] #viewpanel .state-off{color:#9fb0c8}
+html[data-ui-shell="os"][data-ui-theme="atlas"] #viewpanel .state-repair{color:#c9b8ff}
+html[data-ui-shell="os"][data-ui-theme="atlas"] #viewpanel .eu-line-post{fill:#3ddc97;stroke:#101a2c}
+html[data-ui-shell="os"][data-ui-theme="atlas"] #viewpanel .inspection-note{border-color:rgba(245,184,77,.45);background:rgba(245,184,77,.08);color:#f7d9a0}
+html[data-ui-shell="os"][data-ui-theme="atlas"] #viewpanel .wear-status meter{accent-color:#22d3ee}
