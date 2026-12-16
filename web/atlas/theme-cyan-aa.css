@@ -439,3 +439,39 @@ html[data-ui-shell="os"][data-ui-theme="atlas"] #viewpanel .state-repair{color:#
 html[data-ui-shell="os"][data-ui-theme="atlas"] #viewpanel .eu-line-post{fill:#3ddc97;stroke:#101a2c}
 html[data-ui-shell="os"][data-ui-theme="atlas"] #viewpanel .inspection-note{border-color:rgba(245,184,77,.45);background:rgba(245,184,77,.08);color:#f7d9a0}
 html[data-ui-shell="os"][data-ui-theme="atlas"] #viewpanel .wear-status meter{accent-color:#22d3ee}
+
+/* ---------- 12. Agenda (thème « agenda ») : legacy olive/ardoise -> navy + violet DA ----------
+   Quatrième et dernière tranche. L'Agenda partage la famille violet de
+   l'Administration (§1 : accent #a78bfa) : le « pilot » d'agenda reprend donc
+   le violet #c9b8ff déjà validé pour admin (desktop-pilot.css:34-36), les
+   cartes héritent du navy DA (surcharge des jetons pilot, même piège de
+   spécificité qu'§11), et les rules legacy de game-agenda.css (bordures
+   ardoise #47566b, accent #61bcee, alerte #edb776) basculent sur la palette
+   DA §3. Le bouton primary des filtres reste cyan (§6, motif validé commun à
+   tous les postes). 100 % réversible : retirer ce bloc suffit. */
+
+/* 12.1 accent « pilot » d'Agenda -> violet DA (famille admin) */
+html[data-ui-shell="os"][data-ui-theme="agenda"] #main[data-desk-pilot][data-workspace="on"][data-os-ready=yes]:not([data-os-window=desktop],[data-os-window=minimized]){
+  --pilot-primary:#c9b8ff;
+}
+
+/* 12.2 cartes agenda : jetons pilot surchargés (desktop-pilot.css:88, (2,2,0))
+   + bordure mac (macos-renewal.css:9) + jeton hairline */
+html[data-ui-shell="os"][data-ui-theme="agenda"] #main[data-desk-pilot][data-workspace="on"][data-os-ready=yes]:not([data-os-window=desktop],[data-os-window=minimized]){--pilot-card:#0e1626;--pilot-border:#1f2d47;--pilot-surface:#0b1220;--pilot-side:#0b1220}
+html[data-ui-shell="os"][data-ui-theme="agenda"]{--vd-hairline:#1f2d47}
+
+/* 12.3 bandeau, en-têtes et textes secondaires -> navy DA */
+html[data-ui-shell="os"][data-ui-theme="agenda"] #game .vd-agenda-banner{color:#e6edf6;background:#0e1626;border-color:#1f2d47}
+html[data-ui-shell="os"][data-ui-theme="agenda"] #game .vd-agenda-banner small{color:#9fb0c8}
+html[data-ui-shell="os"][data-ui-theme="agenda"] #game :is(.vd-agenda-week h2,.vd-agenda-week .btn strong){color:#e6edf6}
+html[data-ui-shell="os"][data-ui-theme="agenda"] #game :is(.vd-agenda-week .label,.vd-agenda-week .vd-agenda-kicker){color:#c9b8ff}
+html[data-ui-shell="os"][data-ui-theme="agenda"] #game :is(.vd-agenda-week .meta,.vd-agenda-week small,.vd-agenda-week .btn small){color:#9fb0c8}
+
+/* 12.4 calendrier hebdo : bordures ardoise/olive -> navy + états DA */
+html[data-ui-shell="os"][data-ui-theme="agenda"] #game .vd-agenda-week .vd-agenda-calendar>li{border-color:#1f2d47;background:#101a2c}
+html[data-ui-shell="os"][data-ui-theme="agenda"] #game .vd-agenda-week .vd-agenda-calendar>li[data-today=true]{border-color:#a78bfa}
+html[data-ui-shell="os"][data-ui-theme="agenda"] #game .vd-agenda-calendar :is([data-urgency=late],[data-urgency=urgent]){border-color:rgba(245,184,77,.55)}
+html[data-ui-shell="os"][data-ui-theme="agenda"] #game .vd-agenda-week .vd-agenda-calendar ul :is([data-priority=late],[data-priority=urgent]){color:#f5b84d}
+html[data-ui-shell="os"][data-ui-theme="agenda"] #game .vd-agenda-events li{border-bottom-color:#1f2d47}
+html[data-ui-shell="os"][data-ui-theme="agenda"] #game .vd-agenda-filters fieldset{border-color:#1f2d47}
+html[data-ui-shell="os"][data-ui-theme="agenda"] #game .vd-agenda-week .vd-agenda-count{background:#101a2c;color:#9fb0c8}
