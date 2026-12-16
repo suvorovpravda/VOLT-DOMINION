@@ -38,7 +38,7 @@ Conditions : rejouer sur J622 et J646 en copie isolée + campagne avancée synth
 - **S2 — Horloge** : **livré côté banc** — harnais `scripts/e2e/j0-s2-horloge.mjs` PASS (J0-3/J0-8), bundle `bf6e5e0bbf08eea8`.
 - **S3 — Reçus** : **livré côté banc** — harnais `scripts/e2e/j0-s3-recus.mjs` PASS (`44302f4`, J0-4/J0-5) ; `bank-line-receipts.mjs` et `market-action-idempotence.mjs` rejoués sur ce banc (PASS exit 0). Observations (défauts mineurs, notés et poursuivis) : (a) le worker laisse remonter l'erreur de sauvegarde comme exception non capturée — en prod Cloudflare le runtime la transforme en 500, reprise sûre par rejeu même référence ; (b) coexistence documentée de deux unités de reçu : `amountCents` = Δcaisse × 100 000 (1/100000 €, `worker/service.js` L1449, même convention que les câbles privés) pour le reçu marché, contre centimes pour le relevé bancaire.
 - **File active (sans annoncer de jouabilité)** : Banque, Marchés, Minage, Agenda.
-- **Ensuite, J1** : Conduite, lignes privées, carburant, extraction, H₂ (fiche `docs/SUIVI-J1-*.md` à ouvrir au lancement).
+- **Ensuite, J1** : Conduite, lignes privées, carburant, extraction, H₂ (fiche `docs/SUIVI-J1-CONDUITE.md` à ouvrir au lancement ; plan complet de la suite : `docs/PLAN-SUITE.md`).
 
 ## 4. Journal des SHA
 
@@ -49,5 +49,6 @@ Conditions : rejouer sur J622 et J646 en copie isolée + campagne avancée synth
 | 2026-12-16 | `89ca1ec` | Harnais J0-S1 sauvegardes + fiche mise à jour | PASS J0-2/J0-6/J0-7 ; baseline 3/3 rejouée sur `bf6e5e0bbf08eea8` |
 | 2026-12-16 | `9f00d93` | Harnais J0-S2 horloge + fiche mise à jour | PASS J0-3/J0-8 ; observation vitesse à confirmer (file J3) |
 | 2026-12-16 | `44302f4` | Harnais J0-S3 reçus (coupures avant/après commit sur `mw_player`) | PASS J0-4/J0-5 + contrôle flux propre ; bilan J0-9 rejoué sur le build combiné |
+| 2026-12-16 | `9fbc241` | PR #36 fusionnée sur main (S1+S2+S3, CI verte `ff43d56`) | J0 livré côté banc ; J0-1 toujours bloqué côté copies ; plan de la suite : `docs/PLAN-SUITE.md` |
 
 *Les SHA correctifs seront ajoutés ici au fur et à mesure, avec campagne jetable, résultat avant/après et liens de preuve (PR #34, exécution demandée §2).*
