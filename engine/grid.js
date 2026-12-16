@@ -2965,12 +2965,12 @@ function resolveDeal(n){
  const r=n.rivals[d.i];n.deal=null;
  const q=quote(n,r),worth=q.worth, groupSpace=24-n.plants.filter(x=>x.z===0).length;
  const qualified=d.kind==="opa"?d.amount>=Math.ceil(worth*(1-q.owned/100)*(1.07+hash(d.at+r.i)*.12)):(n.linked.length>=2&&n.rep>=72&&hash(d.at+73*r.i)<clamp(.61+(n.rep-72)*.008+q.owned*.004,.5,.94));
- if(!qualified||groupSpace<2||r.acquired){bankPost(n,d.amount,"Restitution · opération de capital refusée");n.debuff={name:r.name,until:n.t+288,mult:.86,since:n.t,kind:"deal"};n.rep=Math.max(0,n.rep-2);add(n,"Opération refusée : "+r.name+". Mise restituée, mais les marchés s’en souviennent : production décotée de 14 % pendant 24 h et réputation entamée.");return;}
+ if(!qualified||groupSpace<2||r.acquired){bankPost(n,d.amount,"Restitution · opération de capital refusée");n.debuff={name:r.name,until:n.t+25920,mult:.86,since:n.t,kind:"deal"};n.rep=Math.max(0,n.rep-2);add(n,"Opération refusée : "+r.name+". Mise restituée, mais les marchés s’en souviennent : production décotée de 14 % pendant 90 jours et réputation entamée.");return;}
  const mix=r.gen==="solar"?["solar","battery"]:r.gen==="hydro"?["hydro","wind"]:["gas","battery"];
  for(const k of mix)n.plants.push({...asset(n.uid++,k,0),readyAt:n.t+288,on:false,wireAt:null});
- if(d.kind==="fusion"){bankPost(n,Math.round(r.cash*.5),"Trésorerie intégrée · fusion avec "+r.name);n.debt=Math.max(0,n.debt-Math.round(worth*.10));n.relaunch={name:r.name,until:n.t+864,mult:1.6,since:n.t,kind:d.kind};}else{bankPost(n,Math.round(r.cash*.4),"Trésorerie intégrée · OPA sur "+r.name);n.relaunch={name:r.name,until:n.t+576,mult:1.35,since:n.t,kind:d.kind};}
+ if(d.kind==="fusion"){bankPost(n,Math.round(r.cash*.5),"Trésorerie intégrée · fusion avec "+r.name);n.debt=Math.max(0,n.debt-Math.round(worth*.10));n.relaunch={name:r.name,until:n.t+25920,mult:1.6,since:n.t,kind:d.kind};}else{bankPost(n,Math.round(r.cash*.4),"Trésorerie intégrée · OPA sur "+r.name);n.relaunch={name:r.name,until:n.t+25920,mult:1.35,since:n.t,kind:d.kind};}
  r.acquired=true;delete n.stakes[r.i];rivalPublicNote(r,n.t,"capital","Intégré au groupe.");n.subsidiaries.push({i:r.i,kind:d.kind,at:n.t,name:r.name});for(const k of Object.keys(n.holds))if(n.holds[k].i===r.i)delete n.holds[k];
- add(n,(d.kind==="opa"?"OPA réussie : ":"Fusion approuvée : ")+r.name+". Trésorerie intégrée, deux actifs en cours, bonus d’intégration : production majorée de "+Math.round((n.relaunch.mult-1)*100)+" % pendant "+Math.round((n.relaunch.until-n.t)/12)+" h.");
+ add(n,(d.kind==="opa"?"OPA réussie : ":"Fusion approuvée : ")+r.name+". Trésorerie intégrée, deux actifs en cours, bonus d’intégration : production majorée de "+Math.round((n.relaunch.mult-1)*100)+" % pendant "+Math.round((n.relaunch.until-n.t)/288)+" jours.");
 }
 const tenders=[
  {k:"service",name:"Continuité des services publics",desc:"Fournir une part de la demande locale avec un secteur client actif.",hours:12,target:.98,award:1050,bond:90},
