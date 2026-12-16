@@ -1,16 +1,18 @@
 # Suivi J0 — Sauvegarde, horloge et reçus
 
 **Piloté par :** Cassius / Ultron. **Contre-recette :** Aurelius / Jarvis (sur SHA exacts, PR #34 §3).
-**Références :** `main` = `39e5956` · candidat PR #34 = `953fb30` (statuts corrigés, non fusionné ; V199 servi affiche encore l'ancienne feuille) · bundle `dist/server/index.js` présent localement, non suivi par git — empreinte à établir avant toute affirmation « build combiné ».
+**Références :** `main` = `39e5956` · candidat PR #34 = `953fb30` (statuts corrigés, non fusionné ; V199 servi affiche encore l'ancienne feuille) · bundle `dist/server/index.js` reconstruit localement le 2026-12-16 22:10 : BUILD_VERSION `bf6e5e0bbf08eea8`, SHA256 `AC4E3D5A06C5AA33…`, ~13 Mo — non suivi par git ; empreinte établie, « build combiné » = ce SHA de bundle.
 **Vocabulaire de preuve (PR #34) :** signalé → reproduit sur SHA exact → corrigé sur branche → recetté sur copie → publié et version vérifiée. « Déployé » ≠ « fusionné » ≠ « jouable ».
 
-## 1. Baseline banc local — 2026-12-16, SHA `39e5956`
+## 1. Baseline banc local — 2026-12-16, SHA `39e5956`, bundle `bf6e5e0bbf08eea8`
 
 | Test | Résultat | Couverture constatée |
 |---|---|---|
 | `scripts/smoke-server.mjs` | **PASS** | Enrôlement TOTP, authentification, rejeu interdit, sessions, API filtrée, horloge serveur, achats concurrents, remise à zéro, journaux. |
 | `scripts/audit-cold-restart.mjs` | **PASS** | Cinq processus séparés ; session et pause conservées ; emprunt et remboursement uniques ; relevé rapproché ; reprise unique de l'horloge active. |
 | `scripts/smoke-fuel-receipt-status.mjs` | **PASS** | Reçu pétrole/fioul : attente / réception et encaissement attestés ; historique tronqué. |
+
+Rejeu des trois tests sur le bundle reconstruit `bf6e5e0bbf08eea8` (2026-12-16 22:2x) : **3/3 PASS**, couvertures identiques.
 
 Aucun incident J0 reproduit sur cette baseline : conformément au triage (PR #34 §3), les scénarios couverts sont notés ici plutôt que signalés ; un ticket GitHub ne sera ouvert que sur un échec reproduit sur SHA exact.
 
@@ -21,18 +23,18 @@ Conditions : rejouer sur J622 et J646 en copie isolée + campagne avancée synth
 | # | Scénario | État au 2026-12-16 | Preuve / reste à faire |
 |---|---|---|---|
 | J0-1 | Rejeu J622 et J646 en copie isolée | **Bloqué côté copies** — ces sauvegardes ne figurent pas dans le dépôt (grep vide) ; il faut les copies jetables fournies par Vincent. En attendant : campagne avancée synthétique (pattern `scripts/audit-campaign-90d.cjs`). | Attendre copies ; sinon campagne synthétique documentée. |
-| J0-2 | Deux onglets sur la même partie | À construire (harnais J0). | Harnais `scripts/e2e/j0-*` sur preview-server (vrai client + worker bundlé). |
+| J0-2 | Deux onglets sur la même partie | **PASS harnais S1** — création concurrente sur la même session : une seule création, caisse unique 57 968. | `scripts/e2e/j0-s1-sauvegardes.mjs` (bundle `bf6e5e0bbf08eea8`). |
 | J0-3 | Redémarrage (processus + rechargement page) | Partiel : `audit-cold-restart` (processus) PASS ; rechargement navigateur à construire. | Ajouter le volet navigateur au harnais. |
 | J0-4 | Coupure **après** commit (réponse perdue) | Partiel : référence d'acompte validée côté serveur + refus HTTP 400 sans référence (smoke-server) ; « reçu unique après coupure de réponse » observé sur le candidat PR #34 (pas sur mon banc). | Rejouer la coupure après commit sur mon banc combiné. |
 | J0-5 | Coupure **avant** commit | À construire. | Tuer le processus entre requête et persistance ; vérifier absence d'état partiel et reprise sûre. |
-| J0-6 | Sauvegarde/restauration complète | À construire. | Export → import →-hash d'état identique, horloge et reçus compris. |
-| J0-7 | Retour arrière (restauration d'une sauvegarde antérieure) | À construire. | Restaurer un instant T antérieur ; vérifier qu'aucun effet postérieur ne subsiste. |
+| J0-6 | Sauvegarde/restauration complète | **PASS harnais S1** — après retour arrière, ligne de sauvegarde identique octet-pour-octet à T1 ; reprise propre (HTTP 200, horloge ≥ T1). | `scripts/e2e/j0-s1-sauvegardes.mjs`. |
+| J0-7 | Retour arrière (restauration d'une sauvegarde antérieure) | **PASS harnais S1** — écriture post-T1 annulée puis rejouée : campagne restaurée = campagne témoin (t 113, caisse, parcs, vitesse identiques). Sémantique documentée : l'horloge reprend de clock_at + temps écoulé réel (monde non figé) ; `mw_audit` append-only par conception. | `scripts/e2e/j0-s1-sauvegardes.mjs`. |
 | J0-8 | Pause/vitesse maîtrisées, 0 avance d'horloge non demandée | Partiel : horloge serveur + reprise unique (cold-restart) ; mesure d'avance non demandée à instrumenter. | Instrumenter la dérive sur sessions longues sans ordre. |
-| J0-9 | Bilan P0/P1 D1 et plafonds sur build combiné | À construire — dépend de l'empreinte `dist`. | Établir l'empreinte du bundle, rejouer le bilan D1 sur ce build. |
+| J0-9 | Bilan P0/P1 D1 et plafonds sur build combiné | Empreinte établie : `bf6e5e0bbf08eea8` / `AC4E3D5A06C5AA33…` ; baseline 3/3 PASS sur ce bundle. Bilan D1 complet : après S2/S3. | Rejouer le bilan D1/plafonds sur ce bundle une fois S2/S3 livrés. |
 
 ## 3. Chantiers lancés (ordre J0 → J1, PR #34 §1)
 
-- **S1 — Sauvegardes** : harnais J0-2/J0-6/J0-7 (deux onglets, sauvegarde/restauration, retour arrière) sur preview-server, campagne jetable.
+- **S1 — Sauvegardes** : **livré côté banc** — harnais `scripts/e2e/j0-s1-sauvegardes.mjs` PASS (J0-2/J0-6/J0-7), campagnes jetables, bundle `bf6e5e0bbf08eea8`.
 - **S2 — Horloge** : J0-3/J0-8 (redémarrage navigateur, avance non demandée mesurée).
 - **S3 — Reçus** : J0-4/J0-5 (coupures avant/après commit) + rejeu de `scripts/e2e/bank-line-receipts.mjs` et `scripts/e2e/market-action-idempotence.mjs` sur banc local.
 - **File active (sans annoncer de jouabilité)** : Banque, Marchés, Minage, Agenda.
@@ -43,6 +45,7 @@ Conditions : rejouer sur J622 et J646 en copie isolée + campagne avancée synth
 | Date | SHA | Sujet | Résultat |
 |---|---|---|---|
 | 2026-12-16 | `39e5956` | Baseline J0 banc local | 3 tests PASS (tableau §1) |
-| 2026-12-16 | *(commit suivi)* | Fiche de suivi J0 ouverte | Cette fiche |
+| 2026-12-16 | `f5e134c` | Fiche de suivi J0 ouverte | Cette fiche |
+| 2026-12-16 | *(commit S1)* | Harnais J0-S1 sauvegardes + fiche mise à jour | PASS J0-2/J0-6/J0-7 ; baseline 3/3 rejouée sur `bf6e5e0bbf08eea8` |
 
 *Les SHA correctifs seront ajoutés ici au fur et à mesure, avec campagne jetable, résultat avant/après et liens de preuve (PR #34, exécution demandée §2).*
