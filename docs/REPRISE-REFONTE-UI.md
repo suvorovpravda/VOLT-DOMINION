@@ -1,6 +1,6 @@
 # Reprise — Refonte DA Volt Dominion (fiche unique versionnée)
 
-**Dernière mise à jour :** 2026-12-16 — porte d'entrée contraste WCAG AA fermée sur les deux skins (mac + ubuntu) : 0 échec sur les 4 écrans audités. Premier parcours Conduite démontré jusqu'à « écart → cause » (diagnostic).
+**Dernière mise à jour :** 2026-12-16 — porte d'entrée contraste WCAG AA fermée sur les deux skins (mac + ubuntu) : 0 échec sur les 4 écrans audités ; audit axe-core complémentaire sans violation de contraste. Premier parcours Conduite démontré jusqu'à « écart → cause » (diagnostic).
 
 ## 1. Référence maquette validée (versionnée dans ce dépôt)
 
@@ -36,6 +36,8 @@
 | Administration | — | oui (V197 navy + project-aid navy) | oui | AA : 436 vérifs 0 échec (mac) / 413/0 (ubuntu) — preuve `05-admin-projects-navy-0-fails.png` | non | — | étendre la DA aux vues admin restantes |
 | Atlas / Marchés / Minage / Agenda | — | non | oui | marchés du groupe OK (smoke+live) | non | DA à étendre | étendre jetons DA écran par écran |
 
+> Défauts a11y **structurels** relevés par axe-core (§5) — sémantique `dl`, headings, landmarks, ARIA — indépendants de la DA : passe dédiée plus tard, hors périmètre contraste.
+
 ## 5. Porte contraste WCAG AA — résultats du 2026-12-16
 
 Méthode : `scripts/e2e/contrast-audit.page.js` (injecté via `window.__auditVD()`, disparaît au rechargement) — luminance réelle sur le fond sous le texte (composition alpha, dégradés en pire-cas, opacité des ancêtres) ; seuils 4,5:1 texte courant, 3:1 grand texte + contrôles UI.
@@ -56,6 +58,13 @@ Racines identifiées et corrigées :
 Rationale : les maquettes approuvées sont sombres et l'intention V197 est navy (« bat le papier ») — neutraliser l'héritage clair V183 complète la conversion sombre, ce n'est pas une régression.
 
 Preuves : `docs/preuves/refonte-ui-2026-12-16/` — `00`–`03` = état avant correctifs (mac), `04` Banque navy 0 échec, `05` Administration navy 0 échec.
+
+### Audit complémentaire axe-core 4.10.2 (2026-12-16)
+
+Lancé sur les 4 vues (partie fraîche, build `?v=a087cef81b4c67ac`). Méthode : injection par interception réseau same-origin (la CSP du jeu impose `script-src 'self'`, d'où `page.route` qui sert `axe.min.js` local sous `http://localhost:8787/axe.min.js`). Rapport complet : `docs/preuves/refonte-ui-2026-12-16/axe-audit-2026-12-16.json`.
+
+- **Aucune violation de contraste par axe.** Les nodes sur dégradés/opacité/fond complexe sont classés « incomplete » (indécidables pour l'algo axe) : 32 (accueil), 57 (conduite), 38 (banque), 38 (admin). Ils sont couverts par l'audit maison ci-dessus (pire-cas alpha) → 0 échec. Les deux méthodes concordent.
+- Violations **structurelles** relevées (hors périmètre contraste, à traiter dans une passe dédiée) : `definition-list` + `dlitem` sur `.vd-desk-kpi-grid` / `.vd-c7-box` ; `landmark-complementary-is-top-level` sur `.hub-home-card` / `.stack` ; `heading-order` + `page-has-heading-one` sur Banque/Admin ; `aria-prohibited-attr` sur `#vd-work-toolbar` / `.vd-lot2-toolbar` ; `aria-allowed-role` sur `#volt-update` / `.station-transcript`.
 
 ## 6. Premier parcours jouable — Conduite (« écart → cause → comparaison → devis → confirmation → reçu »)
 
