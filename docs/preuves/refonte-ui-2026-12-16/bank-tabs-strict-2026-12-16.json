@@ -1,0 +1,459 @@
+{
+  "build": "ac80651632cf5819",
+  "parts": [
+    "overview",
+    "statement",
+    "credit",
+    "rescue",
+    "collateral",
+    "property",
+    "inbox",
+    "compliance",
+    "providers",
+    "people"
+  ],
+  "runs": [
+    {
+      "part": "overview",
+      "theme": "mac",
+      "content": {
+        "activeTab": "overview",
+        "text": 2230,
+        "cards": 9
+      },
+      "contrast": {
+        "checked": 183,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "part": "statement",
+      "theme": "mac",
+      "content": {
+        "activeTab": "statement",
+        "text": 2670,
+        "cards": 10
+      },
+      "contrast": {
+        "checked": 182,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "part": "credit",
+      "theme": "mac",
+      "content": {
+        "activeTab": "credit",
+        "text": 3551,
+        "cards": 7
+      },
+      "contrast": {
+        "checked": 214,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "part": "rescue",
+      "theme": "mac",
+      "content": {
+        "activeTab": "rescue",
+        "text": 394,
+        "cards": 2
+      },
+      "contrast": {
+        "checked": 85,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "part": "collateral",
+      "theme": "mac",
+      "content": {
+        "activeTab": "collateral",
+        "text": 2872,
+        "cards": 8
+      },
+      "contrast": {
+        "checked": 175,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "part": "property",
+      "theme": "mac",
+      "content": {
+        "activeTab": "property",
+        "text": 1668,
+        "cards": 9
+      },
+      "contrast": {
+        "checked": 185,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "part": "inbox",
+      "theme": "mac",
+      "content": {
+        "activeTab": "inbox",
+        "text": 322,
+        "cards": 2
+      },
+      "contrast": {
+        "checked": 83,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "part": "compliance",
+      "theme": "mac",
+      "content": {
+        "activeTab": "compliance",
+        "text": 2273,
+        "cards": 11
+      },
+      "contrast": {
+        "checked": 147,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "part": "providers",
+      "theme": "mac",
+      "content": {
+        "activeTab": "providers",
+        "text": 3728,
+        "cards": 41
+      },
+      "contrast": {
+        "checked": 473,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "part": "people",
+      "theme": "mac",
+      "content": {
+        "activeTab": "people",
+        "text": 1866,
+        "cards": 3
+      },
+      "contrast": {
+        "checked": 113,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "part": "overview",
+      "theme": "ubuntu",
+      "content": {
+        "activeTab": "overview",
+        "text": 2230,
+        "cards": 9
+      },
+      "contrast": {
+        "checked": 160,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "part": "statement",
+      "theme": "ubuntu",
+      "content": {
+        "activeTab": "statement",
+        "text": 2670,
+        "cards": 10
+      },
+      "contrast": {
+        "checked": 159,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "part": "credit",
+      "theme": "ubuntu",
+      "content": {
+        "activeTab": "credit",
+        "text": 3551,
+        "cards": 7
+      },
+      "contrast": {
+        "checked": 191,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "part": "rescue",
+      "theme": "ubuntu",
+      "content": {
+        "activeTab": "rescue",
+        "text": 394,
+        "cards": 2
+      },
+      "contrast": {
+        "checked": 62,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "part": "collateral",
+      "theme": "ubuntu",
+      "content": {
+        "activeTab": "collateral",
+        "text": 2872,
+        "cards": 8
+      },
+      "contrast": {
+        "checked": 152,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "part": "property",
+      "theme": "ubuntu",
+      "content": {
+        "activeTab": "property",
+        "text": 1668,
+        "cards": 9
+      },
+      "contrast": {
+        "checked": 162,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "part": "inbox",
+      "theme": "ubuntu",
+      "content": {
+        "activeTab": "inbox",
+        "text": 322,
+        "cards": 2
+      },
+      "contrast": {
+        "checked": 60,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "part": "compliance",
+      "theme": "ubuntu",
+      "content": {
+        "activeTab": "compliance",
+        "text": 2273,
+        "cards": 11
+      },
+      "contrast": {
+        "checked": 124,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "part": "providers",
+      "theme": "ubuntu",
+      "content": {
+        "activeTab": "providers",
+        "text": 3728,
+        "cards": 41
+      },
+      "contrast": {
+        "checked": 450,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "part": "people",
+      "theme": "ubuntu",
+      "content": {
+        "activeTab": "people",
+        "text": 1866,
+        "cards": 3
+      },
+      "contrast": {
+        "checked": 90,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    }
+  ],
+  "errors": [],
+  "forbidden": []
+}

@@ -103,6 +103,12 @@ window.__vdContrastAudit = function () {
        Ajout 2026-12-16 : le filigrane .mkt-banner-id (aria-hidden, opacité .1,
        pointer-events:none) était signalé à tort (ratio 1,21) sur l'écran Marchés. */
     if (el.closest('[aria-hidden="true"]')) continue;
+    /* Contrôles inactifs (disabled, aria-disabled, fieldset/optgroup désactivés) :
+       WCAG 1.4.3 exempte le texte des composants d'interface inactifs — même
+       sémantique qu'axe-core (color-contrast ignore les éléments disabled).
+       Exemple : bouton « Demander un crédit » à opacité .52 tant que la trésorerie
+       ne le permet pas — l'exemption n'est pas une concession DA, c'est la norme. */
+    if (el.closest('button:disabled,input:disabled,select:disabled,textarea:disabled,optgroup:disabled,option:disabled,fieldset:disabled,[aria-disabled="true"]')) continue;
     const cs = getComputedStyle(el);
     if (cs.display === "none" || cs.visibility === "hidden") continue;
     const r = el.getBoundingClientRect();

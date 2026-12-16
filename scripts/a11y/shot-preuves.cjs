@@ -42,10 +42,12 @@ const {chromium}=require('playwright');
   ['mac','#poste-market/statement','18-releve-h3-mac.png'],
   ['ubuntu','#poste-projects','19-admin-h3-ubuntu.png'],
   ['ubuntu','#poste-tenders','20-offres-h3-ubuntu.png'],
+  ['mac','#poste-market/credit','21-credit-bouton-desactive-mac.png',true],
+  ['mac','#poste-market/property','22-propriete-titres-h3-mac.png'],
  ];
  const errors=[], forbidden=[];
  try{
-  for(const [theme,route,file] of shots){
+  for(const [theme,route,file,full] of shots){
    const context=await browser.newContext({viewport:{width:1440,height:1000},serviceWorkers:'block'});
    await context.addInitScript(t=>{localStorage.setItem('volt-ui-shell-v1','os');localStorage.setItem('volt-appearance',t);},theme);
    await context.route('**/*',async rt=>{
@@ -65,6 +67,7 @@ const {chromium}=require('playwright');
    await page.locator('#viewpanel').waitFor({state:'visible',timeout:20000});
    await page.waitForTimeout(900);
    assert.equal(await page.locator('html').getAttribute('data-theme'),theme);
+   if(full===true){await page.locator('button:has-text("Demander un crédit")').scrollIntoViewIfNeeded();await page.waitForTimeout(400);}
    await page.screenshot({path:path.join(outDir,file)});
    await context.close();
   }

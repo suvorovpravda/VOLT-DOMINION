@@ -105,7 +105,7 @@ function vdBankPortalProperty(g,u){
   '. Le premier paiement engage le dossier. Aucun changement d’adresse ni de charges du siège actuel avant confirmation.</p>'+
   '<div class=vd-bank-property-grid>'+options.map(q=>{
    const key="hq-contract-"+q.id, current=q.active, unavailable=pending||h&&h.stage!=="active",d=q.deferred;
-   return `<article class=tile><h4>${e(q.label)}</h4><p>${e(q.intro)}</p>${row("À verser à l’ouverture",money(q.fee))}
+   return `<article class=tile><h3>${e(q.label)}</h3><p>${e(q.intro)}</p>${row("À verser à l’ouverture",money(q.fee))}
     ${row("Charges après emménagement · 30 j",money(q.rent))}
     ${q.work?row("Travaux après permis",money(q.work)):""}
     ${current?'<p class=meta>Contrat actuel</p>':unavailable?'<p class=meta>Un dossier est déjà en cours.</p>':
@@ -115,7 +115,7 @@ function vdBankPortalProperty(g,u){
       ${row("Budget total hors charges",money(q.fee+q.work))}
       <p>${hqRetainedText(h)} Aucun emménagement automatique.</p>
       <div class=group>${button("hqContract","Payer maintenant · "+money(q.fee),`type="button" data-k="${e(q.id)}" ${q.canCommit?"":"disabled"}`,"primary")}</div>
-      ${d?'<h5>Paiement différé</h5>'+row("Acompte à verser aujourd’hui",money(d.deposit))+
+      ${d?'<h4>Paiement différé</h4>'+row("Acompte à verser aujourd’hui",money(d.deposit))+
        row("Solde et frais",money(d.total)+" · dont "+money(d.fee)+" de frais")+
        row("Date du solde si tu confirmes maintenant",caseMoment(d.due))+
        "<p>Les travaux éventuels restent à payer séparément. Régler tôt ne réduit pas les frais.</p>"+
