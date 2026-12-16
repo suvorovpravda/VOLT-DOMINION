@@ -1,0 +1,103 @@
+{
+  "date": "2026-12-16T08:19:20.850Z",
+  "contexte": "Recette PR #28 (scripts/a11y/conduite.cjs) — banc axe-core rejoue sur le temoin (avant refonte) puis sur refonte-ui fusionnee.",
+  "protocole": "12 visites : #poste-ops + #poste-operator x skins mac/ubuntu x largeurs 960/1280/1440. axe-core servi en script same-origin par interception reseau (CSP du jeu : script-src self). Assertions : 0 violation, 0 erreur JS, 0 mutation interdite, SQLite inchangee.",
+  "environnement": {
+    "node": "v24.12.0",
+    "playwright": "1.58.2",
+    "axeCore": "4.10.3"
+  },
+  "temoin": {
+    "fichierRapportBrut": "C:\\Users\\UTILIS~1\\AppData\\Local\\Temp\\volt-a11y-temoin-aed9ab2.json",
+    "sha256RapportBrut": "83688E7AF740DE96CCDC467404DD6A3C78B01510228FCA6189F8664B49037DA9",
+    "tailleRapportBrut": 8830782,
+    "build": "a170cf04a456bdcd",
+    "navigateur": "145.0.7632.6",
+    "visites": 12,
+    "noeudsViolations": 72,
+    "parRegle": {
+      "definition-list": 12,
+      "dlitem": 12,
+      "landmark-complementary-is-top-level": 6,
+      "color-contrast": 42
+    },
+    "exemples": [
+      {
+        "regle": "definition-list",
+        "html": "<dl class=\"vd-desk-kpi-grid\">",
+        "cible": [
+          ".vd-desk-kpi-grid"
+        ]
+      },
+      {
+        "regle": "dlitem",
+        "html": "<dt>Chaleur minière récupérée sur le dernier pas (mesure instantanée)</dt>",
+        "cible": [
+          ".vd-c7-box:nth-child(2) > div > dt"
+        ]
+      },
+      {
+        "regle": "dlitem",
+        "html": "<dd>0 MWh</dd>",
+        "cible": [
+          ".vd-c7-box:nth-child(2) > div > dd"
+        ]
+      },
+      {
+        "regle": "landmark-complementary-is-top-level",
+        "html": "<aside class=\"stack\">",
+        "cible": [
+          ".stack:nth-child(2)"
+        ]
+      },
+      {
+        "regle": "color-contrast",
+        "html": "<button type=\"button\" data-ui-module=\"system.archive-records\">Archives</button>",
+        "cible": [
+          "button[data-ui-module=\"system.archive-records\"]"
+        ]
+      },
+      {
+        "regle": "color-contrast",
+        "html": "<button type=\"button\" data-ui-module=\"system.archive-saves\">Sauvegardes</button>",
+        "cible": [
+          "button[data-ui-module=\"system.archive-saves\"]"
+        ]
+      }
+    ],
+    "aVerifManuelle": {
+      "aria-allowed-role": 18,
+      "aria-prohibited-attr": 24,
+      "color-contrast": 574
+    },
+    "erreursJS": 0,
+    "mutationsInterdites": 0,
+    "cote": "temoin",
+    "commit": "aed9ab2 — etat avant correctifs a11y (worktree VD-AVANT-A11Y, retire apres rejeu)",
+    "codeSortie": 1,
+    "verdict": "ECHEC attendu : 72 noeuds en violation"
+  },
+  "fusionnee": {
+    "fichierRapportBrut": "C:\\Users\\UTILIS~1\\AppData\\Local\\Temp\\volt-a11y-refonteui-0863856.json",
+    "sha256RapportBrut": "FDD4666C31B60A6B6FDB7422F04CA438FFB505196C96132A0E6ECEA5EB7AFF2D",
+    "tailleRapportBrut": 8783058,
+    "build": "dc0c74e75500bb12",
+    "navigateur": "145.0.7632.6",
+    "visites": 12,
+    "noeudsViolations": 0,
+    "parRegle": {},
+    "exemples": [],
+    "aVerifManuelle": {
+      "aria-allowed-role": 18,
+      "aria-prohibited-attr": 24,
+      "color-contrast": 574
+    },
+    "erreursJS": 0,
+    "mutationsInterdites": 0,
+    "cote": "fusionnee",
+    "commit": "0863856 — merge PR #28 dans refonte-ui",
+    "codeSortie": 0,
+    "verdict": "SUCCES : 0 violation sur 12 visites"
+  },
+  "rapportGithub": "https://github.com/suvorovpravda/VOLT-DOMINION/pull/27#issuecomment-7763543628"
+}

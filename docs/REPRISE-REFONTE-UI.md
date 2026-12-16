@@ -1,6 +1,6 @@
 # Reprise — Refonte DA Volt Dominion (fiche unique versionnée)
 
-**Dernière mise à jour :** 2026-12-16 — porte d'entrée contraste WCAG AA fermée sur les deux skins (mac + ubuntu) : 0 échec sur les 4 écrans audités ; audit axe-core complémentaire sans violation de contraste. **Parcours Conduite complet démontré** — calibration spot : comparaison → devis sans débit → confirmation explicite → reçu serveur → effet persisté (§6).
+**Dernière mise à jour :** 2026-12-16 — PR #28 fusionnée dans `refonte-ui` (merge `0863856`) : rejeu du banc axe-core — témoin (avant refonte, `aed9ab2`) 72 violations → fusionnée **0 violation sur 12 visites**. Contraste AA re-mesuré post-merge sur build `dc0c74e75500bb12` : **0 échec sur 9 écrans × 2 skins** (2 954 vérifications), Atlas / Marchés / Minage / Agenda inclus. **Parcours Conduite complet démontré** — calibration spot : comparaison → devis sans débit → confirmation explicite → reçu serveur → effet persisté (§6).
 
 ## 1. Référence maquette validée (versionnée dans ce dépôt)
 
@@ -14,8 +14,8 @@
 
 ## 2. Branche, build, aperçu
 
-- **Branche de refonte :** `refonte-ui` (à partir de `main` @ `aed9ab2`) → `origin` = dépôt privé `suvorovpravda/VOLT-DOMINION`. **Aucun déploiement** : la colonne « En ligne » reste « non » tant qu'aucun build n'est identifié comme servi.
-- **Build réellement servi (aperçu local) :** `dist/server/index.js` (ignoré par git), rebuild du 2026-12-16 06:45 ; identifiant de bundle `style.css?v=a087cef81b4c67ac`. Correctifs CSS vérifiés dans la page servie (style calculé `background: rgb(14,22,38)` sur `.project-aid-card`).
+- **Branche de refonte :** `refonte-ui` (à partir de `main` @ `aed9ab2`) → `origin` = dépôt privé `suvorovpravda/VOLT-DOMINION`. PR #28 (banc a11y + correctifs structurels) fusionnée le 2026-12-16 (merge `0863856`). **Aucun déploiement** : la colonne « En ligne » reste « non » tant qu'aucun build n'est identifié comme servi.
+- **Build réellement servi (aperçu local) :** `dist/server/index.js` (ignoré par git), rebuild du 2026-12-16 **après fusion PR #28** ; identifiant de bundle `style.css?v=dc0c74e75500bb12`. Serveur d'aperçu redémarré pour servir ce build (le précédent servait encore `a087cef81b4c67ac`, antérieur à la fusion). Correctifs CSS vérifiés dans la page servie (style calculé `background: rgb(14,22,38)` sur `.project-aid-card`).
 - **Aperçu isolé :** `scripts/e2e/preview-server.mjs` — D1 SQLite `:memory:`, partie fraîche J1, cookie de session injecté. **Jamais la sauvegarde réelle.**
 
 ## 3. Palette de référence (jetons DA, AA)
@@ -30,24 +30,33 @@
 
 | Écran | Maquette validée | Intégré | Raccordé moteur | Testé | En ligne | Défaut restant | Prochaine action |
 |---|---|---|---|---|---|---|---|
-| Bureau + navigation | pilotage-cyan-aa | partiel (shell os) | oui (worker) | navigation vérifiée + AA re-mesuré : Accueil/hub 112 vérifs 0 échec (mac), 89/0 (ubuntu) | non | — | étendre l'audit aux fenêtres OS |
-| Conduite | FIGEE conduite | partiel (parcours raccordé sur structure actuelle) | oui (devis/reçu moteur) | AA : 237 vérifs 0 échec (mac) / 215/0 (ubuntu) ; **parcours complet démontré** — calibration spot : reçu serveur + effet persisté (§6) | non | layout FIGEE non porté sur `#game` ; devis réparation verrouillés par l'usure (≥ 25 %) | porter le layout FIGEE ; démontrer le devis réparation sur partie avancée |
-| Banque | — | oui (V197 navy + « papier » V183 neutralisé) | oui | AA : 194 vérifs 0 échec (mac) / 171/0 (ubuntu) — preuve `04-banque-navy-0-fails.png` | non | — | étendre la DA aux vues Banque restantes |
-| Administration | — | oui (V197 navy + project-aid navy) | oui | AA : 436 vérifs 0 échec (mac) / 413/0 (ubuntu) — preuve `05-admin-projects-navy-0-fails.png` | non | — | étendre la DA aux vues admin restantes |
-| Atlas / Marchés / Minage / Agenda | — | non | oui | marchés du groupe OK (smoke+live) | non | DA à étendre | étendre jetons DA écran par écran |
+| Bureau + navigation | pilotage-cyan-aa | partiel (shell os) | oui (worker) | post-merge : page d'accueil 39 vérifs 0 échec, hub de jeu `#poste-overview` 105/0 (mac), 82/0 (ubuntu) — 1280 px | non | — | étendre l'audit aux fenêtres OS |
+| Conduite | FIGEE conduite | partiel (parcours raccordé sur structure actuelle) | oui (devis/reçu moteur) | post-merge AA : 226 vérifs 0 échec (mac) / 203/0 (ubuntu) ; banc axe-core PR #28 : 0 violation ; **parcours complet démontré** — calibration spot : reçu serveur + effet persisté (§6) | non | layout FIGEE non porté sur `#game` ; devis réparation verrouillés par l'usure (≥ 25 %) | porter le layout FIGEE ; démontrer le devis réparation sur partie avancée |
+| Banque | — | oui (V197 navy + « papier » V183 neutralisé) | oui | post-merge AA : 183 vérifs 0 échec (mac) / 160/0 (ubuntu) — preuves `04-banque-navy-0-fails.png` (avant merge) + `contrast-audit-postmerge-2026-12-16.json` | non | — | étendre la DA aux vues Banque restantes |
+| Administration | — | oui (V197 navy + project-aid navy) | oui | post-merge AA : 425 vérifs 0 échec (mac) / 402/0 (ubuntu) — preuves `05-admin-projects-navy-0-fails.png` (avant merge) + `contrast-audit-postmerge-2026-12-16.json` | non | — | étendre la DA aux vues admin restantes |
+| Atlas / Marchés / Minage / Agenda | — | non (vues existantes, DA non étendue) | oui | post-merge AA 0 échec les deux skins (mac · ubuntu) : Atlas 205/0 · 182/0 ; Marchés 205/0 · 182/0 ; Minage 88/0 · 65/0 ; Agenda 93/0 · 70/0 | non | DA visuelle à étendre — contraste AA déjà conforme | étendre jetons DA écran par écran |
 
-> Défauts a11y **structurels** relevés par axe-core (§5) — sémantique `dl`, headings, landmarks, ARIA — indépendants de la DA : passe dédiée plus tard, hors périmètre contraste.
+> Défauts a11y **structurels** relevés par axe-core (§5) — sémantique `dl`, headings, landmarks, ARIA — indépendants de la DA. PR #28 les a corrigés sur Conduite/Opérateur (banc : 0 violation) ; ceux restants sur Banque/Admin (headings, ARIA barres d'outils) sont toujours ouverts — passe dédiée plus tard, hors périmètre contraste.
 
 ## 5. Porte contraste WCAG AA — résultats du 2026-12-16
 
-Méthode : `scripts/e2e/contrast-audit.page.js` (injecté via `window.__auditVD()`, disparaît au rechargement) — luminance réelle sur le fond sous le texte (composition alpha, dégradés en pire-cas, opacité des ancêtres) ; seuils 4,5:1 texte courant, 3:1 grand texte + contrôles UI.
+Méthode : `scripts/e2e/contrast-audit.page.js` (injecté via `window.__auditVD()`, disparaît au rechargement) — luminance réelle sur le fond sous le texte (composition alpha, dégradés en pire-cas, opacité des ancêtres) ; seuils 4,5:1 texte courant, 3:1 grand texte + contrôles UI. Sous-arbres `aria-hidden="true"` ignorés (filigranes décoratifs, ex. `.mkt-banner-id` — correctif `aae5254`). Rejeu post-merge : pilote Playwright, Chromium 145.0.7632.6, viewport 1280×800, navigation `window.pcGo`, skin via `localStorage["volt-appearance"]` + rechargement.
+
+Rejeu post-merge (build `dc0c74e75500bb12`, 2026-12-16) — **2 954 vérifications, 0 échec** :
 
 | Écran | Skin mac | Skin ubuntu |
 |---|---|---|
-| Accueil / hub | 112 vérifs / 0 échec | 89 / 0 |
-| Conduite (`#poste-ops`) | 237 / 0 | 215 / 0 |
-| Banque (`#poste-market`) | 194 / 0 | 171 / 0 |
-| Administration (`#poste-projects`) | 436 / 0 (18 avant correctif) | 413 / 0 |
+| Page d'accueil campagne | 39 vérifs / 0 échec | 39 / 0 |
+| Hub de jeu (`#poste-overview`) | 105 / 0 | 82 / 0 |
+| Conduite (`#poste-ops`) | 226 / 0 | 203 / 0 |
+| Banque (`#poste-market`) | 183 / 0 | 160 / 0 |
+| Administration (`#poste-projects`) | 425 / 0 | 402 / 0 |
+| Atlas (`#poste-map`) | 205 / 0 | 182 / 0 |
+| Minage (`#poste-mining`) | 88 / 0 | 65 / 0 |
+| Marchés (`#poste-fuels`) | 205 / 0 | 182 / 0 |
+| Agenda (`#poste-agenda`) | 93 / 0 | 70 / 0 |
+
+Historique (mesures d'avant merge, build `a087cef81b4c67ac`) : Accueil/hub 112/0 · 89/0 ; Conduite 237/0 · 215/0 ; Banque 194/0 · 171/0 ; Administration 436/0 · 413/0 (dont 18 échecs avant neutralisation du « light theme » V183). Le nombre de nœuds vérifiés varie selon build et viewport ; l'invariant est 0 échec.
 
 Racines identifiées et corrigées :
 1. `web/ui/desktop-pilot.css` — « light theme » V183 du bureau d'aide projet (cartes `#fff`, libellés hérités `#9fb0c8` → 2,2:1) : 18 échecs AA sur `#poste-projects`. Bloc neutralisé, règles structurelles conservées.
@@ -57,14 +66,25 @@ Racines identifiées et corrigées :
 
 Rationale : les maquettes approuvées sont sombres et l'intention V197 est navy (« bat le papier ») — neutraliser l'héritage clair V183 complète la conversion sombre, ce n'est pas une régression.
 
-Preuves : `docs/preuves/refonte-ui-2026-12-16/` — `00`–`03` = état avant correctifs (mac), `04` Banque navy 0 échec, `05` Administration navy 0 échec, `06` calibration spot : tableau comparatif + « Déjà actif », `07` calibration spot : reçu serveur.
+Preuves : `docs/preuves/refonte-ui-2026-12-16/` — `00`–`03` = état avant correctifs (mac), `04` Banque navy 0 échec, `05` Administration navy 0 échec, `06` calibration spot : tableau comparatif + « Déjà actif », `07` calibration spot : reçu serveur. Post-merge : `contrast-audit-postmerge-2026-12-16.json` (9 écrans × 2 skins, 0 échec) et `axe-recette-rejeu-2026-12-16.json` (résumé du banc axe, ci-dessous).
 
 ### Audit complémentaire axe-core 4.10.2 (2026-12-16)
 
 Lancé sur les 4 vues (partie fraîche, build `?v=a087cef81b4c67ac`). Méthode : injection par interception réseau same-origin (la CSP du jeu impose `script-src 'self'`, d'où `page.route` qui sert `axe.min.js` local sous `http://localhost:8787/axe.min.js`). Rapport complet : `docs/preuves/refonte-ui-2026-12-16/axe-audit-2026-12-16.json`.
 
 - **Aucune violation de contraste par axe.** Les nodes sur dégradés/opacité/fond complexe sont classés « incomplete » (indécidables pour l'algo axe) : 32 (accueil), 57 (conduite), 38 (banque), 38 (admin). Ils sont couverts par l'audit maison ci-dessus (pire-cas alpha) → 0 échec. Les deux méthodes concordent.
-- Violations **structurelles** relevées (hors périmètre contraste, à traiter dans une passe dédiée) : `definition-list` + `dlitem` sur `.vd-desk-kpi-grid` / `.vd-c7-box` ; `landmark-complementary-is-top-level` sur `.hub-home-card` / `.stack` ; `heading-order` + `page-has-heading-one` sur Banque/Admin ; `aria-prohibited-attr` sur `#vd-work-toolbar` / `.vd-lot2-toolbar` ; `aria-allowed-role` sur `#volt-update` / `.station-transcript`.
+- Violations **structurelles** relevées (hors périmètre contraste) : `definition-list` + `dlitem` sur `.vd-desk-kpi-grid` / `.vd-c7-box` ; `landmark-complementary-is-top-level` sur `.hub-home-card` / `.stack` ; `heading-order` + `page-has-heading-one` sur Banque/Admin ; `aria-prohibited-attr` sur `#vd-work-toolbar` / `.vd-lot2-toolbar` ; `aria-allowed-role` sur `#volt-update` / `.station-transcript`. Les familles relevées sur Conduite/Opérateur sont corrigées par PR #28 (banc ci-dessous : 0 violation) ; l'état Banque/Admin n'est pas re-mesuré par ce banc — passe dédiée plus tard.
+
+### Rejeu du banc axe-core après fusion PR #28 (2026-12-16)
+
+Véhicule : `scripts/a11y/conduite.cjs` (PR #28) — 12 visites : `#poste-ops` + `#poste-operator` × skins mac/ubuntu × largeurs 960/1280/1440. axe-core 4.10.3 servi en script same-origin par interception réseau (CSP du jeu : `script-src 'self'`). Assertions : 0 violation, 0 erreur JS, 0 mutation interdite, SQLite inchangée.
+
+| Côté | Commit | Build | Résultat |
+|---|---|---|---|
+| Témoin (avant refonte) | `aed9ab2` | `a170cf04a456bdcd` | **exit 1 — 72 nœuds en violation** : `definition-list` 12, `dlitem` 12, `landmark-complementary-is-top-level` 6, `color-contrast` 42 |
+| Fusionnée (PR #28) | `0863856` | `dc0c74e75500bb12` | **exit 0 — 0 violation**, 0 erreur JS, 0 mutation interdite |
+
+Indécidables pour axe (bucket « incomplete », couverts par l'audit maison à 0 échec) : `color-contrast` 574 nœuds, `aria-prohibited-attr` 24, `aria-allowed-role` 18. Preuve compacte : `docs/preuves/refonte-ui-2026-12-16/axe-recette-rejeu-2026-12-16.json` — les rapports bruts (~8,8 Mo × 2) ne sont pas versionnés ; leur SHA-256 et leur taille y sont consignés. Environnement : Node v24.12.0, Playwright 1.58.2, Chromium 145.0.7632.6, axe-core 4.10.3.
 
 ## 6. Premier parcours jouable — Conduite (« écart → cause → comparaison → devis → confirmation → reçu »)
 
