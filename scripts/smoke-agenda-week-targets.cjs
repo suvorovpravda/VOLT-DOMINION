@@ -29,8 +29,10 @@ const element={querySelector:()=>null,scrollIntoView:()=>actions.push("scroll"),
 let selector;
 const mock={$:()=>({querySelector:k=>{selector=k;return element;}}),zone:0,euroGeoPicked:[0,0],toast:x=>notes.push(x),
  e:x=>String(x??"").replaceAll("<","&lt;").replaceAll('"',"&quot;"),money:x=>x+" k€",remain:()=>"délai",caseMoment:x=>"T"+x,
- button:(op,label,att)=>'<button data-a="'+op+'" '+att+'>'+label+'</button>',workspaceGoto:(...x)=>nav.push(x)};
-const UI=vm.runInNewContext(fs.readFileSync("web/atlas/game-agenda.js","utf8")+`
+ button:(op,label,att)=>'<button data-a="'+op+'" '+att+'>'+label+'</button>',recordNavigation:(...x)=>nav.push(x)};
+const workspace=fs.readFileSync("web/atlas/workspace-nav.js","utf8");
+const UI=vm.runInNewContext(workspace+"\n"+fs.readFileSync("web/atlas/game-agenda.js","utf8")+`
+workspaceGoto=recordNavigation;
 ;({desk:vdAgendaDesk,detail:vdAgendaDetail,go:vdAgendaFollowExact,resolve:vdAgendaResolveExact,set:(type,urg,week,day)=>{vdAgendaType=type;vdAgendaUrgency=urg;vdAgendaWeek=week;vdAgendaDay=day;}})`,mock);
 const g={t:s.t},u={agenda:events};
 a.match(UI.desk(g,u),/J8 à J14/);
