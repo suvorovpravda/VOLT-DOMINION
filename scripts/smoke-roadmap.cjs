@@ -29,3 +29,10 @@ for(const type of ['hub-roadmap','hub-roadmap-back']){
 }
 assert.match(js,/ev\.key==="Escape"[\s\S]{0,450}vd-roadmap/);
 console.log('PASS : menu, parité Markdown/jeu, statuts honnêtes, retour et Échap sans commande de campagne.');
+
+// Une réécriture des statuts ne doit pas effacer les jalons historiques.
+for(const label of ["Offshore","Amont gaz et pétrole","Câbles privés","Concurrence IA","Choc énergétique 2022","Ruban vital","Agenda 7 jours","Multi-banques","Aides avant dépôt","Chantier 1 · Infrastructures avancées","Chantier 2 · PPA industriels et préséance","Chantier 3 · Dette et patrimoine","Chantier 8.1 · Socle, Shell et diagnostic","Chantier 8.2 · Atlas 3D et WebGPU","Chantier 8.3 · Console et boucles opérationnelles","Chantier 8.4 · Application PC/Mac"]){
+ assert.ok(roadmap.includes(label),'Jalon absent dans le jeu : '+label);
+ assert.ok(fs.readFileSync('ROADMAP.md','utf8').includes(label),'Jalon absent de ROADMAP.md : '+label);
+}
+assert.match(roadmap,/Prototype · non publié/);

@@ -64,3 +64,35 @@ J0 et le diagnostic des écrans de J1/J2 avancent en parallèle. Les priorités 
 ## Historique et preuves
 
 La [feuille précédente figée](/suvorovpravda/VOLT-DOMINION/blob/39e5956f36b31e109c53f040ef245afe0bb8e0951f8ab7bf6d6a2ca019e6b404/ROADMAP.md) reste consultable pour les jalons historiques, mais ses mentions V177, « Livré » et Godot ne font plus référence. La [reprise V199](https://github.com/suvorovpravda/VOLT-DOMINION/issues/32) fournit les preuves ciblées et les écarts. La fiche de la [refonte](docs/REPRISE-REFONTE-UI.md), le [contre-audit GitHub](docs/CONTRE-AUDIT-2026-12-16.md), les [fiches métiers](docs/cassius/INDEX.md) et les [décisions techniques](docs/ETAT-TECHNIQUE.md) restent les documents de détail ; cette page est le point d’entrée pour le statut produit.
+
+## Jalons historiques conservés
+
+Ces jalons sont des repères fonctionnels à revalider, pas un verdict de jouabilité. Le Lot 4 est inclus car il porte les parcours amont et câbles privés repris en J1.
+
+### Lot 4 · Parcours à revalider
+
+- **Offshore** (Parcours à revalider) : Développe des projets en mer et suis leur avancement dans Administration.
+- **Amont gaz et pétrole** (Parcours à revalider) : Suis les bassins et la production amont ; distingue le stock des dépôts du combustible réellement livré.
+- **Câbles privés** (Parcours à revalider) : Crée et exploite des liaisons électriques privées avec leur capacité et leur chantier propres.
+
+### Lot 5 · Parcours à revalider
+
+- **Concurrence IA** (Parcours à revalider) : Les entreprises concurrentes prennent des décisions sur le réseau et le marché. Le journal indique les actions observables et leurs conséquences.
+- **Choc énergétique 2022** (Parcours à revalider) : Scénario rejouable avec hausse des cours de l’électricité et du gaz. Conduite compare les arbitrages avant de les appliquer.
+- **Ruban vital** (Parcours à revalider) : La caisse, le réseau, le marché et les alertes restent accessibles en haut de la fenêtre, avec des raccourcis directs.
+- **Agenda 7 jours** (Parcours à revalider) : Le calendrier regroupe les échéances et les rappels filtrables. Une entrée ouvre le dossier concerné.
+- **Multi-banques** (Parcours à revalider) : Compare les offres de quatre prêteurs à montant et durée identiques, avec échéances et frais affichés.
+- **Aides avant dépôt** (Parcours à revalider) : Vérifie les conditions et l’estimation des aides sans déposer un dossier ni dépenser de trésorerie.
+
+### Lot 6 · Parcours à revalider
+
+- **Chantier 1 · Infrastructures avancées** (Parcours à revalider) : CCGT à haut rendement, interconnexions HVDC et stockage longue durée.
+- **Chantier 2 · PPA industriels et préséance** (Parcours à revalider) : Contrats de fourniture B2B, préséance et seuils d’effacement dans Conduite.
+- **Chantier 3 · Dette et patrimoine** (Parcours à revalider) : Remboursement anticipé, simulateur de refinancement et bilan patrimonial dans Banque.
+
+### Lot 8 · Chantiers à distinguer
+
+- **Chantier 8.1 · Socle, Shell et diagnostic** (Partiel · non qualifié) : Les premiers harnais tournent sur SQLite jetable. La restauration conjointe de la campagne et des reçus D1 et la reprise après retour arrière restent à prouver.
+- **Chantier 8.2 · Atlas 3D et WebGPU** (Banc ciblé) : Les mesures RTX 3090 sur Aix–Berre et Berlin–Havelland ne couvrent ni les autres profils ni le build en ligne.
+- **Chantier 8.3 · Console et boucles opérationnelles** (À recetter) : Prouver les replays et les débouchés H₂ et chaleur dans une campagne complète.
+- **Chantier 8.4 · Application PC/Mac** (Prototype · non publié) : Lanceur Tauri et QR officiel. Prototype distinct, aucun installateur distribué.

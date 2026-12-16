@@ -84,6 +84,110 @@ const vdRoadmap=[
     ]
   ],
   [
+    "Lot 4 · Parcours à revalider",
+    "historique-lot4",
+    [
+      [
+        "Offshore",
+        "Développe des projets en mer et suis leur avancement dans Administration.",
+        "Parcours à revalider"
+      ],
+      [
+        "Amont gaz et pétrole",
+        "Suis les bassins et la production amont ; distingue le stock des dépôts du combustible réellement livré.",
+        "Parcours à revalider"
+      ],
+      [
+        "Câbles privés",
+        "Crée et exploite des liaisons électriques privées avec leur capacité et leur chantier propres.",
+        "Parcours à revalider"
+      ]
+    ]
+  ],
+  [
+    "Lot 5 · Parcours à revalider",
+    "historique-lot5",
+    [
+      [
+        "Concurrence IA",
+        "Les entreprises concurrentes prennent des décisions sur le réseau et le marché. Le journal indique les actions observables et leurs conséquences.",
+        "Parcours à revalider"
+      ],
+      [
+        "Choc énergétique 2022",
+        "Scénario rejouable avec hausse des cours de l’électricité et du gaz. Conduite compare les arbitrages avant de les appliquer.",
+        "Parcours à revalider"
+      ],
+      [
+        "Ruban vital",
+        "La caisse, le réseau, le marché et les alertes restent accessibles en haut de la fenêtre, avec des raccourcis directs.",
+        "Parcours à revalider"
+      ],
+      [
+        "Agenda 7 jours",
+        "Le calendrier regroupe les échéances et les rappels filtrables. Une entrée ouvre le dossier concerné.",
+        "Parcours à revalider"
+      ],
+      [
+        "Multi-banques",
+        "Compare les offres de quatre prêteurs à montant et durée identiques, avec échéances et frais affichés.",
+        "Parcours à revalider"
+      ],
+      [
+        "Aides avant dépôt",
+        "Vérifie les conditions et l’estimation des aides sans déposer un dossier ni dépenser de trésorerie.",
+        "Parcours à revalider"
+      ]
+    ]
+  ],
+  [
+    "Lot 6 · Parcours à revalider",
+    "historique-lot6",
+    [
+      [
+        "Chantier 1 · Infrastructures avancées",
+        "CCGT à haut rendement, interconnexions HVDC et stockage longue durée.",
+        "Parcours à revalider"
+      ],
+      [
+        "Chantier 2 · PPA industriels et préséance",
+        "Contrats de fourniture B2B, préséance et seuils d’effacement dans Conduite.",
+        "Parcours à revalider"
+      ],
+      [
+        "Chantier 3 · Dette et patrimoine",
+        "Remboursement anticipé, simulateur de refinancement et bilan patrimonial dans Banque.",
+        "Parcours à revalider"
+      ]
+    ]
+  ],
+  [
+    "Lot 8 · Chantiers à distinguer",
+    "lot8-details",
+    [
+      [
+        "Chantier 8.1 · Socle, Shell et diagnostic",
+        "Les premiers harnais tournent sur SQLite jetable. La restauration conjointe de la campagne et des reçus D1 et la reprise après retour arrière restent à prouver.",
+        "Partiel · non qualifié"
+      ],
+      [
+        "Chantier 8.2 · Atlas 3D et WebGPU",
+        "Les mesures RTX 3090 sur Aix–Berre et Berlin–Havelland ne couvrent ni les autres profils ni le build en ligne.",
+        "Banc ciblé"
+      ],
+      [
+        "Chantier 8.3 · Console et boucles opérationnelles",
+        "Prouver les replays et les débouchés H₂ et chaleur dans une campagne complète.",
+        "À recetter"
+      ],
+      [
+        "Chantier 8.4 · Application PC/Mac",
+        "Lanceur Tauri et QR officiel. Prototype distinct, aucun installateur distribué.",
+        "Prototype · non publié"
+      ]
+    ]
+  ],
+  [
     "Ordre de reprise",
     "reprise",
     [
