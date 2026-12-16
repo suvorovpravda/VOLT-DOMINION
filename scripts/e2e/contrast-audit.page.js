@@ -98,6 +98,11 @@ window.__vdContrastAudit = function () {
     if (!text) continue;
     const el = node.parentElement;
     if (!el) continue;
+    /* Texte masqué aux technologies d'assistance (décor, icônes, filigranes) :
+       WCAG 1.4.3 excepte la « pure decoration » — on n'audit pas son contraste.
+       Ajout 2026-12-16 : le filigrane .mkt-banner-id (aria-hidden, opacité .1,
+       pointer-events:none) était signalé à tort (ratio 1,21) sur l'écran Marchés. */
+    if (el.closest('[aria-hidden="true"]')) continue;
     const cs = getComputedStyle(el);
     if (cs.display === "none" || cs.visibility === "hidden") continue;
     const r = el.getBoundingClientRect();
