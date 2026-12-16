@@ -1,6 +1,6 @@
 const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
-const files=["history-2025","hubs","region-archive","climate-2025","campaign-setup","mining-history","mining","mining-rd","mining-floor","consulting","line-plans","grid"];
-const G=vm.runInNewContext(files.map(n=>fs.readFileSync("engine/"+n+".js","utf8")).join("\n")+"\n;GRID");
+const files=["history-2025","hubs","region-archive","mining-history","finance-cents","finance-ledger","xch-market","xch-campaign","chia-report","mining","mining-floor","mining-rd","climate-2025","campaign-setup","consulting","line-plans","madrid","gpu-compute","hr-tax","restructuring","capital-recovery","prospect-deals","agenda","sector-transport","competition","energy-crisis","private-links","offshore","offshore-campaign","upstream-fuels","upstream-campaign","lot4-infrastructure","lot7-compute","lot7-mix","lot7-research-mix","lot7-fission-finance","lot7-mutation","lot7-hydrogen","lot7-nuclear","lot7-infrastructure","lot7-infra-finance","forwards","diagnostic","spot-simulator","grid"];
+const G=vm.runInNewContext(files.map(n=>fs.readFileSync("engine/"+n+".js","utf8")).join("\n")+"\n;GRID", {structuredClone});
 function world(){
  const s=G.configure(G.campaign(),"aix","easy");s.rule="rivals";s.cash=10000;
  s.mission={k:"storage",z:0,at:288,target:19,hours:24,award:470,bond:55,value:0,need:0,critical:0};
