@@ -34,7 +34,8 @@
 | Conduite | FIGEE conduite | partiel (parcours raccordé sur structure actuelle) | oui (devis/reçu moteur) | post-merge AA : 226 vérifs 0 échec (mac) / 203/0 (ubuntu) ; banc axe-core PR #28 : 0 violation ; **parcours complet démontré** — calibration spot : reçu serveur + effet persisté (§6) | non | layout FIGEE non porté sur `#game` ; devis réparation verrouillés par l'usure (≥ 25 %) | porter le layout FIGEE ; démontrer le devis réparation sur partie avancée |
 | Banque | — | oui (V197 navy + « papier » V183 neutralisé) | oui | post-merge AA : 183 vérifs 0 échec (mac) / 160/0 (ubuntu) — preuves `04-banque-navy-0-fails.png` (avant merge) + `contrast-audit-postmerge-2026-12-16.json` | non | — | étendre la DA aux vues Banque restantes |
 | Administration | — | oui (V197 navy + project-aid navy) | oui | post-merge AA : 425 vérifs 0 échec (mac) / 402/0 (ubuntu) — preuves `05-admin-projects-navy-0-fails.png` (avant merge) + `contrast-audit-postmerge-2026-12-16.json` | non | — | étendre la DA aux vues admin restantes |
-| Atlas / Marchés / Minage / Agenda | — | non (vues existantes, DA non étendue) | oui | post-merge AA 0 échec les deux skins (mac · ubuntu) : Atlas 205/0 · 182/0 ; Marchés 205/0 · 182/0 ; Minage 88/0 · 65/0 ; Agenda 93/0 · 70/0 | non | DA visuelle à étendre — contraste AA déjà conforme | étendre jetons DA écran par écran |
+| Marchés | — | oui (slice 1 DA : §9 theme-cyan-aa — navy markets, accent cyan, jetons pilot alignés Banque) | oui | slice 1 (build `a43a6642f39953f9`) : 205 vérifs 0 échec (mac) · 182/0 (ubuntu) — preuves `10-marches-avant.png` / `13-marches-apres-navy.png` | non | — | étendre la DA aux autres marchés (profondeurs J2+ : ct-offer, bench-table, intel-*) |
+| Atlas / Minage / Agenda | — | non (vues existantes, DA non étendue) | oui | post-merge AA 0 échec les deux skins (mac · ubuntu) : Atlas 205/0 · 182/0 ; Minage 88/0 · 65/0 ; Agenda 93/0 · 70/0 | non | DA visuelle à étendre — contraste AA déjà conforme | étendre jetons DA écran par écran |
 
 > Défauts a11y **structurels** relevés par axe-core (§5) — sémantique `dl`, headings, landmarks, ARIA — indépendants de la DA. PR #28 les a corrigés sur Conduite/Opérateur (banc : 0 violation) ; ceux restants sur Banque/Admin (headings, ARIA barres d'outils) sont toujours ouverts — passe dédiée plus tard, hors périmètre contraste.
 
@@ -57,6 +58,8 @@ Rejeu post-merge (build `dc0c74e75500bb12`, 2026-12-16) — **2 954 vérificatio
 | Agenda (`#poste-agenda`) | 93 / 0 | 70 / 0 |
 
 Historique (mesures d'avant merge, build `a087cef81b4c67ac`) : Accueil/hub 112/0 · 89/0 ; Conduite 237/0 · 215/0 ; Banque 194/0 · 171/0 ; Administration 436/0 · 413/0 (dont 18 échecs avant neutralisation du « light theme » V183). Le nombre de nœuds vérifiés varie selon build et viewport ; l'invariant est 0 échec.
+
+Rejeu slice 1 DA Marchés (build `a43a6642f39953f9`, 2026-12-16) — pilote nommé `scripts/a11y/contrast-run.cjs` (écran × skin, JSON, exit 1 si échec) : Marchés 205/0 (mac) · 182/0 (ubuntu) ; hub témoin 105/0 · 82/0. Invariant conservé : 0 échec.
 
 Racines identifiées et corrigées :
 1. `web/ui/desktop-pilot.css` — « light theme » V183 du bureau d'aide projet (cartes `#fff`, libellés hérités `#9fb0c8` → 2,2:1) : 18 échecs AA sur `#poste-projects`. Bloc neutralisé, règles structurelles conservées.

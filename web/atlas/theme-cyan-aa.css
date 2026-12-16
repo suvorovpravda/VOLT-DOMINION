@@ -261,3 +261,81 @@ html[data-ui-shell="os"] .os-window-controls button:hover,
 html[data-ui-shell="os"] .os-window-controls:is(:hover,:focus-within) button{
   color:#0b0e13;background:#7df3ff;border-color:#7df3ff;
 }
+
+/* ---------- 9. Marchés (thème « markets ») : acier/teal hérité -> navy DA ----------
+   Première tranche de « étendre les jetons DA écran par écran » (fiche §4).
+   Remplace, pour ce thème seul, les couleurs codées en dur de market-retours.css
+   (jetons locaux --mk-*), gas-infrastructure.css (teal) et style.css (.market-hero)
+   par la palette §3 de la fiche. 100 % réversible : retirer ce bloc suffit. */
+
+/* 9.1 jetons du desk : navy commun + accent cyan (comme bank / atlas) —
+   sans ce bloc, --vd-ui-accent retombait sur l'accent hérité (onglet actif acier). */
+html[data-ui-shell="os"][data-ui-theme="markets"],html[data-ui-shell="os"] [data-ui-theme="markets"]{
+  --vd-ui-panel:#0b1220; --vd-ui-raised:#0e1626; --vd-ui-accent:#22d3ee; --vd-ui-trim:#0e7f96;
+}
+/* accent « pilot » de Marchés -> cyan DA, comme Banque. La couche pilot
+   (desktop-pilot.css, #main[data-desk-pilot] #vd-work-sections …) porte une
+   spécificité supérieure (deux #id) et impose --pilot-primary:#85d9ff (bleu acier
+   hérité) sur l'onglet actif et le survol ; on reprend ici sa même liste
+   d'attributs + le thème, chargée après elle. Le fond sélectionné (#2a4160)
+   reste celui déjà validé pour Banque/Admin : même chrome DA partout. */
+html[data-ui-shell="os"][data-ui-theme="markets"] #main[data-desk-pilot][data-workspace="on"][data-os-ready=yes]:not([data-os-window=desktop],[data-os-window=minimized]){
+  --pilot-primary:#7df3ff;
+}
+
+/* 9.2 terminal marché : jetons locaux --mk-* réorientés vers la DA */
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .mkt-terminal{
+  --mk-edge:#1f2d47; --mk-ink:#e6edf6; --mk-dim:#9fb0c8; --mk-key:#7df3ff; --mk-mark:#101a2c;
+}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game :is(.mkt-head,.mkt-board-chip,.mkt-operator-note,.mkt-read-brief,.operator-nexus){
+  background:#0e1626;border-color:#1f2d47;color:#e6edf6;
+}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .mkt-head h2{color:#e6edf6}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .mkt-head .label{color:#7df3ff}
+
+/* 9.3 héros de marché : base navy + liseré d'accent DA par marché (au lieu des
+   radiaux hérités brun/violet/vert) ; l'état reste doublé par le texte du label. */
+html[data-ui-shell="os"][data-ui-theme="markets"] #game #viewpanel .market-hero{
+  background:linear-gradient(115deg,#0e1626,#101a2c);border:1px solid #1f2d47;border-inline-start:3px solid #22d3ee;
+}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game #viewpanel .market-hero h2{color:#e6edf6}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game #viewpanel .market-hero p{color:#9fb0c8}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game #viewpanel .market-hero .label{color:#7df3ff}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game #viewpanel .market-hero:is(.equity,.crypto){border-inline-start-color:#a78bfa}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game #viewpanel .market-hero:is(.equity,.crypto) .label{color:#c9b8ff}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game #viewpanel .market-hero.carbon{border-inline-start-color:#3ddc97}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game #viewpanel .market-hero.carbon .label{color:#3ddc97}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game #viewpanel .market-hero.training{border-inline-start-color:#5ea2f7}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game #viewpanel .market-hero.training .label{color:#5ea2f7}
+
+/* 9.4 infrastructure gaz : teal codé en dur -> navy DA + états sémantiques */
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-hub{border:1px solid #1f2d47;background:linear-gradient(125deg,#0e1626,#0b1220 59%)}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-hub>header h3{color:#e6edf6}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-hub>header p,html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-hub .meta{color:#9fb0c8}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-summary>div{border:1px solid #1f2d47;background:#101a2c}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-summary small{color:#9fb0c8}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-summary strong{color:#e6edf6}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-site{border-top:1px solid #1f2d47}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-site-head h4{color:#e6edf6}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-chain{color:#7b8da5}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-next{color:#9fb0c8;border-left:3px solid #22d3ee}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-card{background:#0e1626;border:1px solid #1f2d47}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-step{border-bottom:1px solid #1f2d47;color:#9fb0c8}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-step strong{color:#e6edf6}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-step.on strong{color:#3ddc97}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-step.pending strong{color:#f5b84d}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-store{color:#9fb0c8}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-store strong{color:#3ddc97}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-incoming{color:#7b8da5}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-order{border-top:1px solid #1f2d47}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-order p{color:#7b8da5}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-ticket>label{color:#e6edf6}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-ticket>small{color:#7b8da5}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-ticket-controls input{background:#0e1626;border:1px solid #1f2d47;color:#e6edf6}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-order-reason{color:#f5b84d}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-live-panel{border:1px solid #1f2d47;background:#0e1626}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-live-kpis>div{border:1px solid #1f2d47}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-live-kpis small,html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-live-lots small{color:#9fb0c8}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-live-kpis strong{color:#e6edf6}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-live-lots li{border-top:1px solid #1f2d47}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-surplus{border:1px solid rgba(61,220,151,.45);background:rgba(61,220,151,.08)}
