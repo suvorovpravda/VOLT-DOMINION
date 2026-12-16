@@ -18,7 +18,7 @@ function xchCampaignQuote(s,farmId,xchAtoms,limitPriceCents=0){
  const f=xchCampaignFarm(s,farmId);
  if(!f)return {ok:false,reason:"Ferme introuvable."};
  const bookTick=xchBookEpoch(s.t);
- const q=xchSellQuote({tick:bookTick,farmId,balanceXchAtoms:xchAtomsFromBalance(f.xch??0),xchAtoms,limitPriceCents,consumedXchAtoms:xchCampaignConsumed(s,s.t)});
+ const q=xchSellQuote({tick:bookTick,farmId,balanceXchAtoms:xchAtomsFromBalance(f.xch??0),xchAtoms,limitPriceCents,consumedXchAtoms:xchCampaignConsumed(s,s.t),graine:s.geoSeed??0});
  return q.ok?{...q,tick:s.t,bookTick,validUntilTick:bookTick+12}:{...q,reason:xchRefusalText(q.reason)};
 }
 function xchCampaignSale(s,f,q,kind,ref,post){
@@ -55,7 +55,7 @@ function xchCampaignScheduledTick(s,post){
  if(s.t%288!==0)return;
  for(const [i,f] of chiaFarms(s).entries()){
   const fId=chiaFarmId(f,i),balanceXchAtoms=xchAtomsFromBalance(f.xch??0)??0;
-  const available=xchMarketBook(s.t,xchCampaignConsumed(s,s.t)).bids.reduce((n,x)=>n+x.xchAtoms,0);
+  const available=xchMarketBook(s.t,xchCampaignConsumed(s,s.t),s.geoSeed??0).bids.reduce((n,x)=>n+x.xchAtoms,0);
   const plan=f.xchSchedule??(f.autoSell?{xchAtoms:Math.max(1,Math.min(available,balanceXchAtoms)),limitPriceCents:0}:null);
   if(!plan||f.xchLastDailyTick===s.t)continue;
   const probe=xchScheduleStep({tick:s.t,lastAttemptTick:f.xchLastDailyTick??null,cadence:"daily",xchAtoms:plan.xchAtoms,limitPriceCents:plan.limitPriceCents},balanceXchAtoms);
@@ -70,8 +70,8 @@ function xchCampaignScheduledTick(s,post){
  }
 }
 function xchCampaignProjection(s,names){
- const tick=s.t,book=xchMarketBook(tick,xchCampaignConsumed(s,tick));
- return {book,history:Array.from({length:24},(_,i)=>tick-(23-i)*12).filter(at=>at>=0).map(at=>({tick:at,priceCents:xchReferencePriceCents(at)})),
+ const tick=s.t,graine=s.geoSeed??0,book=xchMarketBook(tick,xchCampaignConsumed(s,tick),graine);
+ return {book,history:Array.from({length:24},(_,i)=>tick-(23-i)*12).filter(at=>at>=0).map(at=>({tick:at,priceCents:xchPrixMarcheCents(at,graine)})),
   farms:chiaFarms(s).map((f,i)=>({farmId:chiaFarmId(f,i),siteId:f.site??0,siteName:names(f.site??0),balanceXchAtoms:xchAtomsFromBalance(f.xch??0)??0,pendingXchAtoms:xchAtomsFromBalance(f.pendingXCH??0)??0,
    schedule:f.xchSchedule??(f.autoSell?{legacyAll:true,limitPriceCents:0}:null),lastDaily:f.xchLastDaily??null})),sales:s.mining.xchSales??[]};
 }
@@ -81,9 +81,9 @@ function xchCampaignProjection(s,names){
 function xchCampaignLiquidationPreview(s){
  const tick=s.t;let used=xchCampaignConsumed(s,tick),xchAtoms=0,amountCents=0;
  for(const [i,f] of chiaFarms(s).entries()){
-  const available=xchMarketBook(tick,used).bids.reduce((sum,l)=>sum+l.xchAtoms,0);
+  const available=xchMarketBook(tick,used,s.geoSeed??0).bids.reduce((sum,l)=>sum+l.xchAtoms,0);
   const balanceXchAtoms=xchAtomsFromBalance(f.xch??0)??0;
-  const q=xchSellQuote({tick,farmId:chiaFarmId(f,i),balanceXchAtoms,xchAtoms:Math.min(balanceXchAtoms,available),consumedXchAtoms:used});
+  const q=xchSellQuote({tick,farmId:chiaFarmId(f,i),balanceXchAtoms,xchAtoms:Math.min(balanceXchAtoms,available),consumedXchAtoms:used,graine:s.geoSeed??0});
   if(q.ok){used+=q.xchAtoms;xchAtoms+=q.xchAtoms;amountCents+=q.amountCents;}
  }
  return {xchAtoms,amountCents};
