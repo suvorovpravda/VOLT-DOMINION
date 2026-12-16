@@ -164,27 +164,27 @@ function gpuPanel(g,b,hardwarePanel=""){
  const racks=b.racks.map(r=>{
   const current=b.jobs.find(j=>j.rack===r.id&&j.status==="running"),expired=r.end!=null&&r.end<=g.t;
   const status=expired?"Bail expiré":r.at>g.t?"En installation":r.ready?"En service":r.online?"Réseau indisponible":"À mettre en service";
-  return `<article class=tile data-gpu-key="rack-${r.id}"><p class=label>BAIE Nº ${r.id} · ${e(status)}</p><h4>${e(r.spec.label)} × ${r.count}</h4>
+  return `<article class=tile data-gpu-key="rack-${r.id}"><p class=label>BAIE Nº ${r.id} · ${e(status)}</p><h3>${e(r.spec.label)} × ${r.count}</h3>
   ${row("Mémoire par GPU",unit(r.spec.vram,"Go",0))}${row("Puissance de pointe",unit(r.count*r.spec.kw,"kW",1))}
   ${r.at>g.t?row("Disponible dans",remain(r.at,g.t)):""}${r.end!=null?row("Fin du bail",caseMoment(r.end)):""}
   ${current?row("Client actuel",e(current.client)):""}${row("Exécution",e(gpuExecLabel[r.execution]??"Non mesurée"))}${row("Au pas courant",unit(r.powerKW??0,"kW",1)+" · "+unit(r.stepGPUh??0,"GPU·h",2))}${row("Cumul des contrats conservés",unit(r.retainedGPUh??0,"GPU·h",1))}${r.deal==="lease"?row("Location payée à la commande",money(r.cost)):""}${row("Alimentation",e(gpuModeLabels[r.mode]??"—"))}
   <div class=group>${!expired&&r.at<=g.t&&!r.online?button("gpu-commission","Mettre en service",`type="button" data-id="${r.id}"`,"primary"):""}
   ${r.ready?Object.entries(gpuModeLabels).filter(([k])=>k!==r.mode).map(([k,label])=>button("gpu-power-review",e(label),`type="button" data-k="${k}" data-id="${r.id}"`,"ghost")).join(""):""}</div></article>`;
  }).join("");
- const offers=b.offers.map(o=>`<article class=tile data-gpu-key="offer-${o.id}"><p class=label>${e(o.task)}</p><h4>${e(o.client)}</h4>
+ const offers=b.offers.map(o=>`<article class=tile data-gpu-key="offer-${o.id}"><p class=label>${e(o.task)}</p><h3>${e(o.client)}</h3>
  ${row("Volume à rendre",unit(o.volume,"GPU·h",0))}${row("Mémoire requise par GPU",unit(o.vram,"Go",0))}
  ${row("Délai après signature",unit(o.hours,"h simulées",0))}${row("Règlement à la livraison",gpuEuros(o.total))}
  ${row("Pénalité en cas de retard",gpuEuros(o.penalty))}
  <div class=group>${o.eligible.map(r=>button("gpu-client-review","Examiner avec la baie nº "+r.id+(r.continuity?.level==="blocked"?" · signature bloquée":r.continuity?.level==="high"?" · risque élevé":""),`type="button" data-id="${r.id}" data-offer="${o.id}"`,"primary")).join("")}</div>
  ${o.blocked.length?`<p class=meta>${o.blocked.map(r=>"Baie nº "+r.id+" : "+e(r.reason)).join(" · ")}</p>`:o.eligible.length?"":"<p class=meta>Installe une baie GPU pour accéder à ce contrat.</p>"}</article>`).join("");
- const jobs=b.jobs.slice(0,16).map(j=>`<article class=tile data-gpu-key="job-${j.id}"><p class=label>${e(j.task)} · BAIE Nº ${j.rack}</p><h4>${e(j.client)}</h4>
+ const jobs=b.jobs.slice(0,16).map(j=>`<article class=tile data-gpu-key="job-${j.id}"><p class=label>${e(j.task)} · BAIE Nº ${j.rack}</p><h3>${e(j.client)}</h3>
  ${row("État",j.status==="paid"?"Livré et payé":j.status==="missed"?"Délai dépassé":"En production")}
  ${row("Échéance",caseMoment(j.due))}${row("Travail livré",unit(j.progress,"GPU·h",1)+" / "+unit(j.volume,"GPU·h",0))}
  <progress aria-label="Avancement du contrat GPU" value="${j.progress}" max="${j.volume}"></progress>
  ${row("Énergie consommée",unit(j.energy,"MWh",3))}${row("Coûts directs engagés",gpuEuros(j.cost))}
  ${row("Vente d’électricité sacrifiée estimée",gpuEuros(j.opportunity))}${row("Encaissé",gpuEuros(j.receipt))}
  ${j.paidPenalty?row("Pénalité payée",gpuEuros(j.paidPenalty)):""}${j.status!=="running"?row("Résultat du contrat, hors achat/location de la baie",gpuEuros(j.receipt-j.paidPenalty-j.cost-j.opportunity)):""}</article>`).join("");
- const orders=(b.orders??[]).map(q=>`<article class=tile data-gpu-key="${e(q.id)}"><h4>${e(q.client)} · baie nº ${q.rack}</h4>
+ const orders=(b.orders??[]).map(q=>`<article class=tile data-gpu-key="${e(q.id)}"><h3>${e(q.client)} · baie nº ${q.rack}</h3>
   ${row("État",e(gpuStatusLabel[q.status]??"Statut à vérifier"))}${q.contract?row("Contrat","Nº "+q.contract):""}${gpuOrderActions(q)}</article>`).join("");
  return `<section class=mine-portfolio id=gpu-compute aria-labelledby=gpu-title><header class=mine-portfolio-hero><div><p class=label>VOLT DOMINION / CALCUL PROFESSIONNEL</p><h2 id=gpu-title tabindex=-1>Calcul GPU · services aux entreprises</h2>
  <p>Installe une baie séparée du minage au siège. Une GPU·h, c’est une carte en calcul pendant une heure. Le client paie en euros quand tout le travail promis est livré.</p></div></header>
@@ -199,7 +199,7 @@ function gpuPanel(g,b,hardwarePanel=""){
  <div id="gpu-installed" tabindex="-1">${card("Tes baies GPU",`<p>« Surplus » utilise le courant restant après les usages prioritaires. Le mode import complète au plus jusqu’à 250 €/MWh et dans la limite d’interconnexion. Suspendre le courant n’arrête pas l’horloge du contrat.</p><div class=tiles>${racks||"<p>Aucune baie installée. Tu peux louer une première baie pour tester la demande.</p>"}</div>`,"2 · CAPACITÉ ET COURANT")}</div>
  <div id="gpu-results" tabindex="-1">${card("Livraisons et règlements",`<div class=tiles>${jobs||"<p>Aucun contrat signé. Les coûts et les règlements apparaîtront ici.</p>"}</div>`,"3 · RÉSULTATS")}</div>
  ${resume}${hardwarePanel}
- ${card("Commander une baie",`<div class=tiles>${b.book.map(m=>`<article class=tile><h4>${e(m.label)}</h4>
+ ${card("Commander une baie",`<div class=tiles>${b.book.map(m=>`<article class=tile><h3>${e(m.label)}</h3>
  ${row("Mémoire par GPU",unit(m.vram,"Go",0))}${row("Puissance par GPU, auxiliaires inclus",unit(m.kw,"kW",2))}
  <div class=group>${m.quotes.map(q=>button("gpu-order-review",(q.deal==="buy"?"Acheter ":"Louer ")+q.count+" · "+money(q.cost),`type="button" data-k="${e(m.key)}" data-count="${q.count}" data-deal="${q.deal}"`,"ghost")).join("")}</div></article>`).join("")}</div>`,"4 · MATÉRIEL")}
  </section>`;

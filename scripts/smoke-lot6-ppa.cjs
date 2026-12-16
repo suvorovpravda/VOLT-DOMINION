@@ -46,3 +46,35 @@ a.equal(G.ppaReceipt({...ended,t:ended.t+99_999},sign.requestRef).contractId,id)
 a.equal(G.ppaReceipt({...ended,t:ended.t+99_999},end.requestRef).amountCents,-endQ.feeCents);
 a.equal(G.preview(ended).ppa.deliveredMW,0);
 console.log(JSON.stringify({ticks:4096,deliveredMWh:delivered,paidEUR:paid/100,penaltyEUR:fine/100,cashDeltaEUR:delta*1000,terminationEUR:endQ.feeCents/100}));
+
+// Corporate effects apply to ordinary and spot power sales only, never PPA.
+for(const [kind,mult] of [['opa',1.35],['fusion',1.6],['refus',.86]]){
+ const setup={...make(),cash:500000,rule:'solo',supplyHome:true,marketOn:false,
+  plants:[{id:800,k:'nuclear',z:0,on:true,readyAt:0,wireAt:0,repairUntil:0,wear:0}]};
+ const longTerms={...terms,days:180};
+ const [game]=G.act(setup,{...sign,...longTerms,quote:G.ppaQuote(setup,longTerms).token});
+ a.notEqual(game,setup);
+ const field=kind==='refus'?'debuff':'relaunch';
+ const start=game.t, until=start+25920;
+ for(const t of [start,until-1,until]){
+  game.t=t;
+  const baseline=G.preview(game);
+  a.ok(baseline.ppa.revenueCents>0,'PPA effectif dans chaque scénario');
+  const trial=structuredClone(game);
+  trial[field]={name:'Régie de test',kind,since:start,until,mult};
+  const p=G.preview(trial), trace=G.energyCashTrace(trial,p);
+  const factor=t<until?mult:1;
+  eps(p.gross-baseline.gross,(baseline.sold*105+baseline.spot*baseline.powerPrice*G.STEP)/1000*(factor-1));
+  eps(trace.cash.delta,0);
+  eps(trace.cash.lines.find(x=>x.key==='ppaSales').amount,p.ppa.revenueCents/100);
+  eps(p.ppa.revenueCents,baseline.ppa.revenueCents);
+  a.equal(p.output,baseline.output);
+  const opening=trial.cash;
+  G.tick(trial);
+  const row=trial.bankLedger.rows.find(x=>x.flows);
+  eps(Object.values(row.flows).reduce((sum,value)=>sum+value,0),row.amount);
+  eps(trial.cash-opening,trial.bankLedger.rows.reduce((sum,value)=>sum+value.amount,0));
+  if(t>=until-1)a.equal(trial[field],null);
+ }
+}
+console.log('PASS OPA, fusion, refus : PPA et MW inchangés, caisse et grand livre réconciliés aux frontières des 90 jours.');

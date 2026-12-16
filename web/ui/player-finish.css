@@ -62,59 +62,22 @@ html[data-ui-shell="os"] #game[data-view="map"] :is(.vd-atlas-head,.vd-atlas-con
 html[data-ui-shell="os"] #game[data-view="map"] .vd-map-control .btn{min-height:29px;padding:.24rem .48rem}
 html[data-ui-shell="os"] #game[data-view="map"] .vd-atlas-vector-deck{padding:.35rem .65rem}
 
-html[data-ui-shell="os"]:is([data-ui-theme="bank"],[data-ui-theme="admin"]) #main[data-workspace="on"][data-os-ready="yes"]:not([data-os-window="desktop"],[data-os-window="minimized"]){
- background:#F5F7FA;border-color:#D8E1EC;color:#132238;
-}
-html[data-ui-shell="os"][data-ui-theme="admin"] #main[data-workspace="on"][data-os-ready="yes"]:not([data-os-window="desktop"],[data-os-window="minimized"]){background:#F5F7FB}
-html[data-ui-shell="os"]:is([data-ui-theme="bank"],[data-ui-theme="admin"]) #game{
- --vd-ui-panel:#FFFFFF;--vd-ui-raised:#EBF2F9;--vd-ui-border:#D8E1EC;--vd-ui-trim:#5982AC;
- --vd-ui-ink:#132238;--vd-ui-muted:#44546A;--vd-ui-accent:#174B82;--vd-ui-focus:#174B82;
- --txt:#132238;--muted:#44546A;--panel:#FFFFFF;--edge:#D8E1EC;
- --green:#176654;--good:#176654;--warn:#88511D;--warning:#88511D;
- color:#132238;color-scheme:light;
-}
-html[data-ui-shell="os"][data-ui-theme="admin"] #game{--vd-ui-accent:#1D4E9B;--vd-ui-focus:#1D4E9B}
-html[data-ui-shell="os"]:is([data-ui-theme="bank"],[data-ui-theme="admin"]) #game :is(.card,.tile,.volt-post-fact,.vd-admin-brief,.vd-admin-timeline,.mkt-scroll,.vd-work-segments,.vd-bank-statement){
- background:#FFF;color:#132238;border-color:#D8E1EC;
-}
-html[data-ui-shell="os"]:is([data-ui-theme="bank"],[data-ui-theme="admin"]) #game :is(h1,h2,h3,h4,h5,th,td,summary,.row strong,.volt-post-fact strong){color:#132238}
-html[data-ui-shell="os"]:is([data-ui-theme="bank"],[data-ui-theme="admin"]) #game :is(.meta,.muted,.row span,.pc-kpi small,.volt-post-fact p){color:#44546A}
-html[data-ui-shell="os"]:is([data-ui-theme="bank"],[data-ui-theme="admin"]) #game :is(.label,.volt-post-kicker,a:not(.btn)){color:var(--vd-ui-accent)}
-html[data-ui-shell="os"]:is([data-ui-theme="bank"],[data-ui-theme="admin"]) #game :is(.btn,.vd-work-segments button,.vd-lot2-tabs button,.vd-lot2-tabs a){
- background:#F2F6FB;color:#174B82;border-color:#C5D4E5;
-}
-html[data-ui-shell="os"]:is([data-ui-theme="bank"],[data-ui-theme="admin"]) #game :is(.btn.primary,.vd-lot2-tabs button[aria-current],.vd-lot2-tabs button[aria-selected=true],.vd-work-segments button[aria-pressed=true]){
- color:#FFF;background:var(--vd-ui-accent);border-color:var(--vd-ui-accent);
-}
-html[data-ui-shell="os"]:is([data-ui-theme="bank"],[data-ui-theme="admin"]) #game :is(.btn.danger,.warn,.bad){color:#922A29}
-html[data-ui-shell="os"]:is([data-ui-theme="bank"],[data-ui-theme="admin"]) #game .btn.danger{background:#FDEEEE;border-color:#E4B6B3}
-html[data-ui-shell="os"]:is([data-ui-theme="bank"],[data-ui-theme="admin"]) #game :is(input:not([type=range]),select,textarea){background:#FFF;color:#132238;border-color:#AEBFD2}
-html[data-ui-shell="os"]:is([data-ui-theme="bank"],[data-ui-theme="admin"]) #game :focus-visible{outline-color:var(--vd-ui-focus)}
-html[data-ui-shell="os"]:is([data-ui-theme="bank"],[data-ui-theme="admin"]) #game :is(.brief,.vd-agenda-banner,.consult-banner,.credit-risk){
- color:#132238;background:#EFF4FA;border-color:#CBD9E8;
-}
-html[data-ui-shell="os"][data-ui-theme="bank"] #game .vd-bank{
- --bp-bg:#F5F7FA;--bp-panel:#FFFFFF;--bp-ink:#132238;--bp-muted:#44546A;
- --bp-edge:#D8E1EC;--bp-accent:#174B82;--bp-button:#EAF1F8;
- background:#F5F7FA;color:#132238;font-variant-numeric:tabular-nums;
-}
+/* ── Banque/Admin : le « papier » clair V183 est neutralisé par la refonte DA ──
+   Surfaces navy sombres + texte clair : tokens --vd-ui-*/--bp-* et couleurs
+   fournis par theme-cyan-aa.css (chargée en dernier dans le build). Ce bloc ne
+   conserve que les déclarations structurelles (espacements) que la couche DA ne
+   redéfinit pas. Toute couleur claire ici reproduisait l'effondrement de
+   contraste constaté à l'audit du 2026-12-16 (81 échecs sur #poste-market).
+   Code d'origine conservé dans l'historique git (commit 70c5fa1, V183). */
+html[data-ui-shell="os"][data-ui-theme="bank"] #game .vd-bank{font-variant-numeric:tabular-nums}
 html[data-ui-shell="os"][data-ui-theme="bank"] #game .vd-bank-head{
  min-height:0;padding:clamp(.9rem,2.4vw,1.75rem);margin-block-end:.65rem;
- background:linear-gradient(115deg,#FFF 28%,#EAF1FA);border:1px solid #D8E1EC;border-top:3px solid #174B82;
- border-radius:.85rem;box-shadow:0 1px 2px #13223816;
 }
-html[data-ui-shell="os"][data-ui-theme="bank"] #game .vd-bank-brand h2{font-size:clamp(1.45rem,4.4vw,3rem);color:#132238}
+html[data-ui-shell="os"][data-ui-theme="bank"] #game .vd-bank-brand h2{font-size:clamp(1.45rem,4.4vw,3rem)}
 html[data-ui-shell="os"][data-ui-theme="bank"] #game .vd-bank-deco{opacity:.22}
-html[data-ui-shell="os"][data-ui-theme="bank"] #game :is(.vd-bank-mascot b,.vd-bank-mascot span){color:#44546A}
-html[data-ui-shell="os"][data-ui-theme="bank"] #game :is(.vd-bank-statement thead,.vd-bank-metrics div,.vd-collateral-grid article){background:#F2F6FA;color:#132238}
-html[data-ui-shell="os"][data-ui-theme="bank"] #game :is(.vd-bank-statement .bank-credit,.quote-up){color:#176654}
-html[data-ui-shell="os"][data-ui-theme="bank"] #game :is(.vd-bank-statement .bank-debit,.quote-down){color:#9B3528}
-html[data-ui-shell="os"][data-ui-theme="admin"] #game .vd-admin-brief{
- background:linear-gradient(115deg,#FFF,#EBF2FF);border:1px solid #D8E1EC;border-block-start:3px solid #1D4E9B;
- padding:.85rem 1.1rem;box-shadow:0 1px 2px #13223812;
-}
+html[data-ui-shell="os"][data-ui-theme="admin"] #game .vd-admin-brief{padding:.85rem 1.1rem}
 html[data-ui-shell="os"][data-ui-theme="admin"] #game .vd-admin-timeline :is(ol,ul){padding-inline-start:1.15rem}
-html[data-ui-shell="os"][data-ui-theme="admin"] #game .vd-admin-timeline li{padding:.4rem .5rem;background:#F0F5FC;border-bottom:1px solid #D8E1EC}
+html[data-ui-shell="os"][data-ui-theme="admin"] #game .vd-admin-timeline li{padding:.4rem .5rem}
 html[data-ui-shell="os"]:is([data-ui-theme="scada"],[data-ui-theme="mining"],[data-ui-theme="atlas"]) #viewpanel :is(.card,.tile,.vd-scada-sector,.eum){
  border-color:#496177;box-shadow:0 1px 2px #050b16aa;
 }

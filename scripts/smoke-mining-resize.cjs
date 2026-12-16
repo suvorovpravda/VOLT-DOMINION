@@ -1,6 +1,6 @@
 "use strict";
 const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
-const files=["history-2025","hubs","region-archive","mining-history","mining","climate-2025","campaign-setup","line-plans","grid"];
+const files=["history-2025","hubs","region-archive","mining-history","finance-cents","finance-ledger","xch-market","xch-campaign","chia-report","mining","mining-floor","mining-rd","climate-2025","campaign-setup","consulting","line-plans","madrid","gpu-compute","hr-tax","restructuring","capital-recovery","prospect-deals","agenda","sector-transport","competition","energy-crisis","private-links","offshore","offshore-campaign","upstream-fuels","upstream-campaign","lot4-infrastructure","lot7-compute","lot7-mix","lot7-research-mix","lot7-fission-finance","lot7-mutation","lot7-hydrogen","lot7-nuclear","lot7-infrastructure","lot7-infra-finance","forwards","diagnostic","spot-simulator","grid"];
 const G=vm.runInNewContext(files.map(x=>fs.readFileSync("engine/"+x+".js","utf8")).join("\n")+"\nGRID");
 const s=G.fresh();s.cash=500000;
 const lot={id:4,host:"sla",asset:"BTC",machine:"pro",rigs:50,cooling:"air",profile:"normal",plan:"growth",settle:"store",source:"grid",at:0,wireAt:0,end:null,paused:false,started:true,deal:"buy",term:"medium",building:0,site:0};

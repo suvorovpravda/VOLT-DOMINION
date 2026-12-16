@@ -105,7 +105,7 @@ function vdBankPortalProperty(g,u){
   '. Le premier paiement engage le dossier. Aucun changement d’adresse ni de charges du siège actuel avant confirmation.</p>'+
   '<div class=vd-bank-property-grid>'+options.map(q=>{
    const key="hq-contract-"+q.id, current=q.active, unavailable=pending||h&&h.stage!=="active",d=q.deferred;
-   return `<article class=tile><h4>${e(q.label)}</h4><p>${e(q.intro)}</p>${row("À verser à l’ouverture",money(q.fee))}
+   return `<article class=tile><h3>${e(q.label)}</h3><p>${e(q.intro)}</p>${row("À verser à l’ouverture",money(q.fee))}
     ${row("Charges après emménagement · 30 j",money(q.rent))}
     ${q.work?row("Travaux après permis",money(q.work)):""}
     ${current?'<p class=meta>Contrat actuel</p>':unavailable?'<p class=meta>Un dossier est déjà en cours.</p>':
@@ -115,7 +115,7 @@ function vdBankPortalProperty(g,u){
       ${row("Budget total hors charges",money(q.fee+q.work))}
       <p>${hqRetainedText(h)} Aucun emménagement automatique.</p>
       <div class=group>${button("hqContract","Payer maintenant · "+money(q.fee),`type="button" data-k="${e(q.id)}" ${q.canCommit?"":"disabled"}`,"primary")}</div>
-      ${d?'<h5>Paiement différé</h5>'+row("Acompte à verser aujourd’hui",money(d.deposit))+
+      ${d?'<h4>Paiement différé</h4>'+row("Acompte à verser aujourd’hui",money(d.deposit))+
        row("Solde et frais",money(d.total)+" · dont "+money(d.fee)+" de frais")+
        row("Date du solde si tu confirmes maintenant",caseMoment(d.due))+
        "<p>Les travaux éventuels restent à payer séparément. Régler tôt ne réduit pas les frais.</p>"+
@@ -462,11 +462,11 @@ function vdCashRunway(g,u){
  const describe=h=>h.lowCause?"Après « "+e(h.lowCause.label)+" » ("+exact(h.lowCause.amount)+").":
   h.lowAt===q.asOf?"Le point bas est le solde d’ouverture.":"Le rythme d’exploitation creuse le solde jusqu’à ce point ; aucun débit ponctuel ne le déclenche.";
  const risk=q.horizons[1],withProjects=risk?.withProjects,threat=vdOpenCompetition(g,u);
- const low=h=>h?.lowAt!=null?'<div class=tile><h4>Point bas à J+30 · '+(h===withProjects?"avec projets au comptant":"engagements fermes")+'</h4>'+
+ const low=h=>h?.lowAt!=null?'<div class=tile><h3>Point bas à J+30 · '+(h===withProjects?"avec projets au comptant":"engagements fermes")+'</h4>'+
   row("Caisse projetée au point bas",exact(h.low))+row("Date simulée",date(h.lowAt))+
   '<p>'+describe(h)+'</p>'+route(h.lowCause)+
   (h.firstRisk!=null?'<p class=warn>Premier manque de liquidités : '+date(h.firstRisk)+'.</p>':"")+'</div>':"";
- const summary=q.horizons.map(h=>`<article class=tile><h4>À ${h.days} jours simulés</h4>
+ const summary=q.horizons.map(h=>`<article class=tile><h3>À ${h.days} jours simulés</h3>
   ${row("À payer · engagements fermes",money(h.charges))}
   ${row("Capital et intérêts sur ces échéances",money(h.principal)+" de capital · "+money(h.interest)+" d’intérêts")}
   ${row("Créances datées en attente de règlement",money(h.receivables))}
@@ -687,7 +687,7 @@ function vdBankPortalOverview(g,u){
  ${vdBankPatrimony(u.patrimony)}
  ${vdCashReadout(g,u.bankStatement)}
  ${card("Dossiers et alertes",alerts.length?'<ul class=vd-bank-alerts>'+alerts.map(([note,key,label])=>'<li><span>'+e(note)+'</span>'+vdBankTabControl(key,label)+'</li>').join("")+'</ul>':"<p>Aucune action urgente signalée.</p>")}
- ${card("Échéances et liquidités",'<div class=vd-bank-due-grid><article><h4>J+7</h4>'+due(seven)+'</article><article><h4>J+30</h4>'+due(thirty)+'</article></div>'+vdBankTabControl("statement","Ouvrir le relevé et la prévision",true))}</div>`;
+ ${card("Échéances et liquidités",'<div class=vd-bank-due-grid><article><h3>J+7</h3>'+due(seven)+'</article><article><h3>J+30</h3>'+due(thirty)+'</article></div>'+vdBankTabControl("statement","Ouvrir le relevé et la prévision",true))}</div>`;
 }
 function vdCashAdvice(g,u,recent){
  const {ins,net,income,expense,outcome}=recent, suggestions=[];

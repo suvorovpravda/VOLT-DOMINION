@@ -1,0 +1,3720 @@
+{
+  "build": "d2d8085c782a8772",
+  "width": 960,
+  "modules": 64,
+  "runs": [
+    {
+      "module": "admin.projects-files",
+      "app": "admin",
+      "entity": false,
+      "theme": "mac",
+      "hash": "#/app/admin.projects-files",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "admin.projects-files",
+        "uiApp": "admin",
+        "text": 10862,
+        "cards": 48,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 455,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "agenda.agenda",
+      "app": "agenda",
+      "entity": false,
+      "theme": "mac",
+      "hash": "#/app/agenda.agenda",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "agenda.agenda",
+        "uiApp": "agenda",
+        "text": 865,
+        "cards": 2,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 104,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "atlas.map-europe",
+      "app": "atlas",
+      "entity": false,
+      "theme": "mac",
+      "hash": "#/app/atlas.map-europe",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "atlas.map-europe",
+        "uiApp": "atlas",
+        "text": 3832,
+        "cards": 16,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 209,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "bank.market-overview",
+      "app": "bank",
+      "entity": false,
+      "theme": "mac",
+      "hash": "#/app/bank.market-overview",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "bank.market-overview",
+        "uiApp": "bank",
+        "text": 2230,
+        "cards": 9,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 183,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "home.overview",
+      "app": "home",
+      "entity": false,
+      "theme": "mac",
+      "hash": "#/app/home.overview",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "home.overview",
+        "uiApp": "home",
+        "text": 840,
+        "cards": 13,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 105,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "markets.fuels-spot",
+      "app": "markets",
+      "entity": false,
+      "theme": "mac",
+      "hash": "#/app/markets.fuels-spot",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "markets.fuels-spot",
+        "uiApp": "markets",
+        "text": 4103,
+        "cards": 16,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 211,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "mining.mining-fleet",
+      "app": "mining",
+      "entity": false,
+      "theme": "mac",
+      "hash": "#/app/mining.mining-fleet",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "mining.mining-fleet",
+        "uiApp": "mining",
+        "text": 1945,
+        "cards": 8,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 136,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "scada.ops",
+      "app": "scada",
+      "entity": false,
+      "theme": "mac",
+      "hash": "#/app/scada.ops",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "scada.ops",
+        "uiApp": "scada",
+        "text": 5083,
+        "cards": 23,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 281,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "system.archive-records",
+      "app": "system",
+      "entity": false,
+      "theme": "mac",
+      "hash": "#/app/system.archive-records",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "system.archive-records",
+        "uiApp": "system",
+        "text": 948,
+        "cards": 3,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 143,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "admin.projects-opportunities",
+      "app": "admin",
+      "entity": false,
+      "theme": "mac",
+      "hash": "#/app/admin.projects-opportunities",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "admin.projects-opportunities",
+        "uiApp": "admin",
+        "text": 1235,
+        "cards": 16,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 114,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "atlas.map-france",
+      "app": "atlas",
+      "entity": false,
+      "theme": "mac",
+      "hash": "#/app/atlas.map-france",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "atlas.map-france",
+        "uiApp": "atlas",
+        "text": 4102,
+        "cards": 16,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 212,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "bank.market-statement",
+      "app": "bank",
+      "entity": false,
+      "theme": "mac",
+      "hash": "#/app/bank.market-statement",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "bank.market-statement",
+        "uiApp": "bank",
+        "text": 2670,
+        "cards": 10,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 182,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "markets.fuels-materials",
+      "app": "markets",
+      "entity": false,
+      "theme": "mac",
+      "hash": "#/app/markets.fuels-materials",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "markets.fuels-materials",
+        "uiApp": "markets",
+        "text": 513,
+        "cards": 1,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 80,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "mining.mining-configure",
+      "app": "mining",
+      "entity": false,
+      "theme": "mac",
+      "hash": "#/app/mining.mining-configure",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "mining.mining-configure",
+        "uiApp": "mining",
+        "text": 4156,
+        "cards": 20,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 311,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "scada.plant",
+      "app": "scada",
+      "entity": false,
+      "theme": "mac",
+      "hash": "#/app/scada.plant",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "scada.plant",
+        "uiApp": "scada",
+        "text": 18437,
+        "cards": 63,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 780,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "system.archive-saves",
+      "app": "system",
+      "entity": false,
+      "theme": "mac",
+      "hash": "#/app/system.archive-saves",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "system.archive-saves",
+        "uiApp": "system",
+        "text": 464,
+        "cards": 1,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 82,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "admin.projects-mining",
+      "app": "admin",
+      "entity": false,
+      "theme": "mac",
+      "hash": "#/app/admin.projects-mining",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "admin.projects-mining",
+        "uiApp": "admin",
+        "text": 258,
+        "cards": 16,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 86,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "atlas.map-local",
+      "app": "atlas",
+      "entity": false,
+      "theme": "mac",
+      "hash": "#/app/atlas.map-local",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "atlas.map-local",
+        "uiApp": "atlas",
+        "text": 4621,
+        "cards": 14,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 234,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "bank.market-credit",
+      "app": "bank",
+      "entity": false,
+      "theme": "mac",
+      "hash": "#/app/bank.market-credit",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "bank.market-credit",
+        "uiApp": "bank",
+        "text": 3551,
+        "cards": 7,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 214,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "markets.arena-intelligence",
+      "app": "markets",
+      "entity": false,
+      "theme": "mac",
+      "hash": "#/app/markets.arena-intelligence",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "markets.arena-intelligence",
+        "uiApp": "markets",
+        "text": 2771,
+        "cards": 12,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 237,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "mining.mining-sites",
+      "app": "mining",
+      "entity": false,
+      "theme": "mac",
+      "hash": "#/app/mining.mining-sites",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "mining.mining-sites",
+        "uiApp": "mining",
+        "text": 4338,
+        "cards": 16,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 201,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "scada.connections",
+      "app": "scada",
+      "entity": false,
+      "theme": "mac",
+      "hash": "#/app/scada.connections",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "scada.connections",
+        "uiApp": "scada",
+        "text": 3352,
+        "cards": 11,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 199,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "system.log",
+      "app": "system",
+      "entity": false,
+      "theme": "mac",
+      "hash": "#/app/system.log",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "system.log",
+        "uiApp": "system",
+        "text": 425,
+        "cards": 2,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 107,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "markets.arena-ppa",
+      "app": "markets",
+      "entity": false,
+      "theme": "mac",
+      "hash": "#/app/markets.arena-ppa",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "markets.arena-ppa",
+        "uiApp": "markets",
+        "text": 1806,
+        "cards": 6,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 120,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "markets.arena-forwards",
+      "app": "markets",
+      "entity": false,
+      "theme": "mac",
+      "hash": "#/app/markets.arena-forwards",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "markets.arena-forwards",
+        "uiApp": "markets",
+        "text": 1979,
+        "cards": 6,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 123,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "admin.projects-municipal",
+      "app": "admin",
+      "entity": false,
+      "theme": "mac",
+      "hash": "#/app/admin.projects-municipal",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "admin.projects-municipal",
+        "uiApp": "admin",
+        "text": 3718,
+        "cards": 22,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 208,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "atlas.offshore",
+      "app": "atlas",
+      "entity": false,
+      "theme": "mac",
+      "hash": "#/app/atlas.offshore",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "atlas.offshore",
+        "uiApp": "atlas",
+        "text": 1452,
+        "cards": 3,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 144,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "bank.market-rescue",
+      "app": "bank",
+      "entity": false,
+      "theme": "mac",
+      "hash": "#/app/bank.market-rescue",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "bank.market-rescue",
+        "uiApp": "bank",
+        "text": 394,
+        "cards": 2,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 85,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "markets.cryptomarket",
+      "app": "markets",
+      "entity": false,
+      "theme": "mac",
+      "hash": "#/app/markets.cryptomarket",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "markets.cryptomarket",
+        "uiApp": "markets",
+        "text": 2066,
+        "cards": 11,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 159,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "mining.mining-market",
+      "app": "mining",
+      "entity": false,
+      "theme": "mac",
+      "hash": "#/app/mining.mining-market",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "mining.mining-market",
+        "uiApp": "mining",
+        "text": 17954,
+        "cards": 54,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 823,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "scada.fuels-depot",
+      "app": "scada",
+      "entity": false,
+      "theme": "mac",
+      "hash": "#/app/scada.fuels-depot",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "scada.fuels-depot",
+        "uiApp": "scada",
+        "text": 1422,
+        "cards": 6,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 127,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "system.guide",
+      "app": "system",
+      "entity": false,
+      "theme": "mac",
+      "hash": "#/app/system.guide",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "system.guide",
+        "uiApp": "system",
+        "text": 1627,
+        "cards": 9,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 126,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "markets.xchmarket",
+      "app": "markets",
+      "entity": false,
+      "theme": "mac",
+      "hash": "#/app/markets.xchmarket",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "markets.xchmarket",
+        "uiApp": "markets",
+        "text": 765,
+        "cards": 6,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 119,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "admin.market-property",
+      "app": "admin",
+      "entity": false,
+      "theme": "mac",
+      "hash": "#/app/admin.market-property",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "admin.market-property",
+        "uiApp": "admin",
+        "text": 1668,
+        "cards": 9,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 185,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "bank.market-collateral",
+      "app": "bank",
+      "entity": false,
+      "theme": "mac",
+      "hash": "#/app/bank.market-collateral",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "bank.market-collateral",
+        "uiApp": "bank",
+        "text": 2872,
+        "cards": 8,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 175,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "markets.rivals",
+      "app": "markets",
+      "entity": false,
+      "theme": "mac",
+      "hash": "#/app/markets.rivals",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "markets.rivals",
+        "uiApp": "markets",
+        "text": 2727,
+        "cards": 12,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 258,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "mining.mining-wallet",
+      "app": "mining",
+      "entity": false,
+      "theme": "mac",
+      "hash": "#/app/mining.mining-wallet",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "mining.mining-wallet",
+        "uiApp": "mining",
+        "text": 5035,
+        "cards": 14,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 247,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "scada.fuels-h2",
+      "app": "scada",
+      "entity": false,
+      "theme": "mac",
+      "hash": "#/app/scada.fuels-h2",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "scada.fuels-h2",
+        "uiApp": "scada",
+        "text": 2853,
+        "cards": 5,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 184,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "system.wiki",
+      "app": "system",
+      "entity": false,
+      "theme": "mac",
+      "hash": "#/app/system.wiki",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "system.wiki",
+        "uiApp": "system",
+        "text": 692,
+        "cards": 2,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 111,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "admin.market-people",
+      "app": "admin",
+      "entity": false,
+      "theme": "mac",
+      "hash": "#/app/admin.market-people",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "admin.market-people",
+        "uiApp": "admin",
+        "text": 1866,
+        "cards": 3,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 113,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "bank.market-inbox",
+      "app": "bank",
+      "entity": false,
+      "theme": "mac",
+      "hash": "#/app/bank.market-inbox",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "bank.market-inbox",
+        "uiApp": "bank",
+        "text": 322,
+        "cards": 2,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 83,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "markets.carbon",
+      "app": "markets",
+      "entity": false,
+      "theme": "mac",
+      "hash": "#/app/markets.carbon",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "markets.carbon",
+        "uiApp": "markets",
+        "text": 979,
+        "cards": 3,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 107,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "mining.mining-networks",
+      "app": "mining",
+      "entity": false,
+      "theme": "mac",
+      "hash": "#/app/mining.mining-networks",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "mining.mining-networks",
+        "uiApp": "mining",
+        "text": 3966,
+        "cards": 14,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 282,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "scada.fuels-trace",
+      "app": "scada",
+      "entity": false,
+      "theme": "mac",
+      "hash": "#/app/scada.fuels-trace",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "scada.fuels-trace",
+        "uiApp": "scada",
+        "text": 2853,
+        "cards": 7,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 200,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "system.sources",
+      "app": "system",
+      "entity": false,
+      "theme": "mac",
+      "hash": "#/app/system.sources",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "system.sources",
+        "uiApp": "system",
+        "text": 1490,
+        "cards": 1,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 117,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "admin.tenders",
+      "app": "admin",
+      "entity": false,
+      "theme": "mac",
+      "hash": "#/app/admin.tenders",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "admin.tenders",
+        "uiApp": "admin",
+        "text": 3671,
+        "cards": 13,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 181,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "bank.market-compliance",
+      "app": "bank",
+      "entity": false,
+      "theme": "mac",
+      "hash": "#/app/bank.market-compliance",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "bank.market-compliance",
+        "uiApp": "bank",
+        "text": 2273,
+        "cards": 11,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 147,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "markets.marketref",
+      "app": "markets",
+      "entity": false,
+      "theme": "mac",
+      "hash": "#/app/markets.marketref",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "markets.marketref",
+        "uiApp": "markets",
+        "text": 1372,
+        "cards": 9,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 115,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "mining.mining-chia",
+      "app": "mining",
+      "entity": false,
+      "theme": "mac",
+      "hash": "#/app/mining.mining-chia",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "mining.mining-chia",
+        "uiApp": "mining",
+        "text": 3619,
+        "cards": 15,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 183,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "scada.arena-market",
+      "app": "scada",
+      "entity": false,
+      "theme": "mac",
+      "hash": "#/app/scada.arena-market",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "scada.arena-market",
+        "uiApp": "scada",
+        "text": 2828,
+        "cards": 9,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 177,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "system.operator",
+      "app": "system",
+      "entity": false,
+      "theme": "mac",
+      "hash": "#/app/system.operator",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "system.operator",
+        "uiApp": "system",
+        "text": 875,
+        "cards": 4,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 120,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "bank.market-providers",
+      "app": "bank",
+      "entity": false,
+      "theme": "mac",
+      "hash": "#/app/bank.market-providers",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "bank.market-providers",
+        "uiApp": "bank",
+        "text": 3728,
+        "cards": 41,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 473,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "mining.mining-compute",
+      "app": "mining",
+      "entity": false,
+      "theme": "mac",
+      "hash": "#/app/mining.mining-compute",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "mining.mining-compute",
+        "uiApp": "mining",
+        "text": 5456,
+        "cards": 22,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 257,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "scada.powerdesk",
+      "app": "scada",
+      "entity": false,
+      "theme": "mac",
+      "hash": "#/app/scada.powerdesk",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "scada.powerdesk",
+        "uiApp": "scada",
+        "text": 2133,
+        "cards": 11,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 184,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "system.settings",
+      "app": "system",
+      "entity": false,
+      "theme": "mac",
+      "hash": "#/app/system.settings",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "system.settings",
+        "uiApp": "system",
+        "text": 1057,
+        "cards": 3,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 95,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "scada.upstream",
+      "app": "scada",
+      "entity": false,
+      "theme": "mac",
+      "hash": "#/app/scada.upstream",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "scada.upstream",
+        "uiApp": "scada",
+        "text": 709,
+        "cards": 4,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 111,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "bank.advisory",
+      "app": "bank",
+      "entity": false,
+      "theme": "mac",
+      "hash": "#/app/bank.advisory",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "bank.advisory",
+        "uiApp": "bank",
+        "text": 1719,
+        "cards": 13,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 116,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "mining.mining-history",
+      "app": "mining",
+      "entity": false,
+      "theme": "mac",
+      "hash": "#/app/mining.mining-history",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "mining.mining-history",
+        "uiApp": "mining",
+        "text": 1725,
+        "cards": 8,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 126,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "mining.room",
+      "app": "mining",
+      "entity": true,
+      "theme": "mac",
+      "hash": "#/app/mining.room/1",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": null,
+        "uiApp": "mining",
+        "text": 1767,
+        "cards": 8,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 136,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "system.legacy-assets",
+      "app": "system",
+      "entity": false,
+      "theme": "mac",
+      "hash": "#/app/system.legacy-assets",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": null,
+        "uiApp": "system",
+        "text": 595,
+        "cards": 2,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 94,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "system.legacy-energy",
+      "app": "system",
+      "entity": false,
+      "theme": "mac",
+      "hash": "#/app/system.legacy-energy",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": null,
+        "uiApp": "system",
+        "text": 781,
+        "cards": 2,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 102,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "system.legacy-enterprise",
+      "app": "system",
+      "entity": false,
+      "theme": "mac",
+      "hash": "#/app/system.legacy-enterprise",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": null,
+        "uiApp": "system",
+        "text": 536,
+        "cards": 2,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 93,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "system.legacy-network",
+      "app": "system",
+      "entity": false,
+      "theme": "mac",
+      "hash": "#/app/system.legacy-network",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": null,
+        "uiApp": "system",
+        "text": 757,
+        "cards": 2,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 102,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "system.legacy-records",
+      "app": "system",
+      "entity": false,
+      "theme": "mac",
+      "hash": "#/app/system.legacy-records",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": null,
+        "uiApp": "system",
+        "text": 903,
+        "cards": 1,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 111,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "admin.projects-files",
+      "app": "admin",
+      "entity": false,
+      "theme": "ubuntu",
+      "hash": "#/app/admin.projects-files",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "admin.projects-files",
+        "uiApp": "admin",
+        "text": 10862,
+        "cards": 48,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 432,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "agenda.agenda",
+      "app": "agenda",
+      "entity": false,
+      "theme": "ubuntu",
+      "hash": "#/app/agenda.agenda",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "agenda.agenda",
+        "uiApp": "agenda",
+        "text": 865,
+        "cards": 2,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 81,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "atlas.map-europe",
+      "app": "atlas",
+      "entity": false,
+      "theme": "ubuntu",
+      "hash": "#/app/atlas.map-europe",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "atlas.map-europe",
+        "uiApp": "atlas",
+        "text": 3832,
+        "cards": 16,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 186,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "bank.market-overview",
+      "app": "bank",
+      "entity": false,
+      "theme": "ubuntu",
+      "hash": "#/app/bank.market-overview",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "bank.market-overview",
+        "uiApp": "bank",
+        "text": 2230,
+        "cards": 9,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 160,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "home.overview",
+      "app": "home",
+      "entity": false,
+      "theme": "ubuntu",
+      "hash": "#/app/home.overview",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "home.overview",
+        "uiApp": "home",
+        "text": 840,
+        "cards": 13,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 82,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "markets.fuels-spot",
+      "app": "markets",
+      "entity": false,
+      "theme": "ubuntu",
+      "hash": "#/app/markets.fuels-spot",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "markets.fuels-spot",
+        "uiApp": "markets",
+        "text": 4103,
+        "cards": 16,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 188,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "mining.mining-fleet",
+      "app": "mining",
+      "entity": false,
+      "theme": "ubuntu",
+      "hash": "#/app/mining.mining-fleet",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "mining.mining-fleet",
+        "uiApp": "mining",
+        "text": 1945,
+        "cards": 8,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 113,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "scada.ops",
+      "app": "scada",
+      "entity": false,
+      "theme": "ubuntu",
+      "hash": "#/app/scada.ops",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "scada.ops",
+        "uiApp": "scada",
+        "text": 5083,
+        "cards": 23,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 258,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "system.archive-records",
+      "app": "system",
+      "entity": false,
+      "theme": "ubuntu",
+      "hash": "#/app/system.archive-records",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "system.archive-records",
+        "uiApp": "system",
+        "text": 948,
+        "cards": 3,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 116,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "admin.projects-opportunities",
+      "app": "admin",
+      "entity": false,
+      "theme": "ubuntu",
+      "hash": "#/app/admin.projects-opportunities",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "admin.projects-opportunities",
+        "uiApp": "admin",
+        "text": 1235,
+        "cards": 16,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 91,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "atlas.map-france",
+      "app": "atlas",
+      "entity": false,
+      "theme": "ubuntu",
+      "hash": "#/app/atlas.map-france",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "atlas.map-france",
+        "uiApp": "atlas",
+        "text": 4102,
+        "cards": 16,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 189,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "bank.market-statement",
+      "app": "bank",
+      "entity": false,
+      "theme": "ubuntu",
+      "hash": "#/app/bank.market-statement",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "bank.market-statement",
+        "uiApp": "bank",
+        "text": 2670,
+        "cards": 10,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 159,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "markets.fuels-materials",
+      "app": "markets",
+      "entity": false,
+      "theme": "ubuntu",
+      "hash": "#/app/markets.fuels-materials",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "markets.fuels-materials",
+        "uiApp": "markets",
+        "text": 513,
+        "cards": 1,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 57,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "mining.mining-configure",
+      "app": "mining",
+      "entity": false,
+      "theme": "ubuntu",
+      "hash": "#/app/mining.mining-configure",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "mining.mining-configure",
+        "uiApp": "mining",
+        "text": 4156,
+        "cards": 20,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 288,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "scada.plant",
+      "app": "scada",
+      "entity": false,
+      "theme": "ubuntu",
+      "hash": "#/app/scada.plant",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "scada.plant",
+        "uiApp": "scada",
+        "text": 18437,
+        "cards": 63,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 757,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "system.archive-saves",
+      "app": "system",
+      "entity": false,
+      "theme": "ubuntu",
+      "hash": "#/app/system.archive-saves",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "system.archive-saves",
+        "uiApp": "system",
+        "text": 464,
+        "cards": 1,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 55,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "admin.projects-mining",
+      "app": "admin",
+      "entity": false,
+      "theme": "ubuntu",
+      "hash": "#/app/admin.projects-mining",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "admin.projects-mining",
+        "uiApp": "admin",
+        "text": 258,
+        "cards": 16,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 63,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "atlas.map-local",
+      "app": "atlas",
+      "entity": false,
+      "theme": "ubuntu",
+      "hash": "#/app/atlas.map-local",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "atlas.map-local",
+        "uiApp": "atlas",
+        "text": 4621,
+        "cards": 14,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 211,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "bank.market-credit",
+      "app": "bank",
+      "entity": false,
+      "theme": "ubuntu",
+      "hash": "#/app/bank.market-credit",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "bank.market-credit",
+        "uiApp": "bank",
+        "text": 3551,
+        "cards": 7,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 191,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "markets.arena-intelligence",
+      "app": "markets",
+      "entity": false,
+      "theme": "ubuntu",
+      "hash": "#/app/markets.arena-intelligence",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "markets.arena-intelligence",
+        "uiApp": "markets",
+        "text": 2771,
+        "cards": 12,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 214,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "mining.mining-sites",
+      "app": "mining",
+      "entity": false,
+      "theme": "ubuntu",
+      "hash": "#/app/mining.mining-sites",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "mining.mining-sites",
+        "uiApp": "mining",
+        "text": 4338,
+        "cards": 16,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 178,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "scada.connections",
+      "app": "scada",
+      "entity": false,
+      "theme": "ubuntu",
+      "hash": "#/app/scada.connections",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "scada.connections",
+        "uiApp": "scada",
+        "text": 3352,
+        "cards": 11,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 176,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "system.log",
+      "app": "system",
+      "entity": false,
+      "theme": "ubuntu",
+      "hash": "#/app/system.log",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "system.log",
+        "uiApp": "system",
+        "text": 425,
+        "cards": 2,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 80,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "markets.arena-ppa",
+      "app": "markets",
+      "entity": false,
+      "theme": "ubuntu",
+      "hash": "#/app/markets.arena-ppa",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "markets.arena-ppa",
+        "uiApp": "markets",
+        "text": 1806,
+        "cards": 6,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 97,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "markets.arena-forwards",
+      "app": "markets",
+      "entity": false,
+      "theme": "ubuntu",
+      "hash": "#/app/markets.arena-forwards",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "markets.arena-forwards",
+        "uiApp": "markets",
+        "text": 1979,
+        "cards": 6,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 100,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "admin.projects-municipal",
+      "app": "admin",
+      "entity": false,
+      "theme": "ubuntu",
+      "hash": "#/app/admin.projects-municipal",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "admin.projects-municipal",
+        "uiApp": "admin",
+        "text": 3718,
+        "cards": 22,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 185,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "atlas.offshore",
+      "app": "atlas",
+      "entity": false,
+      "theme": "ubuntu",
+      "hash": "#/app/atlas.offshore",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "atlas.offshore",
+        "uiApp": "atlas",
+        "text": 1452,
+        "cards": 3,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 121,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "bank.market-rescue",
+      "app": "bank",
+      "entity": false,
+      "theme": "ubuntu",
+      "hash": "#/app/bank.market-rescue",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "bank.market-rescue",
+        "uiApp": "bank",
+        "text": 394,
+        "cards": 2,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 62,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "markets.cryptomarket",
+      "app": "markets",
+      "entity": false,
+      "theme": "ubuntu",
+      "hash": "#/app/markets.cryptomarket",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "markets.cryptomarket",
+        "uiApp": "markets",
+        "text": 2066,
+        "cards": 11,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 136,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "mining.mining-market",
+      "app": "mining",
+      "entity": false,
+      "theme": "ubuntu",
+      "hash": "#/app/mining.mining-market",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "mining.mining-market",
+        "uiApp": "mining",
+        "text": 17954,
+        "cards": 54,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 800,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "scada.fuels-depot",
+      "app": "scada",
+      "entity": false,
+      "theme": "ubuntu",
+      "hash": "#/app/scada.fuels-depot",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "scada.fuels-depot",
+        "uiApp": "scada",
+        "text": 1422,
+        "cards": 6,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 104,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "system.guide",
+      "app": "system",
+      "entity": false,
+      "theme": "ubuntu",
+      "hash": "#/app/system.guide",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "system.guide",
+        "uiApp": "system",
+        "text": 1627,
+        "cards": 9,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 99,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "markets.xchmarket",
+      "app": "markets",
+      "entity": false,
+      "theme": "ubuntu",
+      "hash": "#/app/markets.xchmarket",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "markets.xchmarket",
+        "uiApp": "markets",
+        "text": 765,
+        "cards": 6,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 96,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "admin.market-property",
+      "app": "admin",
+      "entity": false,
+      "theme": "ubuntu",
+      "hash": "#/app/admin.market-property",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "admin.market-property",
+        "uiApp": "admin",
+        "text": 1668,
+        "cards": 9,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 162,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "bank.market-collateral",
+      "app": "bank",
+      "entity": false,
+      "theme": "ubuntu",
+      "hash": "#/app/bank.market-collateral",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "bank.market-collateral",
+        "uiApp": "bank",
+        "text": 2872,
+        "cards": 8,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 152,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "markets.rivals",
+      "app": "markets",
+      "entity": false,
+      "theme": "ubuntu",
+      "hash": "#/app/markets.rivals",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "markets.rivals",
+        "uiApp": "markets",
+        "text": 2727,
+        "cards": 12,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 235,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "mining.mining-wallet",
+      "app": "mining",
+      "entity": false,
+      "theme": "ubuntu",
+      "hash": "#/app/mining.mining-wallet",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "mining.mining-wallet",
+        "uiApp": "mining",
+        "text": 5035,
+        "cards": 14,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 224,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "scada.fuels-h2",
+      "app": "scada",
+      "entity": false,
+      "theme": "ubuntu",
+      "hash": "#/app/scada.fuels-h2",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "scada.fuels-h2",
+        "uiApp": "scada",
+        "text": 2853,
+        "cards": 5,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 161,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "system.wiki",
+      "app": "system",
+      "entity": false,
+      "theme": "ubuntu",
+      "hash": "#/app/system.wiki",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "system.wiki",
+        "uiApp": "system",
+        "text": 692,
+        "cards": 2,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 84,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "admin.market-people",
+      "app": "admin",
+      "entity": false,
+      "theme": "ubuntu",
+      "hash": "#/app/admin.market-people",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "admin.market-people",
+        "uiApp": "admin",
+        "text": 1866,
+        "cards": 3,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 90,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "bank.market-inbox",
+      "app": "bank",
+      "entity": false,
+      "theme": "ubuntu",
+      "hash": "#/app/bank.market-inbox",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "bank.market-inbox",
+        "uiApp": "bank",
+        "text": 322,
+        "cards": 2,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 60,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "markets.carbon",
+      "app": "markets",
+      "entity": false,
+      "theme": "ubuntu",
+      "hash": "#/app/markets.carbon",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "markets.carbon",
+        "uiApp": "markets",
+        "text": 979,
+        "cards": 3,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 84,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "mining.mining-networks",
+      "app": "mining",
+      "entity": false,
+      "theme": "ubuntu",
+      "hash": "#/app/mining.mining-networks",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "mining.mining-networks",
+        "uiApp": "mining",
+        "text": 3966,
+        "cards": 14,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 259,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "scada.fuels-trace",
+      "app": "scada",
+      "entity": false,
+      "theme": "ubuntu",
+      "hash": "#/app/scada.fuels-trace",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "scada.fuels-trace",
+        "uiApp": "scada",
+        "text": 2853,
+        "cards": 7,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 177,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "system.sources",
+      "app": "system",
+      "entity": false,
+      "theme": "ubuntu",
+      "hash": "#/app/system.sources",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "system.sources",
+        "uiApp": "system",
+        "text": 1490,
+        "cards": 1,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 90,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "admin.tenders",
+      "app": "admin",
+      "entity": false,
+      "theme": "ubuntu",
+      "hash": "#/app/admin.tenders",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "admin.tenders",
+        "uiApp": "admin",
+        "text": 3671,
+        "cards": 13,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 158,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "bank.market-compliance",
+      "app": "bank",
+      "entity": false,
+      "theme": "ubuntu",
+      "hash": "#/app/bank.market-compliance",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "bank.market-compliance",
+        "uiApp": "bank",
+        "text": 2273,
+        "cards": 11,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 124,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "markets.marketref",
+      "app": "markets",
+      "entity": false,
+      "theme": "ubuntu",
+      "hash": "#/app/markets.marketref",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "markets.marketref",
+        "uiApp": "markets",
+        "text": 1372,
+        "cards": 9,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 92,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "mining.mining-chia",
+      "app": "mining",
+      "entity": false,
+      "theme": "ubuntu",
+      "hash": "#/app/mining.mining-chia",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "mining.mining-chia",
+        "uiApp": "mining",
+        "text": 3619,
+        "cards": 15,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 160,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "scada.arena-market",
+      "app": "scada",
+      "entity": false,
+      "theme": "ubuntu",
+      "hash": "#/app/scada.arena-market",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "scada.arena-market",
+        "uiApp": "scada",
+        "text": 2828,
+        "cards": 9,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 154,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "system.operator",
+      "app": "system",
+      "entity": false,
+      "theme": "ubuntu",
+      "hash": "#/app/system.operator",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "system.operator",
+        "uiApp": "system",
+        "text": 875,
+        "cards": 4,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 93,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "bank.market-providers",
+      "app": "bank",
+      "entity": false,
+      "theme": "ubuntu",
+      "hash": "#/app/bank.market-providers",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "bank.market-providers",
+        "uiApp": "bank",
+        "text": 3728,
+        "cards": 41,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 450,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "mining.mining-compute",
+      "app": "mining",
+      "entity": false,
+      "theme": "ubuntu",
+      "hash": "#/app/mining.mining-compute",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "mining.mining-compute",
+        "uiApp": "mining",
+        "text": 5456,
+        "cards": 22,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 234,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "scada.powerdesk",
+      "app": "scada",
+      "entity": false,
+      "theme": "ubuntu",
+      "hash": "#/app/scada.powerdesk",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "scada.powerdesk",
+        "uiApp": "scada",
+        "text": 2133,
+        "cards": 11,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 161,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "system.settings",
+      "app": "system",
+      "entity": false,
+      "theme": "ubuntu",
+      "hash": "#/app/system.settings",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "system.settings",
+        "uiApp": "system",
+        "text": 1057,
+        "cards": 3,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 68,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "scada.upstream",
+      "app": "scada",
+      "entity": false,
+      "theme": "ubuntu",
+      "hash": "#/app/scada.upstream",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "scada.upstream",
+        "uiApp": "scada",
+        "text": 709,
+        "cards": 4,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 88,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "bank.advisory",
+      "app": "bank",
+      "entity": false,
+      "theme": "ubuntu",
+      "hash": "#/app/bank.advisory",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "bank.advisory",
+        "uiApp": "bank",
+        "text": 1719,
+        "cards": 13,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 93,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "mining.mining-history",
+      "app": "mining",
+      "entity": false,
+      "theme": "ubuntu",
+      "hash": "#/app/mining.mining-history",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": "mining.mining-history",
+        "uiApp": "mining",
+        "text": 1725,
+        "cards": 8,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 103,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "mining.room",
+      "app": "mining",
+      "entity": true,
+      "theme": "ubuntu",
+      "hash": "#/app/mining.room/1",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": null,
+        "uiApp": "mining",
+        "text": 1767,
+        "cards": 8,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 113,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "system.legacy-assets",
+      "app": "system",
+      "entity": false,
+      "theme": "ubuntu",
+      "hash": "#/app/system.legacy-assets",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": null,
+        "uiApp": "system",
+        "text": 595,
+        "cards": 2,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 67,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "system.legacy-energy",
+      "app": "system",
+      "entity": false,
+      "theme": "ubuntu",
+      "hash": "#/app/system.legacy-energy",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": null,
+        "uiApp": "system",
+        "text": 781,
+        "cards": 2,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 75,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "system.legacy-enterprise",
+      "app": "system",
+      "entity": false,
+      "theme": "ubuntu",
+      "hash": "#/app/system.legacy-enterprise",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": null,
+        "uiApp": "system",
+        "text": 536,
+        "cards": 2,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 66,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "system.legacy-network",
+      "app": "system",
+      "entity": false,
+      "theme": "ubuntu",
+      "hash": "#/app/system.legacy-network",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": null,
+        "uiApp": "system",
+        "text": 757,
+        "cards": 2,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 75,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "module": "system.legacy-records",
+      "app": "system",
+      "entity": false,
+      "theme": "ubuntu",
+      "hash": "#/app/system.legacy-records",
+      "visitError": null,
+      "jsErrors": [],
+      "content": {
+        "activeModule": null,
+        "uiApp": "system",
+        "text": 903,
+        "cards": 1,
+        "overflowPx": 0
+      },
+      "contrast": {
+        "checked": 84,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    }
+  ],
+  "forbidden": []
+}

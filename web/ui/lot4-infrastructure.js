@@ -51,7 +51,7 @@ function lot4OffshoreScreen(g,u){
      '<details data-live-details="offshore-journal"><summary>Lots réglés et références</summary>'+p.journal.map(q=>row(e(lot4Legs[q.id]),lot4Money(q.paidCents)+" · "+e(q.ref))).join("")+'</details>':defaults)+'</section>';
  return '<header class=vd-lot4-head><div><p class=label>ATLAS / CONCESSIONS</p><h2>Implantations maritimes</h2><p>Consultation, concession, poste côtier et injection : quatre états à vérifier séparément.</p></div><div class=group>'+scopes+'</div></header>'+
   '<div class=vd-lot4-columns><div class=stack>'+lot4MaritimeMap(data.sites,site.id)+'<div class=mkt-scroll><table class=mkt-table><thead><tr><th scope=col>Zone</th><th scope=col>État</th><th scope=col>Profondeur</th><th scope=col>Câble</th><th scope=col>Vent</th></tr></thead><tbody>'+roster+'</tbody></table></div>'+
-  (power.length?card("Injection suivie par Conduite",lot4OffshoreTable(power)):"")+'</div><aside class=stack>'+file+'</aside></div>';
+  (power.length?card("Injection suivie par Conduite",lot4OffshoreTable(power)):"")+'</div><section class=stack>'+file+'</section></div>';
 }
 function lot4AvalLink(){
  return '<section class="card vd-lot4-switch"><div><p class=label>CHAÎNE COMBUSTIBLES / AVAL</p><h3>Négoce, livraisons et dépôts</h3><p>Les cuves contiennent uniquement du combustible traité et livrable aux centrales.</p></div>'+
@@ -75,8 +75,8 @@ function lot4UpstreamScreen(g,u){
   button("lot4-quote","Étudier ce gisement",'data-op="upstreamBuild" data-formation="'+e(q.formation)+'" data-z="'+site.z+'"',"primary")+'</section>')).join("");
  return '<header class=vd-lot4-head><div><p class=label>CONDUITE / AMONT</p><h2>Extraction et traitement</h2><p>Brut → traitement → évacuation → dépôt aval. Aucun stock brut n’est brûlé.</p></div>'+
   button("pc-part","Aval · dépôts et livraisons",'data-v="fuels" data-k="depot"',"ghost")+'</header>'+
-  '<div class=vd-lot4-columns><div class=stack>'+(projects||card("Aucune installation amont","<p>Étudie une formation côtière. Les achats et stocks historiques restent dans les dépôts aval.</p>"))+'</div><aside class=stack>'+
-  (opportunities||card("Aucun gisement disponible","<p>Les formations amont de ce scénario sont ouvertes dans les secteurs côtiers détenus.</p>"))+'</aside></div>';
+  '<div class=vd-lot4-columns><div class=stack>'+(projects||card("Aucune installation amont","<p>Étudie une formation côtière. Les achats et stocks historiques restent dans les dépôts aval.</p>"))+'</div><section class=stack>'+
+  (opportunities||card("Aucun gisement disponible","<p>Les formations amont de ce scénario sont ouvertes dans les secteurs côtiers détenus.</p>"))+'</section></div>';
 }
 function lot4ConduitePanels(u){
  const rows=(u.offshore?.power??[]).map(x=>({...x,name:u.offshore.sites.find(s=>s.id===x.site)?.name}));

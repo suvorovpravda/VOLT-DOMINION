@@ -51,7 +51,7 @@ function rackHostedFloor(g,w,x){
  '</div>';
  return '<section class="rack-room hosted-rack-room" data-hosted-room="'+x.id+'"><header class=rack-head><div><div class=label>DATACENTER / ESPACE RÉSERVÉ</div><h2>Salle des baies · Projet '+x.id+'</h2><p>'+e(host?.label??"Hébergeur")+' · '+e(x.state)+'</p></div><div class=rack-head-meter><span>PUISSANCE DU LOT</span><b>'+rackDisplay(x.mw??0,1)+' / '+rackDisplay(x.nominalMW??0,1)+'</b></div></header>'+
  '<div class=rack-layout><div class=stack><div class="rack-floor hosted-rack-floor"><div class=rack-floor-banner><span>ALLÉE DES BAIES · LOT '+x.id+'</span><strong>'+qty+' machines</strong></div><div class=rack-slots>'+makeCells+'</div><div class=rack-floor-banner><span>PLAN SCHÉMATIQUE · '+bays.length+' baie(s) représentée(s)</span><span>'+e(cooling)+'</span></div></div>'+
- card("Pilotage du lot ("+qty+" machines)",'<p>Le plan montre uniquement les machines de ce projet. Les commandes s’appliquent au lot entier.</p>'+controls,"ETAT & CONSIGNES")+'</div><aside class=stack>'+s+'</aside></div></section>';
+ card("Pilotage du lot ("+qty+" machines)",'<p>Le plan montre uniquement les machines de ce projet. Les commandes s’appliquent au lot entier.</p>'+controls,"ETAT & CONSIGNES")+'</div><section class=stack>'+s+'</section></div></section>';
 }
 
 
@@ -81,7 +81,7 @@ function rackDraw(g,w){
  const selector='<div class=group aria-label="Hangars">'+ready.map(l=>button("rack-room",e(l.label)+" nº "+l.id,'data-id="'+l.id+'" aria-pressed="'+(b.id===l.id)+'"',b.id===l.id?"primary":"ghost")).join("")+'</div>';
  const batch='<div class=rack-group><div><strong>'+sel.length+' baie(s) sélectionnée(s)</strong><small>'+rackDisplay(sum("mw"),1)+' actifs · '+rackDisplay(sum("reserve"),1)+' réservés</small></div><div class=group>'+button("rack-select-all","Tout sélectionner",racks.length?"":"disabled","ghost")+button("rack-clear","Vider la sélection",sel.length?"":"disabled","ghost")+button("rack-batch-start","Démarrer la sélection",!lease&&sel.some(x=>x.paused)?"":"disabled","primary")+button("rack-batch-stop","Mettre en pause la sélection",sel.some(x=>!x.paused)?"":"disabled")+'</div></div>';
  return index+'<section class=rack-room><header class=rack-head><div><div class=label>ATELIER DE MINAGE / INFRASTRUCTURE</div><h2>Salle des baies</h2><p>Le plan te montre où sont tes équipements. Choisis une baie pour l’inspecter et l’ajouter à ta sélection.</p></div><div class=rack-head-meter><span>CAPACITÉ RÉSERVÉE</span><b>'+rackDisplay(b.used,1)+' / '+rackDisplay(b.cap,0)+'</b></div></header>'+selector+(lease?"<p class=warn>Bail expiré : renouvelle-le dans Devis &amp; implantation.</p>":"")+
-  '<div class=rack-layout><div class=stack>'+racksGrid+batch+'</div><aside class=stack>'+inspected+card("Plans réutilisables",plans?'<ul class=rack-plans>'+plans+'</ul>':"<p>Inspecte une baie existante et enregistre sa configuration. Appliquer un plan prépare un devis, sans achat.</p>","BIBLIOTHÈQUE")+'</aside></div></section>';
+  '<div class=rack-layout><div class=stack>'+racksGrid+batch+'</div><section class=stack>'+inspected+card("Plans réutilisables",plans?'<ul class=rack-plans>'+plans+'</ul>':"<p>Inspecte une baie existante et enregistre sa configuration. Appliquer un plan prépare un devis, sans achat.</p>","BIBLIOTHÈQUE")+'</section></div></section>';
 }
 function rackLoad(x,b,slot){
  if(!b||b.stage!=="ready")return false;

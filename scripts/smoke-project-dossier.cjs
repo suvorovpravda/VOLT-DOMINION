@@ -1,6 +1,6 @@
 const assert=require("node:assert/strict"),vm=require("node:vm"),fs=require("node:fs");
-const files=["history-2025","hubs","region-archive","climate-2025","campaign-setup","mining-history","mining","consulting","grid"];
-const G=vm.runInNewContext(files.map(n=>fs.readFileSync("engine/"+n+".js","utf8")).join("\n")+"\n;GRID");
+const files=["history-2025","hubs","region-archive","mining-history","finance-cents","finance-ledger","xch-market","xch-campaign","chia-report","mining","mining-floor","mining-rd","climate-2025","campaign-setup","consulting","line-plans","madrid","gpu-compute","hr-tax","restructuring","capital-recovery","prospect-deals","agenda","sector-transport","competition","energy-crisis","private-links","offshore","offshore-campaign","upstream-fuels","upstream-campaign","lot4-infrastructure","lot7-compute","lot7-mix","lot7-research-mix","lot7-fission-finance","lot7-mutation","lot7-hydrogen","lot7-nuclear","lot7-infrastructure","lot7-infra-finance","forwards","diagnostic","spot-simulator","grid"];
+const G=vm.runInNewContext(files.map(n=>fs.readFileSync("engine/"+n+".js","utf8")).join("\n")+"\n;GRID", {structuredClone});
 const a=(s,type,opts={})=>G.act(s,{type,...opts})[0];
 const tick=(s,count)=>{while(count--)G.tick(s);return s;};
 const dossier=s=>G.publicProjects(s).projects[0];

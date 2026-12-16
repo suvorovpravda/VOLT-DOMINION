@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VOLT DOMINION · Centre de Conduite — Écran témoin AA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   VOLT DOMINION — Écran témoin « Centre de Conduite »
+   Direction : dashboard cyberpunk cyan/violet, niveau Steam AA.
+   Palette dérivée de la référence + édition « Atlas » du client.
+   ============================================================ */
+:root{
+  /* surfaces */
+  --bg0:#04070d; --bg1:#070c15; --panel:#0b1220; --panel2:#0e1626; --panel3:#101a2c;
+  --edge:#182338; --edge2:#1f2d47; --edge-hi:#2a3c5e;
+  /* néons */
+  --cyan:#22d3ee; --cyan-hi:#7df3ff; --cyan-dim:#0e7f96;
+  --violet:#a78bfa; --violet-hi:#c9b8ff; --violet-dim:#6d5bb8;
+  /* texte */
+  --txt:#e6edf6; --mut:#9fb0c8; --dim:#7b8da5; --faint:#465872;
+  /* sémantique */
+  --good:#3ddc97; --good-dim:#123b2c;
+  --warn:#f5b84d; --warn-dim:#3d2f14;
+  --bad:#f76d6d; --bad-dim:#3d1a1f;
+  --crit:#ff4d6d; --info:#5ea2f7; --info-dim:#16273f;
+  /* effets */
+  --glow-cyan:0 0 10px rgba(34,211,238,.55),0 0 28px rgba(34,211,238,.18);
+  --glow-violet:0 0 10px rgba(167,139,250,.5),0 0 26px rgba(167,139,250,.16);
+  --glow-good:0 0 9px rgba(61,220,151,.5);
+  --glow-bad:0 0 9px rgba(255,77,109,.55);
+  --font-disp:"Orbitron",system-ui,sans-serif;
+  --font-ui:"Rajdhani",system-ui,sans-serif;
+  --font-mono:"Share Tech Mono","Cascadia Mono",Consolas,monospace;
+  --r:12px;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:var(--bg0);color:var(--txt);
+  font:15px/1.45 var(--font-ui);
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+/* ---------- fond : grille + halo + scanlines ---------- */
+.bg-grid{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(1100px 620px at 68% -10%,rgba(34,211,238,.10),transparent 60%),
+    radial-gradient(900px 600px at 12% 110%,rgba(167,139,250,.09),transparent 60%),
+    linear-gradient(rgba(34,211,238,.045) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(34,211,238,.045) 1px,transparent 1px);
+  background-size:auto,auto,44px 44px,44px 44px;
+}
+.bg-scan{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.5;
+  background:repeating-linear-gradient(0deg,transparent 0 2px,rgba(0,0,0,.16) 2px 3px);
+  mix-blend-mode:multiply;}
+.bg-vign{position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(120% 90% at 50% 40%,transparent 55%,rgba(0,0,0,.55) 100%);}
+.wrap{position:relative;z-index:2;max-width:1560px;margin:0 auto;padding:0 26px 30px}
+
+/* ---------- barre supérieure ---------- */
+.topbar{display:flex;align-items:center;gap:18px;flex-wrap:wrap;
+  padding:16px 2px 14px;border-bottom:1px solid var(--edge);}
+.brand{display:flex;align-items:center;gap:13px}
+.brand .bolt{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;
+  background:linear-gradient(160deg,rgba(34,211,238,.22),rgba(167,139,250,.14));
+  border:1px solid rgba(34,211,238,.5);box-shadow:var(--glow-cyan),inset 0 0 18px rgba(34,211,238,.15);}
+.brand .bolt svg{width:24px;height:24px;filter:drop-shadow(0 0 6px rgba(34,211,238,.9))}
+.brand .name{font:800 21px/1 var(--font-disp);letter-spacing:2.5px;
+  background:linear-gradient(92deg,var(--cyan-hi),var(--violet-hi));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  text-shadow:0 0 22px rgba(34,211,238,.25);}
+.brand .sub{display:block;font:600 10px/1 var(--font-mono);letter-spacing:3px;color:var(--dim);margin-top:5px}
+.camp{display:flex;flex-direction:column;gap:2px;padding-left:18px;border-left:1px solid var(--edge)}
+.camp .k{font:700 10px/1 var(--font-mono);letter-spacing:2.2px;color:var(--dim);text-transform:uppercase}
+.camp .v{font:700 15px/1.2 var(--font-ui);color:var(--txt)}
+.camp .v b{color:var(--cyan)}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.clock{display:flex;align-items:center;gap:12px;padding:8px 14px;border:1px solid var(--edge);
+  border-radius:10px;background:linear-gradient(180deg,var(--panel2),var(--panel));}
+.clock .t{font:700 22px/1 var(--font-mono);color:var(--cyan-hi);text-shadow:0 0 14px rgba(34,211,238,.5);letter-spacing:1px}
+.clock .d{font:600 11px/1.3 var(--font-mono);color:var(--dim)}
+.speeds{display:flex;gap:4px}
+.speeds button{font:700 12px/1 var(--font-ui);letter-spacing:.5px;color:var(--mut);
+  background:var(--panel);border:1px solid var(--edge);border-radius:8px;padding:7px 11px;cursor:pointer;
+  transition:all .18s}
+.speeds button:hover{color:var(--cyan);border-color:var(--cyan-dim)}
+.speeds button[aria-pressed="true"]{color:#04121a;background:var(--cyan);border-color:var(--cyan);box-shadow:var(--glow-cyan)}
+.treasury{text-align:right}
+.treasury .k{font:700 10px/1 var(--font-mono);letter-spacing:2px;color:var(--dim);text-transform:uppercase}
+.treasury .v{font:800 26px/1.1 var(--font-disp);color:var(--good);text-shadow:var(--glow-good);letter-spacing:.5px}
+.treasury .v.neg{color:var(--bad);text-shadow:var(--glow-bad)}
+.treasury .trend{font:600 11px/1 var(--font-mono)}
+.trend.up{color:var(--good)} .trend.dn{color:var(--bad)}
+
+/* ---------- bandeau KPI ---------- */
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:18px 0}
+.kpi{position:relative;border:1px solid var(--edge);border-radius:var(--r);padding:13px 15px 12px;
+  background:linear-gradient(180deg,var(--panel2),var(--panel));overflow:hidden;
+  transition:border-color .2s,transform .2s;}
+.kpi:hover{border-color:var(--edge-hi);transform:translateY(-2px)}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent,var(--cyan));
+  box-shadow:0 0 12px var(--accent,var(--cyan));opacity:.9}
+.kpi .k{font:700 10px/1 var(--font-mono);letter-spacing:1.8px;color:var(--dim);text-transform:uppercase}
+.kpi .v{font:800 24px/1.15 var(--font-disp);margin:7px 0 2px;color:var(--txt)}
+.kpi .v small{font:600 12px var(--font-ui);color:var(--mut)}
+.kpi .spark{position:absolute;right:12px;bottom:10px;opacity:.85}
+.kpi .sub{font:600 11px/1 var(--font-mono);color:var(--mut)}
+
+/* ---------- disposition principale ---------- */
+.layout{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(330px,1fr);gap:14px;align-items:start}
+.panel{border:1px solid var(--edge);border-radius:var(--r);background:linear-gradient(180deg,var(--panel2),var(--panel));
+  position:relative;overflow:hidden}
+.panel::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:var(--r);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+.panel-h{display:flex;align-items:center;gap:10px;padding:11px 16px;border-bottom:1px solid var(--edge);
+  background:linear-gradient(180deg,rgba(34,211,238,.05),transparent)}
+.panel-h .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan);box-shadow:var(--glow-cyan);
+  animation:pulse 2.4s ease-in-out infinite}
+.panel-h h2{margin:0;font:700 13px/1 var(--font-ui);letter-spacing:2.2px;text-transform:uppercase;color:var(--txt)}
+.panel-h .tagline{margin-left:auto;font:600 10.5px/1 var(--font-mono);color:var(--dim);letter-spacing:1px}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.8)}}
+
+/* ---------- carte réseau tactique ---------- */
+.mapwrap{position:relative}
+.mapwrap svg{display:block;width:100%;height:auto}
+.map-legend{position:absolute;left:14px;bottom:12px;display:flex;gap:14px;flex-wrap:wrap;
+  font:600 10.5px/1 var(--font-mono);color:var(--mut);
+  background:rgba(7,12,21,.72);border:1px solid var(--edge);border-radius:8px;padding:8px 12px;backdrop-filter:blur(6px)}
+.map-legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.map-stats{position:absolute;right:14px;top:12px;display:flex;flex-direction:column;gap:7px;align-items:flex-end}
+.map-stat{font:600 10.5px/1 var(--font-mono);color:var(--mut);background:rgba(7,12,21,.72);
+  border:1px solid var(--edge);border-radius:8px;padding:7px 11px;backdrop-filter:blur(6px)}
+.map-stat b{color:var(--cyan-hi);font-size:13px}
+/* flux animés */
+.flow{stroke-dasharray:6 10;animation:flow 1.6s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-32}}
+.node-core{animation:nodePulse 3s ease-in-out infinite}
+@keyframes nodePulse{0%,100%{opacity:.95}50%{opacity:.55}}
+
+/* ---------- jauges circulaires ---------- */
+.gauges{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.gauge-card{border:1px solid var(--edge);border-radius:var(--r);background:linear-gradient(180deg,var(--panel2),var(--panel));
+  padding:14px;display:flex;align-items:center;gap:15px;transition:border-color .2s}
+.gauge-card:hover{border-color:var(--edge-hi)}
+.gauge{position:relative;width:96px;height:96px;flex:0 0 auto}
+.gauge svg{transform:rotate(-90deg)}
+.gauge .track{fill:none;stroke:var(--edge2);stroke-width:8}
+.gauge .fill{fill:none;stroke-width:8;stroke-linecap:round;
+  transition:stroke-dashoffset 1.4s cubic-bezier(.22,.8,.3,1);
+  filter:drop-shadow(0 0 6px currentColor)}
+.gauge .mid{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.gauge .mid b{font:800 20px/1 var(--font-disp);color:var(--txt)}
+.gauge .mid span{font:600 9px/1 var(--font-mono);color:var(--dim);letter-spacing:1px}
+.gauge-card .meta .t{font:700 13.5px/1.25 var(--font-ui);color:var(--txt)}
+.gauge-card .meta .s{font:600 11px/1.4 var(--font-mono);color:var(--mut);margin-top:3px}
+.gauge-card .meta .st{display:inline-block;margin-top:7px;font:700 9.5px/1 var(--font-mono);letter-spacing:1.4px;
+  padding:3px 8px;border-radius:99px;text-transform:uppercase}
+.st.ok{color:var(--good);background:var(--good-dim);border:1px solid rgba(61,220,151,.35)}
+.st.warn{color:var(--warn);background:var(--warn-dim);border:1px solid rgba(245,184,77,.35)}
+.st.bad{color:var(--bad);background:var(--bad-dim);border:1px solid rgba(247,109,109,.4)}
+
+/* ---------- colonne latérale : journal + marchés ---------- */
+.side{display:flex;flex-direction:column;gap:14px}
+.log{max-height:335px;overflow-y:auto;padding:6px 0}
+.log::-webkit-scrollbar{width:8px}.log::-webkit-scrollbar-thumb{background:var(--edge2);border-radius:8px}
+.log-item{display:grid;grid-template-columns:auto 1fr;gap:11px;padding:9px 16px;border-left:3px solid var(--lc,var(--info));
+  transition:background .15s}
+.log-item:hover{background:rgba(34,211,238,.045)}
+.log-item .time{font:600 10.5px/1.5 var(--font-mono);color:var(--dim);white-space:nowrap}
+.log-item .msg{font:600 12.5px/1.4 var(--font-ui);color:var(--txt)}
+.log-item .msg b{color:var(--lc,var(--info))}
+.log-item.crit{--lc:var(--crit)} .log-item.warn{--lc:var(--warn)}
+.log-item.good{--lc:var(--good)} .log-item.info{--lc:var(--info)}
+.log-item .badge{display:inline-block;font:700 8.5px/1 var(--font-mono);letter-spacing:1px;padding:2px 6px;
+  border-radius:4px;margin-right:7px;vertical-align:1px;text-transform:uppercase;
+  color:var(--lc);border:1px solid currentColor;opacity:.9}
+.market{padding:6px 0 10px}
+.mkt-row{display:grid;grid-template-columns:auto 1fr auto auto;gap:12px;align-items:center;
+  padding:10px 16px;border-bottom:1px solid var(--edge2)}
+.mkt-row:last-child{border-bottom:0}
+.mkt-row .sym{font:700 12px/1 var(--font-mono);color:var(--txt);letter-spacing:.5px}
+.mkt-row .sym i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:8px;vertical-align:0}
+.mkt-row .name{font:600 11.5px/1.3 var(--font-ui);color:var(--mut)}
+.mkt-row .px{font:700 15px/1 var(--font-mono);color:var(--txt);text-align:right}
+.mkt-row .chg{font:700 11.5px/1 var(--font-mono);text-align:right;min-width:64px}
+.mkt-row .chg.up{color:var(--good)} .mkt-row .chg.dn{color:var(--bad)}
+.mkt-row .spark{opacity:.9}
+
+/* ---------- barre d'état ---------- */
+.statusbar{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-top:16px;padding:11px 16px;
+  border:1px solid var(--edge);border-radius:10px;background:linear-gradient(180deg,var(--panel2),var(--panel));
+  font:600 11px/1 var(--font-mono);color:var(--dim);letter-spacing:.6px}
+.statusbar .live{display:flex;align-items:center;gap:7px;color:var(--good)}
+.statusbar .live i{width:8px;height:8px;border-radius:50%;background:var(--good);box-shadow:var(--glow-good);
+  animation:pulse 1.8s ease-in-out infinite}
+.statusbar .sep{width:1px;height:16px;background:var(--edge)}
+.statusbar b{color:var(--mut)}
+.statusbar .right{margin-left:auto;display:flex;gap:18px}
+
+/* ---------- CONDUITE · actions jouables ---------- */
+.alert-badge{position:relative;display:flex;align-items:center;justify-content:center;width:38px;height:38px;
+  border:1px solid var(--edge);border-radius:10px;background:var(--panel);cursor:pointer;transition:.15s;color:var(--mut)}
+.alert-badge:hover{border-color:var(--edge-hi);color:var(--txt)}
+.alert-badge svg{width:17px;height:17px}
+.alert-badge .n{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;
+  background:#3d1219;color:var(--crit);border:1px solid rgba(255,77,109,.55);font:700 10.5px/16px var(--font-mono);text-align:center;
+  box-shadow:0 0 9px rgba(255,77,109,.5);animation:badgepulse 2s ease-in-out infinite}
+@keyframes badgepulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+
+.actions{display:flex;flex-direction:column;gap:9px;padding:13px 14px}
+.action{display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px;border:1px solid var(--edge);
+  border-left:3px solid var(--faint);border-radius:11px;background:var(--panel2);cursor:pointer;text-align:left;
+  transition:border-color .15s,background .15s,transform .15s}
+.action:hover{border-color:var(--edge-hi);background:var(--panel3);transform:translateX(3px)}
+.action:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.a-ic{flex:0 0 32px;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;
+  background:rgba(34,211,238,.10);border:1px solid rgba(34,211,238,.28)}
+.a-ic svg{width:16px;height:16px}
+.a-body{flex:1;min-width:0}
+.a-title{display:block;font:600 13.5px/1.25 var(--font-ui);color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a-sub{display:block;font:500 11px/1.35 var(--font-mono);color:var(--dim);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a-cta{flex:0 0 auto;font:700 10.5px/1 var(--font-ui);letter-spacing:1.2px;text-transform:uppercase;white-space:nowrap;
+  padding:8px 12px;border-radius:8px;border:1px solid rgba(34,211,238,.45);background:rgba(34,211,238,.13);
+  color:var(--cyan-hi);transition:.15s}
+.action:hover .a-cta{background:rgba(34,211,238,.24);box-shadow:var(--glow-cyan)}
+.action.prio{border-left-color:var(--crit);background:linear-gradient(90deg,rgba(255,77,109,.09),var(--panel2) 60%)}
+.action.prio .a-ic{background:rgba(255,77,109,.13);border-color:rgba(255,77,109,.4)}
+.action.prio .a-cta{border-color:rgba(255,77,109,.55);background:rgba(255,77,109,.15);color:#ffa5b5}
+.action.prio:hover .a-cta{box-shadow:var(--glow-bad)}
+.action.build{border-left-color:var(--violet);cursor:default}
+.action.build:hover{transform:none;background:var(--panel2)}
+.action.build .a-ic{background:rgba(167,139,250,.11);border-color:rgba(167,139,250,.32)}
+.a-prog{flex:0 0 auto;text-align:right}
+.a-prog .pct{display:block;font:700 12.5px/1 var(--font-mono);color:var(--violet-hi)}
+.a-prog .bar{display:block;width:66px;height:4px;border-radius:2px;background:var(--edge2);margin-top:6px;overflow:hidden}
+.a-prog .bar i{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,var(--violet),var(--cyan));
+  box-shadow:var(--glow-violet);animation:buildpulse 2.6s ease-in-out infinite}
+@keyframes buildpulse{0%,100%{opacity:1}50%{opacity:.5}}
+
+/* ---------- carte : nœuds interactifs ---------- */
+.mapwrap svg .nodes>g{cursor:pointer}
+.mapwrap svg .nodes>g:hover{filter:drop-shadow(0 0 7px rgba(34,211,238,.75)) brightness(1.15)}
+.mapwrap svg .nodes>g text{transition:fill .15s}
+.mapwrap svg .nodes>g:hover text{fill:var(--cyan-hi)}
+
+/* ---------- profondeur des panneaux ---------- */
+.panel{box-shadow:0 8px 24px rgba(0,0,0,.30),inset 0 1px 0 rgba(255,255,255,.03)}
+
+/* ---------- responsive ---------- */
+@media (max-width:1120px){
+  .layout{grid-template-columns:1fr}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .gauges{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .kpis{grid-template-columns:1fr}
+  .top-right{width:100%;justify-content:space-between}
+}
+@media (prefers-reduced-motion:reduce){
+  .flow,.node-core,.panel-h .dot,.statusbar .live i{animation:none}
+}
+</style>
+</head>
+<body>
+<div class="bg-grid"></div><div class="bg-scan"></div><div class="bg-vign"></div>
+
+<div class="wrap">
+  <!-- ======== BARRE SUPÉRIEURE ======== -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="bolt" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M13 2 5 14h6l-1 8 9-13h-6l1-7Z" fill="#7df3ff"/></svg>
+      </span>
+      <span>
+        <span class="name">VOLT DOMINION</span>
+        <span class="sub">CENTRE DE CONDUITE · v2.0-aa</span>
+      </span>
+    </div>
+    <div class="camp">
+      <span class="k">Campagne active</span>
+      <span class="v">Aix-la-Chapelle · <b>Producteur</b> · Réseau EU-Ouest</span>
+    </div>
+    <div class="top-right">
+      <button class="alert-badge" type="button" aria-label="Alertes actives" title="5 alertes actives">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+        <span class="n">5</span>
+      </button>
+      <div class="clock">
+        <div>
+          <div class="t" id="simClock">06:42</div>
+          <div class="d" id="simDay">J7 · H1 1997</div>
+        </div>
+        <div class="speeds" role="group" aria-label="Vitesse de simulation">
+          <button data-speed="1" aria-pressed="true">×1</button>
+          <button data-speed="4">×4</button>
+          <button data-speed="12">×12</button>
+          <button data-speed="0" aria-pressed="false" title="Pause">II</button>
+        </div>
+      </div>
+      <div class="treasury">
+        <div class="k">Trésorerie</div>
+        <div class="v" id="cashVal">5 008 <small>k€</small></div>
+        <div class="trend up" id="cashTrend">▲ +2,1 % / tick</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======== BANDEAU KPI ======== -->
+  <section class="kpis" aria-label="Indicateurs clés">
+    <div class="kpi" style="--accent:var(--cyan)">
+      <div class="k">Balance réseau</div>
+      <div class="v">+1 240 <small>MW</small></div>
+      <div class="sub">production &gt; demande</div>
+      <svg class="spark" width="72" height="26" viewBox="0 0 72 26"><polyline points="0,20 10,17 20,18 30,12 40,14 50,8 60,10 72,4" fill="none" stroke="var(--cyan)" stroke-width="2" stroke-linecap="round"/></svg>
+    </div>
+    <div class="kpi" style="--accent:var(--violet)">
+      <div class="k">Intensité carbone</div>
+      <div class="v">42 <small>gCO₂/kWh</small></div>
+      <div class="sub">sous le seuil 60</div>
+      <svg class="spark" width="72" height="26" viewBox="0 0 72 26"><polyline points="0,8 10,10 20,7 30,12 40,11 50,15 60,13 72,17" fill="none" stroke="var(--violet)" stroke-width="2" stroke-linecap="round"/></svg>
+    </div>
+    <div class="kpi" style="--accent:var(--good)">
+      <div class="k">Réputation</div>
+      <div class="v">12 <small>/ 100</small></div>
+      <div class="sub">contrat historique</div>
+      <svg class="spark" width="72" height="26" viewBox="0 0 72 26"><polyline points="0,22 10,20 20,21 30,18 40,19 50,16 60,17 72,14" fill="none" stroke="var(--good)" stroke-width="2" stroke-linecap="round"/></svg>
+    </div>
+    <div class="kpi" style="--accent:var(--warn)">
+      <div class="k">Liaisons actives</div>
+      <div class="v">3 <small>/ 5</small></div>
+      <div class="sub">2 en construction</div>
+      <svg class="spark" width="72" height="26" viewBox="0 0 72 26"><polyline points="0,16 10,16 20,12 30,12 40,14 50,10 60,10 72,8" fill="none" stroke="var(--warn)" stroke-width="2" stroke-linecap="round"/></svg>
+    </div>
+    <div class="kpi" style="--accent:var(--info)">
+      <div class="k">Dispatch en cours</div>
+      <div class="v">1 <small>lot</small></div>
+      <div class="sub">vente gaz · 5 h</div>
+      <svg class="spark" width="72" height="26" viewBox="0 0 72 26"><polyline points="0,18 10,14 20,16 30,10 40,12 50,9 60,11 72,6" fill="none" stroke="var(--info)" stroke-width="2" stroke-linecap="round"/></svg>
+    </div>
+  </section>
+
+  <!-- ======== DISPOSITION PRINCIPALE ======== -->
+  <div class="layout">
+    <!-- carte réseau + jauges -->
+    <div>
+      <section class="panel mapwrap" aria-label="Réseau électrique">
+        <div class="panel-h">
+          <span class="dot"></span>
+          <h2>Réseau · Europe de l'Ouest</h2>
+          <span class="tagline">FLUX TEMPS RÉEL · 60 s</span>
+        </div>
+        <svg viewBox="0 0 900 520" role="img" aria-label="Carte tactique du réseau">
+          <defs>
+            <radialGradient id="halo" cx="50%" cy="45%" r="60%">
+              <stop offset="0%" stop-color="rgba(34,211,238,.10)"/>
+              <stop offset="100%" stop-color="rgba(34,211,238,0)"/>
+            </radialGradient>
+            <linearGradient id="linkGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="var(--cyan)" stop-opacity=".15"/>
+              <stop offset="50%" stop-color="var(--cyan)" stop-opacity=".8"/>
+              <stop offset="100%" stop-color="var(--violet)" stop-opacity=".15"/>
+            </linearGradient>
+            <pattern id="grid" width="45" height="45" patternUnits="userSpaceOnUse">
+              <path d="M45 0H0V45" fill="none" stroke="rgba(34,211,238,.07)" stroke-width="1"/>
+            </pattern>
+          </defs>
+          <rect width="900" height="520" fill="url(#halo)"/>
+          <rect width="900" height="520" fill="url(#grid)"/>
+          <!-- anneaux radar -->
+          <g fill="none" stroke="rgba(34,211,238,.12)">
+            <circle cx="450" cy="260" r="90"/><circle cx="450" cy="260" r="160" stroke-dasharray="3 9"/>
+            <circle cx="450" cy="260" r="235"/>
+          </g>
+          <!-- liaisons -->
+          <g stroke="url(#linkGrad)" stroke-width="2.2" fill="none">
+            <path class="flow" d="M450 260 L250 170"/>
+            <path class="flow" d="M450 260 L640 150" style="animation-delay:-.5s"/>
+            <path class="flow" d="M450 260 L690 380" style="animation-delay:-.9s"/>
+            <path class="flow" d="M450 260 L370 410" style="animation-delay:-.3s"/>
+            <path class="flow" d="M450 260 L180 330" style="animation-delay:-.7s"/>
+            <path class="flow" d="M250 170 L640 150" style="animation-delay:-1.2s" stroke-opacity=".5"/>
+            <path class="flow" d="M690 380 L370 410" style="animation-delay:-1.5s" stroke-opacity=".5"/>
+          </g>
+          <!-- liaisons en construction (pointillées) -->
+          <g stroke="rgba(147,164,189,.35)" stroke-width="1.6" fill="none" stroke-dasharray="2 7">
+            <path d="M450 260 L560 440"/>
+            <path d="M250 170 L180 330"/>
+          </g>
+          <!-- nœuds -->
+          <g font-family="Share Tech Mono, monospace" class="nodes">
+            <!-- HQ Aix -->
+            <g>
+              <circle cx="450" cy="260" r="26" fill="rgba(34,211,238,.12)" class="node-core"/>
+              <circle cx="450" cy="260" r="15" fill="#0b1220" stroke="var(--cyan)" stroke-width="2.5"/>
+              <circle cx="450" cy="260" r="5" fill="var(--cyan-hi)"/>
+              <text x="450" y="300" text-anchor="middle" fill="var(--cyan-hi)" font-size="13" letter-spacing="1">AIX · QG</text>
+            </g>
+            <!-- Dépôt gaz -->
+            <g>
+              <circle cx="250" cy="170" r="18" fill="rgba(61,220,151,.12)" class="node-core"/>
+              <circle cx="250" cy="170" r="11" fill="#0b1220" stroke="var(--good)" stroke-width="2"/>
+              <circle cx="250" cy="170" r="4" fill="var(--good)"/>
+              <text x="250" y="200" text-anchor="middle" fill="var(--mut)" font-size="11">DÉPÔT GAZ</text>
+            </g>
+            <!-- Stockage H2 -->
+            <g>
+              <circle cx="640" cy="150" r="18" fill="rgba(167,139,250,.12)" class="node-core"/>
+              <circle cx="640" cy="150" r="11" fill="#0b1220" stroke="var(--violet)" stroke-width="2"/>
+              <circle cx="640" cy="150" r="4" fill="var(--violet-hi)"/>
+              <text x="640" y="180" text-anchor="middle" fill="var(--mut)" font-size="11">STOCKAGE H2</text>
+            </g>
+            <!-- Terminal fioul -->
+            <g>
+              <circle cx="690" cy="380" r="18" fill="rgba(245,184,77,.10)" class="node-core"/>
+              <circle cx="690" cy="380" r="11" fill="#0b1220" stroke="var(--warn)" stroke-width="2"/>
+              <circle cx="690" cy="380" r="4" fill="var(--warn)"/>
+              <text x="690" y="410" text-anchor="middle" fill="var(--mut)" font-size="11">TERMINAL FIOUL</text>
+            </g>
+            <!-- Client FRA -->
+            <g>
+              <circle cx="370" cy="410" r="13" fill="rgba(94,162,247,.12)"/>
+              <circle cx="370" cy="410" r="8" fill="#0b1220" stroke="var(--info)" stroke-width="1.8"/>
+              <text x="370" y="436" text-anchor="middle" fill="var(--dim)" font-size="10.5">FRANCFORT</text>
+            </g>
+            <!-- Client BE -->
+            <g>
+              <circle cx="180" cy="330" r="13" fill="rgba(94,162,247,.12)"/>
+              <circle cx="180" cy="330" r="8" fill="#0b1220" stroke="var(--info)" stroke-width="1.8"/>
+              <text x="180" y="356" text-anchor="middle" fill="var(--dim)" font-size="10.5">BRUXELLES</text>
+            </g>
+            <!-- nœud en construction -->
+            <g opacity=".75">
+              <circle cx="560" cy="440" r="12" fill="none" stroke="rgba(147,164,189,.5)" stroke-width="1.6" stroke-dasharray="3 5"/>
+              <text x="560" y="466" text-anchor="middle" fill="var(--dim)" font-size="10">LIGNE · EN CONSTRUCTION</text>
+            </g>
+          </g>
+        </svg>
+        <div class="map-legend">
+          <span><i style="background:var(--good)"></i>Production</span>
+          <span><i style="background:var(--violet)"></i>Stockage</span>
+          <span><i style="background:var(--info)"></i>Client</span>
+          <span><i style="background:var(--dim)"></i>En construction</span>
+        </div>
+        <div class="map-stats">
+          <div class="map-stat">CHARGEMENT <b>78 %</b></div>
+          <div class="map-stat">PERTE RÉSEAU <b>3,4 %</b></div>
+          <div class="map-stat">NŒUDS <b>6</b></div>
+        </div>
+      </section>
+
+      <!-- jauges circulaires -->
+      <section class="gauges" aria-label="Jauges de pilotage">
+        <div class="gauge-card">
+          <div class="gauge">
+            <svg width="96" height="96" viewBox="0 0 96 96">
+              <circle class="track" cx="48" cy="48" r="40"/>
+              <circle class="fill" cx="48" cy="48" r="40" stroke="var(--cyan)" style="color:var(--cyan)"
+                stroke-dasharray="251.3" stroke-dashoffset="251.3" data-target="78"/>
+            </svg>
+            <div class="mid"><div><b data-count="78" data-suffix=" %">0</b><span>couverture</span></div></div>
+          </div>
+          <div class="meta">
+            <div class="t">Couverture demande</div>
+            <div class="s">production / demande</div>
+            <span class="st ok">stable</span>
+          </div>
+        </div>
+        <div class="gauge-card">
+          <div class="gauge">
+            <svg width="96" height="96" viewBox="0 0 96 96">
+              <circle class="track" cx="48" cy="48" r="40"/>
+              <circle class="fill" cx="48" cy="48" r="40" stroke="var(--violet)" style="color:var(--violet)"
+                stroke-dasharray="251.3" stroke-dashoffset="251.3" data-target="62"/>
+            </svg>
+            <div class="mid"><div><b data-count="62" data-suffix=" %">0</b><span>stock gaz</span></div></div>
+          </div>
+          <div class="meta">
+            <div class="t">Stock · Dépôt gaz</div>
+            <div class="s">2 762 / 4 000 MWh PCI</div>
+            <span class="st ok">suffisant</span>
+          </div>
+        </div>
+        <div class="gauge-card">
+          <div class="gauge">
+            <svg width="96" height="96" viewBox="0 0 96 96">
+              <circle class="track" cx="48" cy="48" r="40"/>
+              <circle class="fill" cx="48" cy="48" r="40" stroke="var(--warn)" style="color:var(--warn)"
+                stroke-dasharray="251.3" stroke-dashoffset="251.3" data-target="31"/>
+            </svg>
+            <div class="mid"><div><b data-count="31" data-suffix=" %">0</b><span>fiabilité</span></div></div>
+          </div>
+          <div class="meta">
+            <div class="t">Fiabilité réseau</div>
+            <div class="s">baies fioul / H2 expirées</div>
+            <span class="st warn">à renégocier</span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- colonne latérale -->
+    <aside class="side">
+      <!-- CONDUITE · actions jouables -->
+      <section class="panel" aria-label="Conduite — actions disponibles">
+        <div class="panel-h">
+          <span class="dot"></span>
+          <h2>Conduite</h2>
+          <span class="tagline">3 ACTIONS · 1 EN COURS</span>
+        </div>
+        <div class="actions">
+          <button class="action prio" type="button">
+            <span class="a-ic"><svg viewBox="0 0 24 24" fill="none" stroke="var(--crit)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg></span>
+            <span class="a-body">
+              <span class="a-title">Renégocier le Terminal fioul</span>
+              <span class="a-sub">Bail expiré · reprise possible · 0 barils</span>
+            </span>
+            <span class="a-cta">Renégocier</span>
+          </button>
+          <button class="action" type="button">
+            <span class="a-ic"><svg viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg></span>
+            <span class="a-body">
+              <span class="a-title">Vendre du gaz</span>
+              <span class="a-sub">2 762 MWh dispo · TTF 28,50 €/MWh</span>
+            </span>
+            <span class="a-cta">Émettre</span>
+          </button>
+          <button class="action" type="button">
+            <span class="a-ic"><svg viewBox="0 0 24 24" fill="none" stroke="var(--cyan)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg></span>
+            <span class="a-body">
+              <span class="a-title">Acheter du gaz</span>
+              <span class="a-sub">Approvisionnement TTF · marché spot</span>
+            </span>
+            <span class="a-cta">Coter</span>
+          </button>
+          <div class="action build">
+            <span class="a-ic"><svg viewBox="0 0 24 24" fill="none" stroke="var(--violet)" stroke-width="2" stroke-linecap="round"><path d="M2 12h5"/><path d="M22 12h-5"/><circle cx="12" cy="12" r="3"/></svg></span>
+            <span class="a-body">
+              <span class="a-title">Relier Bruxelles</span>
+              <span class="a-sub">En construction · échéance dans 12 j</span>
+            </span>
+            <span class="a-prog"><span class="pct">42 %</span><span class="bar"><i style="width:42%"></i></span></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="Journal d'alertes">
+        <div class="panel-h">
+          <span class="dot" style="background:var(--warn);box-shadow:0 0 10px rgba(245,184,77,.6)"></span>
+          <h2>Journal d'alertes</h2>
+          <span class="tagline">5 ACTIVES</span>
+        </div>
+        <div class="log" id="log">
+          <div class="log-item crit"><span class="time">06:41</span><span class="msg"><span class="badge">crit</span>Déficit de trésorerie — <b>supervision activée</b>. worth −6 219 k€.</span></div>
+          <div class="log-item warn"><span class="time">06:38</span><span class="msg"><span class="badge">baie</span>Bail du <b>Terminal fioul</b> expiré — renégociation requise.</span></div>
+          <div class="log-item good"><span class="time">06:30</span><span class="msg"><span class="badge">ok</span><b>Dépôt gaz naturel</b> remis en service (gasToggle).</span></div>
+          <div class="log-item info"><span class="time">06:24</span><span class="msg"><span class="badge">devis</span>Devis de vente gaz émis — <b>250 MWh</b>, fret 5 305 €.</span></div>
+          <div class="log-item info"><span class="time">06:12</span><span class="msg"><span class="badge">dispatch</span>Vente gaz en transit — encaissement dans <b>5 h</b>.</span></div>
+          <div class="log-item warn"><span class="time">05:58</span><span class="msg"><span class="badge">baie</span>Bail du <b>Stockage hydrogène</b> expiré.</span></div>
+        </div>
+      </section>
+
+      <section class="panel" aria-label="Marchés">
+        <div class="panel-h">
+          <span class="dot" style="background:var(--violet);box-shadow:var(--glow-violet)"></span>
+          <h2>Marchés · temps réel</h2>
+          <span class="tagline">TTF · BRENT · H2</span>
+        </div>
+        <div class="market">
+          <div class="mkt-row">
+            <span class="sym"><i style="background:var(--good)"></i>GAZ</span>
+            <span class="name">TTF · MWh PCI</span>
+            <svg class="spark" width="60" height="20" viewBox="0 0 60 20"><polyline points="0,14 10,12 20,13 30,9 40,10 50,6 60,7" fill="none" stroke="var(--good)" stroke-width="1.8"/></svg>
+            <span class="px">28,50 €<div class="chg up">▲ +1,2 %</div></span>
+          </div>
+          <div class="mkt-row">
+            <span class="sym"><i style="background:var(--warn)"></i>FIOUL</span>
+            <span class="name">Brent · $/baril</span>
+            <svg class="spark" width="60" height="20" viewBox="0 0 60 20"><polyline points="0,8 10,10 20,9 30,12 40,11 50,14 60,13" fill="none" stroke="var(--warn)" stroke-width="1.8"/></svg>
+            <span class="px">74,20 $<div class="chg dn">▼ −0,4 %</div></span>
+          </div>
+          <div class="mkt-row">
+            <span class="sym"><i style="background:var(--violet)"></i>H2</span>
+            <span class="name">Hydrogène · €/kg</span>
+            <svg class="spark" width="60" height="20" viewBox="0 0 60 20"><polyline points="0,15 10,13 20,14 30,10 40,11 50,8 60,6" fill="none" stroke="var(--violet)" stroke-width="1.8"/></svg>
+            <span class="px">4,10 €<div class="chg up">▲ +2,1 %</div></span>
+          </div>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <!-- ======== BARRE D'ÉTAT ======== -->
+  <footer class="statusbar">
+    <span class="live"><i></i>LIEN ÉTABLI</span>
+    <span class="sep"></span>
+    <span>Build <b>36ffed5f</b></span>
+    <span class="sep"></span>
+    <span>Simulation <b id="simState">ACTIVE ×1</b></span>
+    <span class="sep"></span>
+    <span>Rattrapage <b>0 tick</b></span>
+    <div class="right">
+      <span>Sauvegarde serveur <b>auto</b></span>
+      <span>Latence <b>12 ms</b></span>
+    </div>
+  </footer>
+</div>
+
+<script>
+/* ---------- horloge de simulation ---------- */
+(function(){
+  var clock=document.getElementById('simClock'), day=document.getElementById('simDay');
+  var stateEl=document.getElementById('simState');
+  var h=6,m=42,dayN=7,speed=1,paused=false;
+  function pad(n){return (n<10?'0':'')+n}
+  function render(){clock.textContent=pad(h)+':'+pad(m);day.textContent='J'+dayN+' · H1 1997';}
+  setInterval(function(){
+    if(paused)return;
+    m+=speed;
+    while(m>=60){m-=60;h++;}
+    while(h>=24){h-=24;dayN++;}
+    render();
+  },1000);
+  /* vitesses */
+  var btns=document.querySelectorAll('.speeds button');
+  btns.forEach(function(b){
+    b.addEventListener('click',function(){
+      btns.forEach(function(x){x.setAttribute('aria-pressed','false')});
+      b.setAttribute('aria-pressed','true');
+      var s=parseInt(b.dataset.speed,10);
+      if(s===0){paused=true;stateEl.textContent='PAUSE';}
+      else{paused=false;speed=s;stateEl.textContent='ACTIVE ×'+s;}
+    });
+  });
+})();
+
+/* ---------- jauges + compteurs animés ---------- */
+(function(){
+  var C=251.3; /* 2πr, r=40 */
+  document.querySelectorAll('.gauge .fill').forEach(function(el){
+    var target=parseFloat(el.dataset.target);
+    requestAnimationFrame(function(){
+      requestAnimationFrame(function(){
+        el.style.strokeDashoffset=(C*(1-target/100)).toFixed(1);
+      });
+    });
+  });
+  document.querySelectorAll('[data-count]').forEach(function(el){
+    var target=parseInt(el.dataset.count,10),suffix=el.dataset.suffix||'',t0=null,dur=1300;
+    function step(ts){
+      if(!t0)t0=ts;
+      var p=Math.min((ts-t0)/dur,1);
+      var eased=1-Math.pow(1-p,3);
+      el.textContent=Math.round(target*eased)+suffix;
+      if(p<1)requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  });
+})();
+
+/* ---------- variation légère du cash (vivant) ---------- */
+(function(){
+  var el=document.getElementById('cashVal'),tr=document.getElementById('cashTrend');
+  var base=5008;
+  setInterval(function(){
+    var d=(Math.random()-0.35)*18;
+    base=Math.max(0,base+d);
+    el.innerHTML=Math.round(base).toLocaleString('fr-FR')+' <small>k€</small>';
+    if(d>=0){tr.textContent='▲ +'+(d/base*100).toFixed(1).replace('.',',')+' % / tick';tr.className='trend up';}
+    else{tr.textContent='▼ '+(d/base*100).toFixed(1).replace('.',',')+' % / tick';tr.className='trend dn';}
+  },2600);
+})();
+</script>
+</body>
+</html>

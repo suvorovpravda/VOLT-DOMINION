@@ -195,7 +195,7 @@ body {
   background: radial-gradient(ellipse at 89% 0%, #60857564, transparent 71%), linear-gradient(135deg,#2e433d,#222d2c);
   border-bottom: 1px solid #5a786c;
 }
-#viewpanel .carbon-portal :is(.carbon-head h2,.carbon-sheet h3,.carbon-sheet .row b,.carbon-metrics b) { color: #edf9f0; }
+#viewpanel .carbon-portal :is(.carbon-head h2,.carbon-head .carbon-account strong,.carbon-sheet h3,.carbon-sheet .row b,.carbon-metrics b) { color: #edf9f0; }
 #viewpanel .carbon-portal :is(.carbon-head p,.carbon-sheet p,.carbon-sheet .row span,.carbon-metrics span) { color: #c2d7cc; }
 #viewpanel .carbon-portal :is(.carbon-head .label,.carbon-account span) { color: #acd9be; }
 #viewpanel .carbon-portal .carbon-account { border-left-color: #739486; }

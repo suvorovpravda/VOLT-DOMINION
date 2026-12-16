@@ -1,0 +1,774 @@
+{
+  "date": "2026-12-16T08:13:53.254Z",
+  "origin": "http://localhost:8787",
+  "vehicule": "scripts/e2e/contrast-audit.page.js (window.__vdContrastAudit) — luminance réelle, alpha composé, dégradés pire-cas",
+  "largeur": 1280,
+  "navigateur": "145.0.7632.6",
+  "builds": {
+    "mac": {
+      "themeApplique": "mac",
+      "bundle": "dc0c74e75500bb12"
+    },
+    "ubuntu": {
+      "themeApplique": "ubuntu",
+      "bundle": "dc0c74e75500bb12"
+    }
+  },
+  "skins": {
+    "mac": {
+      "accueil": {
+        "checked": 39,
+        "fails": 0,
+        "failList": [],
+        "sample": [
+          {
+            "sel": "main.shell > header.mast > div.brand > div",
+            "text": "VOLT DOMINION",
+            "fg": "rgb(238, 242, 250)",
+            "bg": "rgb(4,7,13)",
+            "bgNode": "main.shell > header.mast",
+            "size": 22,
+            "weight": 840,
+            "large": true,
+            "ratio": 17.97,
+            "need": 3
+          },
+          {
+            "sel": "header.mast > div.brand > div > small",
+            "text": "ATLAS · EMPIRE ÉNERGÉTIQUE",
+            "fg": "rgb(159, 176, 200)",
+            "bg": "rgb(4,7,13)",
+            "bgNode": "main.shell > header.mast",
+            "size": 10,
+            "weight": 700,
+            "large": false,
+            "ratio": 9.14,
+            "need": 4.5
+          },
+          {
+            "sel": "main.shell > header.mast > div.headright > button.btn.ghost",
+            "text": "Taille du texte",
+            "fg": "rgb(228, 234, 245)",
+            "bg": "rgb(9,12,18)",
+            "bgNode": "main.shell > header.mast > div.headright > button.btn.ghost",
+            "size": 13,
+            "weight": 400,
+            "large": false,
+            "ratio": 16.21,
+            "need": 4.5
+          },
+          {
+            "sel": "main.shell > header.mast > div.headright > button.btn.ghost",
+            "text": "Paramètres",
+            "fg": "rgb(228, 234, 245)",
+            "bg": "rgb(9,12,18)",
+            "bgNode": "main.shell > header.mast > div.headright > button.btn.ghost",
+            "size": 13,
+            "weight": 400,
+            "large": false,
+            "ratio": 16.21,
+            "need": 4.5
+          },
+          {
+            "sel": "main.shell > header.mast > div.headright > button.btn.ghost",
+            "text": "♫ Spotify",
+            "fg": "rgb(176, 242, 204)",
+            "bg": "rgb(9,12,18)",
+            "bgNode": "main.shell > header.mast > div.headright > button.btn.ghost",
+            "size": 13,
+            "weight": 720,
+            "large": false,
+            "ratio": 15.31,
+            "need": 4.5
+          }
+        ]
+      },
+      "apresConnexion": {
+        "hash": "#poste-overview",
+        "checked": 105,
+        "fails": 0,
+        "failList": [],
+        "sample": [
+          {
+            "sel": "div.os-top > div.os-menus > details.os-mac-menu > summary",
+            "text": "ϟ",
+            "fg": "rgb(230, 237, 246)",
+            "bg": "rgb(26,35,54)",
+            "bgNode": "#os-top",
+            "size": 18,
+            "weight": 750,
+            "large": false,
+            "ratio": 13.33,
+            "need": 4.5
+          },
+          {
+            "sel": "div.os-menus > details.os-mac-menu > div.os-dropdown > strong",
+            "text": "VOLT DOMINION",
+            "fg": "rgb(173, 190, 208)",
+            "bg": "rgb(23,37,57)",
+            "bgNode": "div.os-top > div.os-menus > details.os-mac-menu > div.os-dropdown",
+            "size": 11,
+            "weight": 700,
+            "large": false,
+            "ratio": 5.73,
+            "need": 4.5
+          },
+          {
+            "sel": "div.os-menus > details.os-mac-menu > div.os-dropdown > button",
+            "text": "Console opérateur…",
+            "fg": "rgb(238, 246, 255)",
+            "bg": "rgb(23,37,57)",
+            "bgNode": "div.os-top > div.os-menus > details.os-mac-menu > div.os-dropdown",
+            "size": 12.64,
+            "weight": 500,
+            "large": false,
+            "ratio": 14.16,
+            "need": 4.5
+          },
+          {
+            "sel": "div.os-menus > details.os-mac-menu > div.os-dropdown > button.vd-lot2-revert",
+            "text": "Revenir à l’interface précédente",
+            "fg": "rgb(238, 246, 255)",
+            "bg": "rgb(23,37,57)",
+            "bgNode": "div.os-top > div.os-menus > details.os-mac-menu > div.os-dropdown",
+            "size": 12.64,
+            "weight": 500,
+            "large": false,
+            "ratio": 14.16,
+            "need": 4.5
+          },
+          {
+            "sel": "div.os-menus > details.os-mac-menu > div.os-dropdown > button",
+            "text": "Réglages Système…",
+            "fg": "rgb(238, 246, 255)",
+            "bg": "rgb(23,37,57)",
+            "bgNode": "div.os-top > div.os-menus > details.os-mac-menu > div.os-dropdown",
+            "size": 12.64,
+            "weight": 500,
+            "large": false,
+            "ratio": 14.16,
+            "need": 4.5
+          }
+        ]
+      },
+      "vues": {
+        "ops": {
+          "hash": "#poste-ops",
+          "hashAttendu": "#poste-ops",
+          "via": "pcGo",
+          "checked": 226,
+          "fails": 0,
+          "failList": [],
+          "sample": [
+            {
+              "sel": "div.os-top > div.os-menus > details.os-mac-menu > summary",
+              "text": "ϟ",
+              "fg": "rgb(230, 237, 246)",
+              "bg": "rgb(26,35,54)",
+              "bgNode": "#os-top",
+              "size": 18,
+              "weight": 750,
+              "large": false,
+              "ratio": 13.33,
+              "need": 4.5
+            },
+            {
+              "sel": "div.os-menus > details.os-mac-menu > div.os-dropdown > strong",
+              "text": "VOLT DOMINION",
+              "fg": "rgb(173, 190, 208)",
+              "bg": "rgb(23,37,57)",
+              "bgNode": "div.os-top > div.os-menus > details.os-mac-menu > div.os-dropdown",
+              "size": 11,
+              "weight": 700,
+              "large": false,
+              "ratio": 5.73,
+              "need": 4.5
+            }
+          ]
+        },
+        "market": {
+          "hash": "#poste-market",
+          "hashAttendu": "#poste-market",
+          "via": "pcGo",
+          "checked": 183,
+          "fails": 0,
+          "failList": [],
+          "sample": [
+            {
+              "sel": "div.os-top > div.os-menus > details.os-mac-menu > summary",
+              "text": "ϟ",
+              "fg": "rgb(230, 237, 246)",
+              "bg": "rgb(26,35,54)",
+              "bgNode": "#os-top",
+              "size": 18,
+              "weight": 750,
+              "large": false,
+              "ratio": 13.33,
+              "need": 4.5
+            },
+            {
+              "sel": "div.os-menus > details.os-mac-menu > div.os-dropdown > strong",
+              "text": "VOLT DOMINION",
+              "fg": "rgb(173, 190, 208)",
+              "bg": "rgb(23,37,57)",
+              "bgNode": "div.os-top > div.os-menus > details.os-mac-menu > div.os-dropdown",
+              "size": 11,
+              "weight": 700,
+              "large": false,
+              "ratio": 5.73,
+              "need": 4.5
+            }
+          ]
+        },
+        "projects": {
+          "hash": "#poste-projects",
+          "hashAttendu": "#poste-projects",
+          "via": "pcGo",
+          "checked": 425,
+          "fails": 0,
+          "failList": [],
+          "sample": [
+            {
+              "sel": "div.os-top > div.os-menus > details.os-mac-menu > summary",
+              "text": "ϟ",
+              "fg": "rgb(230, 237, 246)",
+              "bg": "rgb(26,35,54)",
+              "bgNode": "#os-top",
+              "size": 18,
+              "weight": 750,
+              "large": false,
+              "ratio": 13.33,
+              "need": 4.5
+            },
+            {
+              "sel": "div.os-menus > details.os-mac-menu > div.os-dropdown > strong",
+              "text": "VOLT DOMINION",
+              "fg": "rgb(173, 190, 208)",
+              "bg": "rgb(23,37,57)",
+              "bgNode": "div.os-top > div.os-menus > details.os-mac-menu > div.os-dropdown",
+              "size": 11,
+              "weight": 700,
+              "large": false,
+              "ratio": 5.73,
+              "need": 4.5
+            }
+          ]
+        },
+        "map": {
+          "hash": "#poste-map",
+          "hashAttendu": "#poste-map",
+          "via": "pcGo",
+          "checked": 205,
+          "fails": 0,
+          "failList": [],
+          "sample": [
+            {
+              "sel": "div.os-top > div.os-menus > details.os-mac-menu > summary",
+              "text": "ϟ",
+              "fg": "rgb(230, 237, 246)",
+              "bg": "rgb(26,35,54)",
+              "bgNode": "#os-top",
+              "size": 18,
+              "weight": 750,
+              "large": false,
+              "ratio": 13.33,
+              "need": 4.5
+            },
+            {
+              "sel": "div.os-menus > details.os-mac-menu > div.os-dropdown > strong",
+              "text": "VOLT DOMINION",
+              "fg": "rgb(173, 190, 208)",
+              "bg": "rgb(23,37,57)",
+              "bgNode": "div.os-top > div.os-menus > details.os-mac-menu > div.os-dropdown",
+              "size": 11,
+              "weight": 700,
+              "large": false,
+              "ratio": 5.73,
+              "need": 4.5
+            }
+          ]
+        },
+        "mining": {
+          "hash": "#poste-mining",
+          "hashAttendu": "#poste-mining",
+          "via": "pcGo",
+          "checked": 88,
+          "fails": 0,
+          "failList": [],
+          "sample": [
+            {
+              "sel": "div.os-top > div.os-menus > details.os-mac-menu > summary",
+              "text": "ϟ",
+              "fg": "rgb(230, 237, 246)",
+              "bg": "rgb(26,35,54)",
+              "bgNode": "#os-top",
+              "size": 18,
+              "weight": 750,
+              "large": false,
+              "ratio": 13.33,
+              "need": 4.5
+            },
+            {
+              "sel": "div.os-menus > details.os-mac-menu > div.os-dropdown > strong",
+              "text": "VOLT DOMINION",
+              "fg": "rgb(173, 190, 208)",
+              "bg": "rgb(23,37,57)",
+              "bgNode": "div.os-top > div.os-menus > details.os-mac-menu > div.os-dropdown",
+              "size": 11,
+              "weight": 700,
+              "large": false,
+              "ratio": 5.73,
+              "need": 4.5
+            }
+          ]
+        },
+        "fuels": {
+          "hash": "#poste-fuels",
+          "hashAttendu": "#poste-fuels",
+          "via": "pcGo",
+          "checked": 205,
+          "fails": 0,
+          "failList": [],
+          "sample": [
+            {
+              "sel": "div.os-top > div.os-menus > details.os-mac-menu > summary",
+              "text": "ϟ",
+              "fg": "rgb(230, 237, 246)",
+              "bg": "rgb(26,35,54)",
+              "bgNode": "#os-top",
+              "size": 18,
+              "weight": 750,
+              "large": false,
+              "ratio": 13.33,
+              "need": 4.5
+            },
+            {
+              "sel": "div.os-menus > details.os-mac-menu > div.os-dropdown > strong",
+              "text": "VOLT DOMINION",
+              "fg": "rgb(173, 190, 208)",
+              "bg": "rgb(23,37,57)",
+              "bgNode": "div.os-top > div.os-menus > details.os-mac-menu > div.os-dropdown",
+              "size": 11,
+              "weight": 700,
+              "large": false,
+              "ratio": 5.73,
+              "need": 4.5
+            }
+          ]
+        },
+        "agenda": {
+          "hash": "#poste-agenda",
+          "hashAttendu": "#poste-agenda",
+          "via": "pcGo",
+          "checked": 93,
+          "fails": 0,
+          "failList": [],
+          "sample": [
+            {
+              "sel": "div.os-top > div.os-menus > details.os-mac-menu > summary",
+              "text": "ϟ",
+              "fg": "rgb(230, 237, 246)",
+              "bg": "rgb(26,35,54)",
+              "bgNode": "#os-top",
+              "size": 18,
+              "weight": 750,
+              "large": false,
+              "ratio": 13.33,
+              "need": 4.5
+            },
+            {
+              "sel": "div.os-menus > details.os-mac-menu > div.os-dropdown > strong",
+              "text": "VOLT DOMINION",
+              "fg": "rgb(173, 190, 208)",
+              "bg": "rgb(23,37,57)",
+              "bgNode": "div.os-top > div.os-menus > details.os-mac-menu > div.os-dropdown",
+              "size": 11,
+              "weight": 700,
+              "large": false,
+              "ratio": 5.73,
+              "need": 4.5
+            }
+          ]
+        }
+      }
+    },
+    "ubuntu": {
+      "accueil": {
+        "checked": 39,
+        "fails": 0,
+        "failList": [],
+        "sample": [
+          {
+            "sel": "main.shell > header.mast > div.brand > div",
+            "text": "VOLT DOMINION",
+            "fg": "rgb(251, 241, 248)",
+            "bg": "rgb(33,24,31)",
+            "bgNode": "main.shell > header.mast",
+            "size": 22,
+            "weight": 840,
+            "large": true,
+            "ratio": 15.67,
+            "need": 3
+          },
+          {
+            "sel": "header.mast > div.brand > div > small",
+            "text": "ATLAS · EMPIRE ÉNERGÉTIQUE",
+            "fg": "rgb(159, 176, 200)",
+            "bg": "rgb(33,24,31)",
+            "bgNode": "main.shell > header.mast",
+            "size": 10,
+            "weight": 700,
+            "large": false,
+            "ratio": 7.83,
+            "need": 4.5
+          },
+          {
+            "sel": "main.shell > header.mast > div.headright > button.btn.ghost",
+            "text": "Taille du texte",
+            "fg": "rgb(245, 232, 243)",
+            "bg": "rgb(37,29,35)",
+            "bgNode": "main.shell > header.mast > div.headright > button.btn.ghost",
+            "size": 13,
+            "weight": 400,
+            "large": false,
+            "ratio": 13.87,
+            "need": 4.5
+          },
+          {
+            "sel": "main.shell > header.mast > div.headright > button.btn.ghost",
+            "text": "Paramètres",
+            "fg": "rgb(245, 232, 243)",
+            "bg": "rgb(37,29,35)",
+            "bgNode": "main.shell > header.mast > div.headright > button.btn.ghost",
+            "size": 13,
+            "weight": 400,
+            "large": false,
+            "ratio": 13.87,
+            "need": 4.5
+          },
+          {
+            "sel": "main.shell > header.mast > div.headright > button.btn.ghost",
+            "text": "♫ Spotify",
+            "fg": "rgb(245, 232, 243)",
+            "bg": "rgb(37,29,35)",
+            "bgNode": "main.shell > header.mast > div.headright > button.btn.ghost",
+            "size": 13,
+            "weight": 720,
+            "large": false,
+            "ratio": 13.87,
+            "need": 4.5
+          }
+        ]
+      },
+      "apresConnexion": {
+        "hash": "#poste-overview",
+        "checked": 82,
+        "fails": 0,
+        "failList": [],
+        "sample": [
+          {
+            "sel": "main.shell > div.os-top > div.os-status > button.os-audio",
+            "text": "Spotify",
+            "fg": "rgb(176, 242, 204)",
+            "bg": "rgb(11,17,32)",
+            "bgNode": "#main",
+            "size": 12.64,
+            "weight": 720,
+            "large": false,
+            "ratio": 14.72,
+            "need": 4.5
+          },
+          {
+            "sel": "main.shell > div.os-window-bar > div.os-window-controls > button.os-close",
+            "text": "×",
+            "fg": "rgb(255, 255, 255)",
+            "bg": "rgb(198,64,34)",
+            "bgNode": "main.shell > div.os-window-bar > div.os-window-controls > button.os-close",
+            "size": 15,
+            "weight": 700,
+            "large": false,
+            "ratio": 5.05,
+            "need": 4.5
+          },
+          {
+            "sel": "main.shell > div.os-window-bar > div.os-window-controls > button.os-min",
+            "text": "−",
+            "fg": "rgb(255, 255, 255)",
+            "bg": "rgb(85,80,89)",
+            "bgNode": "main.shell > div.os-window-bar > div.os-window-controls > button.os-min",
+            "size": 15,
+            "weight": 700,
+            "large": false,
+            "ratio": 7.84,
+            "need": 4.5
+          },
+          {
+            "sel": "main.shell > div.os-window-bar > div.os-window-controls > button.os-max",
+            "text": "↗",
+            "fg": "rgb(255, 255, 255)",
+            "bg": "rgb(85,80,89)",
+            "bgNode": "main.shell > div.os-window-bar > div.os-window-controls > button.os-max",
+            "size": 15,
+            "weight": 700,
+            "large": false,
+            "ratio": 7.84,
+            "need": 4.5
+          },
+          {
+            "sel": "#os-window-name",
+            "text": "Accueil",
+            "fg": "rgb(230, 238, 251)",
+            "bg": "rgb(27,42,65)",
+            "bgNode": "#os-window-bar",
+            "size": 13.44,
+            "weight": 760,
+            "large": false,
+            "ratio": 12.37,
+            "need": 4.5
+          }
+        ]
+      },
+      "vues": {
+        "ops": {
+          "hash": "#poste-ops",
+          "hashAttendu": "#poste-ops",
+          "via": "pcGo",
+          "checked": 203,
+          "fails": 0,
+          "failList": [],
+          "sample": [
+            {
+              "sel": "main.shell > div.os-top > div.os-status > button.os-audio",
+              "text": "Spotify",
+              "fg": "rgb(176, 242, 204)",
+              "bg": "rgb(11,17,32)",
+              "bgNode": "#main",
+              "size": 12.64,
+              "weight": 720,
+              "large": false,
+              "ratio": 14.72,
+              "need": 4.5
+            },
+            {
+              "sel": "main.shell > div.os-window-bar > div.os-window-controls > button.os-close",
+              "text": "×",
+              "fg": "rgb(255, 255, 255)",
+              "bg": "rgb(198,64,34)",
+              "bgNode": "main.shell > div.os-window-bar > div.os-window-controls > button.os-close",
+              "size": 15,
+              "weight": 700,
+              "large": false,
+              "ratio": 5.05,
+              "need": 4.5
+            }
+          ]
+        },
+        "market": {
+          "hash": "#poste-market",
+          "hashAttendu": "#poste-market",
+          "via": "pcGo",
+          "checked": 160,
+          "fails": 0,
+          "failList": [],
+          "sample": [
+            {
+              "sel": "main.shell > div.os-top > div.os-status > button.os-audio",
+              "text": "Spotify",
+              "fg": "rgb(176, 242, 204)",
+              "bg": "rgb(11,17,32)",
+              "bgNode": "#main",
+              "size": 12.64,
+              "weight": 720,
+              "large": false,
+              "ratio": 14.72,
+              "need": 4.5
+            },
+            {
+              "sel": "main.shell > div.os-window-bar > div.os-window-controls > button.os-close",
+              "text": "×",
+              "fg": "rgb(255, 255, 255)",
+              "bg": "rgb(198,64,34)",
+              "bgNode": "main.shell > div.os-window-bar > div.os-window-controls > button.os-close",
+              "size": 15,
+              "weight": 700,
+              "large": false,
+              "ratio": 5.05,
+              "need": 4.5
+            }
+          ]
+        },
+        "projects": {
+          "hash": "#poste-projects",
+          "hashAttendu": "#poste-projects",
+          "via": "pcGo",
+          "checked": 402,
+          "fails": 0,
+          "failList": [],
+          "sample": [
+            {
+              "sel": "main.shell > div.os-top > div.os-status > button.os-audio",
+              "text": "Spotify",
+              "fg": "rgb(176, 242, 204)",
+              "bg": "rgb(11,17,32)",
+              "bgNode": "#main",
+              "size": 12.64,
+              "weight": 720,
+              "large": false,
+              "ratio": 14.72,
+              "need": 4.5
+            },
+            {
+              "sel": "main.shell > div.os-window-bar > div.os-window-controls > button.os-close",
+              "text": "×",
+              "fg": "rgb(255, 255, 255)",
+              "bg": "rgb(198,64,34)",
+              "bgNode": "main.shell > div.os-window-bar > div.os-window-controls > button.os-close",
+              "size": 15,
+              "weight": 700,
+              "large": false,
+              "ratio": 5.05,
+              "need": 4.5
+            }
+          ]
+        },
+        "map": {
+          "hash": "#poste-map",
+          "hashAttendu": "#poste-map",
+          "via": "pcGo",
+          "checked": 182,
+          "fails": 0,
+          "failList": [],
+          "sample": [
+            {
+              "sel": "main.shell > div.os-top > div.os-status > button.os-audio",
+              "text": "Spotify",
+              "fg": "rgb(176, 242, 204)",
+              "bg": "rgb(11,17,32)",
+              "bgNode": "#main",
+              "size": 12.64,
+              "weight": 720,
+              "large": false,
+              "ratio": 14.72,
+              "need": 4.5
+            },
+            {
+              "sel": "main.shell > div.os-window-bar > div.os-window-controls > button.os-close",
+              "text": "×",
+              "fg": "rgb(255, 255, 255)",
+              "bg": "rgb(198,64,34)",
+              "bgNode": "main.shell > div.os-window-bar > div.os-window-controls > button.os-close",
+              "size": 15,
+              "weight": 700,
+              "large": false,
+              "ratio": 5.05,
+              "need": 4.5
+            }
+          ]
+        },
+        "mining": {
+          "hash": "#poste-mining",
+          "hashAttendu": "#poste-mining",
+          "via": "pcGo",
+          "checked": 65,
+          "fails": 0,
+          "failList": [],
+          "sample": [
+            {
+              "sel": "main.shell > div.os-top > div.os-status > button.os-audio",
+              "text": "Spotify",
+              "fg": "rgb(176, 242, 204)",
+              "bg": "rgb(11,17,32)",
+              "bgNode": "#main",
+              "size": 12.64,
+              "weight": 720,
+              "large": false,
+              "ratio": 14.72,
+              "need": 4.5
+            },
+            {
+              "sel": "main.shell > div.os-window-bar > div.os-window-controls > button.os-close",
+              "text": "×",
+              "fg": "rgb(255, 255, 255)",
+              "bg": "rgb(198,64,34)",
+              "bgNode": "main.shell > div.os-window-bar > div.os-window-controls > button.os-close",
+              "size": 15,
+              "weight": 700,
+              "large": false,
+              "ratio": 5.05,
+              "need": 4.5
+            }
+          ]
+        },
+        "fuels": {
+          "hash": "#poste-fuels",
+          "hashAttendu": "#poste-fuels",
+          "via": "pcGo",
+          "checked": 182,
+          "fails": 0,
+          "failList": [],
+          "sample": [
+            {
+              "sel": "main.shell > div.os-top > div.os-status > button.os-audio",
+              "text": "Spotify",
+              "fg": "rgb(176, 242, 204)",
+              "bg": "rgb(11,17,32)",
+              "bgNode": "#main",
+              "size": 12.64,
+              "weight": 720,
+              "large": false,
+              "ratio": 14.72,
+              "need": 4.5
+            },
+            {
+              "sel": "main.shell > div.os-window-bar > div.os-window-controls > button.os-close",
+              "text": "×",
+              "fg": "rgb(255, 255, 255)",
+              "bg": "rgb(198,64,34)",
+              "bgNode": "main.shell > div.os-window-bar > div.os-window-controls > button.os-close",
+              "size": 15,
+              "weight": 700,
+              "large": false,
+              "ratio": 5.05,
+              "need": 4.5
+            }
+          ]
+        },
+        "agenda": {
+          "hash": "#poste-agenda",
+          "hashAttendu": "#poste-agenda",
+          "via": "pcGo",
+          "checked": 70,
+          "fails": 0,
+          "failList": [],
+          "sample": [
+            {
+              "sel": "main.shell > div.os-top > div.os-status > button.os-audio",
+              "text": "Spotify",
+              "fg": "rgb(176, 242, 204)",
+              "bg": "rgb(11,17,32)",
+              "bgNode": "#main",
+              "size": 12.64,
+              "weight": 720,
+              "large": false,
+              "ratio": 14.72,
+              "need": 4.5
+            },
+            {
+              "sel": "main.shell > div.os-window-bar > div.os-window-controls > button.os-close",
+              "text": "×",
+              "fg": "rgb(255, 255, 255)",
+              "bg": "rgb(198,64,34)",
+              "bgNode": "main.shell > div.os-window-bar > div.os-window-controls > button.os-close",
+              "size": 15,
+              "weight": 700,
+              "large": false,
+              "ratio": 5.05,
+              "need": 4.5
+            }
+          ]
+        }
+      }
+    }
+  },
+  "erreursJS": []
+}

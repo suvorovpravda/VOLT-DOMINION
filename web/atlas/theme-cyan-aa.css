@@ -143,6 +143,9 @@ html[data-ui-shell="os"]:is([data-ui-theme="bank"],[data-ui-theme="admin"]) #gam
 html[data-ui-shell="os"]:is([data-ui-theme="bank"],[data-ui-theme="admin"]) #game :is(.btn.primary,.vd-lot2-tabs button[aria-current],.vd-lot2-tabs button[aria-selected=true],.vd-work-segments button[aria-pressed=true]){
   color:#04121a;background:#22d3ee;border-color:#22d3ee;
 }
+/* Marques/icônes dans un état sélectionné : héritent de la couleur sombre du bouton
+   (sinon cyan #7df3ff sur cyan #22d3ee = 1,4:1 — audit 2026-12-16). */
+html[data-ui-shell="os"]:is([data-ui-theme="bank"],[data-ui-theme="admin"]) #game :is(.btn.primary,.vd-lot2-tabs button[aria-current],.vd-lot2-tabs button[aria-selected=true],.vd-work-segments button[aria-pressed=true]) .vd-desk-nav-mark{color:inherit}
 html[data-ui-shell="os"]:is([data-ui-theme="bank"],[data-ui-theme="admin"]) #game :is(.btn.danger,.warn,.bad){color:#f76d6d}
 html[data-ui-shell="os"]:is([data-ui-theme="bank"],[data-ui-theme="admin"]) #game .btn.danger{background:rgba(247,109,109,.08);border-color:rgba(247,109,109,.4)}
 html[data-ui-shell="os"]:is([data-ui-theme="bank"],[data-ui-theme="admin"]) #game :is(input:not([type=range]),select,textarea){background:#0e1626;color:#e6edf6;border-color:#1f2d47}
@@ -238,7 +241,237 @@ html[data-ui-shell="os"][data-ui-theme="admin"] #game .vd-admin-timeline li{back
 html[data-ui-shell="os"][data-ui-theme="admin"] .vd-admin-stage-guide li{color:#a78bfa!important;background:#101a2c!important;border:1px solid #2a3c5e!important}
 html[data-ui-shell="os"][data-ui-theme="admin"] #main #game #viewpanel .market-hero{background:#0e1626!important;color:#e6edf6!important;border:1px solid #1f2d47!important;border-inline-start:3px solid #a78bfa!important}
 html[data-ui-shell="os"][data-ui-theme="admin"] #main #game #viewpanel :is(.project-cancel-archive,.mine-project-archive){background:#0e1626!important;color:#e6edf6!important;border:1px solid #1f2d47!important}
+/* Bureau d'aide projet (admin) : cartes + panneau en navy DA — remplace le
+   « papier » blanc V183 neutralisé dans desktop-pilot.css (audit 2026-12-16). */
+html[data-ui-shell="os"][data-ui-theme="admin"] #game :is(.project-aid-card,.project-aid-board){background:#0e1626!important;color:#e6edf6!important;border-color:#1f2d47!important}
 /* barre latérale de travail claire -> navy */
 html[data-ui-shell="os"]:is([data-ui-theme="bank"],[data-ui-theme="admin"]) #main :is(.vd-work-side,.vd-work-nav,.os-side,.vd-side){background:#0b1220!important;color:#e6edf6!important}
 html[data-ui-shell="os"]:is([data-ui-theme="bank"],[data-ui-theme="admin"]) #main :is(.vd-work-side,.vd-work-nav,.os-side,.vd-side) :is(button,a,li){color:#9fb0c8!important}
 html[data-ui-shell="os"]:is([data-ui-theme="bank"],[data-ui-theme="admin"]) #main :is(.vd-work-side,.vd-work-nav,.os-side,.vd-side) :is(button,a)[aria-current],html[data-ui-shell="os"]:is([data-ui-theme="bank"],[data-ui-theme="admin"]) #main :is(.vd-work-side,.vd-work-nav,.os-side,.vd-side) :is(button,a).on{background:rgba(34,211,238,.12)!important;color:#7df3ff!important}
+/* Anneau de focus AA sur navy : remplace l'ancien #174b82 (shell.css) invisible
+   sur surfaces sombres — ratio 2,1:1 < 3:1 (audit 2026-12-16). */
+html[data-ui-shell="os"]:is([data-ui-theme="bank"],[data-ui-theme="admin"]) #game :focus-visible{outline-color:#7df3ff}
+
+/* 8. Contrôles de fenêtre OS lisibles (AA) — couche DA, réversible.
+   Glyphes clairs sur surface sombre ; survol = glyphes sombres sur cyan (AA). */
+html[data-ui-shell="os"] .os-window-controls button{
+  color:#cdd6e4;background:#161e2b;border:1px solid #2a3c5e;
+}
+html[data-ui-shell="os"] .os-window-controls button:hover,
+html[data-ui-shell="os"] .os-window-controls:is(:hover,:focus-within) button{
+  color:#0b0e13;background:#7df3ff;border-color:#7df3ff;
+}
+
+/* ---------- 9. Marchés (thème « markets ») : acier/teal hérité -> navy DA ----------
+   Première tranche de « étendre les jetons DA écran par écran » (fiche §4).
+   Remplace, pour ce thème seul, les couleurs codées en dur de market-retours.css
+   (jetons locaux --mk-*), gas-infrastructure.css (teal) et style.css (.market-hero)
+   par la palette §3 de la fiche. 100 % réversible : retirer ce bloc suffit. */
+
+/* 9.1 jetons du desk : navy commun + accent cyan (comme bank / atlas) —
+   sans ce bloc, --vd-ui-accent retombait sur l'accent hérité (onglet actif acier). */
+html[data-ui-shell="os"][data-ui-theme="markets"],html[data-ui-shell="os"] [data-ui-theme="markets"]{
+  --vd-ui-panel:#0b1220; --vd-ui-raised:#0e1626; --vd-ui-accent:#22d3ee; --vd-ui-trim:#0e7f96;
+}
+/* accent « pilot » de Marchés -> cyan DA, comme Banque. La couche pilot
+   (desktop-pilot.css, #main[data-desk-pilot] #vd-work-sections …) porte une
+   spécificité supérieure (deux #id) et impose --pilot-primary:#85d9ff (bleu acier
+   hérité) sur l'onglet actif et le survol ; on reprend ici sa même liste
+   d'attributs + le thème, chargée après elle. Le fond sélectionné (#2a4160)
+   reste celui déjà validé pour Banque/Admin : même chrome DA partout. */
+html[data-ui-shell="os"][data-ui-theme="markets"] #main[data-desk-pilot][data-workspace="on"][data-os-ready=yes]:not([data-os-window=desktop],[data-os-window=minimized]){
+  --pilot-primary:#7df3ff;
+}
+
+/* 9.2 terminal marché : jetons locaux --mk-* réorientés vers la DA */
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .mkt-terminal{
+  --mk-edge:#1f2d47; --mk-ink:#e6edf6; --mk-dim:#9fb0c8; --mk-key:#7df3ff; --mk-mark:#101a2c;
+}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game :is(.mkt-head,.mkt-board-chip,.mkt-operator-note,.mkt-read-brief,.operator-nexus){
+  background:#0e1626;border-color:#1f2d47;color:#e6edf6;
+}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .mkt-head h2{color:#e6edf6}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .mkt-head .label{color:#7df3ff}
+
+/* 9.3 héros de marché : base navy + liseré d'accent DA par marché (au lieu des
+   radiaux hérités brun/violet/vert) ; l'état reste doublé par le texte du label. */
+html[data-ui-shell="os"][data-ui-theme="markets"] #game #viewpanel .market-hero{
+  background:linear-gradient(115deg,#0e1626,#101a2c);border:1px solid #1f2d47;border-inline-start:3px solid #22d3ee;
+}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game #viewpanel .market-hero h2{color:#e6edf6}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game #viewpanel .market-hero p{color:#9fb0c8}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game #viewpanel .market-hero .label{color:#7df3ff}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game #viewpanel .market-hero:is(.equity,.crypto){border-inline-start-color:#a78bfa}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game #viewpanel .market-hero:is(.equity,.crypto) .label{color:#c9b8ff}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game #viewpanel .market-hero.carbon{border-inline-start-color:#3ddc97}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game #viewpanel .market-hero.carbon .label{color:#3ddc97}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game #viewpanel .market-hero.training{border-inline-start-color:#5ea2f7}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game #viewpanel .market-hero.training .label{color:#5ea2f7}
+
+/* 9.4 infrastructure gaz : teal codé en dur -> navy DA + états sémantiques */
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-hub{border:1px solid #1f2d47;background:linear-gradient(125deg,#0e1626,#0b1220 59%)}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-hub>header h3{color:#e6edf6}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-hub>header p,html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-hub .meta{color:#9fb0c8}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-summary>div{border:1px solid #1f2d47;background:#101a2c}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-summary small{color:#9fb0c8}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-summary strong{color:#e6edf6}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-site{border-top:1px solid #1f2d47}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-site-head h4{color:#e6edf6}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-chain{color:#7b8da5}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-next{color:#9fb0c8;border-left:3px solid #22d3ee}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-card{background:#0e1626;border:1px solid #1f2d47}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-step{border-bottom:1px solid #1f2d47;color:#9fb0c8}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-step strong{color:#e6edf6}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-step.on strong{color:#3ddc97}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-step.pending strong{color:#f5b84d}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-store{color:#9fb0c8}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-store strong{color:#3ddc97}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-incoming{color:#7b8da5}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-order{border-top:1px solid #1f2d47}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-order p{color:#7b8da5}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-ticket>label{color:#e6edf6}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-ticket>small{color:#7b8da5}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-ticket-controls input{background:#0e1626;border:1px solid #1f2d47;color:#e6edf6}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-order-reason{color:#f5b84d}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-live-panel{border:1px solid #1f2d47;background:#0e1626}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-live-kpis>div{border:1px solid #1f2d47}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-live-kpis small,html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-live-lots small{color:#9fb0c8}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-live-kpis strong{color:#e6edf6}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-live-lots li{border-top:1px solid #1f2d47}
+html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-surplus{border:1px solid rgba(61,220,151,.45);background:rgba(61,220,151,.08)}
+
+/* ---------- 10. Minage (thème « mining ») : teal/violet hérité -> navy DA ----------
+   Deuxième tranche de « étendre les jetons DA écran par écran » (fiche §4).
+   Trois sources legacy : jetons locaux --mine-* teal (mining-revue.css), héros
+   teal codé en dur (style.css) + dégradé graphite (graphite.css), et accent
+   violet hérité du bloc « mining » de shell.css. Tout est réorienté vers la
+   palette §3, pour ce thème seulement. 100 % réversible : retirer ce bloc suffit. */
+
+/* 10.1 jetons du desk : navy commun + accent cyan (comme markets / bank) —
+   remplace le violet hérité (shell.css --vd-ui-accent:#e1cbff) ; .mine-os-page
+   lit ces jetons, il suit donc automatiquement. */
+html[data-ui-shell="os"][data-ui-theme="mining"],html[data-ui-shell="os"] [data-ui-theme="mining"]{
+  --vd-ui-panel:#0b1220; --vd-ui-raised:#0e1626; --vd-ui-accent:#22d3ee; --vd-ui-trim:#0e7f96;
+}
+/* accent « pilot » de Minage -> cyan DA (même mécanisme que §9 : la couche
+   pilot impose #85d9ff sur #main avec une spécificité supérieure) */
+html[data-ui-shell="os"][data-ui-theme="mining"] #main[data-desk-pilot][data-workspace="on"][data-os-ready=yes]:not([data-os-window=desktop],[data-os-window=minimized]){
+  --pilot-primary:#7df3ff;
+}
+
+/* 10.2 jetons minage : --mine-* teal -> navy DA (consommateurs : onglets,
+   contrôles, états vides, grille de travail via mining-revue.css) */
+html[data-ui-shell="os"][data-ui-theme="mining"] #game .mine-page{
+  --mine-ink:#e6edf6; --mine-muted:#9fb0c8; --mine-panel:#0e1626; --mine-border:#1f2d47; --mine-accent:#7df3ff;
+}
+
+/* 10.3 héros minage : base navy + liseré cyan (remplace le radial teal
+   style.css/mining-revue.css et le dégradé graphite de graphite.css).
+   Le héros porte aussi .mine-os-page : desktop-pilot.css:184 (#main[…]
+   #viewpanel .mine-os-page, spécificité (2,2,1)) y pose background:none +
+   border:0 — il faut le même préfixe #main pour le surpasser. */
+html[data-ui-shell="os"][data-ui-theme="mining"] #main[data-desk-pilot=mining] #viewpanel .mine-hero{
+  background:linear-gradient(115deg,#0e1626,#101a2c);border:1px solid #1f2d47;border-inline-start:3px solid #22d3ee;
+}
+html[data-ui-shell="os"][data-ui-theme="mining"] #viewpanel .mine-hero h2{color:#e6edf6}
+html[data-ui-shell="os"][data-ui-theme="mining"] #viewpanel .mine-hero p{color:#9fb0c8}
+html[data-ui-shell="os"][data-ui-theme="mining"] #viewpanel .mine-hero .label{color:#7df3ff}
+html[data-ui-shell="os"][data-ui-theme="mining"] #viewpanel .mine-sign{border-color:rgba(34,211,238,.55);background:rgba(34,211,238,.12);color:#7df3ff}
+
+/* 10.4 bandeau de stats et grille de travail : dégradés codés en dur -> navy */
+html[data-ui-shell="os"][data-ui-theme="mining"] #viewpanel :is(.mine-stat-strip>div,.mine-work-grid>section){background:linear-gradient(135deg,#0e1626,#101a2c);border-color:#1f2d47}
+
+/* ---------- 11. Atlas (thème « atlas ») : chrome legacy -> navy DA ----------
+   Troisième tranche. La surface carte (.eum) suit déjà les jetons §1 ; restent
+   legacy : barre d'outils graphite, cartes/KPI atlas (bordures #496177 de
+   player-finish.css), panneaux d'inspection / comparaison / périmètre, pins et
+   états d'actifs sur la carte. La géographie de la carte (frontières, rivières,
+   toponymes) garde volontairement sa palette géographique.
+   100 % réversible : retirer ce bloc suffit. */
+
+/* 11.1 accent « pilot » d'Atlas -> cyan DA (même mécanisme que §9/§10) */
+html[data-ui-shell="os"][data-ui-theme="atlas"] #main[data-desk-pilot][data-workspace="on"][data-os-ready=yes]:not([data-os-window=desktop],[data-os-window=minimized]){
+  --pilot-primary:#7df3ff;
+}
+
+/* 11.2 barre d'outils et en-tête atlas : graphite -> navy DA */
+html[data-ui-shell="os"][data-ui-theme="atlas"] #viewpanel .eum-toolbar{background:linear-gradient(154deg,#0e1626,#0b1220 65%);border-color:#1f2d47;color:#e6edf6}
+html[data-ui-shell="os"][data-ui-theme="atlas"] #viewpanel :is(.vd-atlas-head,.vd-atlas-head h2){color:#e6edf6}
+html[data-ui-shell="os"][data-ui-theme="atlas"] #viewpanel :is(.vd-atlas-kicker,.vd-atlas-head .label){color:#7df3ff}
+html[data-ui-shell="os"][data-ui-theme="atlas"] #viewpanel :is(.vd-atlas-source,.vd-atlas-vector-status){color:#9fb0c8}
+html[data-ui-shell="os"][data-ui-theme="atlas"] #viewpanel :is(.vd-atlas-vector-bar,.vd-atlas-vector-deck){background:#0e1626;border-color:#1f2d47}
+
+/* 11.3 cartes et KPI : bordures legacy (player-finish #496177) et radiaux -> navy DA */
+html[data-ui-shell="os"][data-ui-theme="atlas"] #game :is(.card,.tile,.mapcard){background:linear-gradient(154deg,#0e1626,#0b1220 65%);border-color:#1f2d47;color:#e6edf6}
+/* Les cartes atlas sont d'abord posées par desktop-pilot.css:88 (#main[…]
+   #viewpanel :is(.card,.tile,…), spécificité (2,2,0)) et la bordure mac par
+   macos-renewal.css:9 (:root[…] #main[…] #game :is(.card,.tile), (2,3,1)) :
+   aucune règle explicite ne peut les battre -> on surcharge LEURS jetons.
+   Le bloc de jetons pilot a une spécificité (1,7,0) : il faut la même longue
+   liste d'attributs que §9.1 (+ le thème) pour passer devant. */
+html[data-ui-shell="os"][data-ui-theme="atlas"] #main[data-desk-pilot][data-workspace="on"][data-os-ready=yes]:not([data-os-window=desktop],[data-os-window=minimized]){--pilot-card:#0e1626;--pilot-border:#1f2d47;--pilot-surface:#0b1220;--pilot-side:#0b1220}
+html[data-ui-shell="os"][data-ui-theme="atlas"]{--vd-hairline:#1f2d47}
+html[data-ui-shell="os"][data-ui-theme="atlas"] #viewpanel .atlas-kpi{border-color:#1f2d47;background:linear-gradient(154deg,#0e1626,#0b1220 65%)}
+html[data-ui-shell="os"][data-ui-theme="atlas"] #viewpanel :is(.atlas-kpi span,.atlas-inspect-head small,.atlas-asset-row small,.wear-status small){color:#9fb0c8}
+html[data-ui-shell="os"][data-ui-theme="atlas"] #viewpanel .atlas-kpi strong{color:#e6edf6}
+html[data-ui-shell="os"][data-ui-theme="atlas"] #viewpanel .atlas-inspect-actions{border-color:#1f2d47}
+
+/* 11.4 tableau de comparaison et guide de périmètre : teal -> navy + états DA */
+html[data-ui-shell="os"][data-ui-theme="atlas"] #viewpanel .atlas-comparison thead{background:#0e1626}
+html[data-ui-shell="os"][data-ui-theme="atlas"] #viewpanel .atlas-comparison :is(th,td){border-color:#1f2d47}
+html[data-ui-shell="os"][data-ui-theme="atlas"] #viewpanel .atlas-comparison th small{color:#7df3ff}
+html[data-ui-shell="os"][data-ui-theme="atlas"] #viewpanel .atlas-comparison td:nth-child(2){background:rgba(61,220,151,.10);color:#e6edf6}
+html[data-ui-shell="os"][data-ui-theme="atlas"] #viewpanel .atlas-scope-guide{border-color:#1f2d47;background:#0e1626}
+html[data-ui-shell="os"][data-ui-theme="atlas"] #viewpanel .atlas-scope-guide dt{color:#9fb0c8}
+html[data-ui-shell="os"][data-ui-theme="atlas"] #viewpanel .atlas-authority{border-inline-start-color:#3ddc97}
+
+/* 11.5 carte : pins d'actifs, lecture large, rangs d'actifs, états -> navy + états DA */
+html[data-ui-shell="os"][data-ui-theme="atlas"] #viewpanel :is(.eu-asset-pin,.eu-asset-group>small){background:rgba(14,22,38,.96);border-color:#1f2d47}
+html[data-ui-shell="os"][data-ui-theme="atlas"] #viewpanel .eu-asset-pin:hover,html[data-ui-shell="os"][data-ui-theme="atlas"] #viewpanel .eu-asset-pin:focus-visible{background:#2a4160}
+html[data-ui-shell="os"][data-ui-theme="atlas"] #viewpanel #euro-wide-readout{border-color:#1f2d47;background:rgba(11,18,32,.94)}
+html[data-ui-shell="os"][data-ui-theme="atlas"] #viewpanel .atlas-asset-row{border-color:#1f2d47}
+html[data-ui-shell="os"][data-ui-theme="atlas"] #viewpanel .atlas-asset-row.selected{border-color:#22d3ee;background:rgba(34,211,238,.10)}
+html[data-ui-shell="os"][data-ui-theme="atlas"] #viewpanel :is(.state-build,.state-wiring,.state-inspection){color:#f5b84d}
+html[data-ui-shell="os"][data-ui-theme="atlas"] #viewpanel .state-unwired{color:#f76d6d}
+html[data-ui-shell="os"][data-ui-theme="atlas"] #viewpanel .state-on{color:#3ddc97}
+html[data-ui-shell="os"][data-ui-theme="atlas"] #viewpanel .state-off{color:#9fb0c8}
+html[data-ui-shell="os"][data-ui-theme="atlas"] #viewpanel .state-repair{color:#c9b8ff}
+html[data-ui-shell="os"][data-ui-theme="atlas"] #viewpanel .eu-line-post{fill:#3ddc97;stroke:#101a2c}
+html[data-ui-shell="os"][data-ui-theme="atlas"] #viewpanel .inspection-note{border-color:rgba(245,184,77,.45);background:rgba(245,184,77,.08);color:#f7d9a0}
+html[data-ui-shell="os"][data-ui-theme="atlas"] #viewpanel .wear-status meter{accent-color:#22d3ee}
+
+/* ---------- 12. Agenda (thème « agenda ») : legacy olive/ardoise -> navy + violet DA ----------
+   Quatrième et dernière tranche. L'Agenda partage la famille violet de
+   l'Administration (§1 : accent #a78bfa) : le « pilot » d'agenda reprend donc
+   le violet #c9b8ff déjà validé pour admin (desktop-pilot.css:34-36), les
+   cartes héritent du navy DA (surcharge des jetons pilot, même piège de
+   spécificité qu'§11), et les rules legacy de game-agenda.css (bordures
+   ardoise #47566b, accent #61bcee, alerte #edb776) basculent sur la palette
+   DA §3. Le bouton primary des filtres reste cyan (§6, motif validé commun à
+   tous les postes). 100 % réversible : retirer ce bloc suffit. */
+
+/* 12.1 accent « pilot » d'Agenda -> violet DA (famille admin) */
+html[data-ui-shell="os"][data-ui-theme="agenda"] #main[data-desk-pilot][data-workspace="on"][data-os-ready=yes]:not([data-os-window=desktop],[data-os-window=minimized]){
+  --pilot-primary:#c9b8ff;
+}
+
+/* 12.2 cartes agenda : jetons pilot surchargés (desktop-pilot.css:88, (2,2,0))
+   + bordure mac (macos-renewal.css:9) + jeton hairline */
+html[data-ui-shell="os"][data-ui-theme="agenda"] #main[data-desk-pilot][data-workspace="on"][data-os-ready=yes]:not([data-os-window=desktop],[data-os-window=minimized]){--pilot-card:#0e1626;--pilot-border:#1f2d47;--pilot-surface:#0b1220;--pilot-side:#0b1220}
+html[data-ui-shell="os"][data-ui-theme="agenda"]{--vd-hairline:#1f2d47}
+
+/* 12.3 bandeau, en-têtes et textes secondaires -> navy DA */
+html[data-ui-shell="os"][data-ui-theme="agenda"] #game .vd-agenda-banner{color:#e6edf6;background:#0e1626;border-color:#1f2d47}
+html[data-ui-shell="os"][data-ui-theme="agenda"] #game .vd-agenda-banner small{color:#9fb0c8}
+html[data-ui-shell="os"][data-ui-theme="agenda"] #game :is(.vd-agenda-week h2,.vd-agenda-week .btn strong){color:#e6edf6}
+html[data-ui-shell="os"][data-ui-theme="agenda"] #game :is(.vd-agenda-week .label,.vd-agenda-week .vd-agenda-kicker){color:#c9b8ff}
+html[data-ui-shell="os"][data-ui-theme="agenda"] #game :is(.vd-agenda-week .meta,.vd-agenda-week small,.vd-agenda-week .btn small){color:#9fb0c8}
+
+/* 12.4 calendrier hebdo : bordures ardoise/olive -> navy + états DA */
+html[data-ui-shell="os"][data-ui-theme="agenda"] #game .vd-agenda-week .vd-agenda-calendar>li{border-color:#1f2d47;background:#101a2c}
+html[data-ui-shell="os"][data-ui-theme="agenda"] #game .vd-agenda-week .vd-agenda-calendar>li[data-today=true]{border-color:#a78bfa}
+html[data-ui-shell="os"][data-ui-theme="agenda"] #game .vd-agenda-calendar :is([data-urgency=late],[data-urgency=urgent]){border-color:rgba(245,184,77,.55)}
+html[data-ui-shell="os"][data-ui-theme="agenda"] #game .vd-agenda-week .vd-agenda-calendar ul :is([data-priority=late],[data-priority=urgent]){color:#f5b84d}
+html[data-ui-shell="os"][data-ui-theme="agenda"] #game .vd-agenda-events li{border-bottom-color:#1f2d47}
+html[data-ui-shell="os"][data-ui-theme="agenda"] #game .vd-agenda-filters fieldset{border-color:#1f2d47}
+html[data-ui-shell="os"][data-ui-theme="agenda"] #game .vd-agenda-week .vd-agenda-count{background:#101a2c;color:#9fb0c8}

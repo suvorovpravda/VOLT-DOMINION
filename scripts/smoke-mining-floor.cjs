@@ -1,6 +1,6 @@
 const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
 const ctx=vm.createContext({});
-vm.runInContext(["hubs.js","mining.js","mining-floor.js","campaign-setup.js","grid.js"].map(f=>fs.readFileSync("engine/"+f,"utf8")).join("\n")+"\nthis.G=GRID;this.floor=mineFloorView;",ctx);
+vm.runInContext(["history-2025.js","hubs.js","region-archive.js","mining-history.js","finance-cents.js","finance-ledger.js","xch-market.js","xch-campaign.js","chia-report.js","mining.js","mining-floor.js","mining-rd.js","climate-2025.js","campaign-setup.js","consulting.js","line-plans.js","madrid.js","gpu-compute.js","hr-tax.js","restructuring.js","capital-recovery.js","prospect-deals.js","agenda.js","sector-transport.js","competition.js","energy-crisis.js","private-links.js","offshore.js","offshore-campaign.js","upstream-fuels.js","upstream-campaign.js","lot4-infrastructure.js","lot7-compute.js","lot7-mix.js","lot7-research-mix.js","lot7-fission-finance.js","lot7-mutation.js","lot7-hydrogen.js","lot7-nuclear.js","lot7-infrastructure.js","lot7-infra-finance.js","forwards.js","diagnostic.js","spot-simulator.js","grid.js"].map(f=>fs.readFileSync("engine/"+f,"utf8")).join("\n")+"\nthis.G=GRID;this.floor=mineFloorView;",ctx);
 const s=ctx.G.fresh();
 s.mining.buildings=[{id:2,z:0,kind:"hall",stage:"ready",end:null}];
 s.mining.fleet=[{id:4,rigs:50,host:"local",building:2,site:0,at:0,end:null,wireAt:0,machine:"cpu",asset:"XMR",plan:"growth",source:"grid",paused:false,started:true},
