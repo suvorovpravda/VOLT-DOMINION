@@ -1,36 +1,78 @@
 # Reprise — Refonte DA Volt Dominion (fiche unique versionnée)
 
-**Référence maquette validée (PC propriétaire, pas encore dans le dépôt) :**
-- Structure Conduite « FIGÉE » : `C:\Users\Utilisateur\Documents\Strata\Workspace\VD-MODERNISATION-2026-12-15\reference\maquette-conduite-FIGEE-2026-12-15.html`
-- DA cyan/violet « témoin AA » : `...\VD-MODERNISATION-2026-12-15\maquettes\pilotage-cyan-aa.html`
-- Commande d'aperçu maquette : ouvrir le fichier dans un navigateur (statique, sans serveur).
-- Empreinte du build web courant : voir `git rev-parse HEAD` + hash `BUILD_VERSION` dans `dist/server/index.js`.
+**Dernière mise à jour :** 2026-12-16 — porte d'entrée contraste WCAG AA fermée sur les deux skins (mac + ubuntu) : 0 échec sur les 4 écrans audités. Premier parcours Conduite démontré jusqu'à « écart → cause » (diagnostic).
 
-**Branche de refonte :** `refonte-ui` (à partir de `main`).
-**Build réellement servi :** jamais « en ligne » sans build identifié ; l'aperçu local est `scripts/e2e/preview-owner.mjs <port>` (SQLite jetable, sauvegarde injectée) ou `preview-server.mjs`.
+## 1. Référence maquette validée (versionnée dans ce dépôt)
 
-## Palette de référence (jetons DA, AA)
+| Maquette | Chemin dépôt | SHA-256 | Taille |
+|---|---|---|---|
+| Structure Conduite « FIGÉE » | `docs/maquettes/maquette-conduite-FIGEE-2026-12-15.html` | `210316DBC43D8301D80A158E4C75347ED887BE2160A5C97F876C98E3DC758C6A` | 57 117 o |
+| DA cyan/violet « témoin AA » | `docs/maquettes/pilotage-cyan-aa.html` | `5F9D66CE35D923DD1446DD0AA2BE891B599825DA8DCFE88E4C4E79B8F1363312` | 38 332 o |
+
+- Aperçu maquette : ouvrir le fichier dans un navigateur (statique, sans serveur) — voir `docs/maquettes/README.md`.
+- Source externe d'origine (avant refonte) : `C:\Users\Utilisateur\Documents\Strata\Workspace\VD-MODERNISATION-2026-12-15\` — contenu identique, miroir versionné dans `docs/maquettes/`.
+
+## 2. Branche, build, aperçu
+
+- **Branche de refonte :** `refonte-ui` (à partir de `main` @ `aed9ab2`) → `origin` = dépôt privé `suvorovpravda/VOLT-DOMINION`. **Aucun déploiement** : la colonne « En ligne » reste « non » tant qu'aucun build n'est identifié comme servi.
+- **Build réellement servi (aperçu local) :** `dist/server/index.js` (ignoré par git), rebuild du 2026-12-16 06:45 ; identifiant de bundle `style.css?v=a087cef81b4c67ac`. Correctifs CSS vérifiés dans la page servie (style calculé `background: rgb(14,22,38)` sur `.project-aid-card`).
+- **Aperçu isolé :** `scripts/e2e/preview-server.mjs` — D1 SQLite `:memory:`, partie fraîche J1, cookie de session injecté. **Jamais la sauvegarde réelle.**
+
+## 3. Palette de référence (jetons DA, AA)
+
 - surfaces : fond `#04070d`, panneau `#0b1220`, panneau2 `#0e1626`, bordure `#1f2d47`
 - texte : principal `#e6edf6`, secondaire `#9fb0c8`, tertiaire `#7b8da5`
 - accents (guident le regard, n'écrivent pas l'essentiel) : cyan `#22d3ee` / `#7df3ff`, violet `#a78bfa`
 - états métier : bien `#3ddc97`, alerte `#f5b84d`, refus `#f76d6d`, info `#5ea2f7` — toujours doublés d'un texte/icône, jamais couleur seule.
+- **Note :** aucun thème clair n'existe côté client — « clair et sombre » = deux skins sombres (mac / ubuntu, via `localStorage["volt-appearance"]`). Ne pas inventer un thème clair en silence.
 
-## Statut par écran
+## 4. Statut par écran
+
 | Écran | Maquette validée | Intégré | Raccordé moteur | Testé | En ligne | Défaut restant | Prochaine action |
 |---|---|---|---|---|---|---|---|
-| Bureau + navigation | pilotage-cyan-aa | partiel (shell os) | oui (worker) | navigation vérifiée | non | contrôles fenêtre illisibles (corrigé couche DA, à re-mesurer) | re-mesurer AA + capture clair/sombre |
-| Conduite | FIGEE conduite | non (structure à porter) | oui (devis/reçu moteur) | parcours devis sans débit OK (smoke) | non | portage layout FIGEE (entonnoir, bannière, cartes levier) | porter le layout FIGEE sur `#game` |
-| Banque | — | non (traitement clair V197) | oui | relevé OK | non | lisibilitéclair/sombre à valider | audit AA clair + sombre |
-| Administration | — | non | oui | — | non | idem Banque | idem Banque |
+| Bureau + navigation | pilotage-cyan-aa | partiel (shell os) | oui (worker) | navigation vérifiée + AA re-mesuré : Accueil/hub 112 vérifs 0 échec (mac), 89/0 (ubuntu) | non | — | étendre l'audit aux fenêtres OS |
+| Conduite | FIGEE conduite | partiel (parcours raccordé sur structure actuelle) | oui (devis/reçu moteur) | AA : 237 vérifs 0 échec (mac) / 215/0 (ubuntu) ; parcours « écart → cause » jouable (§6) | non | layout FIGEE non porté sur `#game` ; parcours complet (reçu) verrouillé par les gates du jeu | porter le layout FIGEE ; démontrer le reçu sur partie avancée |
+| Banque | — | oui (V197 navy + « papier » V183 neutralisé) | oui | AA : 194 vérifs 0 échec (mac) / 171/0 (ubuntu) — preuve `04-banque-navy-0-fails.png` | non | — | étendre la DA aux vues Banque restantes |
+| Administration | — | oui (V197 navy + project-aid navy) | oui | AA : 436 vérifs 0 échec (mac) / 413/0 (ubuntu) — preuve `05-admin-projects-navy-0-fails.png` | non | — | étendre la DA aux vues admin restantes |
 | Atlas / Marchés / Minage / Agenda | — | non | oui | marchés du groupe OK (smoke+live) | non | DA à étendre | étendre jetons DA écran par écran |
 
-## Preuves de contraste (mesures au niveau des jetons)
-- Audit live (build sombre) : seuls échecs initiaux = contrôles fenêtre OS `1,09:1` (glyphe sombre sur fond sombre). Corrigé par couche DA (glyphe clair `#cdd6e4` sur `#161e2b`, survol sombre sur cyan). Re-mesure attendue `≥4,5:1`.
-- Méthode : `browser_evaluate` luminance WCAG sur le fond réellement sous le texte + contrôle visuel manuel ; seuils 4,5:1 texte courant, 3:1 grand texte/contrôles.
+## 5. Porte contraste WCAG AA — résultats du 2026-12-16
 
-## Règles de reprise
+Méthode : `scripts/e2e/contrast-audit.page.js` (injecté via `window.__auditVD()`, disparaît au rechargement) — luminance réelle sur le fond sous le texte (composition alpha, dégradés en pire-cas, opacité des ancêtres) ; seuils 4,5:1 texte courant, 3:1 grand texte + contrôles UI.
+
+| Écran | Skin mac | Skin ubuntu |
+|---|---|---|
+| Accueil / hub | 112 vérifs / 0 échec | 89 / 0 |
+| Conduite (`#poste-ops`) | 237 / 0 | 215 / 0 |
+| Banque (`#poste-market`) | 194 / 0 | 171 / 0 |
+| Administration (`#poste-projects`) | 436 / 0 (18 avant correctif) | 413 / 0 |
+
+Racines identifiées et corrigées :
+1. `web/ui/desktop-pilot.css` — « light theme » V183 du bureau d'aide projet (cartes `#fff`, libellés hérités `#9fb0c8` → 2,2:1) : 18 échecs AA sur `#poste-projects`. Bloc neutralisé, règles structurelles conservées.
+2. `web/ui/player-finish.css` — thème clair V183 complet Banque/Admin (`#F5F7FA`, jetons `--vd-ui-*` clairs) : jusqu'à 81 échecs sur `#poste-market`. Couleurs claires neutralisées ; seules les déclarations structurelles restent (original conservé dans l'historique git).
+3. Tokens bureau `--pilot-*` (Banque/Admin) et tons de la barre vitale conçus pour fond clair → migrés en navy (`#0B1120` / `#111827` ; tons vitaux `#fbbf86` / `#72e6b1` / `#a8ccff` AA sur `#121b2b`).
+4. `web/atlas/theme-cyan-aa.css` (chargée en dernier) : règle navy `.project-aid-card` / `.project-aid-board` → `#0e1626` ; `:focus-visible` `#7df3ff` (l'ancien `#174b82` était à 2,1:1 sur navy) ; `.vd-desk-nav-mark{color:inherit}` dans les boutons sélectionnés (cyan sur cyan = 1,4:1).
+
+Rationale : les maquettes approuvées sont sombres et l'intention V197 est navy (« bat le papier ») — neutraliser l'héritage clair V183 complète la conversion sombre, ce n'est pas une régression.
+
+Preuves : `docs/preuves/refonte-ui-2026-12-16/` — `00`–`03` = état avant correctifs (mac), `04` Banque navy 0 échec, `05` Administration navy 0 échec.
+
+## 6. Premier parcours jouable — Conduite (« écart → cause → comparaison → devis → confirmation → reçu »)
+
+Démontré en aperçu live (2026-12-16, partie fraîche J1, horloge à t=0) :
+
+- **« Écart → cause » : JOUABLE.** « Ouvrir le diagnostic » → rapport lecture seule `ANALYSE / LECTURE SEULE` : réseau au relevé (public servi, déficit, prix d'import), bilan par secteur raccordé, postes à examiner, pas mesurés.
+- **Verrous légitimes du jeu sur partie fraîche** (pas des boutons décoratifs) :
+  - réparation : le moteur exige `wear ≥ 0,25` (double garde UI `web/client.js` + `engine/grid.js` — « Entretien indisponible ou inutile. ») ; usure d'usine à t=0 = 0.
+  - calibration du plafond d'effacement spot (le flux qui émet le **reçu serveur**) : exige `spotProtection` non-null (`dispatchPolicyDesk` renvoie `""` si null) ; `spotProtection = null` à t=0.
+- Le temps n'avance qu'en réel (vitesse ×1–×16 ou veille d'1 h simulée / 20 min réelles) — pas de saut instantané.
+- **Reste à faire :** démonstration complète « comparaison des devis → confirmation explicite → reçu + effet réel » sur une partie avancée (usure ≥ 25 % ou spot activé). Flux cible = chantier 1 « Analyse et diagnostic complet » (`web/atlas/hub-retours.js` : « Simule et calibre le seuil d'effacement spot dans Conduite »).
+
+## 7. Règles de reprise
+
 - Ne jamais marquer « en ligne » sans identifier le build servi.
 - Ne pas confondre maquette, habillage CSS, intégration moteur et livraison.
 - Chaque écran : comprendre ce qu'il montre, pourquoi, et quelle décision il permet.
-- Respecter le thème choisi (clair/sombre) ; vérifier 960/1280/1440 px.
+- Respecter le thème choisi (mac/ubuntu, tous deux sombres) ; vérifier 960/1280/1440 px.
 - Worker + SQLite = source de vérité ; jamais la sauvegarde réelle pour tester l'interface.
+- Mettre cette fiche à jour dans le même commit que le travail.

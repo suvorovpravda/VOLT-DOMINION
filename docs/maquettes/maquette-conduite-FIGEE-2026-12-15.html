@@ -1,0 +1,774 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Volt Dominion · Conduite — maquette de refonte</title>
+<style>
+:root{
+  --bg:#0b0e13; --panel:#131820; --panel2:#0f141b; --line:#242d3a; --line2:#1b2330;
+  --txt:#e7eaf0; --mut:#9aa4b2; --dim:#6b7686;
+  --amber:#d99950; --amber2:#e8b477; --good:#5ec26e; --bad:#ef6a6a; --warn:#e6b455; --info:#6aa5f0;
+  --mono:"Cascadia Mono","JetBrains Mono",Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.5 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip;}
+h1,h2,h3,h4{margin:0;font-weight:650}
+p{margin:.35rem 0}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--txt);padding:.42rem .8rem}
+button:hover{border-color:var(--amber)}
+button.primary{background:var(--amber);border-color:var(--amber);color:#171310;font-weight:650}
+button.primary:hover{background:var(--amber2)}
+button.ghost{background:transparent}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+select{font:inherit;background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:.35rem .5rem}
+small{color:var(--mut)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px 60px}
+/* ---------- header ---------- */
+header.top{border-bottom:1px solid var(--line);background:linear-gradient(180deg,#10151d,#0b0e13);padding:14px 0 12px;position:sticky;top:0;z-index:40}
+.top .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.brand{font-size:15px;letter-spacing:.4px}
+.brand b{color:var(--amber2)}
+.pill{display:inline-block;font-size:11px;border:1px solid var(--amber);color:var(--amber2);border-radius:99px;padding:1px 9px;margin-left:8px;vertical-align:2px}
+.campaign{font-size:13px;color:var(--mut)}
+.campaign b{color:var(--txt)}
+.demo-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12.5px;color:var(--mut)}
+.demo-controls label{display:flex;gap:6px;align-items:center}
+/* ---------- legend / badges ---------- */
+.legend{display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:12px;color:var(--mut);padding:10px 0 2px}
+.tag{display:inline-block;font:600 10.5px/1.5 var(--mono);border-radius:5px;padding:0 5px;margin-left:5px;vertical-align:1px;white-space:nowrap}
+.tag.moteur{color:#8fd6a0;background:#12291a;border:1px solid #245132}
+.tag.creer{color:#f0b579;background:#2b1f10;border:1px dashed #7a5a2e}
+.tag.estim{color:#9cc4f5;background:#122036;border:1px solid #2b4a74}
+.tag.mesure{color:#f2a3a3;background:#2d1517;border:1px solid #6d2f33}
+body.nosrc .tag{display:none}
+/* ---------- funnel ---------- */
+nav.funnel{display:flex;gap:6px;overflow-x:auto;padding:12px 0 4px;position:sticky;top:64px;z-index:35;background:var(--bg)}
+.fchip{flex:0 0 auto;display:flex;align-items:center;gap:7px;font-size:12px;color:var(--mut);border:1px solid var(--line);border-radius:99px;padding:4px 12px;background:var(--panel2)}
+.fchip .n{display:inline-flex;width:17px;height:17px;border-radius:50%;background:var(--line);color:var(--mut);align-items:center;justify-content:center;font-size:10.5px;font-weight:700}
+.fchip.done{color:var(--good);border-color:#245132}
+.fchip.done .n{background:#173522;color:var(--good)}
+.fchip.now{color:var(--amber2);border-color:var(--amber);font-weight:600}
+.fchip.now .n{background:var(--amber);color:#171310}
+/* ---------- alert banner ---------- */
+.alert-banner{margin:14px 0;border:1px solid #6d2f33;border-left:5px solid var(--bad);background:linear-gradient(90deg,#221114,#131820 60%);border-radius:10px;padding:12px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.alert-banner .t{font-size:15.5px;font-weight:700;color:#ffb3b3}
+.alert-banner .d{font-size:13px;color:var(--mut)}
+.alert-banner.resolved{border-color:#245132;border-left-color:var(--good);background:linear-gradient(90deg,#101d13,#131820 60%)}
+.alert-banner.resolved .t{color:#9fdcab}
+/* ---------- blocks ---------- */
+section.block{margin:26px 0;scroll-margin-top:130px}
+.block>header{display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:14px}
+.block .num{font:700 12px var(--mono);color:var(--amber);border:1px solid var(--amber);border-radius:6px;padding:2px 8px;letter-spacing:1px}
+.block h2{font-size:19px;letter-spacing:.3px}
+.block .sub{color:var(--mut);font-size:12.5px;margin-left:auto;text-align:right}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:980px){.grid2,.grid3{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.card h3{font-size:14.5px;margin-bottom:6px}
+.card h3 .unit{color:var(--mut);font-weight:400;font-size:12px}
+.card .meta{font-size:12px;color:var(--mut)}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dashed var(--line2);font-size:13.5px}
+.kv:last-child{border-bottom:none}
+.kv .k{color:var(--mut)}
+.kv .v{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.kv .v small{font-weight:400}
+.v.bad{color:var(--bad)} .v.good{color:var(--good)} .v.warn{color:var(--warn)} .v.amber{color:var(--amber2)}
+/* bars */
+.bar{height:9px;border-radius:5px;background:var(--line2);overflow:hidden;display:flex;margin:6px 0 2px}
+.bar i{display:block;height:100%}
+.bar .fill{background:var(--amber)} .bar .imp{background:var(--info)} .bar .batt{background:#8f7bd8} .bar .free{background:#4a90c4}
+.barlegend{display:flex;flex-wrap:wrap;gap:10px;font-size:11.5px;color:var(--mut);margin-top:4px}
+.barlegend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+/* tables */
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{color:var(--mut);font-weight:600;text-align:right;padding:6px 8px;border-bottom:1px solid var(--line);font-size:12px}
+th:first-child,td:first-child{text-align:left}
+td{padding:6px 8px;border-bottom:1px solid var(--line2);text-align:right;font-variant-numeric:tabular-nums}
+tr.hl td{background:#22150e}
+tr.hl td:first-child{border-left:3px solid var(--amber)}
+tr.dim td{color:var(--dim)}
+/* cause chain */
+.chain{display:grid;grid-template-columns:1fr 26px 1fr 26px 1fr;gap:8px;align-items:stretch;margin-top:10px}
+@media(max-width:980px){.chain{grid-template-columns:1fr}.chain .arr{transform:rotate(90deg);justify-self:center}}
+.chain .arr{align-self:center;color:var(--dim);text-align:center;font-size:18px}
+.cause{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12.8px}
+.cause .t{font-weight:700;font-size:13px;margin-bottom:3px}
+.cause.bad{border-color:#6d2f33}.cause.bad .t{color:#ffb3b3}
+.cause.warn{border-color:#7a5a2e}.cause.warn .t{color:var(--amber2)}
+.cause .act{margin-top:8px}
+/* levers */
+.levers{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:980px){.levers{grid-template-columns:1fr}}
+.lever{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;cursor:pointer;transition:border-color .15s}
+.lever:hover{border-color:var(--amber)}
+.lever.sel{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber)}
+.lever .head{display:flex;gap:8px;align-items:flex-start}
+.lever .radio{margin-top:3px;width:15px;height:15px;border-radius:50%;border:2px solid var(--dim);flex:0 0 auto}
+.lever.sel .radio{border-color:var(--amber);background:radial-gradient(circle,var(--amber) 45%,transparent 50%)}
+.lever h3{font-size:14.5px}
+.lever .when{font-size:11.5px;color:var(--amber2);border:1px solid var(--line);border-radius:99px;padding:1px 8px;white-space:nowrap}
+.lever dl{margin:8px 0 0;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:12.5px}
+.lever dt{color:var(--dim)}
+.lever dd{margin:0;color:var(--txt)}
+.lever .limits{color:var(--mut)}
+/* funnel panels */
+.fpanel{margin-top:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);padding:14px 16px}
+.fpanel h3{font-size:14px;color:var(--amber2)}
+.fpanel .stepmeta{font-size:12px;color:var(--mut)}
+.fpanel.locked{opacity:.55}
+.simgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0}
+@media(max-width:980px){.simgrid{grid-template-columns:1fr 1fr}}
+.simcell{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+.simcell .k{font-size:11.5px;color:var(--mut)}
+.simcell .v{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+.simcell .v small{font-size:11px;font-weight:400;color:var(--mut)}
+.quotebox{border:1px solid var(--amber);border-radius:10px;padding:12px 14px;background:#191410;margin-top:10px}
+.quotebox .row{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:3px 0}
+.quotebox .row .k{color:var(--mut)}
+.receipt{border:1px solid #245132;background:#0f1a12;border-radius:10px;padding:12px 14px;margin-top:10px;font-size:13px}
+.receipt .id{font:700 14px var(--mono);color:#8fd6a0}
+.refusal{border:1px solid #6d2f33;background:#1c1012;border-radius:10px;padding:12px 14px;margin-top:10px;font-size:13px}
+.refusal .id{font:700 13px var(--mono);color:#ffb3b3}
+.uncertain{border:1px solid #7a5a2e;background:#1c1610;border-radius:10px;padding:12px 14px;margin-top:10px;font-size:13px}
+/* comparison */
+.cmp{overflow-x:auto}
+.cmp table{min-width:760px}
+.cmp th.best{color:var(--amber2)}
+.cmp td.best{background:#1d1710}
+/* block4 */
+.delta{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0}
+@media(max-width:980px){.delta{grid-template-columns:1fr 1fr}}
+.where{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:980px){.where{grid-template-columns:1fr 1fr}}
+.where .card h3{font-size:13px;color:var(--amber2)}
+.tline{list-style:none;margin:8px 0 0;padding:0;border-left:2px solid var(--line)}
+.tline li{padding:4px 0 4px 14px;position:relative;font-size:12.8px;color:var(--mut)}
+.tline li::before{content:"";position:absolute;left:-5px;top:10px;width:8px;height:8px;border-radius:50%;background:var(--amber)}
+.tline li b{color:var(--txt)}
+.placeholder{border:1px dashed var(--line);border-radius:12px;padding:26px;text-align:center;color:var(--dim);font-size:13px}
+footer{border-top:1px solid var(--line);margin-top:36px;padding-top:18px;font-size:12.5px;color:var(--mut)}
+footer h3{color:var(--txt);font-size:13.5px}
+footer table{font-size:12.5px}
+.pulse{animation:pulse 1.2s ease-in-out 2}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(217,153,80,0)}50%{box-shadow:0 0 0 4px rgba(217,153,80,.35)}}
+/* modal */
+#modal{position:fixed;inset:0;background:rgba(5,7,10,.72);display:none;align-items:center;justify-content:center;z-index:90;padding:18px}
+#modal.open{display:flex}
+#modal .box{background:var(--panel);border:1px solid var(--amber);border-radius:14px;max-width:520px;width:100%;padding:18px 20px}
+#modal h3{font-size:16px}
+#modal .meta{font-size:12.5px;color:var(--mut)}
+#modal .group{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}
+.note{font-size:12px;color:var(--dim);margin-top:8px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="row">
+      <div class="brand">VOLT DOMINION · <b>Conduite</b><span class="pill">maquette de refonte — fichier autonome</span></div>
+      <div class="campaign">Campagne J588 · <b>06:00</b> · <b>en pause</b> · révision <b>4 815</b> · caisse <b>2 103 004,65 €</b> · spot siège <b>118 €/MWh</b></div>
+    </div>
+    <div class="row demo-controls" style="margin-top:8px">
+      <label><input type="checkbox" id="srcToggle" checked> Afficher les sources des données</label>
+      <span>Chemin de test à la confirmation :</span>
+      <select id="branch">
+        <option value="ok">Application normale (reçu serveur)</option>
+        <option value="refus">Refus du serveur (révision périmée)</option>
+        <option value="incertain">Réponse réseau incertaine</option>
+      </select>
+      <button id="reset" class="ghost">Réinitialiser la démo</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="legend">
+    <span><span class="tag moteur">MOTEUR</span> donnée déjà produite par le moteur/Worker (champ cité)</span>
+    <span><span class="tag creer">À CRÉER</span> donnée à ajouter au moteur ou à la projection</span>
+    <span><span class="tag estim">ESTIMATION</span> simulation sans écriture</span>
+    <span><span class="tag mesure">MESURÉ</span> relevé serveur après application</span>
+    <span>Chiffres d’exemple ancrés sur la campagne J587/J588 (recette V182) — maquette, pas des données réelles.</span>
+  </div>
+
+  <nav class="funnel" id="funnel" aria-label="Parcours de décision"></nav>
+
+  <div class="alert-banner" id="alertBanner">
+    <div>
+      <div class="t" id="alertTitle">DÉFICIT PUBLIC −23,6 MW · Étang de Berre</div>
+      <div class="d" id="alertDetail">Depuis 02:40 (3 h 20) · 16,8 MW prioritaires non servis · coût depuis l’alerte ≈ 10 400 € <span class="tag creer">À CRÉER : durée + coût depuis l’alerte</span></div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="primary" id="diagBtn">Ouvrir le diagnostic</button>
+      <button class="ghost" id="actBtn">Agir maintenant</button>
+    </div>
+  </div>
+
+  <!-- ================= BLOC 1 ================= -->
+  <section class="block" id="bloc1">
+    <header>
+      <span class="num">BLOC 1</span>
+      <h2>OÙ J’EN SUIS</h2>
+      <span class="sub">Puissance instantanée (MW) d’un côté, énergie sur la période (MWh) de l’autre.<br>Import total ≠ part qui dessert les clients ≠ part qui recharge les batteries.</span>
+    </header>
+    <div class="grid2">
+      <div class="card">
+        <h3>Puissance instantanée <span class="unit">· MW · dernier pas (5 min)</span></h3>
+        <div class="kv"><span class="k">Production disponible <span class="tag moteur">MOTEUR u.assets / catalogue</span></span><span class="v">386,0 MW</span></div>
+        <div class="kv"><span class="k">Production réellement appelée <span class="tag moteur">MOTEUR g.output</span></span><span class="v amber" id="prodCalled">128,9 MW</span></div>
+        <div class="bar" aria-hidden="true"><i class="fill" style="width:33%"></i></div>
+        <div class="meta">33 % du disponible · éolien 42,3 · solaire 18,7 · hydro 21,4 · CCGT 33,9 · turbine simple #2 12,6 · <b style="color:var(--bad)">turbine simple #3 0,0 (arrêt)</b></div>
+        <div class="kv"><span class="k">Demande <span class="tag moteur">MOTEUR u.demand / u.originalDemand</span></span><span class="v">214,6 MW</span></div>
+        <div class="meta">services prioritaires 18,4 · habitations 52,6 · industrie 143,6</div>
+        <div class="kv"><span class="k">Desserte publique <span class="tag moteur">MOTEUR u.served / u.shortage</span></span><span class="v good" id="servedNow">191,0 MW desservis (89,0 %)</span></div>
+        <div class="kv"><span class="k">Déficit public <span class="tag moteur">MOTEUR u.shortage</span></span><span class="v bad" id="deficitNow">−23,6 MW</span></div>
+        <div class="kv"><span class="k">Imports totaux <span class="tag moteur">MOTEUR u.imported</span></span><span class="v" id="importsNow">64,0 MW</span></div>
+        <div class="bar" aria-hidden="true">
+          <i class="imp" id="barClients" style="width:96%"></i><i class="batt" id="barBatt" style="width:0%"></i><i class="free" id="barFree" style="width:4%"></i>
+        </div>
+        <div class="barlegend">
+          <span><i style="background:var(--info)"></i>clients <b id="impClients">59,8 MW</b></span>
+          <span><i style="background:#8f7bd8"></i>recharge batterie <b id="impBatt">0,0 MW</b></span>
+          <span><i style="background:#4a90c4"></i>charges facultatives <b id="impFree">2,3 MW</b></span>
+        </div>
+        <div class="meta"><span class="tag moteur">MOTEUR u.chargeImports, u.spotProtection.publicSpotMW, p.mineImport</span> <span class="tag creer">À CRÉER : ventile « importDestination » en un champ</span></div>
+        <div class="kv"><span class="k">Exports <span class="tag moteur">MOTEUR u.spot (ventes)</span></span><span class="v">0,0 MW</span></div>
+        <div class="kv"><span class="k">Pertes de transit <span class="tag moteur">MOTEUR u.lineLossPowerMW</span></span><span class="v warn">1,9 MW (2,9 %)</span></div>
+        <div class="kv"><span class="k">Contraintes de transit <span class="tag moteur">MOTEUR u.sectorTransport[].capacityPowerMW</span></span><span class="v bad">Siège↔Berre saturée 64,0/64,0</span></div>
+        <div class="meta">Aix↔Siège 38,2/52,0 · Rhône↔Siège 14,1/40,0 · Varois↔Siège 22,6/45,0</div>
+      </div>
+      <div class="card">
+        <h3>Énergie sur la période <span class="unit">· MWh · pas de 5 min et cumuls</span></h3>
+        <div class="kv"><span class="k">Pas courant : production <span class="tag moteur">MOTEUR u.generated / STEP</span></span><span class="v">10,7 MWh</span></div>
+        <div class="kv"><span class="k">Pas courant : imports reçus</span><span class="v">5,2 MWh</span></div>
+        <div class="kv"><span class="k">Pas courant : non desservi</span><span class="v bad" id="unservedTick">2,0 MWh</span></div>
+        <div class="meta" style="margin:10px 0 2px"><b>Depuis l’alerte (02:40 · 3 h 20)</b> <span class="tag creer">À CRÉER : fenêtre « depuis l’alerte » par secteur</span></div>
+        <div class="kv"><span class="k">Énergie prioritaire non servie <span class="tag moteur">MOTEUR u.criticalEnergy (groupe, pas secteur)</span></span><span class="v bad" id="criticalEnergy">56,0 MWh</span></div>
+        <div class="kv"><span class="k">Pénalités de desserte <span class="tag moteur">MOTEUR diagnosticRead.periods.publicPenalties</span></span><span class="v bad" id="penTotal">≈ 7 133 €</span></div>
+        <div class="kv"><span class="k">Remplacement spot <span class="tag moteur">MOTEUR periods.spotPurchaseOther</span></span><span class="v bad">≈ 3 267 €</span></div>
+        <div class="meta" style="margin:10px 0 2px"><b>Sur 24 h</b> <span class="tag moteur">MOTEUR periods (diagnosticRead)</span></div>
+        <div class="kv"><span class="k">Spot acheté · recharges et charges</span><span class="v">1 204 MWh · 142 872 €</span></div>
+        <div class="kv"><span class="k">Écrêté (surplus non évacué)</span><span class="v">0 MWh</span></div>
+        <div class="kv"><span class="k">Effacement industriel <span class="tag moteur">MOTEUR u.flexEnergy</span></span><span class="v">12,6 MWh</span></div>
+        <div class="meta" style="margin:10px 0 2px"><b>Stocks et réserves</b></div>
+        <div class="kv"><span class="k">Batterie Estuaire 10H <span class="tag moteur">MOTEUR u.batteryBalances</span></span><span class="v" id="battStock">41,4 / 180 MWh (23 %)</span></div>
+        <div class="kv"><span class="k">Gaz <span class="tag moteur">MOTEUR u.fuelBreakdown / dépôt</span></span><span class="v">12 400 MWh th. (68 %)</span></div>
+        <div class="kv"><span class="k">Fioul <span class="tag moteur">MOTEUR u.fuelBreakdown / dépôt</span></span><span class="v">3 240 barils</span></div>
+        <div class="kv"><span class="k">Réserve batterie plancher <span class="tag creer">À CRÉER : seuil réserve affiché</span></span><span class="v">10 % (18 MWh)</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BLOC 2 ================= -->
+  <section class="block" id="bloc2">
+    <header>
+      <span class="num">BLOC 2</span>
+      <h2>POURQUOI J’EN SUIS LÀ</h2>
+      <span class="sub">Une alerte mène au secteur et à l’actif qui l’expliquent, pas vers un tableau générique.<br>Chaque cause est horodatée et chiffrée.</span>
+    </header>
+
+    <div class="card" id="diagPanel">
+      <h3>Diagnostic — bilan par secteur <span class="tag moteur">MOTEUR diagnosticRead (sectors)</span></h3>
+      <p class="meta">Ouvert depuis l’alerte « déficit public ». Les puissances sont celles du pas courant ; les MWh viennent du bloc 1.</p>
+      <div style="overflow-x:auto">
+      <table aria-label="Bilan par secteur">
+        <thead><tr><th>Secteur</th><th>Demande</th><th>Desservie</th><th>Déficit</th><th>Transit net</th><th>Plafond liaison</th><th>Pertes</th></tr></thead>
+        <tbody>
+          <tr class="hl" id="rowBerre"><td><b>Étang de Berre</b></td><td>102,4 MW</td><td id="berreServed">78,8 MW</td><td class="v bad" id="berreDeficit">−23,6 MW</td><td>+62,1 MW (import)</td><td>±64,0 MW</td><td>1,9 MW</td></tr>
+          <tr><td>Pays d’Aix</td><td>41,7 MW</td><td>41,7 MW</td><td>0</td><td>−8,4 MW (export)</td><td>±52,0 MW</td><td>0,4 MW</td></tr>
+          <tr><td>Vallée du Rhône</td><td>32,3 MW</td><td>32,3 MW</td><td>0</td><td>+14,1 MW</td><td>±40,0 MW</td><td>0,2 MW</td></tr>
+          <tr><td>Littoral varois</td><td>38,2 MW</td><td>38,2 MW</td><td>0</td><td>+22,6 MW</td><td>±45,0 MW</td><td>0,3 MW</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p class="meta" style="margin-top:8px">Déficit : demande non servie. Transit positif vers le siège. Valeurs : puissances, pas des énergies cumulées. <span class="tag creer">À CRÉER : « depuis quand » par secteur (deficitSinceTick)</span></p>
+
+      <div class="chain" aria-label="Chaîne causale">
+        <div class="cause bad">
+          <div class="t">1 · Actif — Turbine simple #3 · Étang de Berre</div>
+          Arrêtée depuis <b>02:40</b> (3 h 20) · « capteur de conduite indisponible » · perte <b>−14,0 MW</b> locaux.<br>
+          <span class="tag moteur">MOTEUR u.plantEvent / u.assets</span><span class="tag creer">À CRÉER : lien alerte → actif + horodatage arrêt</span>
+          <div class="act"><button class="ghost" data-lever="B">Réparer cet ouvrage</button></div>
+        </div>
+        <div class="arr">→</div>
+        <div class="cause warn">
+          <div class="t">2 · Transit — Liaison Siège ↔ Berre</div>
+          Saturée à <b>64,0/64,0 MW</b> depuis <b>04:10</b> · spot 118 €/MWh (choc gaz) · aucune marge d’import supplémentaire.
+          <span class="tag moteur">MOTEUR sectorTransport.capacityPowerMW / netExportPowerMW</span><span class="tag creer">À CRÉER : « depuis quand » du plafond</span>
+          <div class="act"><button class="ghost" data-lever="A">Agir sur le secteur</button></div>
+        </div>
+        <div class="arr">→</div>
+        <div class="cause bad">
+          <div class="t">3 · Conséquence — Déficit public</div>
+          Berre : <b>23,6 MW</b> non servis dont 16,8 MW prioritaires · pénalités <b>2 140 €/h</b> · depuis l’alerte ≈ <b>10 400 €</b>.
+          <span class="tag moteur">MOTEUR diagnosticRead (publicDeficit, publicPenalties)</span><span class="tag creer">À CRÉER : coût cumulé ventilé par secteur</span>
+          <div class="act"><button class="primary" data-lever="A">Comparer les leviers</button></div>
+        </div>
+      </div>
+      <p class="note">Dans l’existant, l’alerte est une puce globale (« Déficit 23,6 MW ») et le diagnostic un panneau séparé : cette chaîne est le pont manquant. <span class="tag creer">À CRÉER : projection « cause par alerte » (zone, actif, durée, coût)</span></p>
+    </div>
+  </section>
+
+  <!-- ================= BLOC 3 ================= -->
+  <section class="block" id="bloc3">
+    <header>
+      <span class="num">BLOC 3</span>
+      <h2>CE QUE JE PEUX FAIRE MAINTENANT</h2>
+      <span class="sub">2-3 leviers réellement disponibles, chacun chiffré : coût, effet attendu, limites, délai.<br>La simulation n’écrit rien ; seul « Confirmer » engage la campagne.</span>
+    </header>
+
+    <div class="levers" id="levers"></div>
+
+    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+      <button id="cmpBtn" class="ghost">Comparer les leviers avant choix</button>
+      <span class="meta" style="align-self:center">Comparaison chiffrée A ↔ B (et C en troisième colonne), en estimation.</span>
+    </div>
+    <div class="fpanel cmp" id="cmpPanel" hidden>
+      <h3>Comparaison des réponses <span class="tag estim">ESTIMATION</span></h3>
+      <table aria-label="Comparaison des leviers">
+        <thead><tr><th></th><th class="best">A · Décharger Estuaire 10H</th><th>B · Réparer la turbine #3</th><th>C · Effacer l’industrie</th></tr></thead>
+        <tbody>
+          <tr><td>Effet sur le déficit</td><td class="best">−18,0 MW <b>immédiat</b></td><td>−14,0 MW <b>dans 6 h 00</b></td><td>−12,4 MW immédiat</td></tr>
+          <tr><td>Durée de l’effet</td><td class="best">62 min (réserve)</td><td>soutenu (jusqu’à réparation suivante)</td><td>86 min (quota restant)</td></tr>
+          <tr><td>Coût immédiat</td><td class="best">0 € de débit · réserve remplacée ≈ 2 761 € plus tard</td><td>42 500 € + carburant ≈ 128 €/MWh</td><td>indemnités 38 €/MWh ≈ 471 €/h</td></tr>
+          <tr><td>Pénalités évitées</td><td class="best">−1 633 €/h</td><td>−1 284 €/h après 6 h (12 840 € payés pendant la réparation)</td><td>−1 131 €/h</td></tr>
+          <tr><td>Limites</td><td class="best">plancher réserve 10 %, plafond 18 MW, mode actuel « réserve »</td><td>délai 6 h, usure +, carburant OK (12 400 MWh th.)</td><td>quota 2 h/jour (34 min déjà utilisées), sites modulables seulement</td></tr>
+          <tr><td>Délai avant effet</td><td class="best">immédiat (+1 pas)</td><td>6 h 00</td><td>immédiat (+1 pas)</td></tr>
+          <tr><td>Risque principal</td><td class="best">épuiser la réserve en pleine tension</td><td>6 h de pénalités courantes</td><td>quota épuisé, industrie bridée</td></tr>
+        </tbody>
+      </table>
+      <p class="note">Projections sur le pas courant, ramenées à une heure — même principe que le comparateur de crise existant (<span class="tag moteur">MOTEUR crisisView.scenarios</span>) et de la calibration spot (<span class="tag moteur">MOTEUR spotSimulate</span>). <span class="tag creer">À CRÉER : simulateur générique « levier → effet » hors crise.</span></p>
+    </div>
+
+    <!-- scénario prérempli -->
+    <div class="fpanel" id="scenPanel">
+      <h3>Scénario prérempli <span class="stepmeta" id="scenMeta">—</span></h3>
+      <div id="scenBody"></div>
+      <div class="group" style="display:flex;gap:8px;margin-top:10px">
+        <button class="primary" id="simBtn">Simuler (sans écrire)</button>
+        <span class="meta" style="align-self:center">Lecture seule : la campagne n’avance pas, rien n’est débité.</span>
+      </div>
+    </div>
+
+    <!-- simulation -->
+    <div class="fpanel locked" id="simPanel">
+      <h3>4 · Simulation — résultat estimé <span class="tag estim">ESTIMATION</span> <span class="stepmeta" id="simMeta"></span></h3>
+      <div class="simgrid" id="simGrid"></div>
+      <div id="simNote" class="meta"></div>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button class="primary" id="quoteBtn" disabled>Passer au devis</button>
+        <button class="ghost" id="resimBtn">Relancer la simulation</button>
+      </div>
+    </div>
+
+    <!-- devis -->
+    <div class="fpanel locked" id="quotePanel">
+      <h3>5 · Devis <span class="stepmeta">aucun engagement avant confirmation</span></h3>
+      <div class="quotebox" id="quoteBox"></div>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button class="primary" id="confirmBtn" disabled>Confirmer l’application</button>
+        <span class="meta" style="align-self:center">La confirmation doit correspondre au même relevé (révision + portée).</span>
+      </div>
+    </div>
+
+    <!-- confirmation / résultat inline -->
+    <div class="fpanel locked" id="resultPanel">
+      <h3>6-7 · Confirmation, reçu et résultat</h3>
+      <div id="resultBody"></div>
+    </div>
+  </section>
+
+  <!-- ================= BLOC 4 ================= -->
+  <section class="block" id="bloc4">
+    <header>
+      <span class="num">BLOC 4</span>
+      <h2>CE QUI A RÉELLEMENT CHANGÉ</h2>
+      <span class="sub">Parcours tracé, estimation distinguée du résultat mesuré, refus expliqués,<br>reçu vérifié avant tout renvoi.</span>
+    </header>
+    <div id="bloc4Body">
+      <div class="placeholder">Aucune décision appliquée dans cette démo pour l’instant.<br>Le parcours complet s’affichera ici : diagnostic → secteur/actif → scénario prérempli → simulation sans écriture → devis → confirmation → reçu, puis l’effet mesuré dans Conduite, le secteur, le grand livre et l’Agenda.</div>
+    </div>
+  </section>
+
+  <footer>
+    <h3>Exigence du propriétaire → où la voir dans cette maquette</h3>
+    <table>
+      <thead><tr><th style="width:46%">Exigence</th><th>Où</th></tr></thead>
+      <tbody>
+        <tr><td>1 · OÙ J’EN SUIS — production appelée vs disponible, demande, desserte, imports/exports, stocks, pertes ; MW ≠ MWh ; import ventilé</td><td>Bloc 1 (deux panneaux MW / MWh + barre de ventilation des imports)</td></tr>
+        <tr><td>2 · POURQUOI — secteur manquant, ouvrage limitant, depuis quand, à quel coût ; alerte → secteur/actif</td><td>Bannière d’alerte + Bloc 2 (tableau secteurs + chaîne causale horodatée)</td></tr>
+        <tr><td>3 · CE QUE JE PEUX FAIRE — leviers disponibles avec coût/effet/limites/délai ; comparaison avant choix</td><td>Bloc 3 (3 cartes leviers + bouton « Comparer » + scénario prérempli)</td></tr>
+        <tr><td>4 · CE QUI A RÉELLEMENT CHANGÉ — parcours complet, estimation vs mesuré, refus, reçu</td><td>Bloc 3 étapes 4-7 + Bloc 4 (delta avant/après, grand livre, Agenda, cas refus et cas « réponse incertaine »)</td></tr>
+      </tbody>
+    </table>
+    <h3 style="margin-top:16px">Recette centrale illustrée</h3>
+    <p>Campagne jetable : déficit public à Étang de Berre. Le joueur comprend la cause (turbine #3 arrêtée + liaison saturée), compare deux réponses (batterie vs réparation), choisit, et voit l’effet dans Conduite (bloc 1-2 mis à jour), le secteur (Berre), le grand livre (écriture) et l’Agenda (événement + reçu) — sans tutoriel préalable.</p>
+    <h3 style="margin-top:16px">Notes d’implémentation</h3>
+    <p>Champs moteur existants réutilisés : <code style="font-family:var(--mono);font-size:11.5px">u.sectorTransport, u.client, u.shortage, u.criticalEnergy, u.imported, u.chargeImports, u.lineLossPowerMW, u.batteryBalances, u.fuelBreakdown, g.flex, u.flexUsed/flexCapacity/flexRate, diagnosticRead, spotSimulate/spotApply (garde révision + reçu + requestRef), bankLedger, agenda, releve</code>. Données à créer : voir conduite-design.md (section « données moteur nécessaires »). Cette maquette est un fichier autonome : aucune connexion au jeu en ligne, aucune écriture.</p>
+  </footer>
+</div>
+
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="box">
+    <p class="label" style="color:var(--amber2);font-size:11px;letter-spacing:1px;margin:0 0 6px">CONDUITE / CONFIRMATION</p>
+    <h3 id="modalTitle">Appliquer la consigne ?</h3>
+    <div id="modalBody"></div>
+    <div class="group">
+      <button class="ghost" id="modalCancel">Annuler</button>
+      <button class="primary" id="modalOk">Confirmer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ------------------------------------------------------------------
+   Maquette autonome — Volt Dominion · refonte de l'écran Conduite.
+   Aucune donnée réelle : scénario d'exemple ancré sur la recette V182
+   (campagne J587/J588 : déficit 33,7 MW Aix/Berre, liaison 64 MW).
+------------------------------------------------------------------- */
+const nf=(x,d=1)=>new Intl.NumberFormat("fr-FR",{minimumFractionDigits:d,maximumFractionDigits:d}).format(x);
+const eur=x=>new Intl.NumberFormat("fr-FR",{style:"currency",currency:"EUR",maximumFractionDigits:x%1?2:0}).format(x);
+const $=id=>document.getElementById(id);
+
+const STEPS=["Diagnostic","Secteur / actif","Scénario prérempli","Simulation (sans écriture)","Devis","Confirmation","Reçu & résultat"];
+
+const LEVERS={
+  A:{
+    id:"A", name:"Décharger Estuaire 10H", short:"Batterie", when:"immédiat",
+    desc:"Basculer la batterie 18 MW / 180 MWh de « réserve » en décharge pour desservir Berre.",
+    cost:"0 € de débit immédiat · réserve remplacée ≈ 2 761 € (valorisation, pas un débit) · usure +0,4 pt",
+    effect:"Déficit Berre −18,0 MW immédiat · pénalités −1 633 €/h",
+    limits:"plancher réserve 10 % (18 MWh) · plafond 18 MW · 62 min d’autonomie · consigne limitée",
+    delay:"immédiat (+1 pas de 5 min)",
+    action:"batteryMode → « décharge demandée » · puis retour « réserve »",
+    sim:{deficit:[23.6,5.6], batt:[41.4,39.9], pen:[2140,507], cash:[0,0]},
+    simNote:"La décharge couvre d’abord les services prioritaires (16,8 MW), puis 1,2 MW d’industrie. La réserve fond à 1,5 MWh par pas ; plancher atteint dans 62 min si la consigne tient. Recharge au spot à reprogrammer après coup (≈ 2 761 € au moment du rechargement).",
+    quote:{lignes:[["Consigne","Estuaire 10H (#4) · décharge 18 MW"],["Durée","jusqu’à la réserve (plancher 18 MWh) ou révocation manuelle"],["Frais de consigne","aucun"],["Valeur de la réserve mobilisée","≈ 2 761 € (remplacement ultérieur au spot)"],["Validité","révision 4 815 · portée conduite:berre:batterie#4"],["Référence de demande","générée à la confirmation (requestRef) — permet de revérifier le reçu sans renvoyer"]]},
+    receipt:"Consigne de décharge appliquée : Estuaire 10H · 18 MW · plancher réserve 18 MWh.",
+    ledger:["#204 · J588 06:00 · Consigne décharge Estuaire 10H · reçu R-7f3a92c1 · sans débit immédiat","À venir · Recharge de la réserve au spot ≈ 2 761 € (débit au moment du rechargement, pas maintenant)"],
+    agenda:["06:00 · Consigne décharge Estuaire 10H appliquée · reçu R-7f3a92c1","07:02 · Réserve Estuaire au plancher → reprogrammer la recharge (échéance Agenda)"]
+  },
+  B:{
+    id:"B", name:"Réparer et relancer la turbine simple #3", short:"Réparation", when:"6 h 00",
+    desc:"Faire intervenir un prestataire sur le capteur de conduite, puis relancer l’ouvrage (+14,0 MW).",
+    cost:"42 500 € (révision express, prestataire) + carburant ≈ 128 €/MWh électrique (gaz + CO₂ + entretien variable)",
+    effect:"Déficit Berre −14,0 MW soutenus après réparation · production +14,0 MW",
+    limits:"6 h 00 d’intervention (production déjà à l’arrêt) · usure de l’ouvrage · carburant OK (12 400 MWh th.)",
+    delay:"6 h 00 avant effet",
+    action:"plantMaintenance (devis prestataire) puis plantOnline",
+    sim:{deficit:[23.6,9.6], batt:[41.4,41.4], pen:[2140,869], cash:[-42500,-42500]},
+    simNote:"Pendant les 6 h de réparation, le déficit persiste : ≈ 12 840 € de pénalités courantes. L’effet est soutenu mais lent — à combiner avec un levier immédiat si le service prioritaire est touché.",
+    quote:{lignes:[["Prestataire","« Révision express » · capteur de conduite"],["Frais fixes","42 500 €"],["Délai","6 h 00 · production interrompue pendant l’intervention"],["Carburant","≈ 128 €/MWh électrique une fois relancée"],["Validité","révision 4 815 · portée conduite:berre:turbine#3"],["Référence de demande","générée à la confirmation (requestRef)"]]},
+    receipt:"Devis accepté : révision express turbine simple #3 · 42 500 € · intervention dans 6 h 00.",
+    ledger:["#204 · J588 06:00 · Devis réparation turbine #3 accepté · −42 500 € · reçu R-92c41e08"],
+    agenda:["06:00 · Réparation turbine #3 commandée · intervention 12:00 · reçu R-92c41e08","12:00 · Mise en service turbine #3 attendue (+14,0 MW) — vérifier le reçu avant de relancer"]
+  },
+  C:{
+    id:"C", name:"Autoriser l’effacement industriel", short:"Effacement", when:"immédiat",
+    desc:"Activer l’effacement rémunéré sur les sites modulables de Berre (port et industrie).",
+    cost:"indemnités 38 €/MWh effacé (≈ 471 €/h à plein régime) · pas de coupure, charge rémunérée",
+    effect:"Déficit Berre −12,4 MW immédiat · industrie partiellement effacée",
+    limits:"quota 2 h/jour simulé · 34 min déjà utilisées (86 min restantes) · sites modulables seulement",
+    delay:"immédiat (+1 pas de 5 min)",
+    action:"flex → autoriser (FLEX_RATE 38 €/MWh, FLEX_MAX_TICKS 24)",
+    sim:{deficit:[23.6,11.2], batt:[41.4,41.4], pen:[2140,1015], cash:[0,0]},
+    simNote:"L’effacement libère jusqu’à 12,4 MW ; le reste du déficit (11,2 MW) demande un autre levier. Le quota d’effacement du jour est partagé entre tous les secteurs.",
+    quote:{lignes:[["Consigne","Effacement industriel autorisé · sites Berre"],["Jusqu’à","12,4 MW effacés"],["Indemnité","38 €/MWh effacé ≈ 471 €/h"],["Quota","86 min restantes aujourd’hui (2 h/jour simulé)"],["Validité","révision 4 815 · portée conduite:flex"],["Référence de demande","générée à la confirmation (requestRef)"]]},
+    receipt:"Effacement industriel autorisé : sites Berre · jusqu’à 12,4 MW · indemnité 38 €/MWh.",
+    ledger:["#204 · J588 06:00 · Effacement industriel autorisé · reçu R-41b0d7e2","Courant · Indemnités d’effacement −471 €/h tant que la consigne tient"],
+    agenda:["06:00 · Effacement industriel autorisé (Berre) · reçu R-41b0d7e2","06:00 · Quota effacement : 86 min restantes — surveiller la fin de journée"]
+  }
+};
+
+let S;
+function freshState(){
+  S={step:0, lever:"A", cmp:false, applied:null, branch:$("branch").value,
+     deficit:23.6, served:191.0, batt:41.4, pen:2140, critical:56.0, simDone:false, quoteDone:false,
+     secondUsed:false, timeline:[], ledger:[], agenda:[], receiptId:null};
+}
+
+/* ---------- funnel ---------- */
+function renderFunnel(){
+  const el=$("funnel");
+  el.innerHTML=STEPS.map((s,i)=>{
+    const cls=i<S.step?"done":i===S.step?"now":"";
+    return `<span class="fchip ${cls}"><span class="n">${i+1}</span>${s}</span>`;
+  }).join("");
+}
+
+/* ---------- levers ---------- */
+function renderLevers(){
+  const el=$("levers");
+  el.innerHTML=Object.values(LEVERS).map(L=>`
+    <article class="lever ${S.lever===L.id?"sel":""}" data-id="${L.id}" role="radio" aria-checked="${S.lever===L.id}" tabindex="0">
+      <div class="head"><span class="radio"></span>
+        <div><h3>${L.id} · ${L.name}</h3><small>${L.desc}</small></div>
+        <span class="when">${L.when}</span>
+      </div>
+      <dl>
+        <dt>Coût</dt><dd>${L.cost}</dd>
+        <dt>Effet</dt><dd>${L.effect}</dd>
+        <dt>Limites</dt><dd class="limits">${L.limits}</dd>
+        <dt>Délai</dt><dd>${L.delay}</dd>
+      </dl>
+      <p class="meta" style="margin-top:8px">Opération moteur : <code style="font-family:var(--mono);font-size:11px">${L.action}</code> <span class="tag creer">À CRÉER : catalogue « leviers » unifié (coût/effet/limites/délai)</span></p>
+    </article>`).join("");
+  el.querySelectorAll(".lever").forEach(n=>{
+    const pick=()=>{S.lever=n.dataset.id;S.simDone=false;S.quoteDone=false;renderAll();};
+    n.addEventListener("click",pick);
+    n.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick();}});
+  });
+}
+
+/* ---------- scenario pre-filled ---------- */
+function renderScenario(){
+  const L=LEVERS[S.lever];
+  $("scenMeta").textContent=`levier ${L.id} · sélectionné depuis ${S.lever==="B"?"l’actif (turbine #3)":"le diagnostic"} · aucune écriture`;
+  $("scenBody").innerHTML=`
+    <div class="kv"><span class="k">Cible</span><span class="v">Déficit public · Étang de Berre (−${nf(S.deficit)} MW)</span></div>
+    <div class="kv"><span class="k">Scénario</span><span class="v">${L.name}</span></div>
+    <div class="kv"><span class="k">Horizon</span><span class="v">${L.delay}</span></div>
+    <div class="kv"><span class="k">Protection</span><span class="v">desserte publique prioritaire · réserve plancher 10 %</span></div>
+    <div class="kv"><span class="k">Écriture</span><span class="v good">aucune tant que « Confirmer » n’est pas validé</span></div>`;
+  $("simBtn").disabled=!!S.applied;
+}
+
+/* ---------- simulation (estimation) ---------- */
+function renderSim(){
+  const p=$("simPanel"), L=LEVERS[S.lever];
+  p.classList.toggle("locked",!S.simDone);
+  if(!S.simDone){$("simGrid").innerHTML="";$("simNote").textContent="";$("quoteBtn").disabled=true;return;}
+  const [d0,d1]=L.sim.deficit,[b0,b1]=L.sim.batt,[p0,p1]=L.sim.pen,[c0,c1]=L.sim.cash;
+  $("simMeta").textContent=`révision 4 815 · lecture seule · campagne non relancée`;
+  $("simGrid").innerHTML=`
+    <div class="simcell"><div class="k">Déficit Berre</div><div class="v">${nf(d1)} <small>MW (avant ${nf(d0)})</small></div></div>
+    <div class="simcell"><div class="k">Pénalités</div><div class="v">${nf(p1,0)} <small>€/h (avant ${nf(p0,0)})</small></div></div>
+    <div class="simcell"><div class="k">Batterie Estuaire</div><div class="v">${nf(b1)} <small>MWh (avant ${nf(b0)})</small></div></div>
+    <div class="simcell"><div class="k">Caisse (estimée)</div><div class="v ${c1<0?"bad":"good"}">${c1===0?"0 €":eur(c1)}</div></div>`;
+  $("simNote").innerHTML=`<b>Estimation</b> — projection du moteur sur le pas courant, sans écriture. ${L.simNote} <span class="tag estim">ESTIMATION</span> La valeur mesurée ne sera connue qu’après application (bloc 4).`;
+  $("quoteBtn").disabled=false;
+}
+
+/* ---------- quote ---------- */
+function renderQuote(){
+  const p=$("quotePanel"), L=LEVERS[S.lever];
+  p.classList.toggle("locked",!S.quoteDone);
+  if(!S.quoteDone){$("confirmBtn").disabled=true;return;}
+  $("quoteBox").innerHTML=L.quote.lignes.map(([k,v])=>`<div class="row"><span class="k">${k}</span><span>${v}</span></div>`).join("")+
+    `<div class="row" style="border-top:1px solid var(--line);margin-top:6px;padding-top:6px"><span class="k">Total à engager</span><b>${S.lever==="B"?eur(42500):S.lever==="C"?"≈ 471 €/h (indemnités)":"0 € immédiat"}</b></div>`;
+  $("confirmBtn").disabled=!!S.applied;
+}
+
+/* ---------- confirmation & result ---------- */
+function openModal(){
+  const L=LEVERS[S.lever];
+  $("modalTitle").textContent=S.lever==="B"?"Commander la réparation ?":"Appliquer la consigne ?";
+  $("modalBody").innerHTML=`
+    <p>${L.name} · cible déficit Étang de Berre.</p>
+    <p class="meta">Révision <b>4 815</b> · portée <span style="font-family:var(--mono)">${S.lever==="B"?"conduite:berre:turbine#3":S.lever==="C"?"conduite:flex":"conduite:berre:batterie#4"}</span> · la campagne ne sera pas relancée.<br>
+    Si la réponse réseau est incertaine, vérifie le reçu avant de relancer : la même référence de demande rend l’application idempotente.</p>`;
+  $("modal").classList.add("open");
+  $("modalOk").focus();
+}
+function closeModal(){$("modal").classList.remove("open");}
+
+function receiptId(){return "R-"+Math.abs(hash(S.lever+Date.now())).toString(16).slice(0,8);}
+function hash(s){let h=0;for(let i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))|0;}return h;}
+
+function applyDecision(){
+  const L=LEVERS[S.lever];
+  S.receiptId=receiptId();
+  S.timeline=[
+    ["05:58","Alerte « déficit public » reçue (bannière)"],
+    ["05:59","Diagnostic ouvert → Étang de Berre · turbine #3 + liaison 64 MW"],
+    ["05:59",`Scénario prérempli : levier ${L.id} · ${L.name}`],
+    ["06:00","Simulation sans écriture (estimation) · révision 4 815"],
+    ["06:00","Devis accepté · "+(S.lever==="B"?"42 500 €":"sans engagement")],
+    ["06:00","Confirmation · référence de demande générée"]
+  ];
+  if(S.branch==="refus"){
+    S.applied={status:"refus"};
+    S.timeline.push(["06:00","<b style='color:var(--bad)'>Refus serveur</b> : la campagne a changé (révision 4 815 → 4 816) · aucune consigne appliquée"]);
+    renderResult(); renderBloc4(); S.step=6; renderFunnel(); return;
+  }
+  if(S.branch==="incertain"){
+    S.applied={status:"incertain",verified:false};
+    S.timeline.push(["06:00","<b style='color:var(--warn)'>Réponse réseau incertaine</b> · aucune confirmation reçue"]);
+    renderResult(); renderBloc4(); S.step=6; renderFunnel(); return;
+  }
+  // success
+  S.deficit=L.sim.deficit[1]; S.served=214.6-S.deficit; S.batt=L.sim.batt[1]; S.pen=L.sim.pen[1];
+  S.critical=Math.max(0,S.critical-(L.id==="A"?16.8*3.333:0));
+  S.applied={status:"ok",lever:L.id};
+  S.ledger=L.ledger; S.agenda=L.agenda;
+  S.timeline.push(["06:00",`<b style='color:var(--good)'>Reçu serveur ${S.receiptId}</b> · révision 4 816 · effet mesuré au relevé suivant`]);
+  S.step=6;
+  renderResult(); renderBloc1(); renderBloc2(); renderBloc4(); renderFunnel();
+}
+
+function renderResult(){
+  const p=$("resultPanel"), b=$("resultBody");
+  p.classList.remove("locked");
+  if(!S.applied){b.innerHTML="<p class='meta'>En attente de confirmation.</p>";return;}
+  const L=LEVERS[S.applied.lever??S.lever];
+  if(S.applied.status==="refus"){
+    b.innerHTML=`<div class="refusal">
+      <div class="id">REFUSÉ · révision 4 815 → 4 816</div>
+      <p>La campagne a changé entre la simulation et la confirmation (révision périmée). <b>Aucune consigne appliquée, aucun débit.</b></p>
+      <p class="meta">Déblocage : relancer la simulation sur la révision 4 816 — le scénario prérempli est conservé.</p>
+      <div style="display:flex;gap:8px;margin-top:8px"><button class="primary" id="unlockBtn">Relancer la simulation (révision 4 816)</button></div>
+    </div>`;
+    $("unlockBtn").addEventListener("click",()=>{S.simDone=false;S.quoteDone=false;S.applied=null;$("branch").value="ok";$("branch").disabled=true;renderAll();$("simPanel").scrollIntoView({block:"center"});});
+    return;
+  }
+  if(S.applied.status==="incertain"){
+    b.innerHTML=`<div class="uncertain">
+      <div class="id" style="color:var(--warn);font-weight:700">RÉPONSE RÉSEAU INCERTAINE</div>
+      <p>La confirmation a été envoyée mais aucune réponse n’est revenue. <b>Ne pas relancer aveuglément</b> : une seconde application avec la même référence de demande est idempotente, mais la vérification du reçu d’abord évite un double effet.</p>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="primary" id="verifyBtn">Vérifier le reçu</button>
+        <button class="ghost" id="resendBtn">Renvoyer avec la même référence</button>
+      </div>
+      <div id="verifyOut"></div>
+    </div>`;
+    $("verifyBtn").addEventListener("click",()=>{
+      S.applied.verified=true;S.applied.status="ok";
+      $("verifyOut").innerHTML=`<div class="receipt" style="margin-top:10px">
+        <div class="id">REÇU TROUVÉ · ${S.receiptId}</div>
+        <p>Révision 4 816 · J588 06:00 · ${L.receipt}</p>
+        <p class="meta">La consigne était déjà appliquée : <b>rien à renvoyer</b>. Effet mesuré au relevé suivant.</p></div>`;
+      S.deficit=L.sim.deficit[1]; S.served=214.6-S.deficit; S.batt=L.sim.batt[1]; S.pen=L.sim.pen[1];
+      S.ledger=L.ledger; S.agenda=L.agenda;
+      S.timeline.push(["06:01",`Reçu vérifié avant renvoi · ${S.receiptId} · déjà appliqué`]);
+      renderResult(); renderBloc1(); renderBloc2(); renderBloc4();
+    });
+    $("resendBtn").addEventListener("click",()=>{
+      $("verifyOut").innerHTML=`<div class="receipt" style="margin-top:10px"><div class="id">MÊME RÉFÉRENCE · ${S.receiptId}</div><p>Le serveur reconnaît la référence de demande : réponse identique au premier envoi. <b>Pas de double application.</b></p></div>`;
+    });
+    return;
+  }
+  // success result
+  b.innerHTML=`<div class="receipt">
+      <div class="id">REÇU SERVEUR · ${S.receiptId}</div>
+      <p>${L.receipt}</p>
+      <p class="meta">Révision 4 816 · J588 06:00 · portée confirmée · <span class="tag mesure">MESURÉ au prochain relevé</span></p>
+    </div>
+    <div class="simgrid" style="margin-top:10px">
+      <div class="simcell"><div class="k">Déficit Berre (mesuré)</div><div class="v good">${nf(S.deficit)} <small>MW</small></div></div>
+      <div class="simcell"><div class="k">Pénalités (mesuré)</div><div class="v">${nf(S.pen,0)} <small>€/h</small></div></div>
+      <div class="simcell"><div class="k">Batterie (mesuré)</div><div class="v">${nf(S.batt)} <small>MWh</small></div></div>
+      <div class="simcell"><div class="k">Caisse (mesuré)</div><div class="v">${S.lever==="B"?eur(-42500):"0 €"}</div></div>
+    </div>
+    ${S.deficit>0.05?`<p class="meta" style="margin-top:8px">Déficit résiduel : <b>${nf(S.deficit)} MW</b>. Suites possibles : ${S.lever!=="C"?"<button class='ghost' id='nextC'>Enchaîner : effacement industriel (C)</button> ":""}${S.lever!=="B"?"<button class='ghost' id='nextB'>Réparer la turbine #3 (B)</button> ":""}ou attendre.</p>`:""}
+    <p class="note">L’effet est visible immédiatement dans Conduite (bloc 1-2), le secteur (Atlas → Berre), le grand livre et l’Agenda — détail au bloc 4.</p>`;
+  const nc=$("nextC"), nb=$("nextB");
+  if(nc)nc.addEventListener("click",()=>{S.lever="C";S.deficit=Math.max(0,S.deficit-12.4);S.simDone=false;S.quoteDone=false;S.applied=null;S.secondUsed=true;renderAll();$("scenPanel").scrollIntoView({block:"center"});});
+  if(nb)nb.addEventListener("click",()=>{S.lever="B";S.simDone=false;S.quoteDone=false;S.applied=null;S.secondUsed=true;renderAll();$("scenPanel").scrollIntoView({block:"center"});});
+}
+
+/* ---------- bloc 1 live updates ---------- */
+function renderBloc1(){
+  $("deficitNow").textContent="−"+nf(S.deficit)+" MW";
+  $("deficitNow").className="v "+(S.deficit>0.05?"bad":"good");
+  $("servedNow").textContent=nf(S.served)+" MW desservis ("+nf(S.served/214.6*100)+" %)";
+  $("prodCalled").textContent="128,9 MW";
+  $("unservedTick").textContent=nf(S.deficit/12)+" MWh";
+  $("battStock").textContent=nf(S.batt)+" / 180 MWh ("+nf(S.batt/180*100,0)+" %)";
+  $("criticalEnergy").textContent=nf(S.critical)+" MWh";
+  $("penTotal").textContent="≈ "+eur(Math.round(S.pen*3.333));
+  if(S.lever==="A"&&S.applied&&S.applied.status==="ok"){
+    $("impBatt").textContent="0,0 MW";$("barBatt").style.width="0%";
+  }
+}
+
+/* ---------- bloc 2 live updates ---------- */
+function renderBloc2(){
+  $("berreDeficit").textContent="−"+nf(S.deficit)+" MW";
+  $("berreDeficit").className=S.deficit>0.05?"v bad":"v good";
+  $("berreServed").textContent=nf(102.4-S.deficit)+" MW";
+  const t=$("alertTitle"), d=$("alertDetail"), bn=$("alertBanner");
+  if(S.deficit<=0.05){
+    t.textContent="DÉFICIT COUVERT · Étang de Berre";
+    d.innerHTML="Dernier déficit −23,6 MW résolu à 06:00 · coût depuis l’alerte ≈ 10 400 € · suivi dans l’Agenda";
+    bn.classList.add("resolved");
+  }
+}
+
+/* ---------- bloc 4 ---------- */
+function renderBloc4(){
+  const b=$("bloc4Body");
+  if(!S.applied){return;}
+  const L=LEVERS[S.applied.lever??S.lever];
+  const ok=S.applied.status==="ok";
+  let html="";
+  // timeline
+  html+=`<div class="card"><h3>Parcours de la décision</h3><ul class="tline">`+
+    S.timeline.map(([t,x])=>`<li><b>${t}</b> · ${x}</li>`).join("")+`</ul></div>`;
+  if(ok){
+    // estimation vs measured
+    html+=`<div class="card" style="margin-top:14px"><h3>Estimation vs résultat mesuré</h3>
+      <div style="overflow-x:auto"><table>
+      <thead><tr><th>Grandeur</th><th>Estimation (simulation)</th><th>Mesuré (relevé serveur)</th><th>Écart</th></tr></thead>
+      <tbody>
+        <tr><td>Déficit Berre</td><td>${nf(L.sim.deficit[1])} MW</td><td>${nf(S.deficit)} MW</td><td>${Math.abs(L.sim.deficit[1]-S.deficit)<0.05?"identique":"— (révision 4 816)"}</td></tr>
+        <tr><td>Pénalités</td><td>${nf(L.sim.pen[1],0)} €/h</td><td>${nf(S.pen,0)} €/h</td><td>—</td></tr>
+        <tr><td>Batterie Estuaire</td><td>${nf(L.sim.batt[1])} MWh</td><td>${nf(S.batt)} MWh</td><td>—</td></tr>
+        <tr><td>Caisse</td><td>${L.sim.cash[1]===0?"0 € immédiat":eur(L.sim.cash[1])}</td><td>${S.lever==="B"?eur(-42500):"0 € immédiat"}</td><td>${S.lever==="B"?"débit réel au devis":"aucun débit immédiat"}</td></tr>
+      </tbody></table></div>
+      <p class="note">L’estimation vient de la simulation sans écriture ; le mesuré vient du relevé serveur après application. En cas d’écart (révision differente), la maquette renverrait au parcours « refus ».</p></div>`;
+    // where visible
+    html+=`<div class="card" style="margin-top:14px"><h3>Où l’effet est visible</h3>
+      <div class="where">
+        <div class="card"><h3>Conduite</h3><p class="meta">Bloc 1 : déficit ${nf(S.deficit)} MW · bloc 2 : ligne Berre à jour. La consigne et le reçu restent accessibles depuis l’alerte.</p></div>
+        <div class="card"><h3>Atlas → secteur</h3><p class="meta">Berre : desserte prioritaire rétablie ${S.deficit<=0.05?"(déficit 0)":"(déficit résiduel " +nf(S.deficit)+" MW)"} · liaison toujours 64,0/64,0.</p></div>
+        <div class="card"><h3>Grand livre (Banque)</h3><p class="meta">${S.ledger.map(x=>"· "+x).join("<br>")}</p></div>
+        <div class="card"><h3>Agenda</h3><p class="meta">${S.agenda.map(x=>"· "+x).join("<br>")}</p></div>
+      </div>
+      <p class="note" style="margin-top:10px">Relevé de la relève : depuis la mise en pause, caisse ${S.lever==="B"?eur(-42500):"−0,00 €"} · ${S.agenda.length} événements · reçu ${S.receiptId} vérifiable.</p></div>`;
+  } else if(S.applied.status==="refus"){
+    html+=`<div class="card" style="margin-top:14px"><h3>Refus — pourquoi et quoi débloquer</h3>
+      <p class="meta">La simulation portait sur la révision 4 815 ; au moment de confirmer, la campagne était en révision 4 816 (un pas de plus a été exécuté). Le serveur refuse toute écriture périmée : <b>aucune consigne appliquée, aucun débit</b>.</p>
+      <p class="meta">Déblocage : relancer la simulation (bouton au bloc 3, étape 6). Le scénario prérempli et le devis sont conservés ; seule la révision est recalculée.</p></div>`;
+  } else {
+    html+=`<div class="card" style="margin-top:14px"><h3>Réponse incertaine — vérifier avant de relancer</h3>
+      <p class="meta">La confirmation a quitté le poste sans réponse lisible. Le moteur attache une <b>référence de demande</b> (requestRef) à chaque écriture : revérifier le reçu par cette référence avant tout renvoi rend l’application idempotente et évite un double effet.</p>
+      <p class="meta">Utilise « Vérifier le reçu » au bloc 3, étape 7. Si le reçu existe, la consigne était déjà appliquée ; sinon, renvoi avec la même référence.</p></div>`;
+  }
+  b.innerHTML=html;
+}
+
+/* ---------- global render ---------- */
+function renderAll(){
+  renderFunnel(); renderLevers(); renderScenario(); renderSim(); renderQuote(); renderResult();
+  renderBloc1(); renderBloc2(); renderBloc4();
+  $("cmpPanel").hidden=!S.cmp;
+}
+
+/* ---------- events ---------- */
+$("srcToggle").addEventListener("change",e=>document.body.classList.toggle("nosrc",!e.target.checked));
+$("branch").addEventListener("change",e=>{S.branch=e.target.value;});
+$("reset").addEventListener("click",()=>{freshState();$("branch").disabled=false;renderAll();window.scrollTo({top:0});});
+$("cmpBtn").addEventListener("click",()=>{S.cmp=!S.cmp;$("cmpPanel").hidden=!S.cmp;if(S.cmp)$("cmpPanel").scrollIntoView({block:"center"});});
+$("diagBtn").addEventListener("click",()=>{$("bloc2").scrollIntoView();$("diagPanel").classList.add("pulse");setTimeout(()=>$("diagPanel").classList.remove("pulse"),2500);});
+$("actBtn").addEventListener("click",()=>{$("bloc3").scrollIntoView();$("levers").classList.add("pulse");setTimeout(()=>$("levers").classList.remove("pulse"),2500);});
+document.querySelectorAll("[data-lever]").forEach(b=>b.addEventListener("click",()=>{S.lever=b.dataset.lever;S.simDone=false;S.quoteDone=false;renderAll();$("scenPanel").scrollIntoView({block:"center"});}));
+$("simBtn").addEventListener("click",()=>{S.simDone=true;S.step=Math.max(S.step,3);renderAll();$("simPanel").scrollIntoView({block:"center"});});
+$("resimBtn").addEventListener("click",()=>{S.simDone=true;renderAll();});
+$("quoteBtn").addEventListener("click",()=>{S.quoteDone=true;S.step=Math.max(S.step,4);renderAll();$("quotePanel").scrollIntoView({block:"center"});});
+$("confirmBtn").addEventListener("click",()=>{openModal();});
+$("modalCancel").addEventListener("click",closeModal);
+$("modalOk").addEventListener("click",()=>{closeModal();applyDecision();});
+$("modal").addEventListener("click",e=>{if(e.target===$("modal"))closeModal();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal();});
+
+freshState();
+renderAll();
+</script>
+</body>
+</html>
