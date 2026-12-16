@@ -14,7 +14,7 @@
 
 ## 2. Branche, build, aperçu
 
-- **Branche de refonte :** `refonte-ui` (à partir de `main` @ `aed9ab2`) → `origin` = dépôt privé `suvorovpravda/VOLT-DOMINION`. PR #28 (banc a11y + correctifs structurels) fusionnée le 2026-12-16 (merge `0863856`). **Aucun déploiement** : la colonne « En ligne » reste « non » tant qu'aucun build n'est identifié comme servi.
+- **Branche de refonte :** `refonte-ui` (à partir de `main` @ `aed9ab2`) → `origin` = dépôt privé `suvorovpravda/VOLT-DOMINION`. PR #28 (banc a11y + correctifs structurels) fusionnée le 2026-12-16 (merge `0863856`). Correctif moteur OPA/fusion comptabilité (PR #26, commit `4dd31e8` — prêts à terme et dette de sauvetage préservés après fusion de contrôle, grand livre réconcilié sur la fenêtre de 90 jours) repris le 2026-12-16 par merge sans conflit ; recettes smoke `smoke-restructuring` et `smoke-lot6-ppa` exécutées sur le code fusionné : **PASS, exit 0**. Hors périmètre DA — consigné pour la traçabilité de la branche ; le build d'aperçu servi (`dc0c74e75500bb12`) reste inchangé côté UI (merge moteur seul). **Aucun déploiement** : la colonne « En ligne » reste « non » tant qu'aucun build n'est identifié comme servi.
 - **Build réellement servi (aperçu local) :** `dist/server/index.js` (ignoré par git), rebuild du 2026-12-16 **après fusion PR #28** ; identifiant de bundle `style.css?v=dc0c74e75500bb12`. Serveur d'aperçu redémarré pour servir ce build (le précédent servait encore `a087cef81b4c67ac`, antérieur à la fusion). Correctifs CSS vérifiés dans la page servie (style calculé `background: rgb(14,22,38)` sur `.project-aid-card`).
 - **Aperçu isolé :** `scripts/e2e/preview-server.mjs` — D1 SQLite `:memory:`, partie fraîche J1, cookie de session injecté. **Jamais la sauvegarde réelle.**
 

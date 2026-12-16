@@ -86,3 +86,26 @@ assert.equal(s.hq,"aix");
 const healthy=G.fresh();healthy.debt=100000;
 assert.equal(G.act(healthy,{type:"rescueAccept",quote:"old"})[0],healthy);
 console.log("PASS solvabilité, délai, redressement, apport unique et dilution, veto, tutelle et reprise, archive de l’ancienne campagne.");
+
+// A regional merger can waive only legacy principal: not term loans or restricted rescue debt.
+for(const legacy of [0,20]){
+ let resolved=false;
+ for(let at=301;at<320&&!resolved;at++){
+  const merger=G.fresh();
+  merger.t=at-1;merger.cash=500000;merger.rep=100;merger.rule="rivals";merger.linked=[0,1];
+  merger.termLoans=[{id:1,balance:5000,amount:5000,term:180,paid:0,rate:.05,payment:41,due:at+288}];
+  merger.insolvency={phase:"supervision",bridgeLeftK:3000,bridgeDue:at+288};
+  merger.debt=8000+legacy;
+  merger.deal={kind:"fusion",i:0,amount:0,at};
+  const loans=JSON.stringify(merger.termLoans);
+  G.tick(merger);
+  if(!merger.rivals[0].acquired)continue;
+  resolved=true;
+  assert.equal(merger.debt,8000,"plancher : prêt à terme + dette de sauvetage");
+  assert.equal(JSON.stringify(merger.termLoans),loans);
+  assert.equal(merger.insolvency.bridgeLeftK,3000);
+  assert.equal(merger.relaunch.until-merger.relaunch.since,25920);
+ }
+ assert.ok(resolved,"la fusion de contrôle doit réellement réussir");
+}
+console.log("PASS fusion : réduction limitée à la ligne historique, dette protégée intacte.");
