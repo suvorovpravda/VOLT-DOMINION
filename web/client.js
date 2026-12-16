@@ -871,11 +871,12 @@ function euroFinanceDialog(q){
 }
 function euroCompanyDialog(q,book){
  const options=items=>Object.entries(items).map(([id,v])=>'<option value="'+e(id)+'">'+e(v.name)+'</option>').join("");
+ const types=Object.values(book.forms).map(v=>'<li><strong>'+e(v.name)+'</strong> : '+money(v.extra)+' d’honoraires en plus, '+money(v.adminExtra??0)+' par clôture, délai '+unit(v.days??0,'j simulés')+'.</li>').join("");
  const regime=Object.entries(book.regimes).map(([k,v])=>'<li><strong>'+e(v.name)+'</strong> : impôt de base '+unit(v.tax,"%")+' ; '+money(v.admin)+' de frais par mois de jeu ; '+unit(v.payout,"%")+' du résultat distribuable versé au groupe.</li>').join("");
  return '<p class=label>CABINET D’AVOCATS / STRUCTURES INTERNATIONALES</p><h2>Créer ta structure</h2><p>Dossier : '+e(q.name)+'. Fiscalité fictive propre à Volt Dominion.</p>'+
   '<div class=group><label>Nom <input id=euro-company-name minlength=3 maxlength=54 placeholder="Nom de la société ou de la holding"></label><label>Type <select id=euro-company-form>'+options(book.forms)+'</select></label>'+
   '<label>Pays d’immatriculation <select id=euro-company-country>'+options(book.countries)+'</select></label><label>Régime <select id=euro-company-regime>'+options(book.regimes)+'</select></label></div>'+
-  '<ul>'+regime+'</ul><p class=meta>La holding coûte 45 k€ de plus à créer et 12 k€ de plus par clôture. Le pays ajuste le coût d’avocat et le taux. Il ne déplace pas la filiale.</p>'+
+  '<h3>Comparer les structures</h3><ul>'+types+'</ul><h3>Régimes</h3><ul>'+regime+'</ul><p class=meta>Le véhicule dédié sépare la structure juridique ; le prêt reste une dette du groupe et aucune nouvelle garantie n’est promise. Le pays choisi ne déplace pas la filiale.</p>'+
   (q.funds.hasAuxiliary||q.funds.auxiliary>0?'<p>Compte auxiliaire : '+money(q.funds.auxiliary)+' hors fonds disponibles.</p><label><input type=checkbox id=euro-company-disclose> Déclarer le compte auxiliaire au cabinet</label>':"")+
   '<p id=euro-company-error class=act-error role=status></p>'+
   button("euro-company-review","Voir le devis de l’avocat",`data-id="${q.i}"`,"primary")+button("euro-deal-open","Retour",`data-id="${q.i}"`,"ghost");
@@ -1911,7 +1912,7 @@ document.addEventListener("click",async ev=>{
   euroCabinetPending={type:"euroCompany",id:q.i,name,country,form,regime,disclose,cost};
   const reason=q.funds.auxiliary>0&&!disclose?"Le compte auxiliaire doit être déclaré. Ses fonds restent séparés.":q.funds.declared<cost?"Trésorerie déclarée insuffisante.":"";
   modal('<p class=label>DEVIS · CABINET INTERNATIONAL</p><h2>'+e(name)+'</h2><p>'+e(f0.name)+' · '+e(c.name)+' · '+e(t.name)+'</p>'+
-   row("Honoraires à payer",money(cost))+row("Impôt fictif",unit(t.tax+c.delta,"%"))+row("Frais par clôture",money(t.admin+(form==="holding"?12:0)))+row("Part distribuable versée au groupe",unit(t.payout,"%"))+
+   row("Honoraires à payer",money(cost))+row("Impôt fictif",unit(t.tax+c.delta,"%"))+row("Frais par clôture",money(t.admin+(f0.adminExtra??0)))+row("Immatriculation",unit(f0.days??0,"j simulés"))+row("Part distribuable versée au groupe",unit(t.payout,"%"))+
    (reason?'<p class=warn>'+e(reason)+'</p>':button("euro-company-confirm","Payer l’avocat · "+money(cost),"","danger"))+
    button("euro-company-open","Modifier",`data-id="${q.i}"`,"ghost")+button("close","Annuler","","ghost"));return;
  }

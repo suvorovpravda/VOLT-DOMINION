@@ -1,0 +1,82 @@
+import a from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createHmac} from 'node:crypto';
+import {DatabaseSync} from 'node:sqlite';
+import vm from 'node:vm';
+import worker from '../dist/server/index.js';
+const source=readFileSync(new URL('../dist/server/index.js',import.meta.url),'utf8');
+const G=vm.runInNewContext(source.slice(0,source.indexOf('const HTML='))+'\nGRID',{structuredClone});
+const db=new DatabaseSync(':memory:');db.exec(readFileSync(new URL('../drizzle/0000_player.sql',import.meta.url),'utf8'));
+const DB={prepare(sql){return{bind(...args){const q=db.prepare(sql);return{first:async()=>q.get(...args)??null,run:async()=>q.run(...args),all:async()=>({results:q.all(...args)})};}};},async batch(q){db.exec('BEGIN');try{const z=[];for(const x of q)z.push(await x.run());db.exec('COMMIT');return z;}catch(e){db.exec('ROLLBACK');throw e;}}};
+const origin='https://euro-finance.test.invalid',env={DB,MEGAWATT_AUTH_KEY:'1234567890abcdef'.repeat(4)},now=1797400000000;Date.now=()=>now;
+let cookie;const request=(path,body)=>worker.fetch(new Request(origin+path,{method:'POST',headers:{Origin:origin,'Content-Type':'application/json',...(cookie?{Cookie:cookie}:{})},body:JSON.stringify(body)}),env);
+const time=Buffer.alloc(8);time.writeBigUInt64BE(BigInt(Math.floor(now/30000)));
+const h=createHmac('sha1','12345678901234567890').update(time).digest();
+const code=String((h.readUInt32BE(h.at(-1)&15)&0x7fffffff)%1000000).padStart(6,'0');
+const setup=await request('/api/setup',{pin:'Finance!Test-2026',code,seed:'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ'});
+a.equal(setup.status,200);cookie=setup.headers.get('set-cookie').split(';')[0];
+
+const id=G.rivalDefs.findIndex(x=>x.ticker==="NDH");
+const s=G.configure(G.campaign(),'aix','medium');
+Object.assign(s,{rule:'rivals',rep:90,linked:[0,1],hqPlace:{key:'freehold',stage:'active'},cash:40000,t:21000});
+s.rivals[id].acquired=true;
+s.subsidiaries=[{i:id,kind:"euroControl",at:20000,name:s.rivals[id].name,country:"Danemark",share:51,capacity:30,worthAtClose:48000,structure:{name:"Holding de test",form:"holding",tax:17,admin:57,payout:100}}];
+s.nordhavnAccord={id,start:20000,end:45920,settled:0,lastTick:20999,total:0,renewals:[]};
+s.nordhavnNuclearProject=9;
+s.termLoans=[{id:9,lender:"nordhavn-project",amount:1500,balance:1500,term:180,rate:.05,payment:12,due:45920,paid:0}];
+db.prepare('UPDATE mw_player SET game=?,rev=12,speed=0 WHERE id=1').run(JSON.stringify(s));
+const state=()=>db.prepare('SELECT game,rev,speed FROM mw_player WHERE id=1').get();
+const play=async(body)=>{const res=await request('/api/play',{view:"rivals",...body});return {status:res.status,data:await res.json()};};
+const before=state();
+const read=await play({op:"read"});
+a.equal(read.status,200);a.equal(read.data.ui.groupMarket.filiales[0].fundShare,51);
+a.deepEqual(state(),before);
+const order={op:"action",action:{type:"block",id,requestRef:"09123456-2345-4567-8899-abcdef012345"}};
+const pair=await Promise.all([play(order),play(order)]);
+const after=state(),save=JSON.parse(after.game);
+a.equal(save.stakes[id],5);a.equal(after.rev,before.rev+1);
+const latest=await play({op:"read"});
+a.equal(latest.data.ui.groupMarket.filiales[0].share,56);
+a.equal(latest.data.ui.groupMarket.filiales[0].float,44);
+for(const key of ["nordhavnAccord","nordhavnNuclearProject","termLoans"])a.deepEqual(save[key],JSON.parse(before.game)[key]);
+await play(order);a.deepEqual(state(),after);
+a.equal(db.prepare("PRAGMA integrity_check").get().integrity_check,"ok");
+console.log("PASS Worker : ouverture sans écriture, ordre concurrent et rejeu sans double débit, accord et prêt Nordhavn inchangés.");
+if (process.env.VD_PLAYWRIGHT) {
+ const {createServer}=await import("node:http");
+ const {chromium}=await import(process.env.VD_PLAYWRIGHT);
+ const errors=[];
+ const server=createServer(async(req,res)=>{
+  try {
+   const chunks=[];for await(const chunk of req)chunks.push(chunk);
+   const headers={...req.headers,host:new URL(origin).host};
+   if(headers.origin)headers.origin=origin;
+   const response=await worker.fetch(new Request(origin+req.url,{method:req.method,headers,...(chunks.length?{body:Buffer.concat(chunks)}:{})}),env);
+   res.writeHead(response.status,Object.fromEntries(response.headers));res.end(Buffer.from(await response.arrayBuffer()));
+  } catch(err) {errors.push(String(err));res.writeHead(500);res.end();}
+ });
+ await new Promise(done=>server.listen(0,"127.0.0.1",done));
+ const local="http://127.0.0.1:"+server.address().port;
+ let browser;
+ try {
+  browser=await chromium.launch({headless:true,...(process.env.VD_CHROMIUM?{executablePath:process.env.VD_CHROMIUM}:{}),args:["--no-sandbox"]});
+  const context=await browser.newContext({viewport:{width:1440,height:900}});
+  const [name,value]=cookie.split("=");
+  await context.addCookies([{name,value,url:local}]);
+  const page=await context.newPage();
+  page.on("pageerror",err=>errors.push(String(err)));
+  await page.goto(local+"/#poste-rivals");
+  const panel=page.getByRole("region",{name:"Marché du groupe",exact:true});
+  await panel.waitFor({timeout:15000});
+  await panel.getByRole("button",{name:"NDH",exact:true}).click();
+  await page.getByRole("button",{name:"Céder un bloc",exact:true}).waitFor({state:"visible"});
+  a.match(await panel.innerText(),/56[\s\u00a0]*%/);
+  a.match(await panel.innerText(),/44[\s\u00a0]*%/);
+  a.deepEqual(errors,[]);
+  a.deepEqual(state(),after);
+  console.log("PASS Chromium : Marché du groupe visible, Nordhavn sélectionnable, cession disponible, aucun mouvement au parcours de lecture.");
+ } finally {
+  await browser?.close();
+  await new Promise(done=>server.close(done));
+ }
+}

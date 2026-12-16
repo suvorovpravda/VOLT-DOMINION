@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "markets.group",
+  "appId": "markets",
+  "label": "Marché du groupe",
+  "order": 51,
+  "route": {
+    "path": "/app/markets.group",
+    "aliases": [
+      "#poste-rivals/group"
+    ]
+  },
+  "nav": {
+    "placement": "tab",
+    "keywords": [
+      "holding",
+      "filiales",
+      "participations",
+      "dividendes",
+      "Nordhavn"
+    ]
+  },
+  "legacy": {
+    "view": "rivals",
+    "part": "group"
+  }
+}

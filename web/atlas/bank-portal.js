@@ -665,6 +665,8 @@ function vdBankPatrimony(d){
  <p class="meta">VNC : coût d’acquisition net d’amortissement linéaire estimé dans le jeu. Les ouvrages sans coût connu ne sont pas inventés. ${a.unpriced.length?e(a.unpriced.length+" poste(s) sans coût connu ; "):""}${a.unpricedCrypto?e(a.unpricedCrypto+" actif(s) crypto non coté(s)."):""}</p>
  ${fixed?"<h4>Ouvrages · valeur nette / valeur brute</h4>"+fixed:""}
  ${work?"<h4>Travaux et avances</h4>"+work:""}
+ ${a.equityMemo?.length?'<h4>Participations · hors total consolidé</h4><p class=meta>Valeur des titres au rachat et blocs au dernier cours. Les actifs et dettes des filiales ne sont pas consolidés ici.</p>'+
+ a.equityMemo.map(x=>row(e(x.name)+" · "+unit(x.share,"%"),eur(x.bookValue+x.listedBlocks))).join(""):""}
  ${stock?"<h4>Stocks par filière</h4>"+stock:""}
  </details></section>`;
 }
