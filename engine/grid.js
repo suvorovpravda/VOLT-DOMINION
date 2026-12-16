@@ -1336,15 +1336,15 @@ for(const a of [...s.plants].sort((a,b)=>Number(!!a.model)-Number(!!b.model))){c
   continue;
  }
  if(!available)continue;if(a.k==="battery"){batteryCap+=k.cap;if(a.on&&a.wear<100){activeBatteries.add(a.id);batteryByZone[a.z]=(batteryByZone[a.z]??0)+effectiveBatteryMW(s,a);}}upkeep+=k.up*(a.on?1:.4);if(!a.on||a.wear>=100)continue;
-const av=1-.0017*a.wear;
+const av=1-.0017*a.wear, accordUplift=accordNDHActive(s)?1.30:1;
 if(gasThermal(a.k)||a.k==="oil"){
  const feed=fuelFeedView(s,a);if(feed.required&&!feed.ready)continue;
- units.push({a,p:k.cap*av,dep:feed.required?feed.depot:null,eff:gasThermal(a.k)?gasEfficiency(a.k):.38*1.7});continue;
+ units.push({a,p:Math.min(k.cap,k.cap*av*accordUplift),dep:feed.required?feed.depot:null,eff:gasThermal(a.k)?gasEfficiency(a.k):.38*1.7});continue;
 }
 if(a.k==="battery")continue;
 const q=w.loc?.[a.z], velocity=techWind(a,w,z);
 const f=a.k==="wind"?windCurve(velocity,k):a.k==="solar"?solarFactor(a,w,z):a.k==="nuclear"?.92:(q?.flow??w.flow);
-const raw=a.k==="wind"&&a.storm&&velocity>(k.restart??20)?0:k.cap*f*av;
+const raw=a.k==="wind"&&a.storm&&velocity>(k.restart??20)?0:k.cap*(accordUplift===1?f*av:Math.min(1,f*av*accordUplift));
 powers[a.id]=raw;base+=raw;meter(a.z,raw);
 }
 // Each subsea cable delivers into its shore node exactly once. The public
@@ -1986,7 +1986,7 @@ const assets=Object.fromEntries(s.plants.map(a=>{
  return [a.id,{mw:b?b.discharging:output,marginal:ready&&a.on&&a.wear<100?variable:null,
   costHour:ready?1000*k.up*(a.on?1:.4)+output*(variable??0)+(b?.importMW??0)*importPrice:null,importMW:b?.importMW??null}];
 }));
-return{w,demand,compute,chia,ppa,thoriumMW,mix7Output,mix7Input,mix7Import,mix7Gas,mix7Heat,legacyComputeHeatMWh,mix7Rows,research7Plan,research7Power,research7Aux,compute7Alloc,compute7Context:compute7ContextNow,nuclearAdvanced,h2Advanced,h2AdvancedChargeMW,h2AdvancedImportMW,h2AdvancedMW,advancedNuclearCost,spotProtection:{...dispatchRule,paused:spotPaused,importPrice,publicSpotMW:Math.max(0,dispatchRouteMo.find(x=>x.key==="spot")?.mobilizedMW??0),stages:dispatchRouteMo},lineLossPowerMW:finalBalance.lineLossPowerMW??0,marketOn:s.marketOn,crisis,competitionPressure,privateLinks:privateRows,privateGroupMW,offshorePower,sectorTransport,plantNotes,fuelBreakdown,priceImpact,chargeImports,physicalGroupMW,gasSurplus:auxiliary.results,batteries,batteryBalances,assets,physicalFuelUse,physicalFuelAdd,plantEvent:event,output:renew+gas+oil+auxMW+privateGroupOutput+h2AdvancedMW,capacity:batteryCap,batteryMW,charge,charged:charged+auxiliary.input,discharged,storageMode,storageLines,normalExchange,served,shortage,spot:exported+auxiliary.sale,imported,curtailed,em,sold,generated,gross,fine,net,fuel,overhead,interest,hqFees,auxFees,marginal,ccgtMarginal,importPrice,powers,mine,mineMW,mineImport,legacyMW,legacyImport,btc,miningFiat,fleetRows,fleetTokens,fleetProduction,fleetOfferSupply,fleetCosts,fleetHostedFees,fleetSales,fleetRemote,fleetIsolated,fleetGas,fleetOil,fleetCO2,client,flexMW,flexCost,fixedMW,exchange,originalDemand,zoneDemand,prices,powerPrice,aiPriceDelta,h2Made:h2made,h2MW,h2Import,h2Ready,h2Issue,h2MarketValue,oilReserveUse,gasReserveUse,direct,carbonCost,carbonGap,coverage:demand>0?100*served/demand:100};}
+return{w,demand,compute,chia,ppa,accordMaintenance:upkeep*STEP,thoriumMW,mix7Output,mix7Input,mix7Import,mix7Gas,mix7Heat,legacyComputeHeatMWh,mix7Rows,research7Plan,research7Power,research7Aux,compute7Alloc,compute7Context:compute7ContextNow,nuclearAdvanced,h2Advanced,h2AdvancedChargeMW,h2AdvancedImportMW,h2AdvancedMW,advancedNuclearCost,spotProtection:{...dispatchRule,paused:spotPaused,importPrice,publicSpotMW:Math.max(0,dispatchRouteMo.find(x=>x.key==="spot")?.mobilizedMW??0),stages:dispatchRouteMo},lineLossPowerMW:finalBalance.lineLossPowerMW??0,marketOn:s.marketOn,crisis,competitionPressure,privateLinks:privateRows,privateGroupMW,offshorePower,sectorTransport,plantNotes,fuelBreakdown,priceImpact,chargeImports,physicalGroupMW,gasSurplus:auxiliary.results,batteries,batteryBalances,assets,physicalFuelUse,physicalFuelAdd,plantEvent:event,output:renew+gas+oil+auxMW+privateGroupOutput+h2AdvancedMW,capacity:batteryCap,batteryMW,charge,charged:charged+auxiliary.input,discharged,storageMode,storageLines,normalExchange,served,shortage,spot:exported+auxiliary.sale,imported,curtailed,em,sold,generated,gross,fine,net,fuel,overhead,interest,hqFees,auxFees,marginal,ccgtMarginal,importPrice,powers,mine,mineMW,mineImport,legacyMW,legacyImport,btc,miningFiat,fleetRows,fleetTokens,fleetProduction,fleetOfferSupply,fleetCosts,fleetHostedFees,fleetSales,fleetRemote,fleetIsolated,fleetGas,fleetOil,fleetCO2,client,flexMW,flexCost,fixedMW,exchange,originalDemand,zoneDemand,prices,powerPrice,aiPriceDelta,h2Made:h2made,h2MW,h2Import,h2Ready,h2Issue,h2MarketValue,oilReserveUse,gasReserveUse,direct,carbonCost,carbonGap,coverage:demand>0?100*served/demand:100};}
 // Read-only counterfactuals: reuse exactly the same dispatch/ledger preview
 // at the same tick. Independent take-up alternatives, never added together.
 function crisisEconomics(s,p){
@@ -2399,7 +2399,7 @@ function multiCreditView(s,p){
  const exposure=Object.fromEntries(Object.keys(BANKS).map(id=>[id,bankExposure(s,id)]));
  const all=new Map([[account,legacyDebt(s)]]);
  for(const l of loans){const id=loanLender(s,l);all.set(id,(all.get(id)??0)+l.balance);}
- const breakdown=[...all].filter(([,amount])=>amount>1e-8).map(([id,amount])=>({id,amount,name:BANKS[id]?.name??REFI_MARKET[id]?.name??id,account:id===account}));
+ const breakdown=[...all].filter(([,amount])=>amount>1e-8).map(([id,amount])=>({id,amount,name:BANKS[id]?.name??REFI_MARKET[id]?.name??loans.find(l=>loanLender(s,l)===id)?.lenderName??id,account:id===account}));
  const hist=(s.history??[]).filter(x=>Number.isFinite(x.m)).map(x=>(x.m+p.interest)/STEP).sort((a,b)=>a-b);
  const base=(hist.length>=8?hist[Math.floor(hist.length/2)]:(p.net+p.interest)/STEP)*720*.65;
  const committed=loans.reduce((n,l)=>n+l.payment,0)+legacyDebt(s)*levelOf(s).rate/12;
@@ -2429,7 +2429,7 @@ function nextInstallment(l){
 // Forecast only: use exactly the same amortization rule as the actual debit.
 function termSchedule(l,until=Infinity){
  const rows=[];
- let balance=l.balance,paid=l.paid??0;
+ let balance=l.balance+(l.graceInterest??0),paid=l.paid??0;
  for(let at=l.due;paid<l.term&&balance>1e-8&&Number.isFinite(at)&&at<=until;at+=TERM_MONTH){
   const next=nextInstallment({...l,balance,paid});
   balance-=next.principal;
@@ -2457,6 +2457,7 @@ function debtQuote(s,input,p){
  const l=(s.termLoans??[]).find(x=>x.id===a.id&&x.balance>0);
  if(!l||!Number.isFinite(l.rate)||!Number.isSafeInteger(l.term)||(l.paid??0)>=l.term||!Number.isSafeInteger(l.due))return deny("Aucun prêt amortissable actif.");
  if(s.insolvency?.phase==="hearing")return deny("Une audience est ouverte. Choisis d’abord une issue.");
+ if(l.graceInterest!=null)return deny("Remboursement ou refinancement disponible après le différé de l’accord Nordhavn.");
  if(l.lateSince!=null||l.due<=s.t)return deny("Attends le règlement de l’échéance exigible avant cette opération.");
  if((s.debtReceipts??[]).length>=256)return deny("Registre des opérations plein. Les reçus existants sont conservés.");
  const oldBalanceCents=debtCents(l.balance),term=l.term-(l.paid??0);
@@ -2747,6 +2748,11 @@ function termBankDesk(s,includeSchedule=false){
 function termTick(s){
  for(const l of s.termLoans??[]){
   if(l.balance<=0||l.due>s.t)continue;
+  if(l.graceInterest!=null){
+   const accrued=l.graceInterest;
+   l.balance+=accrued;s.debt+=accrued;delete l.graceInterest;
+   add(s,"Accord Nordhavn · intérêts du différé ajoutés au capital ; début du remboursement.");
+  }
   const due=nextInstallment(l);
   if(s.cash+1e-8<due.total){
    if(l.lateSince==null){l.lateSince=l.due;add(s,"Prêt #"+l.id+" · Échéance impayée. Aucun nouveau crédit avant régularisation.");}
@@ -4008,27 +4014,84 @@ function europeanProgress(s){
  const advanced=[...(rep<80?["Réputation : 80 sur 100."]:[]),...(stage!=="active"||!["leasehold","freehold","build"].includes(key)?["Bâtiment du siège détenu et en service."]:[])];
  return {tier:"Groupe établi",needs,ready:needs.length===0,auxiliaryNeeds:[...new Set([...needs,...advanced])],rep,sites,hqReady};
 }
+const EURO_PRIVATE_RATE=.08, EURO_PRIVATE_TERM=24, EURO_COOLDOWN=7*CREDIT_DAY;
+const NDH_PERIOD=9*CREDIT_DAY, NDH_DURATION=10*NDH_PERIOD, NDH_REST=200*CREDIT_DAY, NDH_YEAR=365*CREDIT_DAY;
+const NDH_FLOOR=2000*100000, NDH_REBATES=["Combustible −35 %","Transit −40 %","Entretien −30 %"];
+function accordNDHActive(s,t=s.t){
+ const x=s.nordhavnAccord;
+ return x&&t>=x.start&&t<x.end&&s.rivals?.[x.id]?.acquired===true?x:null;
+}
+function accordNDHPerk(x,t){return Math.min(2,Math.floor(hash((x.seed??0)*.1349+x.id*7.193+Math.floor((t-x.start)/NDH_PERIOD)*.7813)*3));}
+function accordNDHView(s){
+ const x=s.nordhavnAccord;if(!x)return null;
+ const renewals=(x.renewals??[]).filter(t=>t>s.t-NDH_YEAR);
+ const next=Math.max(x.end+NDH_REST,renewals.length>=2?renewals[0]+NDH_YEAR:0);
+ const active=!!accordNDHActive(s);
+ return {active,end:x.end,next,eligible:!active&&s.t>=next&&s.rivals?.[x.id]?.acquired===true&&!s.bankAudit&&s.insolvency?.phase!=="hearing",
+  periods:x.settled??0,total:(x.total??0)/100000,pending:(x.pendingSales??0)/100000,rebate:(x.pendingRebate??0)/100000,
+  perk:active?NDH_REBATES[accordNDHPerk(x,s.t)]:"",nextPayment:active?x.start+((x.settled??0)+1)*NDH_PERIOD:null,renewals:renewals.length};
+}
+function accordNDHStart(s,id,renew){
+ const previous=s.nordhavnAccord, past=(previous?.renewals??[]).filter(t=>t>s.t-NDH_YEAR);
+ s.nordhavnAccord={id,start:s.t,end:s.t+NDH_DURATION,seed:s.t,settled:0,lastTick:s.t-1,pendingSales:0,pendingRebate:0,total:0,renewals:renew?[...past,s.t]:[]};
+}
+function accordNDHSettle(s,p,t){
+ const x=accordNDHActive(s,t);if(!x||t<=x.lastTick)return;
+ x.lastTick=t;
+ const perk=accordNDHPerk(x,t),transit=Math.max(0,(p.imported-p.fixedMW)*12*STEP/1000);
+ const directFuel=Math.max(0,p.fuel-(p.imported-p.fixedMW)*p.importPrice*STEP/1000-p.fixedMW*(s.hedge?.rate??0)*STEP/1000);
+ const cost=perk===0?directFuel*.35:perk===1?transit*.40:(p.accordMaintenance??0)*.30;
+ x.pendingSales+=Math.round(Math.max(0,p.sold)*105*.35*100);
+ x.pendingRebate+=debtCents(cost);
+ if(t+1!==x.start+(x.settled+1)*NDH_PERIOD)return;
+ const amount=Math.max(NDH_FLOOR,x.pendingSales), period=x.settled+1;
+ bankPost(s,amount/100000,"Accord Nordhavn · prime de livraison "+period+"/10");
+ if(x.pendingRebate)bankPost(s,x.pendingRebate/100000,"Accord Nordhavn · remise "+period+"/10");
+ x.total+=amount;x.pendingSales=0;x.pendingRebate=0;x.settled=period;
+ if(t+1===x.end)add(s,"Accord Nordhavn terminé : fin des primes et des bonus de production.");
+}
+function europeanClosed(s){
+ return (s.subsidiaries??[]).filter(x=>x.kind==="euroControl");
+}
+function europeanPrivateTerms(s,deal,nordhavn=false){
+ if(s.euroLastClose!=null||europeanClosed(s).length||s.rivals.some(r=>r.acquired&&rivalDefs[r.i]?.scope==="europe")||s.cash<0||s.creditWatch?.freeze||termArrears(s))return null;
+ const total=debtCents(deal.total), cash=Math.floor(s.cash*100000+1e-6);
+ const max=nordhavn?total:Math.floor(total*95/100), principal=total-cash;
+ if(principal<=0||principal>max)return null;
+ const amount=principal/100000, term=nordhavn?48:EURO_PRIVATE_TERM;
+ const graceInterest=nordhavn?Math.round(principal*EURO_PRIVATE_RATE/4)/100000:0;
+ const payment=termAmount(amount+graceInterest,EURO_PRIVATE_RATE,term);
+ return {key:(nordhavn?"n":"")+principal,principal,amount,upfront:cash/100000,residual:s.cash-cash/100000,rate:EURO_PRIVATE_RATE,term,payment,
+  interest:Math.max(0,payment*term-amount),nordhavn,graceInterest,
+  firstDue:s.t+(nordhavn?NDH_DURATION:TERM_MONTH)};
+}
 function europeanDealView(s,r){
  const d=r&&rivalDefs[r.i];
  if(d?.scope!=="europe"||s.rule!=="rivals"||r.acquired)return null;
  const q=quote(s,r), previous=s.euroOffers?.[r.i];
  const deal=previous&&previous.expires>s.t&&previous.owned===q.owned?previous:null;
  const reference=Math.ceil(q.worth*Math.max(0,51-q.owned)/100*1.08),progress=europeanProgress(s);
- let reason="";
+ const lastClose=Math.max(-Infinity,s.euroLastClose??-Infinity,...europeanClosed(s).map(x=>x.at??-Infinity));
+ const nextClose=lastClose+EURO_COOLDOWN> s.t?lastClose+EURO_COOLDOWN:null;
+ let reason="", financing=null;
  if(!progress.ready)reason=progress.needs.join(" ");
  else if(s.insolvency?.phase==="hearing")reason="Audience en cours : l’exploitation est suspendue.";
  else if(s.deal)reason="Une autre opération de capital est déjà en cours.";
  else if(deal&&deal.stage!=="refused"){
   if(!s.euroCompanies?.[r.i])reason="Mandate un avocat et enregistre la structure avant de signer.";
   else if(s.bankAudit)reason="Contrôle bancaire en cours : régularise l’origine des fonds avant de signer.";
-  else if(s.cash<deal.total)reason="Fonds propres insuffisants : il manque "+round(deal.total-s.cash)+" k€.";
+  else if(nextClose!==null)reason="Un délai de 7 jours simulés sépare deux rachats européens.";
   else if(typeof VD_RESCUE!=="undefined"&&(s.insolvency?.phase==="supervision"||s.rescue?.veto)){
    const f=rescueFacts(s);
    reason=VD_RESCUE.review({phase:s.insolvency?.phase,veto:s.rescue?.veto,stateControl:s.insolvency?.stateControl,low7:f.low7,buffer:s.insolvency?.continuityEUR??s.rescue?.buffer??f.operatingBuffer},
     {strategic:true,cost:deal.total*1000,risk:"moderate"});
   }
  }
- return {i:r.i,name:r.name,country:d.country,city:d.city,reference,owned:q.owned,progress,stage:deal?.stage??"available",company:s.euroCompanies?.[r.i]??null,funds:{declared:s.cash,auxiliary:s.tenderAuxBalance??0,hasAuxiliary:!!s.offshore,review:!!s.bankAudit},reason,...(deal??{})};
+ if(!reason&&deal&&deal.stage!=="refused"&&s.cash<deal.total){
+  financing=europeanPrivateTerms(s,deal,d.ticker==="NDH");
+  reason="Fonds propres insuffisants : il manque "+round(deal.total-s.cash)+" k€.";
+ }
+ return {i:r.i,name:r.name,country:d.country,city:d.city,reference,owned:q.owned,progress,stage:deal?.stage??"available",company:s.euroCompanies?.[r.i]??null,funds:{declared:s.cash,auxiliary:s.tenderAuxBalance??0,hasAuxiliary:!!s.offshore,review:!!s.bankAudit},reason,financing,nextClose,...(deal??{})};
 }
 function atlasDealAccess(s,r){
  const d=rivalDefs[r.i];
@@ -4792,6 +4855,7 @@ if(n.forwards?.contracts.some(x=>x.status==="open"&&prev>=x.startTick)){
 }
 bankRun(n,p,Object.fromEntries(Object.entries({...forwardVariation,...mutationCashFlows}).map(([k,v])=>[k,v/100000])));
 for(const [amount,m] of forwardOther)bankPost(n,amount/100000,forwardLabel(m));
+accordNDHSettle(n,p,prev);
 ppaSettle(n,p);chiaTick(n,STEP,bankPost,p.chia,p.importPrice);if(typeof gpuTick==="function")gpuTick(n,p.compute,(amount,label)=>bankPost(n,amount,label),msg=>add(n,msg));n.carbon.bank+=n.carbon.auto?p.carbonGap-p.direct:-p.direct;n.carbon.direct+=p.direct;n.carbon.expense+=p.carbonCost;n.fuels.gas-=p.gasReserveUse+p.fleetGas;n.fuels.oil-=p.oilReserveUse+p.fleetOil;n.fuels.h2Made+=p.h2Made;n.unservedCritical+=p.client.critical.unserved*STEP;n.flexEnergy+=p.flexMW*STEP;if(p.flexMW>.001)n.flexTicks++;systemAlerts(n,p);n.mining.totalBTC+=p.btc;n.mining.totalMWh+=p.legacyMW*STEP;n.mining.fleetEnergy+=(p.mineMW-p.legacyMW+p.fleetRemote+p.fleetIsolated)*STEP;n.mining.fleetFiat+=p.fleetSales;for(const [a,o] of Object.entries(p.fleetProduction))mineLedgerMined(n,a,o.units,o.autoUnits,o.autoCash);if(n.mining.autosell&&p.miningFiat>0)mineLedgerLegacyAuto(n,p.btc,p.miningFiat);for(const [a,u] of Object.entries(p.fleetTokens))if(u>0)cryptoRetainMined(n,a,u);n.mining.totalFiat+=p.miningFiat;if(!n.mining.autosell)n.mining.wallet+=p.btc;n.sold+=p.sold;n.demand+=p.demand*STEP;n.dailyServed+=p.sold;n.dailyDemand+=p.demand*STEP;n.em+=p.em;n.generated+=p.generated;n.charge=p.charge;n.batteryBalances=p.batteryBalances;
 n.rep=clamp(n.rep+(p.coverage>=99.9?.12:-.8*(1-p.coverage/100))*STEP,0,100);
 n.plants.forEach(a=>{if(a.k==="wind"){const wind=p.w.loc?.[a.z].wind??p.w.wind*zoneAt(n,a.z).wind;if(wind>=22.5)a.storm=true;else if(wind<=20)a.storm=false;}if(a.on&&a.readyAt<=prev&&wired(a,prev)&&a.repairUntil<=prev&&n.linked.includes(a.z)){const out=p.powers[a.id]??0;if(out>0||a.k==='battery')a.wear=Math.min(100,a.wear+(a.k==="gas"?.026:.01)*STEP);if(a.wear>=100&&a.on){a.on=false;add(n,assetSpec(a).name+" : arrêt, révision nécessaire.");}}});n.t++;
@@ -5909,16 +5973,37 @@ case"euroCompany":{
  if(!pay(terms.fee))return[s,"Fonds propres insuffisants pour les frais d’avocat."];
  (n.euroCompanies??={})[a.id]={name,country:a.country,regime:a.regime,form:a.form,...terms,auxiliaryDeclared:a.disclose===true,at:n.t};
  msg="Création de "+name+" · frais d’avocat : "+terms.fee+" k€. Aucun emprunt ni acquisition signé.";break;}
+case"euroBoostRenew":{
+ const q=accordNDHView(n),x=n.nordhavnAccord;
+ if(!q?.eligible||String(x.end)!==a.quote)return[s,"Renouvellement indisponible ou déjà enregistré."];
+ accordNDHStart(n,x.id,true);
+ msg="Accord Nordhavn renouvelé pour 90 jours. Le prêt ne change pas.";break;}
 case"euroSign":{
  const r=n.rivals[a.id],q=europeanDealView(n,r);
  if(!q||q.token!==a.quote||!["accepted","counter"].includes(q.stage))return[s,"Offre indisponible, expirée ou déjà signée."];
- if(q.reason)return[s,q.reason];
- if(!pay(q.total))return[s,"Trésorerie insuffisante."];
+ const f=q.financing;
+ if(a.funding!=null&&(!f||a.funding!==f.key))return[s,"Le devis de financement a changé. Consulte et confirme les nouveaux montants."];
+ if(q.reason&&!(f&&a.funding===f.key))return[s,q.reason];
+ let loanId=null;
+ if(f&&a.funding===f.key){
+  const loans=n.termLoans??[];
+  loanId=Math.max(n.termSeq??1,1+Math.max(0,...loans.map(l=>l.id),n.termOffer?.id??0));
+  n.termSeq=loanId+1;
+  n.termLoans=[...loans,{id:loanId,amount:f.amount,balance:f.amount,term:f.term,rate:f.rate,payment:f.payment,due:f.firstDue,paid:0,lateSince:null,interestPaid:0,lender:"euro-private",lenderName:f.nordhavn?"Fonds privé · Accord Nordhavn":"Fonds privé · Premier rachat européen",acquisitionRef:q.token,...(f.nordhavn?{graceInterest:f.graceInterest}:{})}];
+  n.debt+=f.amount;
+  const draw=bankPost(n,f.amount,"Fonds privé · capital affecté · "+r.name);
+  if(draw)draw.ref=q.token;
+ }
+ if(n.cash+1e-8<q.total)return[s,"Trésorerie insuffisante."];
+ const settlement=bankPost(n,-q.total,"Rachat européen · "+r.name);
+ if(settlement)settlement.ref=q.token;
+ n.euroLastClose=n.t;
+ if(loanId!==null&&f.nordhavn)accordNDHStart(n,r.i,false);
  const d=rivalDefs[r.i], worth=quote(n,r).worth;
  r.acquired=true;delete n.stakes[r.i];delete n.stakeBook?.[r.i];delete n.euroOffers[r.i];
- n.subsidiaries.push({i:r.i,kind:"euroControl",at:n.t,name:r.name,country:d.country,city:d.city,share:q.share,capacity:r.cap,worthAtClose:worth,structure:q.company});
+ n.subsidiaries.push({i:r.i,kind:"euroControl",at:n.t,name:r.name,country:d.country,city:d.city,share:q.share,capacity:r.cap,worthAtClose:worth,structure:q.company,closeReceipt:{reference:q.token,total:q.total,loanId,privatePrincipal:f&&loanId!==null?f.amount:0}});
  rivalPublicNote(r,n.t,"capital","Repris par le groupe · exploitation conservée dans "+d.country+".");
- msg="Reprise de "+r.name+" · "+q.share+" % du capital, "+q.total+" k€ débités. Les installations restent dans leur pays.";
+ msg="Reprise de "+r.name+" · "+q.share+" % du capital. "+(loanId===null?q.total+" k€ sur la trésorerie.":"Financement privé : prêt #"+loanId+" inscrit à Banque et dans l’Agenda.")+" Référence : "+q.token+". Les installations restent dans leur pays.";
  break;}
 case"opa":case"fusion":{const r=n.rivals[a.id];if(n.rule!=="rivals"||!r||r.acquired||n.deal)return[s,"Aucun dossier possible pour cette société."];if(rivalDefs[r.i].scope!=="local")return[s,"La prise de contrôle hors du périmètre régional n’est pas disponible. Les actions restent négociables."];if(n.plants.filter(x=>x.z===0).length>22)return[s,"Libère de la place au siège avant l’intégration."];if(a.type==="fusion"&&(n.linked.length<2||n.rep<72))return[s,"Fusion : deux secteurs raccordés et 72 % de réputation minimum."];
  const amount=a.type==="opa"?a.amount:0, fee=a.type==="opa"?350:2200;if(!Number.isInteger(amount)||amount<0||amount>500000||(a.type==="opa"&&amount<1000)||!pay(amount+fee))return[s,"Offre invalide ou trésorerie insuffisante."];
@@ -6354,4 +6439,4 @@ const label=String(msg||"Mouvement de trésorerie").slice(0,210);
 for(const row of payments)row.label=label;
 const lastPosted=account.rows.at(-1), recorded=lastPosted===beforeRow?prior:lastPosted.balance;
 bankNote(n,n.cash-recorded,label);
-add(n,msg);return[n,msg];}return {compute7Context,mutationContext,mutationView,lot7InfraView,lot7InfraContext,forwardMarketContext,forwardPublic,forwardAction,diagnosticView,patrimonyView,debtInput,debtQuote,debtDesk,debtReceipt,debtIntent,ppaProjection,ppaQuote,ppaEndQuote,ppaReceipt,ppaInput,ppaIntent,crisisView,competitionView,privateLinkQuote,privateLinkView,lot4UpstreamView:s=>UPSTREAM_CAMPAIGN.view(s,lot4UpstreamDeps()),zones,types,catalogue,territoryView,atlasDealAccess,atlasCreditAccess,europeanDealView,europeanCompanyOptions,prospectView,campaignAgenda:agendaView,heatNetworkDay:s=>heatNetworkDay(s,bankPost),hrTaxView,energyCashTrace,constructionMaterialMarket,publicAidKeys,projectAidDesk,concessionDesk,publicNuclearCampaign,minePowerQuote,minePowerDesk,chiaPlotServiceQuote,madridCustomQuote:(s,q)=>madridCustomQuote(s,q),madridView:(s,p)=>madridView(s,p,madridSolarOutput(s,weather,solarFactor)),fuelChainDepot,fuelChainGroup,fuelChainReady,fuelChainForLot,gasExtensionQuote,gasRenewQuote,fuelOrderQuantity,fuelOrderQuote,gasMarketPrice,gasSalePrice,gasInfraView,gasOrderFulfillment,bridgeChoices,mineBridgeState,mineMayBridge,assetSpec,validModel,needsHighLine,publicStaff,storageSupplier,publicFuelFeed,plantDisposal,plantMaintenance,inspectionView,publicInspections,weather,marketWeather,preview,cashRunway,turnkeyQuote,lineQuoteSector,publicLineRoutes,wirePlantQuote,rackRoom,ROOM_SLOTS,tick,act,fresh,migrate,goals,bids,linkCost,localLimit,windCurve,round,STEP,enrich,creditDecision,creditQuote,refinanceDesk,multiCreditView,publicRestructuring,capitalRecoveryView,formatArchive,scenarioDefs,forScenario,miningUnit,rivalDefs,rivalAnnouncement,publicRivalReport,INTERVENTION,FLEX_MAX_TICKS,FLEX_RATE,fixedOffer,supplyOffers,zoneList,zoneAt,levelOf,loanUnit,publicHubs,publicLevels,publicWarehouseMarkets,warehouseContractSpec,campaign,configure,tutorialState,equity,quote,playerListing,groupValue,depot,publicTenders,publicProjects,publicThreat,wired,wireCost,lineCapacity,defenseCost,attackRiskCost,cryptoDesk,cryptoVenueBook,cryptoExecution,cryptoTradeQuote,cryptoFiscalProfile,cryptoCollateralQuote,cryptoCollateralView,cryptoIssuerHealth,cryptoPledged,cryptoBankReserved,cryptoSweepOn,buildQuote,bankingView,guideCatalog:()=>lessons.map((l,i)=>({id:i+1,key:l.key,title:l.title,text:l.text})),startBanks:bankList,startCapital:START_CAPITAL,startWeather:START_WEATHER,consultingPrice,integrityView,consultingView,fleetComparison,miningReadiness,fleetOrderMaximum,fleetResizeQuote,mineServiceQuotes,projectAidOffer};})();
+add(n,msg);return[n,msg];}return {compute7Context,mutationContext,mutationView,lot7InfraView,lot7InfraContext,forwardMarketContext,forwardPublic,forwardAction,diagnosticView,patrimonyView,debtInput,debtQuote,debtDesk,debtReceipt,debtIntent,ppaProjection,ppaQuote,ppaEndQuote,ppaReceipt,ppaInput,ppaIntent,crisisView,competitionView,privateLinkQuote,privateLinkView,lot4UpstreamView:s=>UPSTREAM_CAMPAIGN.view(s,lot4UpstreamDeps()),zones,types,catalogue,territoryView,atlasDealAccess,atlasCreditAccess,europeanDealView,accordNDHView,europeanCompanyOptions,prospectView,campaignAgenda:agendaView,heatNetworkDay:s=>heatNetworkDay(s,bankPost),hrTaxView,energyCashTrace,constructionMaterialMarket,publicAidKeys,projectAidDesk,concessionDesk,publicNuclearCampaign,minePowerQuote,minePowerDesk,chiaPlotServiceQuote,madridCustomQuote:(s,q)=>madridCustomQuote(s,q),madridView:(s,p)=>madridView(s,p,madridSolarOutput(s,weather,solarFactor)),fuelChainDepot,fuelChainGroup,fuelChainReady,fuelChainForLot,gasExtensionQuote,gasRenewQuote,fuelOrderQuantity,fuelOrderQuote,gasMarketPrice,gasSalePrice,gasInfraView,gasOrderFulfillment,bridgeChoices,mineBridgeState,mineMayBridge,assetSpec,validModel,needsHighLine,publicStaff,storageSupplier,publicFuelFeed,plantDisposal,plantMaintenance,inspectionView,publicInspections,weather,marketWeather,preview,cashRunway,turnkeyQuote,lineQuoteSector,publicLineRoutes,wirePlantQuote,rackRoom,ROOM_SLOTS,tick,act,fresh,migrate,goals,bids,linkCost,localLimit,windCurve,round,STEP,enrich,creditDecision,creditQuote,refinanceDesk,multiCreditView,publicRestructuring,capitalRecoveryView,formatArchive,scenarioDefs,forScenario,miningUnit,rivalDefs,rivalAnnouncement,publicRivalReport,INTERVENTION,FLEX_MAX_TICKS,FLEX_RATE,fixedOffer,supplyOffers,zoneList,zoneAt,levelOf,loanUnit,publicHubs,publicLevels,publicWarehouseMarkets,warehouseContractSpec,campaign,configure,tutorialState,equity,quote,playerListing,groupValue,depot,publicTenders,publicProjects,publicThreat,wired,wireCost,lineCapacity,defenseCost,attackRiskCost,cryptoDesk,cryptoVenueBook,cryptoExecution,cryptoTradeQuote,cryptoFiscalProfile,cryptoCollateralQuote,cryptoCollateralView,cryptoIssuerHealth,cryptoPledged,cryptoBankReserved,cryptoSweepOn,buildQuote,bankingView,guideCatalog:()=>lessons.map((l,i)=>({id:i+1,key:l.key,title:l.title,text:l.text})),startBanks:bankList,startCapital:START_CAPITAL,startWeather:START_WEATHER,consultingPrice,integrityView,consultingView,fleetComparison,miningReadiness,fleetOrderMaximum,fleetResizeQuote,mineServiceQuotes,projectAidOffer};})();

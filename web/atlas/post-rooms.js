@@ -78,7 +78,7 @@ function voltPostRoom(view,part,g,u){
  return '<section class="volt-post-room" data-tone="'+style+'" aria-labelledby=volt-post-title><div class=volt-post-heading><div class=volt-post-icon aria-hidden=true><svg viewBox="0 0 24 24"><path d="'+voltPostGlyph[style]+'"/></svg></div><div>'+
   '<p class=label>VOLT DOMINION / '+e(style.toUpperCase())+'</p><h1 id=volt-post-title>'+e(shown)+'</h1><p>'+e(help)+'</p></div>'+
   (path?button("post-room-back","Revenir à "+path.label,"","ghost"):"")+'</div>'+
-  (facts.length?'<dl class=volt-post-facts>'+facts.map(([name,value,note])=>'<div><dt>'+e(name)+'</dt><dd>'+e(value)+'</dd><small>'+e(note)+'</small></div>').join("")+'</dl>':"")+
+  (facts.length?'<dl class=volt-post-facts>'+facts.map(([name,value,note])=>'<div><dt>'+e(name)+'</dt><dd>'+e(value)+'<small>'+e(note)+'</small></dd></div>').join("")+'</dl>':"")+
   (view==="market"&&part==="credit"&&g.post?.creditBlock?'<p class="volt-post-warning"><strong>Pourquoi le crédit peut être bloqué :</strong> '+e(g.post.creditBlock)+'</p>':"")+
   (relevant?'<div class=volt-post-case><div><strong>'+e(relevant.kind==="project"?"Dossier à reprendre":"Lot à retrouver")+'</strong><span>'+e(relevant.label)+' · '+e(relevant.detail)+'</span></div>'+
     route(relevant.kind==="project"?"Ouvrir ce dossier":"Voir la salle du lot",relevant.view,relevant.part,relevant.kind,relevant.id)+'</div>':"")+

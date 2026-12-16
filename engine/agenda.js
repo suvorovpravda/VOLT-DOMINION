@@ -123,6 +123,17 @@ function campaignAgenda(s,finance,{assetSpec,zoneAt,publicThreat}){
    {deadline:true,amount:Number.isSafeInteger(offer.amountCents)?offer.amountCents/100000:null});
  }
  if(s.funding?.at>0)add("finance","funding",s.funding.at,"Décision de la banque attendue","Un dossier de financement est en instruction.",{kind:"credit"},{overdue:true});
+ const ndh=s.nordhavnAccord;
+ if(ndh&&ndh.end>now&&s.rivals?.[ndh.id]?.acquired){
+  const at=ndh.start+((ndh.settled??0)+1)*9*288;
+  if(at<=ndh.end)add("finance","accord-nordhavn:"+ndh.start,at,"Accord Nordhavn · versement de période",
+   "Prime minimale de 2 M€ pour cette période ; le montant final dépend des livraisons.",{kind:"statement"});
+  add("contrat","accord-nordhavn-fin:"+ndh.start,ndh.end,"Accord Nordhavn · fin des bonus",
+   "Les remises et l’aide à la production cessent à cette date.",{kind:"statement"},{deadline:true});
+ }
+ for(const l of s.termLoans??[])if(l.graceInterest!=null&&l.balance>0&&l.due>now+30*288)
+  add("finance","accord-nordhavn-echeance:"+l.id,l.due,"Prêt #"+l.id+" · première échéance Nordhavn",
+   "Fin du différé : intérêts du report ajoutés au capital, puis première mensualité.",{kind:"loan",id:l.id,at:l.due},{amount:l.payment,deadline:true});
  for(const x of finance){
   if(x.fuelAgenda||!x.amount||!Number.isSafeInteger(x.originalAt??x.at))continue;
   const at=x.originalAt??x.at, code=Array.from(x.part+":"+String(x.id??"")+":"+x.label).reduce((h,c)=>Math.imul(h^c.charCodeAt(0),16777619)>>>0,2166136261);

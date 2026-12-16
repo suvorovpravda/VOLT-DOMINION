@@ -67,3 +67,34 @@ button.eu-rival-dot.eu-rival-labelled[hidden]{display:none}
 
 /* Chia keeps its own visual key; no generator symbol or power-production status. */
 .eu-asset-pin.eu-chia-pin{width:auto;min-width:34px;padding:0 5px;font-size:9px;color:#c6ffd7;background:#173d30;border-color:#85d9a1}
+
+/* An annotation must not steal a neighbouring sector's hit area. Keep the
+   rival's button on its indexed marker, with the name outside that hitbox. */
+button.eu-rival-dot.eu-rival-labelled {
+ display:grid; inline-size:26px; block-size:26px; padding:0;
+}
+button.eu-rival-dot.eu-rival-labelled[hidden] { display:none }
+button.eu-rival-dot.eu-rival-labelled>.eu-rival-name {
+ position:absolute; inset-inline-end:calc(100% + 4px); inset-block-start:50%;
+ transform:translateY(-50%); max-inline-size:118px; padding:2px 5px;
+ border-radius:4px; color:#ffe6ef; background:#392236;
+ pointer-events:none;
+}
+.eum-stage :is(.eu-pin,.eu-rival-dot,.eu-asset-pin):focus-visible {
+ outline:2px solid #fff; outline-offset:0;
+ box-shadow:0 0 0 4px #101b24;
+}
+
+.eum-stage button.eu-rival-dot.eu-rival-north {
+ transform:translate(calc(var(--rival-dx) - 23px),var(--rival-north-inset));
+}
+/* Two adjacent, opaque tones keep the hit target legible over both dark
+   relief and bright IGN tiles; focus adds an inset-independent gold ring. */
+html #game .eum-stage :is(.eum-map-buttons button,button.eu-rival-dot) {
+ border:2px solid #eef6ff;
+ box-shadow:0 0 0 2px #101b24;
+}
+html #game .eum-stage :is(.eum-map-buttons button,button.eu-rival-dot,button.eu-pin,button.eu-asset-pin):focus-visible {
+ outline:2px solid #ffe879; outline-offset:2px;
+ box-shadow:0 0 0 2px #101b24,0 0 0 6px #101b24;
+}

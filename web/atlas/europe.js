@@ -253,8 +253,8 @@ function euroAtlas({key,scope,items,selected,ignKey,rivals=[],locks=[],assets=[]
    list.slice(0,8).map(a=>`<button type=button class="eu-asset-pin state-${a.ready}" data-a="eu-asset" data-id="${a.id}" data-z="${a.z}" title="${own}${e(a.title)} · ${assetMapState[a.ready]}" aria-label="${own}${e(a.title)} · ${assetMapState[a.ready]}">${assetMapSymbol[a.k]??"■"}</button>`).join("")+(list.length>8?`<button type=button class="eu-asset-pin eu-owner-count" data-a="eu-asset" data-id="-1" data-z="${z.z}" aria-label="Voir les ${list.length} ouvrages de ${e(z.name)}">+${list.length-8}</button>`:"");
   const miningPin=mining.length?`<button type=button class="eu-asset-pin eu-owner-count" data-a="eu-asset" data-id="0" data-z="${z.z}" title="${e(z.name)} · Minage local" aria-label="${mining.length} lot${mining.length>1?"s":""} de minage sur site · ${e(z.name)}">⬡ ${mining.length}</button>`:"";
   const highlighted=local?chia.slice(0,4):[];
-  const chiaButton=(label,extra)=>`<button type="button" class="eu-asset-pin eu-chia-pin" data-a="workspace-target" data-v="mining" data-k="chia" title="${e(label+" · Ouvrir le poste Chia")}" aria-label="${e(label+" · Ouvrir le poste Chia")}">${extra}</button>`;
-  const chiaPin=highlighted.map(a=>chiaButton((a.title||"Ferme Chia nº "+a.id)+" · "+z.name,"XCH")).join("")+
+  const chiaButton=(label,extra,id)=>`<button type="button" class="eu-asset-pin eu-chia-pin" ${Number.isSafeInteger(id)&&id>0?'data-desk-local="chia" data-id="'+id+'"':'data-a="workspace-target" data-v="mining" data-k="chia"'} title="${e(label+" · Ouvrir le poste Chia")}" aria-label="${e(label+" · Ouvrir le poste Chia")}">${extra}</button>`;
+  const chiaPin=highlighted.map(a=>chiaButton((a.title||"Ferme Chia nº "+a.id)+" · "+z.name,"XCH",a.id)).join("")+
    (chia.length>highlighted.length?chiaButton(chia.length+" ferme"+(chia.length>1?"s":"")+" Chia · "+z.name,highlighted.length?"+"+(chia.length-highlighted.length):"XCH "+chia.length):"");
   return [`<div class="eu-asset-group${ownership?" eu-ownership-own":""}" data-eu-point data-x="${x}" data-y="${y}">${visible}${miningPin}${chiaPin}</div>`];
  }).join(""):"";
@@ -265,7 +265,7 @@ function euroAtlas({key,scope,items,selected,ignKey,rivals=[],locks=[],assets=[]
   const point=[x,y].join(":"), offset=seen.get(point)??0;seen.set(point,offset+1);
   const label=type.name+" : "+r.name+" · "+r.place;
   const named=local&&(kind==="base"||pinned);
-  return `<button type=button class="eu-rival-dot eu-owner-${kind}${named?" eu-rival-labelled":""}" style="--rival-dx:${(offset%5)*24-25}px;--rival-dy:${-41-Math.floor(offset/5)*23}px" data-a="eu-rival" ${atlasRivalData(r)} data-eu-point data-x="${x}" data-y="${y}" title="${e(label)}" aria-label="${e(label)}" aria-pressed="${pinned}"><span aria-hidden=true>${type.glyph}</span>${named?`<span class="eu-rival-name">${e(r.name)}</span>`:""}</button>`;
+  return `<button type=button class="eu-rival-dot eu-owner-${kind}${named?" eu-rival-labelled":""}" style="--rival-dx:${(offset%5)*(local?29:24)-25}px;--rival-dy:${-41-Math.floor(offset/5)*(local?29:23)}px" data-a="eu-rival" ${atlasRivalData(r)} data-eu-point data-x="${x}" data-y="${y}" title="${e(label)}" aria-label="${e(label)}" aria-pressed="${pinned}"><span aria-hidden=true>${type.glyph}</span>${named?`<span class="eu-rival-name" aria-hidden=true>${e(r.name)}</span>`:""}</button>`;
  }).join(""):"";
  const canIgn=!!(ignKey&&IGN_BOUNDS[ignKey]);
  const hint=!local&&euroLayer==="assets"?["Installations par secteur","Sélectionne un compteur pour ouvrir la liste des ouvrages du secteur. Les repères ne donnent pas leur position exacte."]:eoMode&&euroLayer==="rain"?["Précipitations","Hauteur de précipitation sur le pas du modèle. Ouvre une mesure pour voir l’heure."]:eoMode&&euroLayer==="wind"?["Vent à 80 m","Conditions actuelles modélisées par Open-Meteo."]:eoMode&&euroLayer==="sun"?["Irradiance actuelle","Flux solaire selon le modèle météo, en W/m²."]:eoMode&&euroLayer==="price"?["Prix publié","Donnée de la zone sélectionnée, sans effet sur les ordres de la campagne."]:eoMode&&euroLayer==="power"?["Charge publiée","Indication nationale ; aucun relevé local d’exploitant n’est estimé."]:euHints[euroLayer];
@@ -290,7 +290,7 @@ function euroAtlas({key,scope,items,selected,ignKey,rivals=[],locks=[],assets=[]
   </div>`;
  return `<section class="eum${euWide?" eu-wide":""}" data-eu-map="${e(key)}">
   ${desk?"":controls}
-  <div id=euro-stage class="eum-stage ${useIgn?"eum-ign":""} ${eoPointArmed?"eum-probing":""}" tabindex=0 aria-label="Atlas interactif. Flèches pour déplacer. Plus, moins ou molette pour zoomer. Début pour recentrer.">
+  <div id=euro-stage class="eum-stage ${useIgn?"eum-ign":""} ${eoPointArmed?"eum-probing":""}" tabindex=0 role="group" aria-label="Atlas interactif. Flèches pour déplacer. Plus, moins ou molette pour zoomer. Début pour recentrer.">
    <svg id=euro-base-svg aria-hidden=true width="${euBaseW}" height="${euBaseH}" viewBox="${euBaseX} ${euBaseY} ${euBaseW} ${euBaseH}"><g id=euro-base></g></svg>
    <svg id=euro-svg viewBox="${bx} ${by} ${bw} ${bh}" preserveAspectRatio="none" aria-hidden=true>
     <g id=euro-base-ign>${canIgn?euroIgn(ignKey):""}</g>${euMapLabels()}<g id=euro-towns></g><g id=euro-lines>${lines}</g>
@@ -366,6 +366,13 @@ function euDraw({moving=false}={}){
   const x=(Number(node.dataset.x)-left)/w*100,y=(Number(node.dataset.y)-top)/h*100;
   node.style.left=x+"%";node.style.top=y+"%";node.hidden=x<1||x>98||y<2||y>97;
   if(node.classList.contains("eu-pin"))node.classList.toggle("eu-dot-mode",w>650&&!node.classList.contains("eu-active"));
+  if(euroActive?.local&&node.classList.contains("eu-rival-dot")){
+   // Expose a north-edge marker inside the frame rather than clipping it
+   // under the toolbar. These are screen offsets only, not new coordinates.
+   const north=Number.parseFloat(node.style.getPropertyValue("--rival-dy"));
+   node.classList.toggle("eu-rival-north",y*rect.height/100+north<4);
+   node.style.setProperty("--rival-north-inset",(4-y*rect.height/100)+"px");
+  }
  }
  if(!moving&&euroActive?.local)euArrangeLabels(stage,[left,top,w,h,rect.width,rect.height].join("|"));
  const labels=stage.querySelector("#euro-towns"), showTowns=w<1045&&!stage.classList.contains("eum-ign");const f=w/rect.width, primaryMin=w<75?25000:w<180?110000:w<410?300000:1150000;

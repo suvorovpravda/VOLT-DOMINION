@@ -217,6 +217,7 @@ html[data-ui-shell="os"] #vd-work-sections .vd-lot2-tabs :is(a,button) {
  border:1px solid transparent;
  border-radius:8px;
  color:var(--vd-ui-muted);
+ background:var(--vd-ui-panel);
  white-space:nowrap;
 }
 html[data-ui-shell="os"] #vd-work-sections .vd-lot2-tabs :is(a,button):is([aria-current],[aria-selected="true"],[aria-pressed="true"]) {

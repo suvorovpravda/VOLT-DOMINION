@@ -104,8 +104,8 @@ function vdAgendaFind(g,u,k){
 let vdAgendaExactPending=null;
 function vdAgendaFollowExact(t){
  if(!t)return false;
- if(t.kind==="lot7-project"){workspaceGoto("projects","files");return true;}
- if(t.kind==="lot7-nuclear"){workspaceGoto("plant");return true;}
+ if(t.kind==="lot7-project"){workspaceGotoExact("lot7-project",t.id);return true;}
+ if(t.kind==="lot7-nuclear"){workspaceGotoExact("lot7-nuclear",t.id);return true;}
  if(t.kind==="project"&&Number.isSafeInteger(t.id)&&t.id>0){
   workspaceGoto("projects","files","project",t.id);return true;
  }
@@ -122,6 +122,7 @@ function vdAgendaFollowExact(t){
  return false;
 }
 function vdAgendaResolveExact(x,current){
+ workspaceMoveExactTarget(current);
  const pending=vdAgendaExactPending;
  if(!pending)return;
  if(current!==pending.view){vdAgendaExactPending=null;return;}
