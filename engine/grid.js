@@ -1971,7 +1971,7 @@ const flexCost=flexMW*STEP*FLEX_RATE/1000;
 const em=Object.entries(powers).reduce((n,[id,v])=>n+v*STEP*assetSpec(s.plants.find(x=>x.id===Number(id))).co2/1000,0)+auxiliary.co2+privateGroupCO2;
 const direct=(.497*(gas-ccgt)+gasDirectFactor("ccgt")*ccgt+.76*oil)*STEP+fleetCO2,carbonGap=Math.max(0,direct-(s.carbon?.bank??0)),carbonCost=s.carbon?.auto===false?0:carbonGap*prices.co2/1000;
 const gasDispatchCost=(gas-ccgt)*marginal+ccgt*ccgtMarginal;
-const contractPrice=105,miningFiat=mine.m.autosell?btc*(w.btcEUR??0)/1000:0,gross=(served*contractPrice+(exported+auxiliary.sale)*powerPrice)*STEP/1000+miningFiat+fleetSales+ppa.revenueCents/100000,fine=(shortage*.32+client.critical.unserved*.48)*STEP, fuel=((gasDispatchCost+oil*oilMarginal+(imported-fixedMW)*importPrice+fixedMW*(s.hedge?.rate??0))*STEP-(gasReserveUse+physicalGas)*prices.gas-(oilReserveUse+physicalOil)*prices.oil-(direct-fleetCO2)*prices.co2)/1000, overhead=(upkeep+(legacyMW*miningUnit.working+h2MW*6+h2AdvancedChargeMW*5)/1000)*STEP+fleetCosts+fleetHostedFees+advancedNuclearCost, interest=legacyDebt(s)*levelOf(s).rate/8760*STEP,hqFees=hqRecurring(s)/720*STEP,auxFees=s.offshore?14/720*STEP:0,net=gross-fine-fuel-overhead-interest-flexCost-carbonCost-hqFees-auxFees-compute.service-ppa.penaltyCents/100000;
+const contractPrice=105,miningFiat=mine.m.autosell?btc*(w.btcEUR??0)/1000:0,gross=(served*contractPrice+(exported+auxiliary.sale)*powerPrice)*STEP/1000*dealBuffK(s)+miningFiat+fleetSales+ppa.revenueCents/100000,fine=(shortage*.32+client.critical.unserved*.48)*STEP, fuel=((gasDispatchCost+oil*oilMarginal+(imported-fixedMW)*importPrice+fixedMW*(s.hedge?.rate??0))*STEP-(gasReserveUse+physicalGas)*prices.gas-(oilReserveUse+physicalOil)*prices.oil-(direct-fleetCO2)*prices.co2)/1000, overhead=(upkeep+(legacyMW*miningUnit.working+h2MW*6+h2AdvancedChargeMW*5)/1000)*STEP+fleetCosts+fleetHostedFees+advancedNuclearCost, interest=legacyDebt(s)*levelOf(s).rate/8760*STEP,hqFees=hqRecurring(s)/720*STEP,auxFees=s.offshore?14/720*STEP:0,net=gross-fine-fuel-overhead-interest-flexCost-carbonCost-hqFees-auxFees-compute.service-ppa.penaltyCents/100000;
 const fuelBreakdown={
  gasMarket:gasDispatchCost*STEP/1000,oilMarket:oil*oilMarginal*STEP/1000,
  importSpot:(imported-fixedMW)*importPrice*STEP/1000,importFixed:fixedMW*(s.hedge?.rate??0)*STEP/1000,
@@ -2951,17 +2951,26 @@ function resolveFunding(n){
  }
  else {add(n,green===0?"Dossier refusé : pas de nouveau projet bas carbone.":"Dossier refusé : les critères du financeur n’ont pas été suffisamment remplis.");}
 }
+function dealBuffK(s){
+ const up=(s.relaunch&&s.relaunch.until>s.t?s.relaunch.mult:1);
+ const dn=(s.debuff&&s.debuff.until>s.t?s.debuff.mult:1);
+ return up*dn;
+}
+function dealExpiryTick(n){
+ if(n.relaunch&&n.relaunch.until<=n.t){add(n,"Fin du bonus d’intégration "+n.relaunch.name+" : la production retrouve son niveau ordinaire.");n.relaunch=null;}
+ if(n.debuff&&n.debuff.until<=n.t){add(n,"Fin de la décote liée à "+n.debuff.name+" : les marchés ont oublié l’échec.");n.debuff=null;}
+}
 function resolveDeal(n){
  const d=n.deal;if(!d||d.at>n.t)return;
  const r=n.rivals[d.i];n.deal=null;
  const q=quote(n,r),worth=q.worth, groupSpace=24-n.plants.filter(x=>x.z===0).length;
  const qualified=d.kind==="opa"?d.amount>=Math.ceil(worth*(1-q.owned/100)*(1.07+hash(d.at+r.i)*.12)):(n.linked.length>=2&&n.rep>=72&&hash(d.at+73*r.i)<clamp(.61+(n.rep-72)*.008+q.owned*.004,.5,.94));
- if(!qualified||groupSpace<2||r.acquired){bankPost(n,d.amount,"Restitution · opération de capital refusée");add(n,"Opération refusée : "+r.name+". Mise restituée, frais de dossier conservés.");return;}
+ if(!qualified||groupSpace<2||r.acquired){bankPost(n,d.amount,"Restitution · opération de capital refusée");n.debuff={name:r.name,until:n.t+288,mult:.86,since:n.t,kind:"deal"};n.rep=Math.max(0,n.rep-2);add(n,"Opération refusée : "+r.name+". Mise restituée, mais les marchés s’en souviennent : production décotée de 14 % pendant 24 h et réputation entamée.");return;}
  const mix=r.gen==="solar"?["solar","battery"]:r.gen==="hydro"?["hydro","wind"]:["gas","battery"];
  for(const k of mix)n.plants.push({...asset(n.uid++,k,0),readyAt:n.t+288,on:false,wireAt:null});
- if(d.kind==="fusion"){bankPost(n,Math.round(r.cash*.31),"Trésorerie intégrée · fusion avec "+r.name);n.debt+=Math.round(worth*.24);}
+ if(d.kind==="fusion"){bankPost(n,Math.round(r.cash*.5),"Trésorerie intégrée · fusion avec "+r.name);n.debt=Math.max(0,n.debt-Math.round(worth*.10));n.relaunch={name:r.name,until:n.t+864,mult:1.6,since:n.t,kind:d.kind};}else{bankPost(n,Math.round(r.cash*.4),"Trésorerie intégrée · OPA sur "+r.name);n.relaunch={name:r.name,until:n.t+576,mult:1.35,since:n.t,kind:d.kind};}
  r.acquired=true;delete n.stakes[r.i];rivalPublicNote(r,n.t,"capital","Intégré au groupe.");n.subsidiaries.push({i:r.i,kind:d.kind,at:n.t,name:r.name});for(const k of Object.keys(n.holds))if(n.holds[k].i===r.i)delete n.holds[k];
- add(n,(d.kind==="opa"?"OPA réussie : ":"Fusion approuvée : ")+r.name+". Deux actifs en intégration sur 24 h.");
+ add(n,(d.kind==="opa"?"OPA réussie : ":"Fusion approuvée : ")+r.name+". Trésorerie intégrée, deux actifs en cours, bonus d’intégration : production majorée de "+Math.round((n.relaunch.mult-1)*100)+" % pendant "+Math.round((n.relaunch.until-n.t)/12)+" h.");
 }
 const tenders=[
  {k:"service",name:"Continuité des services publics",desc:"Fournir une part de la demande locale avec un secteur client actif.",hours:12,target:.98,award:1050,bond:90},
@@ -3513,8 +3522,8 @@ function bankPost(s,amount,label){
  s.cash+=amount;
  return bankNote(s,amount,label);
 }
-function bankOperatingFlows(p){
- return {supply:p.sold*105/1000,...(p.ppa?.rows.length?{ppaSales:p.ppa.revenueCents/100000,ppaPenalty:-p.ppa.penaltyCents/100000}:{}),spot:p.spot*p.powerPrice*STEP/1000,crypto:p.miningFiat+p.fleetSales,
+function bankOperatingFlows(p,k=1){
+ return {supply:p.sold*105/1000*k,...(p.ppa?.rows.length?{ppaSales:p.ppa.revenueCents/100000*k,ppaPenalty:-p.ppa.penaltyCents/100000}:{}),spot:p.spot*p.powerPrice*STEP/1000*k,crypto:p.miningFiat+p.fleetSales,
   fuel:-p.fuel,running:-(p.overhead-p.fleetHostedFees-p.fleetCosts),mining:-p.fleetCosts,hostedAuto:-p.fleetHostedFees,interest:-p.interest,penalty:-p.fine,flex:-p.flexCost,carbon:-p.carbonCost,hq:-p.hqFees,aux:-p.auxFees,compute:-(p.compute?.service??0)};
 }
 // Read side only: physical units and the exact cash terms used by bankRun are displayed separately.
@@ -3538,7 +3547,7 @@ function energyCashTrace(s,p){
  // Chia is a subdivision of spot imports already paid by bankRun, not an extra debit.
  const spotChia=p.chia?.buy??0;
  const spotOther=p.imported-p.fixedMW-spotMining-spotGpu-spotH2-spotBattery-spotChia;
- const cashMap=bankOperatingFlows(p), byFuel=p.fuelBreakdown;
+ const cashMap=bankOperatingFlows(p,dealBuffK(s)), byFuel=p.fuelBreakdown;
  const reconciled=eur(Object.values(cashMap).reduce((a,b)=>a+b,0));
  const fuelReconciled=eur(Object.values(byFuel).reduce((a,b)=>a+b,0));
  const returned=Object.fromEntries(Object.entries(byFuel).map(([k,v])=>[k,eur(v)]));
@@ -3561,7 +3570,7 @@ function energyCashTrace(s,p){
 }
 function bankRun(s,p,forwardFlows={}){
  const j=bankLedger(s), last=j.rows.at(-1), hour=Math.floor(s.t/12);
- const flows={...bankOperatingFlows(p),...forwardFlows};
+ const flows={...bankOperatingFlows(p,dealBuffK(s)),...forwardFlows};
  const movement=p.net+Object.values(forwardFlows).reduce((a,x)=>a+x,0);
  s.cash+=movement;
  if(!Object.values(flows).some(x=>Math.abs(x)>1e-10))return;
@@ -4870,7 +4879,7 @@ for(const b of n.mining.buildings){
 }
 for(const lot of n.mining.fleet){if(lot.resizeUntil===n.t){lot.paused=true;add(n,"Minage : modification du lot "+lot.id+" terminée. Redémarrage manuel requis.");mineFleetJournal(n,lot,"Modification du matériel terminée");}if(lot.at===n.t){add(n,"Minage : lot "+lot.id+" ("+lot.asset+") prêt.");mineFleetJournal(n,lot,"Matériel livré");}if(lot.end===n.t){add(n,"Minage : location du lot "+lot.id+" terminée.");mineFleetJournal(n,lot,"Bail arrivé à terme");}if(lot.wireAt===n.t){add(n,"Minage : raccordement du lot "+lot.id+" terminé. Démarrage manuel requis.");mineFleetJournal(n,lot,"Raccordement terminé");}}
 if(typeof mineResearchTick==="function"){const rdNotice=mineResearchTick(n);if(rdNotice)add(n,rdNotice);}
-termTick(n);reviewCredit(n);resolveFunding(n);resolveDeal(n);updateTender(n,p);tenderRivalTick(n);projectsTick(n);bankAndPropertyTick(n);inspectionsTick(n);nuclearStateTick(n);rescueTick(n,p);
+termTick(n);reviewCredit(n);resolveFunding(n);resolveDeal(n);dealExpiryTick(n);updateTender(n,p);tenderRivalTick(n);projectsTick(n);bankAndPropertyTick(n);inspectionsTick(n);nuclearStateTick(n);rescueTick(n,p);
  if(n.t%(30*288)===0){
   n.closing??=[];const previous=n.closing[0];n.closing.unshift({month:n.t/(30*288),cash:n.cash,debt:n.debt,base:previous?.cash??null,served:n.sold,carbon:n.carbon.direct});
   n.closing.length=Math.min(n.closing.length,36);
