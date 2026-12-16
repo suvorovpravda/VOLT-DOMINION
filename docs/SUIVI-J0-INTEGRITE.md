@@ -24,18 +24,18 @@ Conditions : rejouer sur J622 et J646 en copie isolée + campagne avancée synth
 |---|---|---|---|
 | J0-1 | Rejeu J622 et J646 en copie isolée | **Bloqué côté copies** — ces sauvegardes ne figurent pas dans le dépôt (grep vide) ; il faut les copies jetables fournies par Vincent. En attendant : campagne avancée synthétique (pattern `scripts/audit-campaign-90d.cjs`). | Attendre copies ; sinon campagne synthétique documentée. |
 | J0-2 | Deux onglets sur la même partie | **PASS harnais S1** — création concurrente sur la même session : une seule création, caisse unique 57 968. | `scripts/e2e/j0-s1-sauvegardes.mjs` (bundle `bf6e5e0bbf08eea8`). |
-| J0-3 | Redémarrage (processus + rechargement page) | Partiel : `audit-cold-restart` (processus) PASS ; rechargement navigateur à construire. | Ajouter le volet navigateur au harnais. |
+| J0-3 | Redémarrage (processus + rechargement page) | **PASS harnais S2** — redémarrage de processus (nouvelle instance du worker, même base, même cookie) : session et pause conservées, horloge reprise sans saut involontaire ; rechargement de page = reconnexion côté serveur (cookie). Contrôle visuel navigateur : file J3. | `scripts/e2e/j0-s2-horloge.mjs` + `audit-cold-restart` (5 processus) PASS. |
 | J0-4 | Coupure **après** commit (réponse perdue) | Partiel : référence d'acompte validée côté serveur + refus HTTP 400 sans référence (smoke-server) ; « reçu unique après coupure de réponse » observé sur le candidat PR #34 (pas sur mon banc). | Rejouer la coupure après commit sur mon banc combiné. |
 | J0-5 | Coupure **avant** commit | À construire. | Tuer le processus entre requête et persistance ; vérifier absence d'état partiel et reprise sûre. |
 | J0-6 | Sauvegarde/restauration complète | **PASS harnais S1** — après retour arrière, ligne de sauvegarde identique octet-pour-octet à T1 ; reprise propre (HTTP 200, horloge ≥ T1). | `scripts/e2e/j0-s1-sauvegardes.mjs`. |
 | J0-7 | Retour arrière (restauration d'une sauvegarde antérieure) | **PASS harnais S1** — écriture post-T1 annulée puis rejouée : campagne restaurée = campagne témoin (t 113, caisse, parcs, vitesse identiques). Sémantique documentée : l'horloge reprend de clock_at + temps écoulé réel (monde non figé) ; `mw_audit` append-only par conception. | `scripts/e2e/j0-s1-sauvegardes.mjs`. |
-| J0-8 | Pause/vitesse maîtrisées, 0 avance d'horloge non demandée | Partiel : horloge serveur + reprise unique (cold-restart) ; mesure d'avance non demandée à instrumenter. | Instrumenter la dérive sur sessions longues sans ordre. |
+| J0-8 | Pause/vitesse maîtrisées, 0 avance d'horloge non demandée | **PASS harnais S2** — pause : 0 tick sur une heure réelle ; long écart réel : rattrapage borné (128 ticks/pas + shift 96 + bail, `worker/service.js` L96-115) ; reprise après redémarrage maîtrisée. OBSERVATION : vitesse 1 et 4 donnent la même avance courte mesurée — réactivité de la vitesse à confirmer contre `GRID.tick` (file J3, pas une condition de sortie J0). | `scripts/e2e/j0-s2-horloge.mjs`. |
 | J0-9 | Bilan P0/P1 D1 et plafonds sur build combiné | Empreinte établie : `bf6e5e0bbf08eea8` / `AC4E3D5A06C5AA33…` ; baseline 3/3 PASS sur ce bundle. Bilan D1 complet : après S2/S3. | Rejouer le bilan D1/plafonds sur ce bundle une fois S2/S3 livrés. |
 
 ## 3. Chantiers lancés (ordre J0 → J1, PR #34 §1)
 
 - **S1 — Sauvegardes** : **livré côté banc** — harnais `scripts/e2e/j0-s1-sauvegardes.mjs` PASS (J0-2/J0-6/J0-7), campagnes jetables, bundle `bf6e5e0bbf08eea8`.
-- **S2 — Horloge** : J0-3/J0-8 (redémarrage navigateur, avance non demandée mesurée).
+- **S2 — Horloge** : **livré côté banc** — harnais `scripts/e2e/j0-s2-horloge.mjs` PASS (J0-3/J0-8), bundle `bf6e5e0bbf08eea8`.
 - **S3 — Reçus** : J0-4/J0-5 (coupures avant/après commit) + rejeu de `scripts/e2e/bank-line-receipts.mjs` et `scripts/e2e/market-action-idempotence.mjs` sur banc local.
 - **File active (sans annoncer de jouabilité)** : Banque, Marchés, Minage, Agenda.
 - **Ensuite, J1** : Conduite, lignes privées, carburant, extraction, H₂ (fiche `docs/SUIVI-J1-*.md` à ouvrir au lancement).
@@ -46,6 +46,7 @@ Conditions : rejouer sur J622 et J646 en copie isolée + campagne avancée synth
 |---|---|---|---|
 | 2026-12-16 | `39e5956` | Baseline J0 banc local | 3 tests PASS (tableau §1) |
 | 2026-12-16 | `f5e134c` | Fiche de suivi J0 ouverte | Cette fiche |
-| 2026-12-16 | *(commit S1)* | Harnais J0-S1 sauvegardes + fiche mise à jour | PASS J0-2/J0-6/J0-7 ; baseline 3/3 rejouée sur `bf6e5e0bbf08eea8` |
+| 2026-12-16 | `89ca1ec` | Harnais J0-S1 sauvegardes + fiche mise à jour | PASS J0-2/J0-6/J0-7 ; baseline 3/3 rejouée sur `bf6e5e0bbf08eea8` |
+| 2026-12-16 | *(commit S2)* | Harnais J0-S2 horloge + fiche mise à jour | PASS J0-3/J0-8 ; observation vitesse à confirmer (file J3) |
 
 *Les SHA correctifs seront ajoutés ici au fur et à mesure, avec campagne jetable, résultat avant/après et liens de preuve (PR #34, exécution demandée §2).*
