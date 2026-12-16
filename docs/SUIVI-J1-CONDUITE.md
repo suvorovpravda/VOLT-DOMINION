@@ -64,7 +64,8 @@ PASS : J1-Conduite — feedback immédiat sur chaque décision (refus exacts, d�
 | SHA | Contenu |
 |-----|---------|
 | `6a37f21` | Baseline main (PR #37 fusionnée — plan de la suite) |
-| _(à remplir)_ | Harnais J1-Conduite + présente fiche |
+| `1da4d0c` | Harnais J1-Conduite + présente fiche (branche `j1/conduite`) |
+| `3f1d3af` | PR #39 fusionnée sur main (CI verte, squash) |
 
 ## 8. Triage
 
