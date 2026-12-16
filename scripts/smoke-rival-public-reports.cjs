@@ -1,5 +1,5 @@
 const assert=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
-const G=vm.runInNewContext(["hubs","mining","campaign-setup","line-plans","grid"].map(x=>fs.readFileSync("engine/"+x+".js","utf8")).join("\n")+"\nGRID");
+const G=vm.runInNewContext(["history-2025","hubs","region-archive","mining-history","finance-cents","finance-ledger","xch-market","xch-campaign","chia-report","mining","mining-floor","mining-rd","climate-2025","campaign-setup","consulting","line-plans","madrid","gpu-compute","hr-tax","restructuring","capital-recovery","prospect-deals","agenda","sector-transport","competition","energy-crisis","private-links","offshore","offshore-campaign","upstream-fuels","upstream-campaign","lot4-infrastructure","lot7-compute","lot7-mix","lot7-research-mix","lot7-fission-finance","lot7-mutation","lot7-hydrogen","lot7-nuclear","lot7-infrastructure","lot7-infra-finance","forwards","diagnostic","spot-simulator","grid"].map(x=>fs.readFileSync("engine/"+x+".js","utf8")).join("\n")+"\nGRID", {structuredClone});
 const s=G.fresh();s.cash=1000000;s.marketOn=false;s.clockPolicy="notify";s.stakes[2]=10;
 s.rivals[1].cash=12345;s.rivals=s.rivals.slice(0,3);s.t=5000;G.enrich(s);
 assert.ok(s.rivals.length>=9,"les anciennes parties gagnent des rivaux hors secteur");

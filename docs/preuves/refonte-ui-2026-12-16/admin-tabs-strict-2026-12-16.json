@@ -1,0 +1,234 @@
+{
+  "build": "5c9ccd4e0fea77b0",
+  "parts": [
+    "files",
+    "opportunities",
+    "mining",
+    "municipal",
+    "tenders"
+  ],
+  "runs": [
+    {
+      "part": "files",
+      "theme": "mac",
+      "content": {
+        "activeTab": "admin.projects-files",
+        "text": 10862,
+        "cards": 48
+      },
+      "contrast": {
+        "checked": 455,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "part": "opportunities",
+      "theme": "mac",
+      "content": {
+        "activeTab": "admin.projects-opportunities",
+        "text": 1235,
+        "cards": 16
+      },
+      "contrast": {
+        "checked": 114,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "part": "mining",
+      "theme": "mac",
+      "content": {
+        "activeTab": "admin.projects-mining",
+        "text": 258,
+        "cards": 16
+      },
+      "contrast": {
+        "checked": 86,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "part": "municipal",
+      "theme": "mac",
+      "content": {
+        "activeTab": "admin.projects-municipal",
+        "text": 3718,
+        "cards": 22
+      },
+      "contrast": {
+        "checked": 208,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "part": "tenders",
+      "theme": "mac",
+      "content": {
+        "activeTab": "admin.tenders",
+        "text": 3671,
+        "cards": 12
+      },
+      "contrast": {
+        "checked": 181,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "part": "files",
+      "theme": "ubuntu",
+      "content": {
+        "activeTab": "admin.projects-files",
+        "text": 10862,
+        "cards": 48
+      },
+      "contrast": {
+        "checked": 432,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "part": "opportunities",
+      "theme": "ubuntu",
+      "content": {
+        "activeTab": "admin.projects-opportunities",
+        "text": 1235,
+        "cards": 16
+      },
+      "contrast": {
+        "checked": 91,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "part": "mining",
+      "theme": "ubuntu",
+      "content": {
+        "activeTab": "admin.projects-mining",
+        "text": 258,
+        "cards": 16
+      },
+      "contrast": {
+        "checked": 63,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "part": "municipal",
+      "theme": "ubuntu",
+      "content": {
+        "activeTab": "admin.projects-municipal",
+        "text": 3718,
+        "cards": 22
+      },
+      "contrast": {
+        "checked": 185,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    },
+    {
+      "part": "tenders",
+      "theme": "ubuntu",
+      "content": {
+        "activeTab": "admin.tenders",
+        "text": 3671,
+        "cards": 12
+      },
+      "contrast": {
+        "checked": 158,
+        "fails": 0,
+        "failList": []
+      },
+      "axe": {
+        "violations": [],
+        "incomplete": [
+          "aria-allowed-role",
+          "aria-prohibited-attr",
+          "color-contrast"
+        ]
+      }
+    }
+  ],
+  "errors": [],
+  "forbidden": []
+}

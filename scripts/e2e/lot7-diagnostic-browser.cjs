@@ -64,13 +64,41 @@ const {pathToFileURL}=require("node:url"),{DatabaseSync}=require("node:sqlite"),
   const tbl=page.locator("#vd-spot-table");await tbl.waitFor();
   assert.match(await tbl.innerText(),/Gain de caisse|Non dégradée|Conseillé/);assert.deepEqual(row(),before);
   await shot("03-conduite-simulateur");
-  const apply=tbl.locator('[data-a="spot-calibration-apply"][data-k="0"]');
-  await apply.click();await page.waitForFunction(()=>document.querySelector("#vd-spot-status")?.textContent.includes("Reçu non vérifié"));
-  const after=row();assert.equal(after.rev,before.rev+1);assert.equal(JSON.parse(after.game).dispatchPolicy.spotCeil,0);
-  await apply.click();await page.waitForFunction(()=>document.querySelector("#vd-spot-status")?.textContent.includes("Reçu serveur"));
-  assert.deepEqual(row(),after);assert.equal(calls.filter(x=>x.op==="spotApply").length,2);
-  assert.equal(calls.filter(x=>x.op==="spotApply")[0].ref,calls.filter(x=>x.op==="spotApply")[1].ref);
-  await shot("04-conduite-recu");
+   const apply=page.locator('[data-a="spot-calibration-apply"][data-k="0"]');
+ const recap=page.locator(".vd-spot-recap");
+ const confirmBtn=page.locator('[data-a="spot-recap-confirm"]');
+ const cancelBtn=page.locator('[data-a="spot-recap-cancel"]');
+ const activeA=()=>page.evaluate(()=>document.activeElement?.getAttribute("data-a")??null);
+ const activeK=()=>page.evaluate(()=>document.activeElement?.getAttribute("data-k")??null);
+ const applied=()=>calls.filter(x=>x.op==="spotApply").length;
+ // Le bouton Appliquer ouvre le récapitulatif distinct — aucun ordre avant confirmation.
+ await apply.click();await recap.waitFor();
+ assert.match(await recap.innerText(),/Récapitulatif de la consigne spot/);
+ assert.match(await recap.innerText(),/Plafond retenu/);
+ assert.match(await recap.innerText(),/n’envoie rien/);
+ assert.equal(await activeA(),"spot-recap-confirm");
+ assert.equal(applied(),0);assert.deepEqual(row(),before);
+ await shot("03b-conduite-recapitulatif");
+ // Annuler : devis conservé, focus renvoyé sur le bouton du même plafond, zéro écriture.
+ await cancelBtn.click();await tbl.waitFor();
+ assert.equal(await activeK(),"0");
+ assert.equal(applied(),0);assert.deepEqual(row(),before);
+ // Échap dans le récapitulatif : retour au devis, dialogue ouvert, zéro ordre.
+ await apply.click();await recap.waitFor();
+ await page.keyboard.press("Escape");await tbl.waitFor();
+ assert.equal(await page.evaluate(()=>document.querySelector("#modal")?.open),true);
+ assert.equal(await activeK(),"0");
+ assert.equal(applied(),0);assert.deepEqual(row(),before);
+ await shot("03c-conduite-annulation");
+ // Confirmer : application (réponse perdue simulée), puis reprise avec la même référence.
+ await apply.click();await recap.waitFor();await confirmBtn.click();
+ await page.waitForFunction(()=>document.querySelector("#vd-spot-status")?.textContent.includes("Reçu non vérifié"));
+ const after=row();assert.equal(after.rev,before.rev+1);assert.equal(JSON.parse(after.game).dispatchPolicy.spotCeil,0);
+ await confirmBtn.click();
+ await page.waitForFunction(()=>document.querySelector("#vd-spot-status")?.textContent.includes("Reçu serveur"));
+ assert.deepEqual(row(),after);assert.equal(applied(),2);
+ assert.equal(calls.filter(x=>x.op==="spotApply")[0].ref,calls.filter(x=>x.op==="spotApply")[1].ref);
+ await shot("04-conduite-recu");
   await page.keyboard.press("Escape");await page.keyboard.press("Escape");
   await page.getByRole("button",{name:"Feuille de route",exact:true}).click();await page.locator("#vd-roadmap").waitFor();
   const roadmap=page.locator("#vd-roadmap");
@@ -85,6 +113,6 @@ const {pathToFileURL}=require("node:url"),{DatabaseSync}=require("node:sqlite"),
   assert.equal(await roadmap.locator('.vd-roadmap-lane[data-status="delivered-lot6"] h3').innerText(),"Lot 6 · Livré");
   await shot("05-feuille-de-route");
   assert.deepEqual(errors,[]);assert.equal(db.prepare("PRAGMA integrity_check").get().integrity_check,"ok");
-  console.log(JSON.stringify({test:"Lot 7 Chromium",diagnosticViews:2,projectionNoWrite:true,singleCommitAfterLostResponse:true,errors,sqlite:"ok",screens:out?5:0}));
+  console.log(JSON.stringify({test:"Lot 7 Chromium",diagnosticViews:2,projectionNoWrite:true,recapCancelNoOrder:true,singleCommitAfterLostResponse:true,errors,sqlite:"ok",screens:out?7:0}));
  }finally{await browser.close();db.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

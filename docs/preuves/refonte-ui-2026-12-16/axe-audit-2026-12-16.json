@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-16",
+  "build_servi": "style.css?v=a087cef81b4c67ac (dist/server/index.js, rebuild 2026-12-16 06:45)",
+  "outil": "axe-core 4.10.2",
+  "methode": "Injection via Playwright : page.route sert le fichier axe.min.js local sous une URL same-origin (http://localhost:8787/axe.min.js) pour respecter la CSP script-src 'self' du jeu ; puis addScriptTag + axe.run(document, { resultTypes: ['violations','incomplete'] }) par vue, après chargement complet (3 s).",
+  "apercu": "scripts/e2e/preview-server.mjs — partie fraîche J1, D1 SQLite :memory:, cookie de session injecté. Aucune sauvegarde réelle touchée.",
+  "vues": {
+    "accueil": {
+      "violations": [
+        { "id": "landmark-complementary-is-top-level", "impact": "moderate", "count": 1, "cibles": [".hub-home-card"] }
+      ],
+      "incomplete": [
+        { "id": "color-contrast", "impact": "serious", "count": 32 },
+        { "id": "aria-allowed-role", "impact": "minor", "count": 1, "cibles": ["#volt-update"] }
+      ]
+    },
+    "conduite (#poste-ops)": {
+      "violations": [
+        { "id": "definition-list", "impact": "serious", "count": 1, "cibles": [".vd-desk-kpi-grid"] },
+        { "id": "dlitem", "impact": "serious", "count": 2, "cibles": [".vd-c7-box:nth-child(2) > div > dt", ".vd-c7-box:nth-child(2) > div > dd"] },
+        { "id": "landmark-complementary-is-top-level", "impact": "moderate", "count": 1, "cibles": [".stack:nth-child(2)"] }
+      ],
+      "incomplete": [
+        { "id": "color-contrast", "impact": "serious", "count": 57 },
+        { "id": "aria-allowed-role", "impact": "minor", "count": 2, "cibles": [".station-transcript", "#volt-update"] },
+        { "id": "aria-prohibited-attr", "impact": "serious", "count": 2, "cibles": ["#vd-work-toolbar", ".vd-lot2-toolbar"] }
+      ]
+    },
+    "banque (#poste-market)": {
+      "violations": [
+        { "id": "heading-order", "impact": "moderate", "count": 1, "cibles": [".vd-bank-due-grid > article > h4"] },
+        { "id": "page-has-heading-one", "impact": "moderate", "count": 1, "cibles": ["html"] }
+      ],
+      "incomplete": [
+        { "id": "color-contrast", "impact": "serious", "count": 38 },
+        { "id": "aria-allowed-role", "impact": "minor", "count": 2, "cibles": [".station-transcript", "#volt-update"] },
+        { "id": "aria-prohibited-attr", "impact": "serious", "count": 2, "cibles": ["#vd-work-toolbar", ".vd-lot2-toolbar"] }
+      ]
+    },
+    "admin (#poste-projects)": {
+      "violations": [
+        { "id": "definition-list", "impact": "serious", "count": 1, "cibles": [".vd-desk-kpi-grid"] },
+        { "id": "page-has-heading-one", "impact": "moderate", "count": 1, "cibles": ["html"] }
+      ],
+      "incomplete": [
+        { "id": "color-contrast", "impact": "serious", "count": 38 },
+        { "id": "aria-allowed-role", "impact": "minor", "count": 2, "cibles": [".station-transcript", "#volt-update"] },
+        { "id": "aria-prohibited-attr", "impact": "serious", "count": 2, "cibles": ["#vd-work-toolbar", ".vd-lot2-toolbar"] }
+      ]
+    }
+  },
+  "interpretation": [
+    "Aucune violation color-contrast par axe sur les 4 vues. Tous les signalements de contraste sont « incomplete » (nodes sur dégradés, opacité ou fond complexe que l'algo axe ne tranche pas) : 32 (accueil), 57 (conduite), 38 (banque), 38 (admin).",
+    "Ces nodes « incomplete » sont couverts par l'audit maison scripts/e2e/contrast-audit.page.js (luminance réelle, composition alpha, dégradés en pire-cas, opacité des ancêtres) : 0 échec sur les 4 écrans, skins mac et ubuntu.",
+    "Violations structurelles relevées (hors périmètre contraste, à traiter dans une passe dédiée) : definition-list + dlitem sur .vd-desk-kpi-grid / .vd-c7-box ; landmark-complementary-is-top-level sur .hub-home-card / .stack ; heading-order + page-has-heading-one sur Banque/Admin ; aria-prohibited-attr sur #vd-work-toolbar / .vd-lot2-toolbar ; aria-allowed-role sur #volt-update / .station-transcript."
+  ]
+}

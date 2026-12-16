@@ -19,9 +19,20 @@ html[data-ui-shell="os"] #main[data-workspace="on"][data-desk-pilot][data-os-rea
  border:1px solid #9dbaf465;border-radius:15px;background:var(--pilot-surface);color:var(--pilot-ink);
  box-shadow:0 28px 78px -17px #000c,0 0 0 1px #bdcfff19;
 }
+/* Refonte DA : Banque/Admin passent en navy sombre comme les autres postes.
+   Le « papier » clair V183 (#F8FAFC/#fff) luttaient avec theme-cyan-aa.css
+   (texte clair impose) et cassaient le contraste (audit 2026-12-16 : 81 échecs).
+   Tokens sombres identiques au poste par défaut + accent par poste :
+   cyan (Banque) / violet (Administration), tous deux AA sur surfaces sombres. */
 html[data-ui-shell="os"] #main:is([data-desk-pilot=bank],[data-desk-pilot=admin])[data-workspace="on"][data-os-ready=yes]:not([data-os-window=desktop],[data-os-window=minimized]){
- --pilot-surface:#F8FAFC;--pilot-card:#fff;--pilot-side:#EFF4FA;--pilot-border:#E2E8F0;--pilot-ink:#0F172A;--pilot-muted:#415571;
- --pilot-primary:#174B82;--pilot-selected:#DCEAFE;--pilot-chrome:#e2ebf7;--pilot-shadow:0 1px 3px rgba(15,23,42,.08);
+ --pilot-surface:#0B1120;--pilot-card:#111827;--pilot-side:#121b2b;--pilot-border:#94a3b829;--pilot-ink:#e6eefb;--pilot-muted:#a6bad3;
+ --pilot-selected:#2a4160;--pilot-chrome:#1b2a41;--pilot-shadow:0 1px 3px #0003;
+}
+html[data-ui-shell="os"] #main[data-desk-pilot=bank][data-workspace="on"][data-os-ready=yes]:not([data-os-window=desktop],[data-os-window=minimized]){
+ --pilot-primary:#7df3ff;
+}
+html[data-ui-shell="os"] #main[data-desk-pilot=admin][data-workspace="on"][data-os-ready=yes]:not([data-os-window=desktop],[data-os-window=minimized]){
+ --pilot-primary:#c9b8ff;
 }
 html[data-ui-shell="os"] #main[data-desk-pilot][data-workspace="on"][data-os-ready=yes][data-os-window=max]{
  width:calc(100% - 16px);height:calc(100dvh - 123px);margin-inline:auto;margin-top:41px;border-radius:8px;
@@ -94,6 +105,7 @@ html[data-ui-shell="os"] #main[data-desk-pilot] #vd-work-sections .vd-lot2-tabs 
 #main[data-desk-pilot] .vd-desk-kpi-grid [data-tone=warning] dd{color:#facc7b}
 #main[data-desk-pilot] .vd-desk-kpi-grid [data-tone=success] dd{color:#7be9be}
 #main[data-desk-pilot] :is(.vd-desk-kpi-grid dt,.vd-desk-kpi-grid small,.pc-kpi small,.vd-bank-five span){font-size:.68rem;color:var(--pilot-muted)}
+#main[data-desk-pilot] .vd-desk-kpi-grid dd small{display:block;font-weight:400;line-height:1.3}
 #main[data-desk-pilot] #viewpanel .pc-desk{background:none;border:0;padding:0;box-shadow:none}
 #main[data-desk-pilot] #viewpanel .pc-desk-brand{background:none;border:0;padding:0;margin:0 0 .65rem;min-height:0;box-shadow:none}
 #main[data-desk-pilot] #viewpanel .pc-desk-brand h2{font-size:1.65rem;margin:.08rem 0}
@@ -163,7 +175,7 @@ html[data-ui-shell=os] body:has(#main[data-desk-pilot][data-os-ready=yes]:not([h
 /* Second wave: Atlas, Minage, Marchés and Agenda inside the same window. */
 html[data-ui-shell="os"] #main[data-desk-pilot=atlas][data-workspace="on"] #game #viewpanel{order:initial;margin:0}
 #main[data-desk-pilot=atlas] .eum-layout{grid-template-columns:minmax(0,1fr) minmax(226px,.30fr);gap:.7rem}
-#main[data-desk-pilot=atlas] .eum-layout aside.stack{display:grid;grid-template-columns:minmax(0,1fr);gap:.55rem}
+#main[data-desk-pilot=atlas] .eum-layout :is(aside,section).stack{display:grid;grid-template-columns:minmax(0,1fr);gap:.55rem}
 #main[data-desk-pilot=atlas] .eum-layout .maphead{padding:.15rem 0 .45rem}
 #main[data-desk-pilot=atlas] .eum-layout .maphead h2{font-size:1.17rem}
 #main[data-desk-pilot=atlas] .eum-layout .maphead .btn{padding:.24rem .44rem}
@@ -306,9 +318,10 @@ html[data-ui-shell="os"] #main[data-workspace="on"][data-desk-pilot][data-desk-v
 #vd-desk-vitals [data-tone="warning"]{color:#fbbf86}
 #vd-desk-vitals [data-tone="success"]{color:#72e6b1}
 #vd-desk-vitals [data-tone="attention"]{color:#a8ccff}
-#main:is([data-desk-pilot=bank],[data-desk-pilot=admin]) #vd-desk-vitals [data-tone="warning"]{color:#9a3412}
-#main:is([data-desk-pilot=bank],[data-desk-pilot=admin]) #vd-desk-vitals [data-tone="success"]{color:#076545}
-#main:is([data-desk-pilot=bank],[data-desk-pilot=admin]) #vd-desk-vitals [data-tone="attention"]{color:#174b82}
+/* Refonte DA : les tons « papier » clairs V183 de la barre vitale (banque/admin :
+   #9a3412/#076545/#174b82, conçus pour un fond clair) sont neutralisés — les tons
+   par défaut ci-dessus (#fbbf86/#72e6b1/#a8ccff) sont AA sur le fond navy #121b2b.
+   Audit 2026-12-16 : +2,27 k€/h passait de 10,9:1 à 2,4:1 avec l'ancien fond clair. */
 #vd-desk-vitals .vd-vital-next{display:flex;min-width:0}
 #vd-desk-vitals .vd-vital-next .vd-vital-link{flex:1;min-width:0}
 #vd-desk-vitals .vd-vital-event{min-width:0;overflow:hidden;text-overflow:ellipsis}
@@ -330,13 +343,11 @@ html[data-ui-shell="os"] #main[data-workspace="on"][data-desk-pilot][data-desk-v
  #vd-desk-vitals .vd-vital-tag{font-size:.52rem;padding:1px 2px}
  #vd-desk-vitals .vd-vital-alerts{min-width:22px;padding-inline:3px;font-size:.59rem}
 }
-/* Keep the preliminary aid checker in the Administration light theme. */
-#main[data-desk-pilot=admin] #game #viewpanel #project-aid-desk .project-aid-card{
- background:#fff;color:#0f172a;border-color:#d8e1ec;
-}
-#main[data-desk-pilot=admin] #game #viewpanel #project-aid-desk .project-aid-card header small{color:#475a73}
-#main[data-desk-pilot=admin] #game #viewpanel #project-aid-desk :is(.label,.meta){color:#284b7d}
-#main[data-desk-pilot=admin] #game #viewpanel #project-aid-desk button.primary{background:#1d4e9b;color:white;border-color:#15417f}
+/* Refonte DA : le « light theme » V183 du bureau d'aide (cartes blanches #fff,
+   libellés #284b7d/#475a73) est neutralisé — les cartes passent en navy DA
+   (theme-cyan-aa.css, section 7). Audit 2026-12-16 : 18 échecs AA sur
+   #poste-projects (texte #9fb0c8 sur blanc = 2,2:1). Seules les règles
+   structurelles (empilement des tuiles municipales) sont conservées plus bas. */
 /* Let narrow municipality tiles stack the label above the value. */
 #main[data-desk-pilot=admin] #game #viewpanel #project-aid-desk .project-aid-card>.row{
  display:grid;grid-template-columns:minmax(0,1fr);gap:.12rem;align-items:start;justify-content:stretch

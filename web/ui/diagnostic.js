@@ -85,6 +85,8 @@ async function vdOpenDiagnostic(view){
  }catch{if(result?.isConnected)result.textContent="Relevé indisponible. Aucun ordre n’a été envoyé.";}
 }
 let vdSpotOffer=null;
+let vdSpotRecapK=null;
+let vdSpotRecapCancelBound=false;
 const vdSpotStorage="volt-spot-calibration-outstanding-v1";
 function vdSpotPending(read=true,value){
  try{
@@ -97,6 +99,8 @@ const vdSpotToken=x=>x===null?"off":String(x);
 function vdOpenSpotCalibration(p){
  if(!p)return;
  vdSpotOffer=null;
+ vdSpotRecapK=null;
+ vdSpotBindRecapCancel();
  const spot=Math.ceil(p.importPrice);
  const defaults=[Math.min(3000,Math.max(0,spot-25)),Math.min(3000,Math.max(0,spot+25))];
  if(defaults[0]===defaults[1])defaults.pop();
@@ -123,6 +127,49 @@ function vdSpotMarkup(q){
  (a.ceiling===q.currentCeiling?'Déjà actif':a.publicProtected?button("spot-calibration-apply","Appliquer",'data-k="'+vdSpotToken(a.ceiling)+'"',"ghost"):'—')+'</td></tr>').join("")+
  '</tbody></table></div>';
 }
+function vdSpotBindRecapCancel(){
+ const d=$("modal");
+ if(vdSpotRecapCancelBound||!d)return;
+ vdSpotRecapCancelBound=true;
+ d.addEventListener("cancel",ev=>{if(vdSpotRecapK!==null&&d.open&&d.querySelector(".vd-spot-recap")){ev.preventDefault();vdSpotCloseRecap();}});
+}
+function vdSpotRenderTable(){
+ const out=$("vd-spot-results");
+ if(out&&vdSpotOffer)out.innerHTML=vdSpotMarkup(vdSpotOffer.projection);
+}
+function vdSpotRecapMarkup(k,alt,base){
+ const measure=x=>e(vdDiagUnit(x,"MWh"));
+ return '<div class="vd-spot-recap"><h3>Récapitulatif de la consigne spot</h3>'+
+  '<dl class="vd-diagnostic-summary">'+
+  row("Plafond retenu",e(vdSpotCeiling(alt.ceiling)))+
+  row("Gain de caisse vs référence",e(vdDiagCash(alt.cashDeltaCents)))+
+  row("MWh effacés · recharge",measure(alt.shedMWh.storage))+
+  row("MWh effacés · minage",measure(alt.shedMWh.localMining))+
+  row("MWh effacés · PPA",measure(alt.shedMWh.ppa))+
+  row("Surcoût pénalités PPA",e(vdDiagCash(alt.ppaPenaltyCents-base.ppaPenaltyCents)))+
+  row("Desserte publique","Non dégradée")+'</dl>'+
+  '<p class="meta">Garde du devis : révision '+e(String(vdSpotOffer?.guard?.revision??"—"))+' · portée '+e(String(vdSpotOffer?.guard?.scope??"—"))+
+  '. Confirmer envoie l’ordre au serveur avec une référence unique ; annuler ou presser Échap n’envoie rien et conserve ce devis.</p>'+
+  '<div class="group">'+button("spot-recap-confirm","Confirmer l’ordre",'data-k="'+k+'"',"primary")+button("spot-recap-cancel","Annuler","","ghost")+'</div></div>';
+}
+function vdSpotOpenRecap(k){
+ vdSpotBindRecapCancel();
+ const out=$("vd-spot-results"),status=$("vd-spot-status");
+ const alt=vdSpotOffer?.projection?.alternatives.find(a=>a.ceiling===(k==="off"?null:Number(k))&&a.publicProtected);
+ if(!out||!alt)return;
+ vdSpotRecapK=k;
+ out.innerHTML=vdSpotRecapMarkup(k,alt,vdSpotOffer.projection.baseline);
+ if(status)status.textContent="Récapitulatif — aucun ordre envoyé avant confirmation.";
+ document.querySelector('[data-a="spot-recap-confirm"]')?.focus({preventScroll:true});
+}
+function vdSpotCloseRecap(){
+ const k=vdSpotRecapK;vdSpotRecapK=null;
+ vdSpotRenderTable();
+ const status=$("vd-spot-status");
+ if(status)status.textContent="Projection terminée. Aucune consigne appliquée.";
+ if(k!=null)document.querySelector('[data-a="spot-calibration-apply"][data-k="'+k+'"]')?.focus({preventScroll:true});
+}
+function vdSpotRecapConfirm(k){vdSpotRecapK=null;void vdApplyCalibratedSpot(k,false);}
 document.addEventListener("submit",async ev=>{
  const form=ev.target;
  if(form.id!=="vd-spot-calibrate")return;
@@ -135,7 +182,7 @@ document.addEventListener("submit",async ev=>{
  }
  const candidates=parts.map(x=>x==="off"?null:Number(x));
  if(new Set(candidates).size!==candidates.length){status.textContent="Chaque plafond doit être distinct.";return;}
- btn.disabled=true;vdSpotOffer=null;out.replaceChildren();status.textContent="Projection en cours…";
+ btn.disabled=true;vdSpotOffer=null;vdSpotRecapK=null;out.replaceChildren();status.textContent="Projection en cours…";
  try{
   const x=await api("/api/play",{op:"spotSimulate",view:"plant",candidates});
   if(!form.isConnected)return;

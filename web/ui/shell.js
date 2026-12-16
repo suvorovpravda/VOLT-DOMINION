@@ -327,7 +327,7 @@ function uiDeskPilot(g,u){
  main.dataset.deskPilot=app.id;
  if(!layout){
   layout=document.createElement("section");layout.id="vd-desktop-layout";layout.setAttribute("aria-label","Fenêtre métier");
-  layout.innerHTML='<div id=vd-desk-work><div id=vd-desk-kpis></div></div><aside id=vd-desk-drawer aria-label="Alertes et conseillère Fury" hidden><header><div><small>CENTRE DE SUIVI</small><h2>Alertes et suivi</h2></div><button type=button data-desk-toggle="close" aria-label="Fermer le tiroir">×</button></header><div id=vd-desk-context></div></aside>';
+  layout.innerHTML='<div id=vd-desk-work><h1 id=vd-desk-h1 class=os-visually-hidden></h1><div id=vd-desk-kpis></div></div><aside id=vd-desk-drawer aria-label="Alertes et conseillère Fury" hidden><header><div><small>CENTRE DE SUIVI</small><h2>Alertes et suivi</h2></div><button type=button data-desk-toggle="close" aria-label="Fermer le tiroir">×</button></header><div id=vd-desk-context></div></aside>';
   game.prepend(layout);layout.prepend(sections);
   $("vd-desk-work").append(pane);
   const context=$("vd-desk-context");
@@ -338,6 +338,8 @@ function uiDeskPilot(g,u){
  if(target&&target.parentNode!==context)context.prepend(target);
  const top=$("vd-desk-kpis"),[eyebrow,title,note]=uiDeskSubtitle[app.id],kpis=uiDeskKpis(app.id,g,u);
  const showHeading=app.id==="scada";
+  const deskH1=$("vd-desk-h1");
+  if(deskH1){deskH1.hidden=showHeading;deskH1.textContent=showHeading?"":title;}
  uiPatchMarkup(top,(showHeading?'<header class=vd-desk-summary><div><p>'+eyebrow+'</p><h1>'+title+'</h1></div><span>'+note+'</span></header>':"")+
   (kpis.length?'<dl class=vd-desk-kpi-grid>'+kpis.map(([label,value,sub,tone])=>'<div'+(tone?' data-tone="'+tone+'"':"")+'><dt>'+e(label)+'</dt><dd>'+e(value)+'<small>'+e(sub)+'</small></dd></div>').join("")+'</dl>':""));
  top.hidden=!showHeading&&!kpis.length;

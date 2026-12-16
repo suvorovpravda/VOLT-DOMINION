@@ -437,7 +437,7 @@ function euroPatchSidebar(sidebar,fresh,skip=0){
  old.slice(next.length).forEach(n=>n.remove());
 }
 function euroReplace(panel,html,prepared=null){
- const selected=document.activeElement?.closest?.(".eum button,.eu-rival-list,.eum-stage,.eum-layout aside button,[data-a=atlas-scope]"), remembered=selected?.matches?.("button")?{...selected.dataset}:null;
+ const selected=document.activeElement?.closest?.(".eum button,.eu-rival-list,.eum-stage,.eum-layout :is(aside,section) button,[data-a=atlas-scope]"), remembered=selected?.matches?.("button")?{...selected.dataset}:null;
  const node=panel.querySelector(".eum");
  if(!node){panel.innerHTML=html;euroSync();return;}
  const t=prepared?prepared.cloneNode(true):document.createElement("template");
@@ -445,7 +445,7 @@ function euroReplace(panel,html,prepared=null){
  const next=t.content.querySelector(".eum");
  const oldLayout=node.closest(".eum-layout"), freshLayout=next?.closest(".eum-layout");
  const oldStack=oldLayout?.firstElementChild, freshStack=freshLayout?.firstElementChild;
- const oldAside=oldLayout?.querySelector(":scope > aside"), freshAside=freshLayout?.querySelector(":scope > aside");
+ const oldAside=oldLayout?.querySelector(":scope > :is(aside,section).stack"), freshAside=freshLayout?.querySelector(":scope > :is(aside,section).stack");
  const oldCard=node.parentElement, freshCard=next?.parentElement;
  const dashboard=oldAside&&freshAside&&oldStack?.firstElementChild===oldCard&&freshStack?.firstElementChild===freshCard;
  if(next&&(dashboard||next.dataset.euMap===node.dataset.euMap)){
@@ -509,7 +509,7 @@ function euroReplace(panel,html,prepared=null){
   }else{next.replaceWith(node);panel.replaceChildren(t.content);}
  }else panel.replaceChildren(t.content);
  if(next?.dataset.euRender!=="vector")euroSync();
- if(remembered&&!selected.isConnected){[...panel.querySelectorAll(".eum button,.eu-rival-list,.eum-layout aside button,[data-a=atlas-scope]")].find(b=>b.dataset.a===remembered.a&&b.dataset.k===remembered.k&&b.dataset.z===remembered.z&&b.dataset.id===remembered.id&&b.dataset.atlasRival===remembered.atlasRival)?.focus({preventScroll:true});}
+ if(remembered&&!selected.isConnected){[...panel.querySelectorAll(".eum button,.eu-rival-list,.eum-layout :is(aside,section) button,[data-a=atlas-scope]")].find(b=>b.dataset.a===remembered.a&&b.dataset.k===remembered.k&&b.dataset.z===remembered.z&&b.dataset.id===remembered.id&&b.dataset.atlasRival===remembered.atlasRival)?.focus({preventScroll:true});}
 }
 const assetMapSymbol={wind:"✣",solar:"☀",gas:"▲",oil:"◆",hydro:"≈",nuclear:"✺",battery:"▤"};
 const assetMapState={inspection:"Sous contrôle administratif",repair:"En maintenance",build:"En chantier",wiring:"Raccordement en cours",unwired:"À raccorder",on:"En exploitation",off:"Raccordée · à l’arrêt"};

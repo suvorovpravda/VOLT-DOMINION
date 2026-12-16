@@ -1,6 +1,6 @@
 const a=require("node:assert/strict"), fs=require("node:fs"), vm=require("node:vm");
 // Tarif d’hébergement gonflé uniquement dans ce banc de test pour rendre la perte certaine.
-const G=vm.runInNewContext(["history-2025","hubs","region-archive","mining-history","mining","climate-2025","campaign-setup","consulting","line-plans","grid"].map(x=>fs.readFileSync("engine/"+x+".js","utf8")).join("\n")+"\nMINE_BOOK.hosts.sla.rate=180;GRID");
+const G=vm.runInNewContext(["history-2025","hubs","region-archive","mining-history","finance-cents","finance-ledger","xch-market","xch-campaign","chia-report","mining","mining-floor","mining-rd","climate-2025","campaign-setup","consulting","line-plans","madrid","gpu-compute","hr-tax","restructuring","capital-recovery","prospect-deals","agenda","sector-transport","competition","energy-crisis","private-links","offshore","offshore-campaign","upstream-fuels","upstream-campaign","lot4-infrastructure","lot7-compute","lot7-mix","lot7-research-mix","lot7-fission-finance","lot7-mutation","lot7-hydrogen","lot7-nuclear","lot7-infrastructure","lot7-infra-finance","forwards","diagnostic","spot-simulator","grid"].map(x=>fs.readFileSync("engine/"+x+".js","utf8")).join("\n")+"\nMINE_BOOK.hosts.sla.rate=180;GRID");
 const s=G.fresh();
 s.marketOn=false;
 s.mining.buildings=[{id:1,kind:"hall",stage:"ready",end:null}];

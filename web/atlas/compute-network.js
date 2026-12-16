@@ -85,7 +85,7 @@ function mineLotNetworkPanel(x,w,g){
 function mineComputeRoom(g,w){
  const gpu=w.compute, racks=gpu?.racks??[],running=(gpu?.jobs??[]).filter(j=>j.status==="running");
  const gpuNow=racks.reduce((a,r)=>a+(r.stepGPUh??0),0),asic=(w.fleet??[]).reduce((a,r)=>a+(r.mw??0),0);
- return `<section class="mine-portfolio" aria-label="Pools et calcul"><header class=mine-portfolio-hero><div><p class=label>RÉSEAUX / PUISSANCE / REVENUS</p><h2>Pools &amp; calcul</h2><p>Une même vue de la consommation du groupe, deux métiers : les ASIC gagnent des jetons ; les GPU livrent du calcul et sont payés en euros.</p></div></header>
+ return `<section class="mine-portfolio"><header class=mine-portfolio-hero><div><p class=label>RÉSEAUX / PUISSANCE / REVENUS</p><h2>Pools &amp; calcul</h2><p>Une même vue de la consommation du groupe, deux métiers : les ASIC gagnent des jetons ; les GPU livrent du calcul et sont payés en euros.</p></div></header>
  <section class="mine-contract mine-profit-panel"><h3>ASIC et GPU · bilan commun du courant</h3><div class=mine-work-grid>
  <section><h4>Minage ASIC et CPU</h4>${row("Puissance appelée par les lots",mineCalcFmt(asic*1000,"kW",1))}
  ${row("Puissance importée pour le minage",mineCalcFmt(Number.isFinite(w.imports)?w.imports*1000:null,"kW",1))}<a href="#poste-mining">Voir les lots et leur ROI</a></section>

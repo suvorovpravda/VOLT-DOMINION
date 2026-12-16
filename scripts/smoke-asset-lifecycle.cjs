@@ -1,5 +1,5 @@
 const assert=require("node:assert/strict"),vm=require("node:vm"),fs=require("node:fs");
-const ns=["history-2025.js","hubs.js","region-archive.js","climate-2025.js","campaign-setup.js","mining-history.js","mining.js","grid.js"];
+const ns=["history-2025.js","hubs.js","region-archive.js","mining-history.js","finance-cents.js","finance-ledger.js","xch-market.js","xch-campaign.js","chia-report.js","mining.js","mining-floor.js","mining-rd.js","climate-2025.js","campaign-setup.js","consulting.js","line-plans.js","madrid.js","gpu-compute.js","hr-tax.js","restructuring.js","capital-recovery.js","prospect-deals.js","agenda.js","sector-transport.js","competition.js","energy-crisis.js","private-links.js","offshore.js","offshore-campaign.js","upstream-fuels.js","upstream-campaign.js","lot4-infrastructure.js","lot7-compute.js","lot7-mix.js","lot7-research-mix.js","lot7-fission-finance.js","lot7-mutation.js","lot7-hydrogen.js","lot7-nuclear.js","lot7-infrastructure.js","lot7-infra-finance.js","forwards.js","diagnostic.js","spot-simulator.js","grid.js"];
 const G=vm.runInNewContext(ns.map(n=>fs.readFileSync("engine/"+n,"utf8")).join("\n")+"\n;GRID",{});
 const run=(s,n)=>{for(let i=0;i<n;i++)G.tick(s);return s;};
 const act=(s,a)=>{const [r,m]=G.act(s,a);assert.notEqual(r,s,m);return r;};

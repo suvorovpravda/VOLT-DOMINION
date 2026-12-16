@@ -13,7 +13,7 @@
 .volt-post-facts>div,.volt-post-case{background:#0b1526a8;border:1px solid rgb(var(--room-rgb)/.18);border-radius:11px;padding:9px 11px}
 .volt-post-facts dt{font-size:.74em;color:var(--room);font-weight:680}
 .volt-post-facts dd{margin:.12em 0;font-size:clamp(1.02rem,2vw,1.4rem);font-variant-numeric:tabular-nums;font-weight:790}
-.volt-post-facts small,.volt-post-case span{color:#c4d2e1;display:block;font-size:.73em;line-height:1.3}
+.volt-post-facts small,.volt-post-case span{color:#c4d2e1;display:block;font-size:.73rem;font-weight:400;line-height:1.3}
 .volt-post-links,.volt-post-case{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:12px}
 .volt-post-case{justify-content:space-between}
 .volt-post-links>span{color:var(--room);font-size:.76em;font-weight:700;margin-right:4px}

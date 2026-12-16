@@ -1,5 +1,5 @@
 const a=require("node:assert/strict"),fs=require("node:fs"),vm=require("node:vm");
-const G=vm.runInNewContext(["hubs","mining","campaign-setup","grid"].map(x=>fs.readFileSync("engine/"+x+".js","utf8")).join("\n")+"\nGRID");
+const G=vm.runInNewContext(["history-2025","hubs","region-archive","mining-history","finance-cents","finance-ledger","xch-market","xch-campaign","chia-report","mining","mining-floor","mining-rd","climate-2025","campaign-setup","consulting","line-plans","madrid","gpu-compute","hr-tax","restructuring","capital-recovery","prospect-deals","agenda","sector-transport","competition","energy-crisis","private-links","offshore","offshore-campaign","upstream-fuels","upstream-campaign","lot4-infrastructure","lot7-compute","lot7-mix","lot7-research-mix","lot7-fission-finance","lot7-mutation","lot7-hydrogen","lot7-nuclear","lot7-infrastructure","lot7-infra-finance","forwards","diagnostic","spot-simulator","grid"].map(x=>fs.readFileSync("engine/"+x+".js","utf8")).join("\n")+"\nGRID");
 function fixture(choice="cash",cash=8000){
  const s=G.fresh();Object.assign(s,{cash,difficulty:"realistic",creditLine:3000,projects:[{seq:81,z:0,k:"hydro",budget:12500,deposit:500,funded:3000,stage:"blocked",at:0,financeChoice:choice,caseRecord:{blocked:1},aids:{municipal:{status:"approved",amount:500}}}]});return s;
 }
@@ -23,6 +23,7 @@ a.equal(view(covered).capital.needed,0);a.equal(G.act(covered,{type:"projectAidR
 const late=fixture();late.termLoans=[{balance:7000,lateSince:10}];a.match(view(late).capital.bankHold.label,/impayée/);
 const c=vm.createContext({e:String,unit:(v,k)=>v+" "+k,money:v=>v+" k€",row:(l,v)=>l+": "+v,
  button:(a,label,attrs)=>'<button data-a="'+a+'" '+attrs+'>'+label+'</button>',remain:(at,t)=>(at-t)+" pas",card:(_a,b)=>b,venue:()=>'',liveDisclosures:new Set()});
+for(const wf of ["lot7-nuclear","lot7-h2","lot7-mix7"])vm.runInContext(fs.readFileSync("web/ui/"+wf+".js","utf8"),c);
 vm.runInContext(fs.readFileSync("web/atlas/project-dossier.js","utf8")+"\nthis.draw=projectBoard;this.finance=projectFinanceBrief;",c);
 const model={t:0,speed:0}, gap=view(fixture()), rich=view(fixture("credit",20000));
 let markup=c.finance(gap,model);a.match(markup,/Il manque 500000 €/);a.match(markup,/project-credit-open/);a.match(markup,/Voir le budget/);
