@@ -80,8 +80,8 @@ const {pathToFileURL}=require("node:url"),{DatabaseSync}=require("node:sqlite"),
   await page.keyboard.press("Escape");
   await page.getByRole("button",{name:"Feuille de route",exact:true}).click();
   const road=page.locator("#vd-roadmap");await road.waitFor();
-  assert.equal(await road.locator('[data-status="lot7"] .vd-roadmap-status').allTextContents().then(x=>x.join(",")),"Livré,Livré,Livré,Livré");
-  assert.equal(await road.locator('[data-status="lot8"] .vd-roadmap-status').count(),4);
+  assert.equal(await road.locator('[data-status="lot7-details"] .vd-roadmap-status').allTextContents().then(x=>x.join(",")),Array(4).fill("Publié · à fiabiliser").join(","));
+  assert.equal(await road.locator('[data-status="lot8-details"] .vd-roadmap-status').count(),4);
   await shot("06-feuille-de-route",road);
   assert.deepEqual(errors,[]);assert.equal(db.prepare("PRAGMA integrity_check").get().integrity_check,"ok");
   console.log(JSON.stringify({test:"Lot 7 Chromium Administration, Conduite, Agenda et Banque",zeroErrors:true,depositQuoteNoWrite:true,
