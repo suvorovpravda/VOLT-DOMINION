@@ -21,3 +21,9 @@ Cassius pilote le produit. Cette branche réintègre les correctifs portés dire
 ## Suite produit
 
 Priorité à la nouvelle Conduite : prendre la maquette approuvée comme référence et brancher un parcours réel diagnostic → options → devis → confirmation → résultat et reçu. Ensuite, rendre explicites le rattrapage sans mise en file d’un ordre obsolète, les devis carburant et l’état des lignes en construction. Le correctif P2 réseau et les chantiers Atlas/Banque restent distincts ; ne pas les présenter comme déjà intégrés dans cette branche.
+
+## Complément V195 — fonds de chantier Nordhavn
+
+Le volet aléatoire de la première fenêtre est remplacé par un financement réservé à un dossier nucléaire. À la première reconduction, le rabais aléatoire revient ; pas de deuxième prêt. Le versement de période et les autres règles de l’accord ne changent pas. Le chantier utilise le devis de site (transport déjà inclus) : acompte financé au dépôt, puis tirage du solde au lancement après permis, déduction des aides acquises et de l’apport choisi. Aucun crédit de caisse ; le décompte rembourse d’abord le financeur à l’annulation. Prêt fixe à 5 % sur 180 mois simulés, première échéance à J+90 après dépôt. Aucun dossier réel engagé par ce correctif.
+
+Recettes additionnelles : `node scripts/smoke-nordhavn-nuclear.cjs` et `node scripts/smoke-nordhavn-nuclear-worker.mjs`. Build privé V195 : `0b4d0158e1ebe1d0`. Ne pas redéployer le même delta lors de la fusion.

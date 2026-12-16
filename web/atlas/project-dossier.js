@@ -150,7 +150,11 @@ function projectFinanceBrief(p,g){
  const {listed,usable,afterDraw}=projectFundingRoom(p), offers=(p.aidOptions??[]).filter(x=>x.eligible).sort((a,b)=>b.amount-a.amount),best=offers[0];
  const aidAction=best?button("projectAidRequest","Solliciter : "+e(dossierAidName(best.key,best)),id+` data-k="${e(best.key)}"`,"primary"):"";
  let title,note,action="",secondary="",tone="wait";
- if(c.status==="aid-pending"){
+ if(c.status==="nordhavn"){
+  title="Financement Nordhavn réservé";
+  note="Le fonds a financé le dépôt. Aucun autre tirage avant le permis et le lancement explicite du chantier.";
+  action=budget;
+ }else if(c.status==="aid-pending"){
   title="En attente des réponses aux aides";
   note="Dernière décision attendue : "+(c.aidPendingAt>g.t?projectDeadline(c.aidPendingAt,g.t):"au prochain calcul")+". Seules les aides accordées sont déduites. Pas de tirage ni de nouveau débit avant les réponses.";
  }else if(c.status==="credit-confirmation"&&c.gap===0){
@@ -234,6 +238,7 @@ function dossierFields(p,stage,g){
   +d("Prime conditionnelle",p.reward?money(p.reward):"Aucune")+d("Décision",blocked?"Financement bloqué":(past?"Financement réservé":"Instruction en cours"));
   const states={pending:"En instruction",approved:"Accordée",refused:"Refusée",withdrawn:"Annulée"};
   items+=Object.entries(p.aids??{}).map(([key,x])=>d(e(dossierAidName(key,x))+(x.program?" · "+e(x.program):"")+" · "+states[x.status],money(x.amount)+(x.status==="pending"?" · décision dans "+remain(x.at,g.t):" · "+e(x.reason??"")))).join("");
+  if(p.nordhavnFinance)items+=d("Fonds Nordhavn · tiré",money(p.nordhavnFinance.drawn))+d("Apport prévu au lancement",money(p.nordhavnFinance.own));
   if(p.financeChoice==="credit")items+=d("Mode prévu","Crédit affecté sur ton ordre uniquement");
   actions=dossierAidCards(p,g);
   if(c?.status==="preparing"&&c.creditAvailable>=100&&!p.credit)actions+=button("project-credit-open","Affecter un prêt à ce chantier",`data-id="${p.seq}"`,"ghost");
@@ -444,7 +449,7 @@ function projectDepositIntent(quote,offer=""){
   const raw=localStorage.getItem(key);
   if(raw){
    const kept=JSON.parse(raw);
-   if(validRef(kept?.requestRef)&&kept.quote?.startsWith(scope+":")&&Array.isArray(kept.aid)&&["cash","credit"].includes(kept.finance))return {key,pending:kept,raw};
+   if(validRef(kept?.requestRef)&&kept.quote?.startsWith(scope+":")&&Array.isArray(kept.aid)&&(["cash","credit"].includes(kept.finance)||(kept.finance==="nordhavn"&&Number.isSafeInteger(kept.nordhavnApport)&&kept.nordhavnApport>=0)))return {key,pending:kept,raw};
    return {key,unavailable:true};
   }
   const found=[];
@@ -474,6 +479,13 @@ function openProjectBudget(k,z,g,u,model="",opportunity=null){
   catalogueModelTech(type)+catalogueStats([...catalogueSpecs(type),...catalogueQuoteFacts(type,q)])+
   (q.allowed!==false&&catalogueConstraint(q)?'<p class=catalogue-constraint>'+(q.needsHighVoltage?"Haute tension · ":"")+e(catalogueConstraint(q))+'</p>':'');
  const cost=row("Budget total, transport compris",money(q.cost))+(Number.isFinite(q.transport)?row("Dont transport et accès",money(q.transport)):"");
+ const facility=q.nordhavn;
+ const facilityMarkup=facility?'<div class=tile><h3>Premier nucléaire · Fonds Nordhavn</h3>'+
+  row("Acompte pouvant être financé",money(facility.deposit))+row("Budget maximum · transport inclus",money(facility.budget))+
+  row("Conditions",unit(facility.rate*100,"%")+" fixe · "+facility.term+" mois · premier prélèvement à J+90 après dépôt")+
+  row("Mensualité maximale indicative",money(facility.maxPayment))+
+  '<p>Le fonds paie le dépôt à la confirmation. Les aides acquises et ton apport réduisent le solde tiré seulement après le permis, lorsque tu lances le chantier. Aucun versement en caisse.</p>'+
+  '<label>Apport au lancement du chantier, en k€ <input name=project-nordhavn-apport type=number min=0 max="'+facility.maxOwn+'" step=1 value=0></label></div>':"";
  const intent=projectDepositIntent(q.materials?.token,opportunity?.id??"");
  if(intent?.pending||intent?.ambiguous||intent?.unavailable){
   const data='data-k="'+e(k)+'" data-model="'+e(model)+'" data-z="'+z+'" data-quote="'+e(q.materials?.token??"")+'" '+(opportunity?'data-opportunity="'+e(opportunity.id)+'"':'');
@@ -492,14 +504,14 @@ function openProjectBudget(k,z,g,u,model="",opportunity=null){
  const aidMarkup=Object.entries(q.aids??{}).filter(([key])=>!opportunity||key!=="municipal").map(([key,a])=>fund(key,a)).join("");
  const proposalNotes=opportunity?'<p><strong>'+e(opportunity.title)+'</strong> · '+e(opportunity.brief)+'</p>'+row("Prime conditionnelle",money(opportunity.bonus))+
   row("Démarrage avant le",caseMoment(opportunity.deadline))+'<p class=meta>La prime n’est ni une avance ni une réduction du budget. Elle n’est pas cumulable avec une aide municipale sur le même projet.</p>':"";
- modal(spec+cost+projectMaterialsDetails(q)+proposalNotes+'<p>Le dépôt ouvre le dossier, pas le chantier.</p>'+
-  row("Acompte débité maintenant",money(q.deposit))+row("Reste sans aide",money(q.cost-q.deposit))+row("Tranche bancaire aujourd’hui",money(u.projectCredit??0))+
+ modal(spec+cost+projectMaterialsDetails(q)+proposalNotes+facilityMarkup+'<p>Le dépôt ouvre le dossier, pas le chantier.</p>'+
+  row(facility?"Acompte du dossier":"Acompte débité maintenant",money(q.deposit))+row("Reste sans aide",money(q.cost-q.deposit))+row("Tranche bancaire aujourd’hui",money(u.projectCredit??0))+
   (aidMarkup?'<fieldset><legend>Aides publiques de campagne</legend>'+aidMarkup+'</fieldset>':"")+
-  '<fieldset><legend>Mode de financement</legend><label class=aid-choice><input type=radio name=project-finance value=cash checked><span><strong>Trésorerie</strong><small>Après les réponses d’aide, le dossier vérifie le solde puis réserve les fonds.</small></span></label>'+
-  '<label class=aid-choice><input type=radio name=project-finance value=credit><span><strong>Prêt d’investissement affecté</strong><small>Après les réponses d’aide, reviens confirmer le tirage dans Projets. Aucun emprunt automatique.</small></span></label></fieldset>'+
+  '<fieldset><legend>Mode de financement</legend><label class=aid-choice><input type=radio name=project-finance value=cash '+(facility?"":"checked")+'><span><strong>Trésorerie</strong><small>Après les réponses d’aide, le dossier vérifie le solde puis réserve les fonds.</small></span></label>'+
+  '<label class=aid-choice><input type=radio name=project-finance value=credit><span><strong>Prêt d’investissement affecté</strong><small>Après les réponses d’aide, reviens confirmer le tirage dans Projets. Aucun emprunt automatique.</small></span></label>'+(facility?'<label class=aid-choice><input type=radio name=project-finance value=nordhavn checked><span><strong>Fonds Nordhavn</strong><small>Prêt affecté au premier chantier nucléaire.</small></span></label>':"")+'</fieldset>'+
   '<p class=meta>Une aide demandée n’est pas acquise. Le cumul ne dépasse pas 30 % du budget du projet : le dernier montant peut être réduit. Les aides accordées réduisent le reste à financer sans créditer ton compte courant.</p>'+
-  (g.cash<q.deposit?'<p class=warn>Trésorerie insuffisante pour l’acompte.</p>':'')+'<div class=group>'+
-  button("project-budget-confirm","Déposer · "+money(q.deposit),'data-k="'+e(k)+'" data-model="'+e(model)+'" data-z="'+z+'" data-quote="'+e(q.materials?.token??"")+'" '+(opportunity?'data-opportunity="'+e(opportunity.id)+'" ':'')+(g.cash<q.deposit?"disabled":""),"primary")+button("close","Annuler","","ghost")+'</div>');
+  (g.cash<q.deposit?'<p class=warn>Trésorerie insuffisante pour un dépôt sur fonds propres.</p>':'')+'<div class=group>'+
+  button("project-budget-confirm",facility?"Confirmer le dépôt du dossier":"Déposer · "+money(q.deposit),'data-k="'+e(k)+'" data-model="'+e(model)+'" data-z="'+z+'" data-quote="'+e(q.materials?.token??"")+'" '+(opportunity?'data-opportunity="'+e(opportunity.id)+'" ':'')+(g.cash<q.deposit&&!facility?"disabled":""),"primary")+button("close","Annuler","","ghost")+'</div>');
 }
 function openProjectCredit(p){
  const c=p?.capital;if(!c||c.creditPending||c.bankHold||p.credit||c.creditAvailable<100)return;

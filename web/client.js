@@ -593,7 +593,7 @@ function paintView(x,force=false){
  if(ndh){
   const section=accord&&["ops","market","overview","map"].includes(tab)?'<section class="tile"><h3>Accord Nordhavn · '+(accord.active?"bonus actif":"bonus terminé")+'</h3>'+
    (accord.active?row("Fin du bonus",e(caseMoment(accord.end)))+row("Versements · périodes",e(accord.periods+" / 10"))+
-    row("Primes de livraison reçues",money(accord.total))+row("Prochain versement",e(caseMoment(accord.nextPayment)))+row("Rabais actif",e(accord.perk)):
+    row("Primes de livraison reçues",money(accord.total))+row("Prochain versement",e(caseMoment(accord.nextPayment)))+(accord.perk?row("Rabais actif",e(accord.perk)):row("Bonus financier",accord.projectFacility?"Fonds pour le premier chantier nucléaire":"Dossier financé ou offre close")):
     row("Renouvellement possible à partir de",e(caseMoment(accord.next)))+row("Renouvellements sur 365 jours",e(accord.renewals+" / 2"))+
     (accord.eligible?button("euro-boost-renew-review","Voir le renouvellement",`data-q="${e(String(accord.end))}"`,"primary"):""))+'</section>':"";
   if(ndh._accordHTML!==section){ndh._accordHTML=section;ndh.innerHTML=section;}
@@ -1436,17 +1436,19 @@ document.addEventListener("click",async ev=>{
   const actual=(!offer?projectAidDeskQuote(snapshot?.ui?.projectAidDesk,a.k,model,z):null)??snapshot?.ui?.catalog?.find(x=>catalogueKey(x,a.k,model))?.quotes?.[z];
   if(!pending&&(!actual||actual.allowed===false)){toast(actual?.reason??"Le devis n’est plus disponible. Rouvre le catalogue.");return;}
   if(!pending&&a.quote!==actual.materials?.token){toast("La cotation a changé. Annule puis rouvre le devis ; aucun nouvel acompte.");return;}
-  if(!pending&&snapshot.game.cash<actual.deposit){toast("Trésorerie insuffisante pour l’acompte.");return;}
   const dialog=$("modal");
   const aid=pending?(pending.aid??[]):[...dialog.querySelectorAll('input[name="project-aid"]:checked')].map(x=>x.value);
   const finance=pending?(pending.finance??"cash"):(dialog.querySelector('input[name="project-finance"]:checked')?.value??"cash");
+  const nordhavnApport=pending?.nordhavnApport??Number(dialog.querySelector('input[name="project-nordhavn-apport"]')?.value??0);
+  if(!pending&&finance!=="nordhavn"&&snapshot.game.cash<actual.deposit){toast("Trésorerie insuffisante pour l’acompte.");return;}
+  if(!pending&&finance==="nordhavn"&&(!actual.nordhavn||!Number.isSafeInteger(nordhavnApport)||nordhavnApport<0||nordhavnApport>actual.nordhavn.maxOwn)){toast("Apport ou financement Nordhavn à vérifier. Aucun dépôt signé.");return;}
   const ref=pending?.requestRef??crypto.randomUUID(), quote=pending?.quote??a.quote;
-  const raw=JSON.stringify({requestRef:ref,quote,aid,finance});
+  const raw=JSON.stringify({requestRef:ref,quote,aid,finance,...(finance==="nordhavn"?{nordhavnApport}:{})});
   try{
    localStorage.setItem(intent.key,raw);
    if(intent.migratedKey&&localStorage.getItem(intent.migratedKey)===ref)localStorage.removeItem(intent.migratedKey);
   }catch{toast("Impossible de garder la référence du dépôt. Aucun nouvel acompte.");return;}
-  const r=await command({op:"action",action:{type:"build",k:a.k,...(model?{model:a.model}:{}),z,aid,finance,quote,requestRef:ref,...(offer?{opportunity:offer}:{})}},true);
+  const r=await command({op:"action",action:{type:"build",k:a.k,...(model?{model:a.model}:{}),z,aid,finance,quote,requestRef:ref,...(finance==="nordhavn"?{nordhavnApport}:{}),...(offer?{opportunity:offer}:{})}},true);
   const acknowledged=r?.ok&&(!r.rejected||r.msg?.startsWith("Ce dépôt a déjà été enregistré"));
   const expired=r?.ok&&r.rejected&&r.msg?.startsWith("Le devis acier/cuivre a changé.");
   if(acknowledged||expired){
