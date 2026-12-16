@@ -21,6 +21,13 @@ const s=G.configure(G.campaign(),'aix','medium');
 Object.assign(s,{rule:'rivals',rep:90,linked:[0,1],hqPlace:{key:'freehold',stage:'active'},cash:40000,t:21000});
 s.rivals[id].acquired=true;
 s.subsidiaries=[{i:id,kind:"euroControl",at:20000,name:s.rivals[id].name,country:"Danemark",share:51,capacity:30,worthAtClose:48000,structure:{name:"Holding de test",form:"holding",tax:17,admin:57,payout:100}}];
+const minority=G.rivalDefs.findIndex(x=>x.ticker==="VTZ");
+const merged=G.rivalDefs.findIndex(x=>x.ticker==="RVS");
+a.ok(minority>=0&&merged>=0);
+s.stakes[minority]=15;
+s.rivals[merged].acquired=true;
+s.subsidiaries.push({i:merged,kind:"fusion",at:20000,name:s.rivals[merged].name});
+s.subsidiaries[0].accounts={days:3,retained:200,last:{at:20500,paid:728.6}};
 s.nordhavnAccord={id,start:20000,end:45920,settled:0,lastTick:20999,total:0,renewals:[]};
 s.nordhavnNuclearProject=9;
 s.termLoans=[{id:9,lender:"nordhavn-project",amount:1500,balance:1500,term:180,rate:.05,payment:12,due:45920,paid:0}];
@@ -43,40 +50,50 @@ await play(order);a.deepEqual(state(),after);
 a.equal(db.prepare("PRAGMA integrity_check").get().integrity_check,"ok");
 console.log("PASS Worker : ouverture sans écriture, ordre concurrent et rejeu sans double débit, accord et prêt Nordhavn inchangés.");
 if (process.env.VD_PLAYWRIGHT) {
- const {createServer}=await import("node:http");
  const {chromium}=await import(process.env.VD_PLAYWRIGHT);
- const errors=[];
- const server=createServer(async(req,res)=>{
-  try {
-   const chunks=[];for await(const chunk of req)chunks.push(chunk);
-   const headers={...req.headers,host:new URL(origin).host};
-   if(headers.origin)headers.origin=origin;
-   const response=await worker.fetch(new Request(origin+req.url,{method:req.method,headers,...(chunks.length?{body:Buffer.concat(chunks)}:{})}),env);
-   res.writeHead(response.status,Object.fromEntries(response.headers));res.end(Buffer.from(await response.arrayBuffer()));
-  } catch(err) {errors.push(String(err));res.writeHead(500);res.end();}
- });
- await new Promise(done=>server.listen(0,"127.0.0.1",done));
- const local="http://127.0.0.1:"+server.address().port;
+ const errors=[],orders=[];
  let browser;
  try {
-  browser=await chromium.launch({headless:true,...(process.env.VD_CHROMIUM?{executablePath:process.env.VD_CHROMIUM}:{}),args:["--no-sandbox"]});
-  const context=await browser.newContext({viewport:{width:1440,height:900}});
-  const [name,value]=cookie.split("=");
-  await context.addCookies([{name,value,url:local}]);
+  browser=await chromium.launch({headless:true,...(process.env.VD_CHROMIUM?{executablePath:process.env.VD_CHROMIUM}:{}),args:["--no-sandbox","--disable-dev-shm-usage","--disable-gpu"]});
+  const context=await browser.newContext({viewport:{width:1440,height:900},serviceWorkers:"block"});
+  await context.route("**/*",async route=>{
+   const req=route.request(), url=new URL(req.url());
+   if(url.origin!==origin){await route.abort();return;}
+   const headers=new Headers(req.headers());headers.set("Cookie",cookie);
+   const body=req.method()==="POST"?req.postData():undefined;
+   if(body!=null){
+    headers.set("Origin",origin);
+    if(url.pathname==="/api/play"&&JSON.parse(body).op==="action")orders.push(body);
+   }
+   const response=await worker.fetch(new Request(url,{method:req.method(),headers,...(body!=null?{body}:{})}),env);
+   await route.fulfill({status:response.status,headers:Object.fromEntries(response.headers),body:Buffer.from(await response.arrayBuffer())});
+  });
   const page=await context.newPage();
   page.on("pageerror",err=>errors.push(String(err)));
-  await page.goto(local+"/#poste-rivals");
+  await page.goto(origin+"/#poste-rivals");
   const panel=page.getByRole("region",{name:"Marché du groupe",exact:true});
   await panel.waitFor({timeout:15000});
+  const minor=panel.getByRole("row").filter({has:page.getByRole("button",{name:"VTZ",exact:true})});
+  a.match(await minor.innerText(),/Participation minoritaire/);
+  a.match(await minor.innerText(),/15[\s\u00a0]*%/);
+  a.match(await minor.innerText(),/Aucun dividende minoritaire/);
+  const integrated=panel.getByRole("row").filter({has:page.getByRole("button",{name:"RVS",exact:true})});
+  a.match(await integrated.innerText(),/Résultat intégré au groupe · pas de dividende séparé/);
+  const nordhavn=panel.getByRole("row").filter({has:page.getByRole("button",{name:"NDH",exact:true})});
+  a.match(await nordhavn.innerText(),/Dernier versement : 728,6[\s\u00a0]*k€/);
+  a.match(await panel.innerText(),/Le dernier versement n’est pas un cumul/);
   await panel.getByRole("button",{name:"NDH",exact:true}).click();
   await page.getByRole("button",{name:"Céder un bloc",exact:true}).waitFor({state:"visible"});
   a.match(await panel.innerText(),/56[\s\u00a0]*%/);
   a.match(await panel.innerText(),/44[\s\u00a0]*%/);
+  await panel.getByRole("button",{name:"Ouvrir le relevé bancaire",exact:true}).click();
+  await page.getByRole("heading",{name:"Relevé du compte",exact:true}).first().waitFor({timeout:10000});
   a.deepEqual(errors,[]);
+  a.deepEqual(orders,[]);
   a.deepEqual(state(),after);
   console.log("PASS Chromium : Marché du groupe visible, Nordhavn sélectionnable, cession disponible, aucun mouvement au parcours de lecture.");
  } finally {
   await browser?.close();
-  await new Promise(done=>server.close(done));
+
  }
 }
