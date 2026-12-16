@@ -31,7 +31,7 @@ function xchMarketScreen(g,u){
   (farm.lastDaily?'<small>Dernier essai : '+e(caseMoment(farm.lastDaily.tick))+' · '+e(farm.lastDaily.status==="completed"?"encaissé":farm.lastDaily.reason??"non exécuté")+'</small>':"")+
   (farm.schedule?button("xch-plan-off","Désactiver",'data-id="'+farm.farmId+'"',"ghost"):"")+'</section></section>':
   '<section class=card><h3>Aucune ferme Chia</h3><p>Installe une ferme pour vendre ses XCH. Le carnet reste consultable.</p>'+button("pc-part","Ouvrir Farming Chia",'data-v="mining" data-k="chia"',"primary")+'</section>';
- return '<section class=vd-xch-market>'+title+(farmButtons?'<div class="group vd-xch-farms" aria-label="Choisir une ferme à négocier">'+farmButtons+'</div>':"")+'<div class=vd-xch-columns><div class=stack>'+depth+history+'</div><aside class=stack>'+selected+'</aside></div></section>';
+ return '<section class=vd-xch-market>'+title+(farmButtons?'<div class="group vd-xch-farms" aria-label="Choisir une ferme à négocier">'+farmButtons+'</div>':"")+'<div class=vd-xch-columns><div class=stack>'+depth+history+'</div><section class=stack>'+selected+'</section></div></section>';
 }
 const xchTicket=()=>{
  const el=$("vd-xch-ticket");

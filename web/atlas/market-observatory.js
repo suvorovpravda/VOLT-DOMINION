@@ -47,6 +47,6 @@ function marketObservatory(g,u){
   ${vdMarketHeader("reference","OBSERVATOIRE / PUBLICATIONS EXTERNES","Repères des marchés réels","Consultation séparée : les contrats, les ordres et les actifs de ta campagne suivent leur propre marché.","Accès","Lecture seule")}
   <div class=mkt-public-notice><b>Publications réelles · lecture seule</b><span>Ni ordres, ni flux en direct, ni effet sur ta partie. Les séries sont mises à jour à des rythmes différents.</span></div>${card("Zone de livraison électrique",`<div class=group>${zoneButtons}</div><div class=group>${button("market-ref-refresh",vmRefBusy?"Mise à jour…":"Actualiser les références",vmRefBusy?"disabled":"","primary")}</div><p class=meta role=status>${e(vmRefError||today)}</p>`)}
   <div class="mkt-desk mkt-public-grid"><div class=stack>${card("Électricité · "+e(vmRefZones[vmRefZone]),energyBody,"MARCHÉ DAY-AHEAD")}${card("Cryptomonnaies",cryptoBody,"COURS DE RÉFÉRENCE")}</div>
-  <aside class=stack>${card("Actions américaines",equityBody,"COMPTES FINANCIERS Z.1")}${card("Quotas d’émission · UE",carbonBody,"MARCHÉ PRIMAIRE")}</aside></div>
+  <section class=stack>${card("Actions américaines",equityBody,"COMPTES FINANCIERS Z.1")}${card("Quotas d’émission · UE",carbonBody,"MARCHÉ PRIMAIRE")}</section></div>
   ${card("Retour aux marchés de la campagne",`<div class=group>${vmRefNames.map(x=>button("view",e(x.name),`data-v="${x.view}" title="${e(x.text)}"`,"ghost")).join("")}</div>`)}</section>`;
 }

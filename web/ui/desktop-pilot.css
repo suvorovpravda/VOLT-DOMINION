@@ -175,7 +175,7 @@ html[data-ui-shell=os] body:has(#main[data-desk-pilot][data-os-ready=yes]:not([h
 /* Second wave: Atlas, Minage, Marchés and Agenda inside the same window. */
 html[data-ui-shell="os"] #main[data-desk-pilot=atlas][data-workspace="on"] #game #viewpanel{order:initial;margin:0}
 #main[data-desk-pilot=atlas] .eum-layout{grid-template-columns:minmax(0,1fr) minmax(226px,.30fr);gap:.7rem}
-#main[data-desk-pilot=atlas] .eum-layout aside.stack{display:grid;grid-template-columns:minmax(0,1fr);gap:.55rem}
+#main[data-desk-pilot=atlas] .eum-layout :is(aside,section).stack{display:grid;grid-template-columns:minmax(0,1fr);gap:.55rem}
 #main[data-desk-pilot=atlas] .eum-layout .maphead{padding:.15rem 0 .45rem}
 #main[data-desk-pilot=atlas] .eum-layout .maphead h2{font-size:1.17rem}
 #main[data-desk-pilot=atlas] .eum-layout .maphead .btn{padding:.24rem .44rem}

@@ -44,7 +44,7 @@
 
 /* Keep the desktop inspector clear of the cockpit status rail. */
 @media(min-width:1141px) {
- .eum-layout > aside.stack {padding-block-start:1rem;scroll-margin-block-start:6rem}
+ .eum-layout > :is(aside,section).stack {padding-block-start:1rem;scroll-margin-block-start:6rem}
 }
 
 .eum-vector-details:not(:empty){padding:1rem}

@@ -66,10 +66,10 @@ function connectionsDesk(g,u){
  <div class="layout connection-layout"><div class=stack>
  ${card("Liaisons entre secteurs",sectors.length?table(["Secteur","État","Puissance affichée","Action ou échéance"],sectorLines,"Liaisons entre secteurs"):"<p>Aucun secteur à afficher.</p>")}
  ${card("Câbles des installations",assets.length?table(["Installation","Secteur","État","Action ou échéance"],assetLines,"Câbles des installations"):"<p>Aucune installation enregistrée. Les chantiers apparaissent ici dès leur lancement.</p>")}
- </div><aside class=stack>
+ </div><section class=stack>
  ${scada?card("Réservations de stockage",storage):card("Flux nets et bilan sectoriel",row("Charge",unit(u.charging??0,"MW",2))+row("Décharge",unit(u.discharging??0,"MW",2))+storage+detail)}
  ${card("Ordre des opérations",`<ol class=connection-steps><li>Obtenir une concession et construire sa liaison au réseau.</li><li>Attendre la fin du chantier de l’installation, puis poser son câble.</li><li>Une fois le raccordement achevé, mettre l’installation en service depuis Installations.</li></ol><p class=meta>Les câbles relient une installation à son secteur. Les liaisons directes entre deux installations ne sont pas disponibles.</p>`)}
- </aside></div>`;
+ </section></div>`;
 }
 
 const plantExplanations={

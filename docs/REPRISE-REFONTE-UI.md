@@ -133,6 +133,24 @@ Correctif : `web/atlas/project-dossier.js` — `<aside class="stack" id="vd-admi
 Rejeu strict (build `5c9ccd4e0fea77b0`) : **10/10 exécutions vertes** — 0 échec contraste, **0 violation axe**. Rejeu du banc Banque sur le même bundle : **20/20 vertes** ; banc contraste principal inchangé : hub 105/0 · 82/0, Marchés 205/0 · 182/0 — invariants conservés.
 
 Preuves : `23-collectivites-section-mac.png`, `24-collectivites-section-ubuntu.png` (colonne Collectivités en `section` nommée, cartes « Calendrier des aides » et « Collectivités »). Sonde jetable `probe-admin-landmark.cjs` (chaîne d'ancêtres du landmark) supprimée avant commit. Les entrées registre « Aides & subventions » et « Archives » ne sont pas des onglets : ce sont des raccourcis de défilement (`web/ui/shell.js`) vers `#poste-projects/municipal` et `#poste-projects/files` — couverts par le présent audit.
+
+### Audit UI intégral du registre — slice 7 (2026-12-16)
+
+Banc intégré : `scripts/a11y/full-audit-run.cjs` — les 64 modules du registre × 2 skins (mac/ubuntu) = 128 visites à 1440 px, harnais jetable (campagne en mémoire, écritures bloquées hors lecture), axe-core 4.10.3 same-origin + audit contraste maison, manifeste et empreinte du bundle lus dans `dist/server/index.js`. `VD_A11Y_STRICT=1` → exit 1 sur erreur de visite, rendu vide, échec contraste ou violation axe. Rapports versionnés : `docs/preuves/refonte-ui-2026-12-16/full-audit-pre-2026-12-16.json` (91,7 Ko) et `full-audit-strict-2026-12-16.json` (79,5 Ko). Sonde de défauts ponctuelle : `scripts/a11y/defect-probe.cjs`.
+
+Premier passage (build `5c9ccd4e0fea77b0`) : 128 visites, 22 091 paires de contraste / **2 échecs**, **34 violations axe**, **2 rendus vides** — `landmark-complementary-is-top-level` × 26, `heading-order` × 6, `landmark-unique` × 2 (mining-networks), contraste `markets.carbon` (`div.carbon-account > strong` : 1,27:1 mac · 1,21:1 ubuntu, besoin 4,5:1), et la surface Archives — sauvegardes jamais rendue en banc (`#viewpanel` masqué, timeout 20 s × 2 skins).
+
+Correctifs :
+
+- **Contraste** : `web/atlas/graphite.css` — `.carbon-head .carbon-account strong` ajouté à la liste des couleurs claires `#edf9f0` (les deux skins).
+- **Ordre des titres** : `web/atlas/gpu-compute.js` (5 × h4 → h3) ; `web/atlas/market-retours.js` — `vdMarketReadBrief(clé, niveau)` paramétré (h3 par défaut sous le h2 de page, h2 pour la carte « Matériaux de construction ») ; `web/atlas/terminals.js` — briefing carbone en h2.
+- **Landmarks** : 18 `<aside>` → `<section>` (campaign ×2, connections, empire-ui ×3, market-observatory, market-retours ×2, mining-rd, mining-room ×2, terminals, client.js ×2, lot4-infrastructure ×2, xch-market) ; `web/atlas/compute-network.js` — aria-label dupliqué retiré sur la section portfolio (`landmark-unique` × 2). Sélecteurs alignés : `desktop-pilot.css`, `europe.css`, `atlas-revue.css` (`aside.stack` → `:is(aside,section).stack`), `europe.js` (×3), `lot3.css`, `style.css` (nowrap). Les `<aside>` restants (shell, consult-rail, `role="region"`, vues legacy non visitées) ne sont pas signalés par le banc : inchangés.
+- **Banc** : attente dédiée `#vd-work-saves` pour la surface Archives — sauvegardes (rendu vide corrigé).
+
+Rejeu strict (build `d2d8085c782a8772`) : **128/128 vertes, exit 0** — 22 228 paires de contraste / **0 échec**, **0 violation axe**, 0 erreur JS, 0 rendu vide (texte minimum 258 caractères), aucune écriture interdite détectée. Archives — sauvegardes rendues sur les deux skins (contraste 82/0 · 55/0).
+
+Restent « à vérifier » : largeurs 960 et 1280 px non couvertes par ce banc (seule 1440 l'est — variable `VD_A11Y_WIDTH`) ; contrôle visuel manuel des zones de contraste ; buckets « incomplete » d'axe (`aria-allowed-role`, `aria-prohibited-attr`, `color-contrast`) indécidables par axe — couverts par l'audit contraste maison à 0 échec. Prochaine action : banc aux largeurs 960/1280, puis parcours Conduite en campagne avancée.
+
 ## 6. Premier parcours jouable — Conduite (« écart → cause → comparaison → devis → confirmation → reçu »)
 
 **Parcours complet démontré** en aperçu live (2026-12-16, partie fraîche J1, horloge à t=0), depuis la vue usine `#poste-plant` :
