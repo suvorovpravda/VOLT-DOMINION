@@ -199,18 +199,40 @@ function projectFinanceBrief(p,g){
   c.lastBankDecision?.approved?"Dernière décision bancaire : "+projectEuro(c.lastBankDecision.amount)+" approuvés. Ce montant ne correspond pas forcément au plafond affectable à ce dossier.":c.lastBankDecision?.approved===false?"Dernière demande bancaire refusée. Consulte Financements pour examiner la décision.":"";
  const extra=p.credit?"Un prêt a déjà été affecté à ce dossier. Le jeu ne permet pas un second tirage direct ici.":
   !c.creditPending&&listed>0&&listed<100?"La tranche affichée est inférieure au minimum de "+projectEuro(100)+" par tirage.":"";
- const summary=[["Reste à réserver",projectEuro(c.needed)],["Trésorerie",projectEuro(c.balance)],["Tirage affectable maintenant",projectEuro(usable)]];
- if(c.gap>0&&!c.creditPending)summary.push(["Manque après tirage maximal",financeGap(afterDraw)]);
+ const f=projectNordhavnBudget(p);
+ const summary=f?[["Fonds Nordhavn · déjà tiré",projectEuro(f.paid)],["Solde prévu via Nordhavn",projectEuro(f.draw)],["Apport prévu au lancement",projectEuro(f.own)]]:
+  [["Reste à réserver",projectEuro(c.needed)],["Trésorerie",projectEuro(c.balance)],["Tirage affectable maintenant",projectEuro(usable)]];
+ if(!f&&c.gap>0&&!c.creditPending)summary.push(["Manque après tirage maximal",financeGap(afterDraw)]);
  return `<section class="project-finance-brief ${tone}" aria-label="État du financement"><div class=label>À FAIRE · FINANCEMENT</div><h4>${e(title)}</h4>
  <p>${e(note)}</p><dl>${summary.map(([k,val])=>`<div><dt>${e(k)}</dt><dd>${e(val)}</dd></div>`).join("")}</dl>
  ${c.aidApproved>0?`<p class=meta>Aides déjà déduites : ${e(projectEuro(c.aidApproved))}.</p>`:""}
  ${extra?`<p class=meta>${e(extra)}</p>`:""}${bankState?`<p class=meta>${e(bankState)}</p>`:""}<div class=group>${action}${secondary}${budget}</div></section>`;
 }
+function projectNordhavnBudget(p) {
+ const f=p.nordhavnFinance,c=p.capital;
+ if(!f||!c)return null;
+ const total=Math.max(0,c.needed??0), own=Math.min(total,Math.max(0,f.own??0));
+ return {own,draw:p.stage==="cancelled"||p.stage==="refused"?0:Math.max(0,total-own),paid:f.drawn??0};
+}
 function openProjectFinanceBudget(p){
  const c=p?.capital;if(!c)return;
- const rows=[["Budget du chantier, transport compris",p.cost],["Dépôt déjà payé",p.deposit??0],["Fonds déjà réservés",p.funded??0],["Aides confirmées",c.aidApproved],["Reste à réserver",c.needed],["Trésorerie",c.balance],["Écart de trésorerie",c.gap],["Tirage affectable maintenant",projectFundingRoom(p).usable],...(!c.creditPending&&c.gap>0?[["Manque après tirage maximal",projectFundingRoom(p).afterDraw]]:[])];
+ const f=projectNordhavnBudget(p);
+ const rows=[["Budget du chantier, transport compris",p.cost],["Dépôt déjà payé",p.deposit??0],["Fonds déjà réservés",p.funded??0],["Aides confirmées",c.aidApproved],["Reste à réserver",c.needed]];
+ if(f){
+  rows.push(["Fonds Nordhavn · déjà tiré",f.paid]);
+  if(!["cancelled","refused","done","build"].includes(p.stage))
+   rows.push(["Apport prévu au lancement",f.own],["Solde prévu via Nordhavn",f.draw]);
+ }else{
+  rows.push(["Trésorerie",c.balance],["Écart de trésorerie",c.gap],["Tirage affectable maintenant",projectFundingRoom(p).usable]);
+  if(!c.creditPending&&c.gap>0)rows.push(["Manque après tirage maximal",projectFundingRoom(p).afterDraw]);
+ }
+ const next=f&&!["cancelled","refused","done","build"].includes(p.stage)?
+  (p.stage==="approved"?"Permis accordé : le Fonds verse le solde au chantier quand tu émets l’ordre de service.":"Le solde du Fonds est réservé au chantier : il est tiré au lancement, après accord du permis."):
+  "";
  modal('<div class=label>REGISTRE / BUDGET DU DOSSIER</div><h2>'+e(p.name)+'</h2>'+
+ (f?'<p>Financement affecté : Fonds Nordhavn. Ce financement ne verse rien en caisse.</p>':'')+
  rows.map(([key,val])=>row(key,key==="Écart de trésorerie"||key==="Manque après tirage maximal"?financeGap(val):projectEuro(val))).join("")+
+ (next?'<p>'+e(next)+'</p>':'')+
  '<p>Les aides en instruction ne sont pas déduites. Cette consultation ne déplace aucun fonds.</p>'+button("close","Fermer","","primary"));
 }
 function openProjectFinanceReview(p){
