@@ -1,0 +1,103 @@
+/* ============================================================
+   VOLT DOMINION — Thème « Centre de Conduite » cyan / violet (AA)
+   ------------------------------------------------------------
+   Couche de thème ajoutée en FIN de cascade (build.py).
+   100 % réversible : retirer ce fichier du build suffit — le
+   thème d'origine (style.css) reste intact.
+   Palette dérivée de la maquette pilotage-cyan-aa.html.
+   ============================================================ */
+
+:root{
+  /* --- surfaces --- */
+  --base:#04070d; --bg0:#04070d; --bg1:#070c15;
+  --panel:#0b1220; --panel2:#0e1626; --panel3:#101a2c;
+  --edge:#182338; --edge2:#1f2d47; --edge-hi:#2a3c5e;
+  /* --- néons --- */
+  --cyan:#22d3ee; --cyan-hi:#7df3ff; --cyan-dim:#0e7f96;
+  --violet:#a78bfa; --violet-hi:#c9b8ff; --violet-dim:#6d5bb8;
+  /* rétro-compat : l'accent "--green" devient cyan */
+  --green:#22d3ee;
+  /* --- texte --- */
+  --txt:#e6edf6; --muted:#9fb0c8; --mut:#9fb0c8;
+  --dim:#7b8da5; --faint:#465872;
+  /* --- sémantique --- */
+  --good:#3ddc97; --warn:#f5b84d; --gold:#f5b84d;
+  --bad:#f76d6d; --red:#f76d6d; --crit:#ff4d6d; --info:#5ea2f7;
+  /* --- effets --- */
+  --glow-cyan:0 0 10px rgba(34,211,238,.55),0 0 28px rgba(34,211,238,.18);
+  --glow-violet:0 0 10px rgba(167,139,250,.5),0 0 26px rgba(167,139,250,.16);
+  /* --- typographie (polices open source, chargées séparément) --- */
+  --font-disp:"Orbitron",system-ui,sans-serif;
+  --font-ui:"Rajdhani",system-ui,sans-serif;
+  --font-mono:"Share Tech Mono","Cascadia Mono",Consolas,monospace;
+  --r:12px;
+  color-scheme:dark;
+}
+
+/* ---------- fond : grille cyber + halos cyan/violet ---------- */
+body{
+  background:
+    radial-gradient(1100px 620px at 68% -10%,rgba(34,211,238,.10),transparent 60%),
+    radial-gradient(900px 600px at 12% 110%,rgba(167,139,250,.09),transparent 60%),
+    linear-gradient(rgba(34,211,238,.05) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(34,211,238,.05) 1px,transparent 1px),
+    #04070d;
+  background-size:auto,auto,44px 44px,44px 44px,auto;
+  background-attachment:fixed,fixed,fixed,fixed,fixed;
+}
+
+/* ---------- chrome supérieur : mast / marque / badge ---------- */
+.mast{border-color:#182338}
+.brand small{color:#9fb0c8;letter-spacing:2.4px}
+.badge{
+  background:linear-gradient(160deg,rgba(34,211,238,.25),rgba(167,139,250,.15)),#0b1220;
+  box-shadow:var(--glow-cyan),inset 0 0 18px rgba(34,211,238,.12);
+  color:#7df3ff;border:1px solid rgba(34,211,238,.5);
+}
+
+/* ---------- navigation ---------- */
+.nav{border-bottom:1px solid #182338}
+.nav button{color:#9fb0c8}
+.nav button[aria-current]{background:rgba(34,211,238,.12);border-color:rgba(34,211,238,.5);color:#7df3ff}
+.nav button:hover{color:#e6edf6;border-color:#2a3c5e}
+
+/* ---------- boutons / champs ---------- */
+.btn,select,input{border:1px solid #1f2d47;background:#0e1626;color:#e6edf6}
+.btn:hover:not(:disabled){border-color:#22d3ee;background:#101a2c}
+.btn.primary{background:#22d3ee;color:#04121a;border-color:#22d3ee}
+.btn.primary:hover:not(:disabled){background:#7df3ff;color:#04121a}
+.btn.danger{border-color:rgba(247,109,109,.45);color:#f76d6d}
+
+/* ---------- cartes / stats / puces ---------- */
+.tile{background:#0e1626;border-color:#1f2d47}
+.card,.stat{background:linear-gradient(154deg,#0e1626,#0b1220 65%);border:1px solid #1f2d47;box-shadow:0 12px 26px rgba(0,0,0,.35)}
+.row,.feed li{border-color:#1f2d47}
+.maphead{background:#0e1626}
+.mapfoot{background:#0b1220;color:#9fb0c8}
+.stat .ico{color:#5ea2f7}
+.stat .label{color:#9fb0c8}
+.stat::after{background:linear-gradient(90deg,transparent,rgba(34,211,238,.35),transparent)}
+.chip{border-color:#1f2d47;background:#0e1626;color:#9fb0c8}
+.chip.good{color:#3ddc97}
+.label.dash-kicker{color:#7df3ff;letter-spacing:2px}
+
+/* ---------- accès / dialogue ---------- */
+.footer,.auth{border-color:#1f2d47}
+.auth{background:linear-gradient(140deg,#0e1626,#070c15);box-shadow:0 25px 90px rgba(0,0,0,.7)}
+.auth h1{color:#e6edf6}
+.auth .label{color:#7df3ff}
+dialog{background:#0b1220;border-color:#1f2d47}
+
+/* ---------- focus lisible (AA) ---------- */
+button:focus-visible,input:focus-visible,select:focus-visible,.atlas-surface:focus-visible{
+  outline:2px solid #22d3ee;outline-offset:2px;
+}
+
+/* ---------- accents de vues (mine / lancement) ---------- */
+.mine-hero .label{color:#7df3ff}
+.mine-sign{border:1px solid rgba(34,211,238,.5);background:rgba(34,211,238,.12);color:#7df3ff}
+.launch-hero .label{color:#7df3ff}
+.launch-signal{color:#7df3ff}
+
+/* ---------- routes live (carte) ---------- */
+.atlas-links .route-live{stroke:#22d3ee;filter:drop-shadow(0 0 4px rgba(34,211,238,.8))}
