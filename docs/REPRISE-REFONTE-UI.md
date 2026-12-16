@@ -1,6 +1,6 @@
 # Reprise — Refonte DA Volt Dominion (fiche unique versionnée)
 
-**Dernière mise à jour :** 2026-12-16 — porte d'entrée contraste WCAG AA fermée sur les deux skins (mac + ubuntu) : 0 échec sur les 4 écrans audités ; audit axe-core complémentaire sans violation de contraste. Premier parcours Conduite démontré jusqu'à « écart → cause » (diagnostic).
+**Dernière mise à jour :** 2026-12-16 — porte d'entrée contraste WCAG AA fermée sur les deux skins (mac + ubuntu) : 0 échec sur les 4 écrans audités ; audit axe-core complémentaire sans violation de contraste. **Parcours Conduite complet démontré** — calibration spot : comparaison → devis sans débit → confirmation explicite → reçu serveur → effet persisté (§6).
 
 ## 1. Référence maquette validée (versionnée dans ce dépôt)
 
@@ -31,7 +31,7 @@
 | Écran | Maquette validée | Intégré | Raccordé moteur | Testé | En ligne | Défaut restant | Prochaine action |
 |---|---|---|---|---|---|---|---|
 | Bureau + navigation | pilotage-cyan-aa | partiel (shell os) | oui (worker) | navigation vérifiée + AA re-mesuré : Accueil/hub 112 vérifs 0 échec (mac), 89/0 (ubuntu) | non | — | étendre l'audit aux fenêtres OS |
-| Conduite | FIGEE conduite | partiel (parcours raccordé sur structure actuelle) | oui (devis/reçu moteur) | AA : 237 vérifs 0 échec (mac) / 215/0 (ubuntu) ; parcours « écart → cause » jouable (§6) | non | layout FIGEE non porté sur `#game` ; parcours complet (reçu) verrouillé par les gates du jeu | porter le layout FIGEE ; démontrer le reçu sur partie avancée |
+| Conduite | FIGEE conduite | partiel (parcours raccordé sur structure actuelle) | oui (devis/reçu moteur) | AA : 237 vérifs 0 échec (mac) / 215/0 (ubuntu) ; **parcours complet démontré** — calibration spot : reçu serveur + effet persisté (§6) | non | layout FIGEE non porté sur `#game` ; devis réparation verrouillés par l'usure (≥ 25 %) | porter le layout FIGEE ; démontrer le devis réparation sur partie avancée |
 | Banque | — | oui (V197 navy + « papier » V183 neutralisé) | oui | AA : 194 vérifs 0 échec (mac) / 171/0 (ubuntu) — preuve `04-banque-navy-0-fails.png` | non | — | étendre la DA aux vues Banque restantes |
 | Administration | — | oui (V197 navy + project-aid navy) | oui | AA : 436 vérifs 0 échec (mac) / 413/0 (ubuntu) — preuve `05-admin-projects-navy-0-fails.png` | non | — | étendre la DA aux vues admin restantes |
 | Atlas / Marchés / Minage / Agenda | — | non | oui | marchés du groupe OK (smoke+live) | non | DA à étendre | étendre jetons DA écran par écran |
@@ -57,7 +57,7 @@ Racines identifiées et corrigées :
 
 Rationale : les maquettes approuvées sont sombres et l'intention V197 est navy (« bat le papier ») — neutraliser l'héritage clair V183 complète la conversion sombre, ce n'est pas une régression.
 
-Preuves : `docs/preuves/refonte-ui-2026-12-16/` — `00`–`03` = état avant correctifs (mac), `04` Banque navy 0 échec, `05` Administration navy 0 échec.
+Preuves : `docs/preuves/refonte-ui-2026-12-16/` — `00`–`03` = état avant correctifs (mac), `04` Banque navy 0 échec, `05` Administration navy 0 échec, `06` calibration spot : tableau comparatif + « Déjà actif », `07` calibration spot : reçu serveur.
 
 ### Audit complémentaire axe-core 4.10.2 (2026-12-16)
 
@@ -68,14 +68,22 @@ Lancé sur les 4 vues (partie fraîche, build `?v=a087cef81b4c67ac`). Méthode :
 
 ## 6. Premier parcours jouable — Conduite (« écart → cause → comparaison → devis → confirmation → reçu »)
 
-Démontré en aperçu live (2026-12-16, partie fraîche J1, horloge à t=0) :
+**Parcours complet démontré** en aperçu live (2026-12-16, partie fraîche J1, horloge à t=0), depuis la vue usine `#poste-plant` :
 
-- **« Écart → cause » : JOUABLE.** « Ouvrir le diagnostic » → rapport lecture seule `ANALYSE / LECTURE SEULE` : réseau au relevé (public servi, déficit, prix d'import), bilan par secteur raccordé, postes à examiner, pas mesurés.
-- **Verrous légitimes du jeu sur partie fraîche** (pas des boutons décoratifs) :
-  - réparation : le moteur exige `wear ≥ 0,25` (double garde UI `web/client.js` + `engine/grid.js` — « Entretien indisponible ou inutile. ») ; usure d'usine à t=0 = 0.
-  - calibration du plafond d'effacement spot (le flux qui émet le **reçu serveur**) : exige `spotProtection` non-null (`dispatchPolicyDesk` renvoie `""` si null) ; `spotProtection = null` à t=0.
-- Le temps n'avance qu'en réel (vitesse ×1–×16 ou veille d'1 h simulée / 20 min réelles) — pas de saut instantané.
-- **Reste à faire :** démonstration complète « comparaison des devis → confirmation explicite → reçu + effet réel » sur une partie avancée (usure ≥ 25 % ou spot activé). Flux cible = chantier 1 « Analyse et diagnostic complet » (`web/atlas/hub-retours.js` : « Simule et calibre le seuil d'effacement spot dans Conduite »).
+1. **« Écart → cause » : JOUABLE.** « Ouvrir le diagnostic » → rapport lecture seule `ANALYSE / LECTURE SEULE` : réseau au relevé (public servi, déficit, prix d'import), bilan par secteur raccordé, postes à examiner, pas mesurés.
+2. **« Comparaison des solutions » : JOUABLE.** Vue usine → « Simuler et calibrer le plafond » → modal « Calibrer le plafond d'effacement spot ». « Simuler une heure » (`spotSimulate`) rejoue les 12 prochains pas sur des copies et dresse le tableau comparatif : plafond / gain de caisse vs référence / MWh effacés par secteur (recharge, minage, PPA) / surcoût pénalités PPA / desserte publique / consigne. Candidats par défaut = spot ± 25 €/MWh (ici 3 et 53).
+3. **« Devis sans débit » : VÉRIFIÉ.** Le modal précise « Aucun ordre n'est envoyé par la simulation » ; statut : « Projection terminée. Aucune consigne appliquée. » — aucun mouvement de caisse, aucune consigne.
+4. **« Confirmation explicite » : VÉRIFIÉE.** « Appliquer » par ligne, protégé par une garde (révision + portée issues de la projection + `requestRef` UUID) — toute projection périmée est refusée (« Consigne refusée. Recalcule la projection. »).
+5. **« Reçu » : VÉRIFIÉ.** « Plafond enregistré : 3 €/MWh. Reçu serveur 59851bc9. » puis une seconde confirmation « Plafond enregistré : 53 €/MWh. Reçu serveur 998bfce3. » — un reçu en attente se reprend via « Reprendre la confirmation précédente » (idempotence).
+6. **« Effet réel » : VÉRIFIÉ.** Re-simulation : la ligne 3 €/MWh passe à « Déjà actif » — le plafond est enregistré côté Worker et devient la référence des projections suivantes.
+
+**Observation honnête (partie fraîche) :** la grille J1 est équilibrée (pas de déficit sur les 12 pas suivants) → « MWh effacés » = 0 et « Gain de caisse » = 0,00 € pour les deux candidats. Le flux est validé de bout en bout (devis → confirmation → reçu → effet persisté) ; un scénario tendu devrait montrer des MWh effacés / gains non nuls — à démontrer sur partie avancée.
+
+**Verrous légitimes du jeu (pas des boutons décoratifs), à démontrer sur partie avancée :**
+- réparation / « Comparer les devis » (maintenance usine) : le moteur exige `wear ≥ 0,25` (double garde `web/client.js` + `engine/grid.js` — « Entretien indisponible ou inutile. ») ; usure à t=0 = 0.
+- le temps n'avance qu'en réel (vitesse ×1–×16 ou veille d'1 h simulée / 20 min réelles) — pas de saut instantané.
+
+**Note d'accès (correction de la conclusion du round 1) :** `spotProtection` est null dans la vue `ops` mais **toujours renseigné dans la vue `plant`** — `preview()` le calcule systématiquement (`engine/grid.js`) et le Worker le transmet pour `plant` (`worker/service.js` : `if(v==="plant"){ ui.spotProtection=p.spotProtection; … }`). Le desk (« Simuler et calibrer le plafond », « Comparer les devis », « Préséance et effacement ») est donc accessible depuis `#poste-plant`, pas seulement depuis `#poste-ops`.
 
 ## 7. Règles de reprise
 
