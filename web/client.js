@@ -1292,7 +1292,10 @@ document.addEventListener("click",async ev=>{
  if(type==="dispatch-edit"){dispatchPolicyDialog(snapshot?.ui?.spotProtection);return;}
  if(type==="diagnostic-open"){await vdOpenDiagnostic(tab);return;}
  if(type==="spot-calibration"){vdOpenSpotCalibration(snapshot?.ui?.spotProtection);return;}
- if(type==="spot-calibration-apply"||type==="spot-calibration-retry"){await vdApplyCalibratedSpot(a.k,type==="spot-calibration-retry");return;}
+ if(type==="spot-calibration-apply"){vdSpotOpenRecap(a.k);return;}
+ if(type==="spot-recap-confirm"){vdSpotRecapConfirm(a.k);return;}
+ if(type==="spot-recap-cancel"){vdSpotCloseRecap();return;}
+ if(type==="spot-calibration-retry"){await vdApplyCalibratedSpot(a.k,true);return;}
  if(type==="hq-contract-deferred"){await command({op:"action",action:{type:"hqContract",k:a.k,mode:"deferred"}});return;}
  if(type==="hr-audit-review"||type==="hr-audit-confirm"||type==="hr-vat-review"||type==="hr-vat-confirm"){
   const s=snapshot?.ui?.hrTax?.sites.find(s=>s.id===a.site), price=c=>vdStatementMoney(c/100000);
