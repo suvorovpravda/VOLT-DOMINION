@@ -1,124 +1,66 @@
-<p align="center">
-  <img src="https://img.shields.io/badge/statut-build_priv%C3%A9_V177-22d3ee?style=flat-square" alt="Statut : build privé V177"/>
-  <img src="https://img.shields.io/badge/bilan-16_d%C3%A9cembre_2026-8b5cf6?style=flat-square" alt="Bilan : 16 décembre 2026"/>
-  <img src="https://img.shields.io/badge/livraisons-rien_de_promis-22d3ee?style=flat-square" alt="Aucune date promise"/>
-</p>
+# Volt Dominion · plan de reprise et objectif AA Steam PC/Mac
 
-<h1 align="center">🗺️ Feuille de route — Volt Dominion</h1>
+**Décision produit : le jeu n’est pas validé comme jouable de bout en bout. Priorité à la réparation des Lots 5, 6 et 7 avant l’ajout de nouvelles filières.** La réussite d’un test isolé, une maquette, une fusion GitHub ou une bascule ne prouvent pas qu’un joueur peut suivre une campagne complète.
 
-**Bilan : 16 décembre 2026 · Pas de dates de livraison promises — seulement des preuves.**
+**Photographie du 16 décembre 2026 :** site privé **V199**, build servi **`a1b41525a25657d2`**. La refonte et le Marché du groupe sont dans ce paquet. La CI du correctif Agenda et des parcours ciblés ont réussi ; ils ne couvrent pas les problèmes signalés par le joueur. Rien ci-dessous ne promet une sortie Steam, une stabilité universelle ou une date.
 
-Volt Dominion est un jeu de gestion d'entreprise énergétique. Le joueur commence avec un producteur local, apprend à survivre aux contraintes du réseau, se développe jusqu'aux contrats publics, puis affronte des entreprises à l'échelle européenne. Produire, stocker, raccorder, financer et vendre doivent former une seule économie, et non des mini-jeux indépendants.
-
-## Lire les statuts
-| Statut | Signification |
-|---|---|
-| **En ligne** | Le paquet est servi par le site privé et la version a été vérifiée dans le jeu. Cela ne signifie pas que tous les parcours sont bons. |
-| **Candidat** | Un correctif distinct existe et a au moins une preuve de recette. Une PR ouverte n’est pas une fusion ni une mise en ligne. |
-| **Prototype** | Démonstration isolée ; pas encore de parcours complet disponible. |
-| **À faire** | Pas de résultat de recette suffisant pour le déclarer jouable. |
-| **Bloqué** | Prérequis absent, test rouge ou décision nécessaire. |
-
-**Référence publiée :** build web privé `55f6338d` (V177). Mise en ligne manuelle depuis le dépôt de publication privé ; le présent dépôt synchronise les sources. Paquet vérifié sur une sauvegarde témoin et devis constaté dans le navigateur. [Détail des moteurs et décisions de reprise](docs/ETAT-TECHNIQUE.md) · [Dossier produit daté](docs/dossier-produit-2026-12-11.md).
-
-## Tableau de bord · prochains jalons vérifiables
-
-| Carte | Statut | Le joueur doit pouvoir… | Preuve de sortie |
+| ID stable | Périmètre | Statut | Ce que cela veut dire |
 |---|---|---|---|
-| **A1 · Acompte sans doublon (P0)** | Protection présente ; recette Chrome à compléter | Reprendre une confirmation interrompue et retrouver le même dossier sans repayer | Ancien onglet refusé ; réponse perdue avec dossier créé ; deux onglets et fraîcheur du devis ; reçu ancien. Comparer l'identifiant du dossier, les écritures et la caisse. |
-| **A2 · Carnet d'engagements (P1)** | Calcul et carnet existants ; lisibilité à valider dans le jeu | Distinguer le solde, les sorties déjà engagées, les réservations possibles et le crédit non tiré | Campagne témoin avec prêt non tiré, échéance, versement prévu et aide en instruction ; écran Banque et export concordants, hypothèses lisibles. |
-| **A3 · Horloge et reprise (P0)** | Sauvegarde en ligne ; tests hébergés distincts à faire | Retrouver le dernier instant confirmé après une perte réseau ou un redémarrage | Rapporter séparément panne du relais, arrêt du processus et reprise longue. Indiquer la couche réellement interrompue et les écarts d'horloge constatés. |
-| **B1 · Partage de puissance (P0)** | Chia multi-sites et premier devis GPU et contrats de puissance minage en ligne ; contrôle transversal à faire | Comprendre quel usage perd la puissance et pourquoi | Réseau saturé, deux sites, une batterie, client prioritaire et reprise sans double facturation. |
-| **C1 · Atlas → dossier (P1)** | Deux parcours observés sur copie, incomplets | Retrouver une pré-étude après rechargement et recevoir le rapport payé | Point libre en Autriche, étude chaleur en Suède ; indiquer où les données persistent, tester la livraison et confirmer qu'aucun chantier n'est créé par une simple étude. |
-| **D1 · Concurrence (P1)** | Systèmes présents ; comportement long à mesurer | Voir quel rival agit, sur quel marché et à quel coût pour mon entreprise | Deux stratégies sur la même graine ; décisions visibles, livraisons, trésorerie et réaction concurrente comparées. |
-| **E1 · Aix sur Godot (P1)** | Prototype séparé | Retrouver les mêmes ouvrages et états entre le jeu web et le client natif | Même campagne témoin, puis mesures CPU/GPU et temps image sur Windows et macOS. Pas de déclaration de client final. |
-| **F1 · Installer une fois (P2)** | Pas livré | Mettre à jour et retrouver la partie sans ZIP ni réinstallation | Deux machines propres, une mise à jour interrompue et un retour de version réussi sans perte. |
+| lot5 | Lot 5 | Publié · à fiabiliser | Concurrence IA, choc 2022, alertes, Agenda, banques et aides. Rejouer chaque parcours de bout en bout. |
+| lot6 | Lot 6 | Publié · à fiabiliser | CCGT, HVDC, stockage, PPA et effacement, dette et patrimoine. Vérifier réseau, caisse et échéances ensemble. |
+| lot7 | Lot 7 | Publié · à fiabiliser | Diagnostic, couvertures, H₂, nucléaire, calcul et mix avancé. Réparer les parcours bloquants et vérifier leurs effets en jeu. |
+| lot8 | Lot 8 | Partiel · non qualifié | Refonte et Marché du groupe présents sur V199 ; la recette de certains lots ne qualifie pas tout le jeu. Atlas 3D, console et lanceur restent des chantiers distincts. |
+| objectif | Objectif AA Steam · PC et Mac | Cible · non atteinte | D’abord une campagne web lisible et jouable de bout en bout, puis un lanceur Windows et macOS connecté au service par QR officiel. Aucun portage Godot. |
 
-**Dépendances :** A1/A3 → mise en ligne fiable ; B1 + C1 → boucle jouable du terrain au réseau ; cette boucle sert de référence à E1 ; E1 précède F1. L'ordre exprime la priorité, pas une date annoncée.
+**Vocabulaire de preuve :** signalé → reproduit sur SHA exact → corrigé sur branche → recetté sur copie → publié et version vérifiée. Le statut de **jouable** est attribué au parcours complet, pas au lot entier sur la base de quelques tests. **Maquette validée**, **intégré** et **publié** ne sont jamais interchangeables. Les signalements ci-dessous restent des signalements tant que leur cause n’est pas reproduite.
 
-### Ce que le dernier audit change
-[Audit technique V171 : résultats, six scripts en échec et limites de recette](docs/AUDIT-V171-2026-12-11.md).
+## 1. Ordre de travail
 
-- **Référence d'acompte : détectée dans le code.** Le [client](web/client.js#L1172-L1186) réutilise une référence par intention locale ; le [serveur](worker/service.js#L498-L508) la valide ; le [moteur](engine/grid.js#L3997-L4020) recherche le dossier portant cette référence avant tout nouveau prélèvement. Le [smoke serveur SQLite](scripts/smoke-server.mjs#L243-L257) contrôle le refus HTTP 400 sans référence, le devis périmé et deux requêtes simultanées portant la même référence pour un seul débit. Deux références différentes restent deux intentions distinctes. Ce test ne remplace pas la recette Chrome ni ne couvre toutes les commandes.
-- **Persistance : mécanisme à vérifier par parcours, pas table à imposer.** L'acompte garde sa référence dans le dossier persisté avec l'état de campagne par [écriture à révision contrôlée](worker/service.js#L1129-L1138). Les confirmations d'autres familles ont leurs propres [lectures de statut](worker/service.js#L1321-L1327) ; la conservation après purge, l'archivage et la reprise sur D1 hébergé ne sont pas déclarés validés par cette lecture.
-- **Engagements : moteur présent.** La [projection à 7 et 30 jours](engine/grid.js#L2760-L2799) distingue échéances, encaissements et projets conditionnels. Le [serveur](worker/service.js#L360-L366) l'expose à Banque. Le [carnet Banque](web/atlas/bank-portal.js#L409-L455) affiche le crédit non tiré hors caisse ; les tests d’engagements réussissent sur banc. Reste la lecture en situation de jeu et le rapprochement d’un cycle complet.
-
-### Journal de publication
-| Build web | Livraison | Preuve et limite |
+| Jalon | Ce qui doit être utilisable | Conditions de sortie |
 |---|---|---|
-| `55f6338d` (V177) | Chia et lots miniers réseau : plafond d’import par site, contrat Commune ou Région, mode manuel ou Auto, relevé mensuel et lien vers Raccordements | Devis vérifié en jeu privé sans signature. Reprise de plot, priorité clients et confirmation concurrente débitées une seule fois vérifiées sur copie. |
-| `93f63369` (V176) | Chia : progression du plot, livraison, pause, manque de courant et saturation de ligne distingués | Affichage vérifié dans le jeu privé, sans commande. |
-| `ea5bf38a` (V175) | Chia : CPU, mémoire, refroidissement, disques vierges ou préparés, et missions de plotting pour des clients | Devis 16 To configuré et offre client sélectionnée dans le jeu privé, sans achat ni engagement. Recette de livraison et débit sur copie. |
-| `b9d897b8` (V174) | Nouveau lot : Chia configuré dans le formulaire existant, avec choix du kit, du site et du traitement des XCH | Devis 4 To à 396 € observé dans le jeu privé sans achat ; les deux modes ont été testés sur copie. |
-| `3913d3f6` (V172) | Marché du matériel et portefeuille Chia | Rubrique matériel et ligne XCH constatées dans le jeu privé ; aucun changement de sauvegarde. |
-| `d9ab2296` (V171) | Publication manuelle : Banque, Agenda, Chia et devis GPU | Version et contrôle exact de la centrale hydraulique nº 7 constatés dans le jeu privé. Banque et minage recettés sur copie ; recette hébergée des coupures et de tous les paiements non établie. [Contrôles GitHub du code fusionné](https://github.com/suvorovpravda/VOLT-DOMINION/actions/runs/48836459290). |
-| `8fe06489` (V170) | Première feuille de route accessible depuis Échap | Historique, remplacé par V171. |
+| **J0 · Sauvegarde, horloge et reçus** | Reprendre une partie, comprendre une session expirée, garder pause/vitesse maîtrisées et retrouver un ordre au résultat incertain. | Rejouer sur J622 et J646 en copie isolée + campagne avancée synthétique ; couvrir deux onglets, redémarrage, coupure avant et après commit, sauvegarde/restauration complète et retour arrière. 0 perte d’état confirmé, 0 double débit, 0 avance d’horloge non demandée. Bilan P0/P1 D1 et plafonds prouvé sur le **build combiné**, pas déduit d’une ancienne branche. |
+| **J1 · Conduite et réseau** | Repérer une panne, comprendre le manque, comparer deux options, appliquer une consigne puis voir le résultat. Réparer les lignes privées, carburants, extraction/traitement et hydrogène avant de les moderniser. | Parcours alerte → cible → prévision → devis → confirmation → reçu → effet → recharge. Comparer service public/contrats, sources/puits/pertes, flux et euros. Aucune commande quand on consulte, annule ou ferme. Couvrir pénurie, canicule, interruption et arrêt/redémarrage. |
+| **J2 · Économie jouable** | Un joueur peut financer, construire, raccorder, exploiter, moderniser, céder ou vendre. Banque, Marchés, Minage et Administration guident ces choix. | Un trajet novice de bout en bout sur campagne fraîche et un trajet avancé à contraintes fortes. PPA/forwards, financement/refinancement, prix, stocks, construction et recettes recoupés avec Agenda et grand livre. Boutons inertes, refus silencieux ou double comptage = bloquant. |
+| **J3 · Expérience de jeu** | DA validée intégrée à tous les écrans, menus cohérents, Atlas utile, Agenda lisible et accompagnement partout. Le cycle jour/nuit crée des décisions sans punir arbitrairement. | Deux thèmes, clavier, focus, textes et contrastes, 960/1280/1440 px, 0 impasse critique ; sessions joueur novice et campagne longue. Sur Atlas, profil/renderer/build/GPU documentés, WebGPU et WebGL2 séparés, p95 ≤ 16,7 ms stabilisé, p99 et saccades publiés ; aucune extrapolation à des profils non mesurés. |
+| **J4 · Distribution PC/Mac** | Le même jeu Web avec lanceur moderne Windows/macOS, connexion au service par QR officiel, reprise et nouvelle campagne. | Packaging et mises à jour signés, retour arrière, lecture sur appareils réels Windows/macOS. Paramètres persistés et réellement appliqués. Solo libre et multi restent indisponibles tant que le serveur ne les prend pas en charge et que leur recette n’est pas passée. |
 
-La CI GitHub vérifie le code. Le dépôt privé ne protège pas encore `main` : la fusion automatique n'est pas active et les merges ne mettent pas automatiquement le site à jour. Aucun tag ne doit annoncer un build ou une recette qui n'a pas été vérifié.
+J0 et le diagnostic des écrans de J1/J2 avancent en parallèle. Les priorités à remettre au joueur sont la stabilité de la campagne puis la boucle de Conduite ; **pas de nouveaux buffs, de nouvelle filière, de portage ou de packaging prioritaire tant que le parcours principal est rouge.**
 
-## Vue des livraisons
-| Livraison | Priorité | Résultat que le joueur doit voir | Statut |
-|---|---:|---|---|
-| **A · Partie stable et lisible** | P0 | Reprendre une sauvegarde sans régression et comprendre où va l’argent ; voir les échéances et revenir au bon dossier. | Socle et correctifs de parcours en ligne, recette élargie à faire |
-| **B · Énergie réellement interconnectée** | P0 | Un déficit provoque un arbitrage visible entre client, stockage, industrie et minage ; aucun équipement ne consomme ou ne rapporte sans courant. | Réseau et Chia/GPU en ligne, bilan transversal à valider |
-| **C · Europe jouable par la carte** | P1 | De la prospection au chantier, chaque clic utile donne un choix, un délai, un coût ou un refus expliqué. | Partiel en ligne, filières et territoires à étendre |
-| **D · Entreprise en mouvement** | P1 | Concurrents actifs, banques différentes, offres récurrentes, progression et crises lisibles sur une longue campagne. | Systèmes présents, équilibrage et recettes longues à faire |
-| **E · Interface et 3D de qualité PC/Mac** | P1 | Un bureau cohérent, des ouvrages reconnaissables en 3D, et une carte fluide qui reste utile après des dizaines d’heures. | Prototype Godot, refonte visuelle à faire |
-| **F · Distribution et modes définitifs** | P2 | Installation unique, mises à jour et reprise de partie ; solo hors ligne, entraînement et multijoueur ont des règles différentes. | À faire, prototypes non distribués |
+## 2. Carnet de réparation par parcours
 
-## A · Partie stable et lisible
-**En ligne :** sauvegarde serveur, pause, redressement et reprise de la gestion courante. La reprise n’est pas la majorité du capital et ne supprime pas le veto stratégique. Parc, raccordements et démarrage sont distincts.  
-**Intégrés au build `d9ab2296` :** [#1 Reçu de raccordement → chantier](https://github.com/suvorovpravda/VOLT-DOMINION/pull/1), [#2 Agenda → contrôle exact](https://github.com/suvorovpravda/VOLT-DOMINION/pull/2), [#4 Moderniser les tests du serveur](https://github.com/suvorovpravda/VOLT-DOMINION/pull/4) reste côté dépôt. Dans le jeu publié, le rappel hydraulique a ouvert la centrale nº 7 de la vraie campagne ; le reçu bancaire a été testé sur copie.
+| Domaine | Premier travail concret | Recette de sortie |
+|---|---|---|
+| **Accueil / Fury** | « Reprendre », « Nouvelle campagne » et « Que faire maintenant ? » explicites. Donner un but chiffré, l’explication d’une alerte, le lien vers la cible et la sortie possible. | Un débutant démarre sans mode d’emploi externe, retrouve sa partie et traite une alerte sans ordre automatique. |
+| **Conduite / Diagnostic** | Expliquer demande, production, import, déficit, coût marginal et effet d’un ordre dans l’unité pertinente. Comparer 2 options réellement distinctes ; mettre **Annuler** au focus du récapitulatif. | Échap et saisie répétée ne passent aucun ordre ; action consentie, reçu unique persistant, effets mesurés ; déterminisme d’un rejeu apparié. |
+| **Atlas / catalogue / lignes privées** | Repenser le parcours explorer → décider : contexte, règles de raccordement, limites, coût et débouché. Ouvrir une vraie page **Comparer les installations** (construire, moderniser, démanteler, vendre, céder). Rendre les lignes privées utilisables avant de privilégier la 3D. | Même ID d’actif dans Atlas, Conduite, Diagnostic et Agenda. Au moins une création, saturation, réparation et restitution d’une liaison ; absence de données expliquée, jamais de repli silencieux sur Aix. La 3D reste en lecture seule. |
+| **Carburants / extraction / traitement** | Distinguer ressources, stock, transit, traitement, dépôts et livraison utilisable. Permettre de remonter du coût et d’un arrêt jusqu’à la cause. | Campagne extraction → traitement → stockage → transport → production, y compris pénurie et transit indisponible ; conservation des volumes, pertes et écritures rapprochées. |
+| **H₂ / chaleur / nucléaire** | Refaire la page H₂, distinguer origines, conversions, capacités et débouchés ; rendre visibles combustible, refroidissement, indisponibilités et provision nucléaire. | Électricité → H₂ → stockage → vente ou reconversion ; aucune création d’énergie ou double valorisation. Alerte refroidissement et arrêt planifié traçables dans Agenda et Conduite. |
+| **Banque / groupe** | Refaire les écrans par décision : trésorerie disponible, montants réservés, prêts, échéances et garanties. Comparer établissements, financement, changement de banque et refinancement. Séparer cours indicatif, participations et cash ; montrer les effets de Nordhavn et la raison d’un refus. | Montant, frais, limite et date d’effet vérifiés ; refinancement sans double encours ; prêt signé, échéance et écritures reconciliés. Ne pas traiter une participation comme une entrée de caisse. |
+| **Marchés** | Séparer flux physiques, spot, PPA et couverture ; montrer marge, frais, échéance et impact de l’ordre. | Un novice sait pourquoi une couverture protège le prix sans livrer de MW ; simulation sans débit, exécution et clôture sans doublon. |
+| **Minage / IA** | Refaire le parcours par site : occupation, courant, refroidissement, chaleur fatale, contrat, SLA, rendement et liquidité des jetons. | Configuration → devis → livraison → raccordement → exploitation → revenus/arrêt. Pénurie, SLA ou coupure ont des effets réels ; ancien parc PQ protégé conformément à la décision. |
+| **Administration / appels d’offres** | Navigation, libellés, contraste ; rendre chaque bouton traçable jusqu’à son effet ou son blocage. Conserver les protections derrière les sections UI dont le retrait est demandé. Lier siège, concession et aide ; laisser la base du 2 % à arbitrer. | Dossier → études → échéancier → aide versée → chantier ; pilote sur concession raccordée, refus expliqués, pas de débit au simple aperçu. |
+| **Agenda** | Calendrier inspiré de macOS, distinguant rappels, alertes et échéances financières, avec accès au dossier exact. | Naviguer au clavier et ouvrir deux dossiers semblables sans confusion ; échéance et rappel ne changent pas en consultation. |
+| **Cycle jour/nuit, Arène et pédagogie** | Après réparation du réseau, relier la demande, le solaire et les prix au même pas de 5 min ; accompagner avant d’augmenter la difficulté. Défis Arène comparables sur graine commune. | Comparer plusieurs journées sans ordre ; effet lisible, bornes explicites, pas de double effet et pas de pénalité rétroactive sur les parties existantes. |
 
-- **Garder :** validation serveur, reçu immuable, séparation devis/ordre, horloge autoritative.
-- **Clarifier :** trésorerie disponible, fonds réservés, résultat d’exploitation, service de la dette, coût des échéances et droits de décision. Décomposer les opérations du redressement : apport, dette effacée, parts, veto, rachat des parts.
-- **Refaire :** l’Agenda en calendrier utilisable, avec jours, échéances, dossiers cliquables et filtres. Le filtre et le focus doivent survivre au retour.
-- **Sortie de livraison :** une campagne témoin récupérée avant et après mise à jour ; deux commandes de même montant, deux reçus distincts ; coupure réseau au moment du paiement sans double débit ; deux contrôles qui ouvrent chacun le bon ouvrage sans avancer le temps.
+**Interconnexion non négociable :** un bilan nodal par secteur/pas de 5 minutes, un grand livre et des reçus durables, les mêmes identifiants sur toutes les interfaces. Aucun mini-jeu isolé, aucune maquette annoncée comme opérationnelle, aucun paramètre cosmétique présenté comme une règle du Worker.
 
-## B · Réseau, stockage et activités industrielles
-**En ligne :** raccordements, achats/imports, stockage, dépôts et centrales existent, mais tous les usages ne suivent pas encore les mêmes règles. [#3 Chia interconnecté et devis GPU lisible](https://github.com/suvorovpravda/VOLT-DOMINION/pull/3) est **en ligne** dans `d9ab2296` ; les essais de coupure, de reçu et de deux sites ont été faits sur copie.
+## 3. Organisation : Ultron décide, Jarvis vérifie et publie
 
-- **Optimiser le moteur sans changer ses règles :** mesurer le temps de simulation et la mémoire sur une campagne longue ; profiler les calculs quotidiens, éviter de recalculer à chaque clic ce qui n’a pas changé, comparer les résultats à graine identique.
-- **Raccorder toutes les activités :** solaire, éolien, hydraulique, nucléaire, gaz, pétrole, hydrogène, batteries, ASIC, calcul GPU et farming. Un dépôt est livré puis raccordé ; un chantier ne fournit pas de puissance avant réception.
-- **Arbitrages visibles :** priorité aux clients et services critiques, puis aux usages réglés par le joueur ; stockage avec une vraie réserve ; prix et frais décomposés ; impacts sur contrats, empreinte CO₂ et rentabilité. Un écran ouvert ou fermé ne modifie jamais la production.
-- **Sortie de livraison :** scénario de réseau saturé avec deux sites, une batterie et une activité numérique ; une coupure arrête le bon site, le débit ne dépasse pas la liaison et la reprise ne fait double payer ni l’achat ni le courant.
+- **Cassius / Ultron** tient le plan produit et le suivi de chantier, choisit la solution, distribue le travail local aux agents disponibles et lance les tâches longues si son environnement le permet. Il commence par reproduire les blocages sur des copies et publie les SHA, captures et logs ; le local n’est pas une promesse de surveillance continue.
+- **Aurelius / Jarvis** reprend les SHA exacts pour le contre-audit indépendant : parcours, focus, sauvegarde, comptes et absence de régression. Il traite les défauts ciblés à fort effet, pilote la publication privée autorisée et vérifie l’empreinte servie. Aucun verdict positif sans preuve. Les deux avancent en parallèle sans attendre que l’autre ait fini son chantier.
+- **Un pilote, une branche courte, une preuve par sujet.** Dans GitHub : ticket = écran + manœuvre + constat + gravité + propriétaire + attendu ; PR = cause + correction + tests rouges/verts + impact et retour arrière. Tableau par écran : **maquette → intégré → raccordé → testé → en ligne**, avec lien par étape. Pas d’obligation de relayer les fichiers par Vincent.
+- **Triage :** P0 sauvegarde, caisse, écriture involontaire ou impossibilité de reprendre. P1 parcours central impossible ou trompeur. P2 confort, contrastes secondaires ou enrichissement. Réparer dans cet ordre. Quand un blocage ne se reproduit pas, noter le scénario couvert, ne pas fermer le signalement sur la foi d’un smoke voisin.
+- **Boucle de livraison :** code fusionné ≠ déployé. Publier en privé après contrôle de la CI du SHA exact et recette du build transposé ; consigner commit GitHub, build, site, résultats et rollback. Aucun test destructif sur une vraie campagne ; aucun passage hors critères présenté comme « livré ».
 
-### Chantier Chia : assembler une ferme
-**En ligne :** CPU, RAM, refroidissement et choix disques vierges ou préparés, ainsi que missions de plotting facturées à la livraison. **À faire :** pool/solo, simulation économique comparative, élargissement de la demande client. Les contrats de puissance ne remplacent pas un raccordement ou une production suffisante. Consulter le [dossier de l’écosystème Chia](docs/ECOSYSTEME-CHIA.md).
+## 4. Barre de sortie AA
 
-## C · Carte, territoires, dossiers et concurrence locale
-**Partiel :** relief et carte web existent. La pré-étude autrichienne est une fiche locale, pas un dossier de campagne ; la négociation chaleur suédoise enregistre l’étude payée, dont la livraison n’a pas encore été jouée.
+**Pas de feu vert AA** tant qu’un P0/P1 ouvert bloque la campagne de référence, ou qu’une preuve critique manque. Critères séparés, reproductibles :
+1. **Jouabilité** : démarrer, prendre des décisions, absorber une crise, financer une expansion, sauvegarder et reprendre sur deux scénarios de référence. Au moins trois joueurs novices d’un côté et des campagnes avancées de l’autre ; les retours ne sont pas remplacés par des captures.
+2. **Intégrité** : aucun double débit, perte d’ordre confirmé ou écritures physiques/comptables inexpliquées sur la matrice. Tout échec est attaché au build, à la graine et au reçu.
+3. **Lisibilité** : une action importante répond à « quoi, pourquoi, coût, conséquence, annulation » ; thèmes, zoom et clavier testés ; les constats axe incertains sont soumis à une revue manuelle.
+4. **Rendu et stabilité** : budgets annoncés comme critères de mesure, pas certifiés sur la base d’un simulateur logiciel ; stabilité des sessions longues, reprise après coupure et absence d’animation inutile en arrière-plan.
+5. **Distribution** : Web et lanceur ciblent le même service ; Windows/macOS testés indépendamment, installateur et mises à jour signés. Cible AA Steam, **pas** de candidature ni sortie Steam annoncée.
 
-- Un point sur la carte doit offrir des actions contextualisées : étude, implantation, financement, partenaires ou concurrents pertinents. Pas de faux devis ni de terrain prétendument réservé en dehors du périmètre modélisé.
-- Construire le parcours complet **étude → financement → permis → chantier → livraison → raccordement → exploitation**. Les administrations, conditions et délais diffèrent par territoire. Les réseaux, dépôts et lignes figurent sur la carte et sur le dossier.
-- Déploiement géographique graduel : France détaillée et liaisons régionales, Europe avec droits différenciés, puis extension mondiale si les échanges transfrontaliers fonctionnent déjà.
-- **Sortie de livraison :** tester un point libre autrichien, un dossier chaleur suédois et un secteur français ; chaque résultat est retrouvable après fermeture, retour, sauvegarde et rechargement. Un éventuel refus doit proposer l’action suivante réellement possible.
+## Historique et preuves
 
-## D · Longue campagne, banques, IA et progression
-**À recetter :** la présence de concurrents, de banques et de marchés ne prouve pas l’existence d’un défi durable.
-
-- Donner des profils distincts aux banques et investisseurs, et rendre lisibles garanties, coûts, délais, capital et refus. Distinguer refinancement, apport, tutelle, cession et rachat.
-- Concurrents visibles : offrir des contrats, construire, répondre à un manque d’offre, tenter une acquisition ; montrer leur décision et l’impact sur la carte, les prix et la demande. Les Fury doivent expliquer et proposer une action concrète, pas seulement afficher un portrait.
-- Lier R&D, matériel, fournisseurs, RH, énergie et refroidissement. Les évolutions de matériel changent les coûts et la stratégie ; fusion et antimatière restent de la R&D fictionnelle ou spéculative, pas des promesses commerciales réalistes.
-- Progression : petit solaire → contrats locaux → portefeuille régional → appels d’offres publics → interconnexions européennes. Les ressources, devises et marchés sont conçus pour servir ce parcours.
-- **Sortie de livraison :** rejouer à graine fixe deux stratégies sur une campagne de référence ; relever une réaction concurrente, un contrat gagné ou perdu et une différence économique justifiée. Vérifier qu’une crise est rattrapable sans cadeaux fictifs.
-
-## E · Bureau du jeu, 3D et performance
-- **Moderniser l’interface**, pas les règles métier : dock nommé sans menu doublon, styles distincts pour Banque/Énergie/CO₂/Crypto, contrastes et navigation clavier. Garder le web jouable.
-- **Refaire les visuels** : carte lisible, dossiers navigables, ouvrages 3D identifiables, matériaux, éclairage, ombres et retour sonore. Priorité aux sites, liaisons et bâtiments vus chaque jour, avant les finitions secondaires.
-- **Godot 4 prioritaire** pour le vrai client PC/Mac : la scène Aix et son pont de télémétrie sont un prototype distinct ; la simulation doit rester cohérente avec le web.
-- **Sortie de livraison :** même scénario entre web et client, contrôle caméra et chargement sur vrai Windows puis macOS ; mesures CPU/GPU, mémoire, temps image et lisibilité en 1080p/1440p, sans promettre des chiffres non mesurés.
-
-## F · Installation, tutoriel et multijoueur
-- Une installation Windows, puis Mac, et des mises à jour signées. Vérifier reprise si une mise à jour échoue, récupération de partie et retour à la version précédente sans perte. Pas de ZIP à réinstaller à chaque étape.
-- Tutoriel rejouable, wiki de référence, solo/IA avec pause, hors ligne sans anti-triche imposé. Multijoueur séparé : serveur autoritatif, temps continu, aucun accès aux données cachées des autres joueurs, tests de synchronisation et de reconnexion.
-- **Sortie de livraison :** installer sur deux machines propres, mettre à jour, redémarrer après interruption et retrouver la progression. Multijoueur et publication commerciale restent fermés tant que les tests ne passent pas.
-
-## Ordre d’exécution et garde-fous
-1. Garder la CI verte sans réduire les assertions ; corriger les écarts Chrome et reproduire les essais D1 hébergés sur une campagne synthétique.
-2. Élargir la recette des correctifs Agenda, Banque et Chia/GPU déjà intégrés ; mesurer le résultat avant d’ajouter des fonctions.
-3. Livrer une boucle complète locale sur le réseau puis une boucle de prospection européenne, avant d’étendre la carte ou de réécrire le moteur.
-4. Engager la refonte visuelle et le client Godot sur ces boucles fermées. Remplacer un module seulement si un défaut est reproduit et si la migration et le retour arrière sont testés.
-5. Automatiser la mise en ligne de la version exacte seulement après contrôles réussis ; maintenir la feuille de route dans le même paquet. Une PR ouverte, un banc vert ou un prototype ne sont pas une livraison. Ni secrets, ni campagne réelle dans GitHub. L’URL de jeu reste privée ; une future démo externe serait une instance distincte.
-
-**Vérification pour tout assistant ou développeur :** cloner le dépôt privé avec un compte autorisé, lire cette feuille et `docs/ETAT-TECHNIQUE.md`, puis vérifier les tests indiqués sur une partie reproductible. Le modèle n’a pas à recevoir de mot de passe et ne nécessite pas l’accès à la campagne réelle.
+La [feuille précédente figée](/suvorovpravda/VOLT-DOMINION/blob/39e5956f36b31e109c53f040ef245afe0bb8e0951f8ab7bf6d6a2ca019e6b404/ROADMAP.md) reste consultable pour les jalons historiques, mais ses mentions V177, « Livré » et Godot ne font plus référence. La [reprise V199](https://github.com/suvorovpravda/VOLT-DOMINION/issues/32) fournit les preuves ciblées et les écarts. La fiche de la [refonte](docs/REPRISE-REFONTE-UI.md), le [contre-audit GitHub](docs/CONTRE-AUDIT-2026-12-16.md), les [fiches métiers](docs/cassius/INDEX.md) et les [décisions techniques](docs/ETAT-TECHNIQUE.md) restent les documents de détail ; cette page est le point d’entrée pour le statut produit.

@@ -102,15 +102,16 @@ const {pathToFileURL}=require("node:url"),{DatabaseSync}=require("node:sqlite"),
   await page.keyboard.press("Escape");await page.keyboard.press("Escape");
   await page.getByRole("button",{name:"Feuille de route",exact:true}).click();await page.locator("#vd-roadmap").waitFor();
   const roadmap=page.locator("#vd-roadmap");
-  const next=roadmap.locator('.vd-roadmap-lane[data-status="lot7"]');
+  const next=roadmap.locator('.vd-roadmap-lane[data-status="lot7-details"]');
   const statuses=next.locator(".vd-roadmap-status");
   assert.equal(await statuses.count(),4);
-  for(const [i,status] of ["Livré","Livré","Livré","Livré"].entries()){
+  for(const [i,status] of Array(4).fill("Publié · à fiabiliser").entries()){
    const item=next.locator("li").nth(i);
    assert.match(await item.locator("strong").innerText(),new RegExp("^Chantier "+(i+1)+" · "));
    assert.equal(await item.locator(".vd-roadmap-status").innerText(),status);
   }
-  assert.equal(await roadmap.locator('.vd-roadmap-lane[data-status="delivered-lot6"] h3').innerText(),"Lot 6 · Livré");
+  assert.match(await roadmap.locator('.vd-roadmap-lane[data-status="etat-lots"]').innerText(),/Lot 6\s+Publié · à fiabiliser/);
+  assert.match(await roadmap.innerText(),/jeu n’est pas validé comme jouable de bout en bout/);
   await shot("05-feuille-de-route");
   assert.deepEqual(errors,[]);assert.equal(db.prepare("PRAGMA integrity_check").get().integrity_check,"ok");
   console.log(JSON.stringify({test:"Lot 7 Chromium",diagnosticViews:2,projectionNoWrite:true,recapCancelNoOrder:true,singleCommitAfterLostResponse:true,errors,sqlite:"ok",screens:out?7:0}));

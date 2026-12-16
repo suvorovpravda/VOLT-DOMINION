@@ -1,13 +1,13 @@
 # Volt Dominion — état technique et décisions de reprise
-Point au 11 décembre 2026. La branche principale garde le jeu web publié, le prototype Godot est isolé sous `prototypes/godot-aix/`. Les correctifs candidats sont documentés séparément. Un transfert GitHub n'est pas une mise en ligne du jeu.
+Mise à jour de statut du 16 décembre 2026. Ce document décrit l’architecture ; les statuts produit, les blocages signalés et les critères de sortie sont dans le [plan de reprise](../ROADMAP.md). Les Lots 5, 6 et 7 sont présents en production mais à fiabiliser. Une fusion GitHub n’est ni une qualification de jouabilité ni une mise en ligne.
 
 ## Architecture et lancement
 - `engine/grid.js` : simulation centrale, horloge, production/consommation, allocation de l'énergie, finances, décisions de campagne. Modules voisins pour minage, GPU, redressement et capital, Agenda et prospection.
 - `worker/service.js` et `drizzle/` : serveur de la campagne, persistance, lecture, validation des commandes, devis et reçus. Le client ne fait pas autorité sur la caisse.
 - `web/client.js` et `web/atlas/` : interface, carte, navigation, Banque, contrôles, Agenda et feuille de route. `web/scenarios/` : bancs 3D du jeu web.
-- `prototypes/godot-aix/` : projet Godot 4, scène Aix, liaisons et données de test, scripts de télémétrie et bridge, essais et benchmark. Son contenu n'est pas une version Windows/Mac distribuée.
+- `prototypes/godot-aix/` : prototype historique archivé, non distribué. Godot 4 n’est plus une cible ; conserver le Worker JS/SQLite et la stack Web, puis valider le lanceur QR Windows/macOS.
 - Compiler le web : `python3 scripts/build.py` ; tests Node 24 dans `scripts/` et `scripts/e2e/`. D1 local nécessaire pour exécuter une campagne serveur. Ne jamais importer la sauvegarde réelle pour la recette.
-- Le dossier produit daté est une archive de contexte. Pour l'état de livraison, prendre cette page et la feuille de route Échap du build affiché.
+- Le dossier produit daté est une archive de contexte. Pour l’état de livraison, prendre le plan de reprise et la feuille de route Échap du build affiché.
 
 ## Quoi garder, corriger ou reconstruire
 | Domaine | État et limite | Décision et preuve attendue |
@@ -21,7 +21,7 @@ Point au 11 décembre 2026. La branche principale garde le jeu web publié, le p
 | Raccordements / énergie | Étang de Berre 64 MW vérifié ; Vallée du Rhône hors concession ; dépôts à améliorer | **Simplifier** les formulaires et réécrire les écrans trop denses, conserver les validations : pas de capacité livrée avant réception. Vérifier dépôts, transport et raccordement du combustible. |
 | 3D et menus | Ancien banc web Aix non refait ; pilote Godot isolé | **Refaire** modèles, éclairage et matériaux. Garder Godot 4 au premier plan pour le natif ; version web toujours jouable. Mesurer au lieu de promettre la performance. |
 | Concurrence et Fury | Impact dans une campagne longue et parcours des conseillères pas encore suffisamment prouvés | **Revoir** ce qui ne crée aucune conséquence ; tests de décisions de rivaux visibles et d'aide contextuelle utile. |
-| Distribution Windows/Mac et multijoueur | Pas de client final ni de PvP public | **Construire** et tester l'installation unique, les mises à jour, la récupération de progression. Séparer le solo et le multijoueur autoritatif. |
+| Distribution Windows/Mac et multijoueur | Pas de client final ni de PvP public | **Après la stabilisation**, qualifier le lanceur connecté au même service, connexion QR officielle et mises à jour signées. Solo libre et multi restent indisponibles tant que logiciels et recettes serveur ne correspondent pas. |
 
 **Pas de réécriture intégrale recommandée maintenant.** Isoler les écrans à refaire et leurs tests ; ne remplacer un module du moteur qu'avec un cas reproduit, une comparaison de résultats et un plan de migration.
 
