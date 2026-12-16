@@ -44,6 +44,8 @@ const {chromium}=require('playwright');
   ['ubuntu','#poste-tenders','20-offres-h3-ubuntu.png'],
   ['mac','#poste-market/credit','21-credit-bouton-desactive-mac.png',true],
   ['mac','#poste-market/property','22-propriete-titres-h3-mac.png'],
+  ['mac','#poste-projects/municipal','23-collectivites-section-mac.png'],
+  ['ubuntu','#poste-projects/municipal','24-collectivites-section-ubuntu.png'],
  ];
  const errors=[], forbidden=[];
  try{
