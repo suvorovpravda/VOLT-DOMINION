@@ -242,3 +242,13 @@ html[data-ui-shell="os"][data-ui-theme="admin"] #main #game #viewpanel :is(.proj
 html[data-ui-shell="os"]:is([data-ui-theme="bank"],[data-ui-theme="admin"]) #main :is(.vd-work-side,.vd-work-nav,.os-side,.vd-side){background:#0b1220!important;color:#e6edf6!important}
 html[data-ui-shell="os"]:is([data-ui-theme="bank"],[data-ui-theme="admin"]) #main :is(.vd-work-side,.vd-work-nav,.os-side,.vd-side) :is(button,a,li){color:#9fb0c8!important}
 html[data-ui-shell="os"]:is([data-ui-theme="bank"],[data-ui-theme="admin"]) #main :is(.vd-work-side,.vd-work-nav,.os-side,.vd-side) :is(button,a)[aria-current],html[data-ui-shell="os"]:is([data-ui-theme="bank"],[data-ui-theme="admin"]) #main :is(.vd-work-side,.vd-work-nav,.os-side,.vd-side) :is(button,a).on{background:rgba(34,211,238,.12)!important;color:#7df3ff!important}
+
+/* 8. Contrôles de fenêtre OS lisibles (AA) — couche DA, réversible.
+   Glyphes clairs sur surface sombre ; survol = glyphes sombres sur cyan (AA). */
+html[data-ui-shell="os"] .os-window-controls button{
+  color:#cdd6e4;background:#161e2b;border:1px solid #2a3c5e;
+}
+html[data-ui-shell="os"] .os-window-controls button:hover,
+html[data-ui-shell="os"] .os-window-controls:is(:hover,:focus-within) button{
+  color:#0b0e13;background:#7df3ff;border-color:#7df3ff;
+}
