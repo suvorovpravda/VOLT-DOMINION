@@ -1,0 +1,48 @@
+# Suivi J0 — Sauvegarde, horloge et reçus
+
+**Piloté par :** Cassius / Ultron. **Contre-recette :** Aurelius / Jarvis (sur SHA exacts, PR #34 §3).
+**Références :** `main` = `39e5956` · candidat PR #34 = `953fb30` (statuts corrigés, non fusionné ; V199 servi affiche encore l'ancienne feuille) · bundle `dist/server/index.js` présent localement, non suivi par git — empreinte à établir avant toute affirmation « build combiné ».
+**Vocabulaire de preuve (PR #34) :** signalé → reproduit sur SHA exact → corrigé sur branche → recetté sur copie → publié et version vérifiée. « Déployé » ≠ « fusionné » ≠ « jouable ».
+
+## 1. Baseline banc local — 2026-12-16, SHA `39e5956`
+
+| Test | Résultat | Couverture constatée |
+|---|---|---|
+| `scripts/smoke-server.mjs` | **PASS** | Enrôlement TOTP, authentification, rejeu interdit, sessions, API filtrée, horloge serveur, achats concurrents, remise à zéro, journaux. |
+| `scripts/audit-cold-restart.mjs` | **PASS** | Cinq processus séparés ; session et pause conservées ; emprunt et remboursement uniques ; relevé rapproché ; reprise unique de l'horloge active. |
+| `scripts/smoke-fuel-receipt-status.mjs` | **PASS** | Reçu pétrole/fioul : attente / réception et encaissement attestés ; historique tronqué. |
+
+Aucun incident J0 reproduit sur cette baseline : conformément au triage (PR #34 §3), les scénarios couverts sont notés ici plutôt que signalés ; un ticket GitHub ne sera ouvert que sur un échec reproduit sur SHA exact.
+
+## 2. Matrice des conditions de sortie J0 (PR #34 §1)
+
+Conditions : rejouer sur J622 et J646 en copie isolée + campagne avancée synthétique ; couvrir deux onglets, redémarrage, coupure avant et après commit, sauvegarde/restauration complète et retour arrière ; 0 perte d'état confirmé, 0 double débit, 0 avance d'horloge non demandée ; bilan P0/P1 D1 et plafonds prouvé sur le **build combiné**, pas déduit d'une ancienne branche.
+
+| # | Scénario | État au 2026-12-16 | Preuve / reste à faire |
+|---|---|---|---|
+| J0-1 | Rejeu J622 et J646 en copie isolée | **Bloqué côté copies** — ces sauvegardes ne figurent pas dans le dépôt (grep vide) ; il faut les copies jetables fournies par Vincent. En attendant : campagne avancée synthétique (pattern `scripts/audit-campaign-90d.cjs`). | Attendre copies ; sinon campagne synthétique documentée. |
+| J0-2 | Deux onglets sur la même partie | À construire (harnais J0). | Harnais `scripts/e2e/j0-*` sur preview-server (vrai client + worker bundlé). |
+| J0-3 | Redémarrage (processus + rechargement page) | Partiel : `audit-cold-restart` (processus) PASS ; rechargement navigateur à construire. | Ajouter le volet navigateur au harnais. |
+| J0-4 | Coupure **après** commit (réponse perdue) | Partiel : référence d'acompte validée côté serveur + refus HTTP 400 sans référence (smoke-server) ; « reçu unique après coupure de réponse » observé sur le candidat PR #34 (pas sur mon banc). | Rejouer la coupure après commit sur mon banc combiné. |
+| J0-5 | Coupure **avant** commit | À construire. | Tuer le processus entre requête et persistance ; vérifier absence d'état partiel et reprise sûre. |
+| J0-6 | Sauvegarde/restauration complète | À construire. | Export → import →-hash d'état identique, horloge et reçus compris. |
+| J0-7 | Retour arrière (restauration d'une sauvegarde antérieure) | À construire. | Restaurer un instant T antérieur ; vérifier qu'aucun effet postérieur ne subsiste. |
+| J0-8 | Pause/vitesse maîtrisées, 0 avance d'horloge non demandée | Partiel : horloge serveur + reprise unique (cold-restart) ; mesure d'avance non demandée à instrumenter. | Instrumenter la dérive sur sessions longues sans ordre. |
+| J0-9 | Bilan P0/P1 D1 et plafonds sur build combiné | À construire — dépend de l'empreinte `dist`. | Établir l'empreinte du bundle, rejouer le bilan D1 sur ce build. |
+
+## 3. Chantiers lancés (ordre J0 → J1, PR #34 §1)
+
+- **S1 — Sauvegardes** : harnais J0-2/J0-6/J0-7 (deux onglets, sauvegarde/restauration, retour arrière) sur preview-server, campagne jetable.
+- **S2 — Horloge** : J0-3/J0-8 (redémarrage navigateur, avance non demandée mesurée).
+- **S3 — Reçus** : J0-4/J0-5 (coupures avant/après commit) + rejeu de `scripts/e2e/bank-line-receipts.mjs` et `scripts/e2e/market-action-idempotence.mjs` sur banc local.
+- **File active (sans annoncer de jouabilité)** : Banque, Marchés, Minage, Agenda.
+- **Ensuite, J1** : Conduite, lignes privées, carburant, extraction, H₂ (fiche `docs/SUIVI-J1-*.md` à ouvrir au lancement).
+
+## 4. Journal des SHA
+
+| Date | SHA | Sujet | Résultat |
+|---|---|---|---|
+| 2026-12-16 | `39e5956` | Baseline J0 banc local | 3 tests PASS (tableau §1) |
+| 2026-12-16 | *(commit suivi)* | Fiche de suivi J0 ouverte | Cette fiche |
+
+*Les SHA correctifs seront ajoutés ici au fur et à mesure, avec campagne jetable, résultat avant/après et liens de preuve (PR #34, exécution demandée §2).*
