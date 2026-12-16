@@ -83,6 +83,7 @@ function pcShowDirectory(out,g){
  if(pcDirectoryFocus){pcDirectoryFocus=false;out.querySelector("#pc-directory-title")?.focus({preventScroll:true});}
 }
 const pcParts={
+ rivals:[["stocks","Cotations"],["group","Marché du groupe"]],
  archive:[["records","Archives"],["saves","Sauvegardes"]],
  map:[["europe","Europe"],["france","France"],["local","Mes secteurs"]],
  fuels:[["spot","Cotations"],["depot","Dépôts & livraisons"],["h2","Hydrogène"],["trace","Flux vers la caisse"],["materials","Acier & cuivre"]],
@@ -91,8 +92,8 @@ const pcParts={
  market:[["overview","Synthèse"],["statement","Relevé du compte"],["credit","Financements"],["rescue","Redressement"],["collateral","Garanties crypto"],["property","Foncier et locaux"],["inbox","Messagerie"],["compliance","Conformité"],["providers","Autres banques"],["people","RH & TVA"]],
  projects:[["files","Dossiers énergétiques"],["opportunities","Opportunités"],["mining","Projets de minage"],["municipal","Collectivités"]]
 };
-const pcAnchors={mining:{sites:".wm-market",chia:"#chia-farming-main"},market:{collateral:"#crypto-collateral",rescue:"#vd-rescue-panel"},fuels:{spot:".mkt-energy .layout > .stack > .card",depot:"#physical-fuels",h2:"#gas-electrolysers"},projects:{files:"#energy-project-files",opportunities:"#project-opportunities",mining:"#mining-project-files",municipal:"#vd-admin-collectivities"}};
-const pcAuxParts={fuels:"spot",projects:"files",archive:"records"};
+const pcAnchors={rivals:{group:"#vd-group-market",stocks:".mkt-desk"},mining:{sites:".wm-market",chia:"#chia-farming-main"},market:{collateral:"#crypto-collateral",rescue:"#vd-rescue-panel"},fuels:{spot:".mkt-energy .layout > .stack > .card",depot:"#physical-fuels",h2:"#gas-electrolysers"},projects:{files:"#energy-project-files",opportunities:"#project-opportunities",mining:"#mining-project-files",municipal:"#vd-admin-collectivities"}};
+const pcAuxParts={rivals:"stocks",fuels:"spot",projects:"files",archive:"records"};
 let pcMiningGuide=null;
 let pcRoute=null,pcTrail=0,pcAlertFocus=null,pcOpenGroup=null,pcSectionJump=null,pcRoutingView=null,pcDirectory=null,pcDirectoryFocus=false;
 const pcRouteKey=(view,part="")=>"poste-"+view+(part?"/"+part:"");

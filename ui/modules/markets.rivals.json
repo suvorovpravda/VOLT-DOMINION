@@ -7,7 +7,8 @@
   "route": {
     "path": "/app/markets.rivals",
     "aliases": [
-      "#poste-rivals"
+      "#poste-rivals",
+      "#poste-rivals/stocks"
     ]
   },
   "nav": {
@@ -26,6 +27,7 @@
     "shortcut": "F9"
   },
   "legacy": {
-    "view": "rivals"
+    "view": "rivals",
+    "part": "stocks"
   }
 }
