@@ -166,7 +166,7 @@ function alarms(g,u){
  return a.join("")||'<span class="chip good">Aucune alerte immédiate</span>';
 }
 function header(g){return `<div id="vd-work-sections"></div><div id="post-room"></div><section id="vd-work-saves" hidden></section><section class="intro"><div><div class="label" id="archive-head"></div><h1 id="terminal-title">Poste de contrôle</h1><p id="subtitle"></p></div>${hubSpeedPanel(g)}</section>
-<div class="statgrid">${[["Trésorerie","h-cash","cash"],["Production","h-prod","energy"],["Demande","h-demand","demand"],["Prix appliqué","h-spot","market"],["Horloge","h-clock","clock"]].map(([n,id,mark])=>`<section class="stat">${icon(mark)}<span class="label">${n}</span><strong id="${id}"></strong></section>`).join("")}</div><div class="group" id="alarms" style="margin:0 0 12px"></div><div id="briefpanel"></div><div id="advisory-rail"></div><div id="agenda-rail"></div><div id="post-section-index"></div><div id="viewpanel"></div><div id="agency-panel"></div>`;}
+<div class="statgrid">${[["Trésorerie","h-cash","cash"],["Production","h-prod","energy"],["Demande","h-demand","demand"],["Prix appliqué","h-spot","market"],["Horloge","h-clock","clock"]].map(([n,id,mark])=>`<section class="stat">${icon(mark)}<span class="label">${n}</span><strong id="${id}"></strong></section>`).join("")}</div><div class="group" id="alarms" style="margin:0 0 12px"></div><div id="briefpanel"></div><div id="nordhavn-accord"></div><div id="advisory-rail"></div><div id="agenda-rail"></div><div id="post-section-index"></div><div id="viewpanel"></div><div id="agency-panel"></div>`;}
 function updateHud(g,u){
  const write=(id,t)=>{if($(id))$(id).textContent=t;};write("archive-head",g.archive?"Archives 2025 · "+g.archiveDate:"Provence · Simulation");
  write("subtitle",(g.rule==="solo"?"Entraînement guidé":"Campagne solo · IA")+" · "+e(g.level)+" · Groupe "+money(g.worth)+" · Demande couverte depuis le départ "+unit(g.cover,"%")+" · Parc "+unit(g.carbon,"gCO₂e/kWh",0));
@@ -589,6 +589,15 @@ function paintView(x,force=false){
  }
  if(x.game.hq===null){$("nav").hidden=true;euroReplace($("game"),campaignView(x));return;}
  $("nav").hidden=false;if(!$("viewpanel")){$("game").innerHTML=header(x.game);navigation();workspaceUpdate(x.game,tab);}
+ const ndh=$("nordhavn-accord"), accord=x.game.nordhavnAccord;
+ if(ndh){
+  const section=accord&&["ops","market","overview","map"].includes(tab)?'<section class="tile"><h3>Accord Nordhavn · '+(accord.active?"bonus actif":"bonus terminé")+'</h3>'+
+   (accord.active?row("Fin du bonus",e(caseMoment(accord.end)))+row("Versements · périodes",e(accord.periods+" / 10"))+
+    row("Primes de livraison reçues",money(accord.total))+row("Prochain versement",e(caseMoment(accord.nextPayment)))+(accord.perk?row("Rabais actif",e(accord.perk)):row("Bonus financier",accord.projectFacility?"Fonds pour le premier chantier nucléaire":"Dossier financé ou offre close")):
+    row("Renouvellement possible à partir de",e(caseMoment(accord.next)))+row("Renouvellements sur 365 jours",e(accord.renewals+" / 2"))+
+    (accord.eligible?button("euro-boost-renew-review","Voir le renouvellement",`data-q="${e(String(accord.end))}"`,"primary"):""))+'</section>':"";
+  if(ndh._accordHTML!==section){ndh._accordHTML=section;ndh.innerHTML=section;}
+ }
  const briefEl=$("briefpanel"),briefHtml=(tab==="map"?shiftDeck(x.game):"")+(x.game.safety||voltShowMarketBrief(tab)?brief(x.game):"");
  if(briefEl&&briefEl.voltBrief!==briefHtml){briefEl.innerHTML=briefHtml;briefEl.voltBrief=briefHtml;}
  updateHud(x.game,x.ui);
@@ -815,28 +824,59 @@ function euroDealDialog(q){
    item(p.hqReady,"Siège opérationnel",p.hqReady?"Siège actif, loué ou détenu.":"Active un siège dans un bâtiment loué ou détenu. La domiciliation ne suffit pas.",p.hqReady?"":office)+'</ul>'+
    button("close","Fermer","","ghost");
  }
+ const declared=q.funds.declared, available=Math.max(0,declared);
+ const hasClosingTotal=(q.stage==="accepted"||q.stage==="counter")&&Number.isFinite(q.total);
+ const fundsBlocked=hasClosingTotal&&q.reason?.startsWith("Fonds propres insuffisants :");
+ const capitalGap=hasClosingTotal?Math.max(0,q.total-declared):0;
+ const gapLabel=n=>new Intl.NumberFormat("fr-FR",{maximumFractionDigits:1}).format(n)+" k€";
+ const fundingNotice=fundsBlocked?'<p class=warn><strong>Signature bloquée : trésorerie insuffisante.</strong> Aucun paiement effectué.</p>'+
+  (declared<0?row("Caisse à rétablir",money(-declared)):"")+
+  row("Trésorerie supplémentaire nécessaire",e(gapLabel(capitalGap)))+
+  (declared<0?'<p class=meta>Ce montant couvre le déficit actuel et le paiement du rachat. Le déficit de caisse n’est pas un frais de rachat.</p>':""):"";
+ const unavailable='<button class="btn danger" type="button" disabled aria-describedby="euro-sign-block">Signer et payer</button>';
+ const closing=q.reason?'<div id="euro-sign-block">'+(fundingNotice||'<p class=warn>'+e(q.reason)+'</p>')+
+  (Number.isFinite(q.nextClose)?row("Prochaine signature possible",e(caseMoment(q.nextClose))):"")+'</div>'+unavailable+
+  (q.financing?button("euro-finance-open","Voir le financement privé",`data-id="${q.i}" data-q="${e(q.token)}"`,"primary"):""):
+  button("euro-sign","Signer et payer · "+money(q.total),`data-id="${q.i}" data-q="${e(q.token)}"`,"danger");
  const amounts= q.stage==="available"?"":'<div class=tile><h3>'+({counter:"Contre-offre du vendeur",accepted:"Le vendeur a accepté ton prix",refused:"Le vendeur refuse le prix"}[q.stage]??"Offre")+'</h3>'+
   row("Ton offre initiale",money(q.bid))+row("Capital visé",unit(q.share,"%"))+
   (q.stage==="refused"?'<p>Tu peux revenir avec un prix différent, sans frais.</p>':
    row("Prix des titres",money(q.price))+row("Frais de clôture",money(q.fee))+row("Total à verser",money(q.total))+row("Expiration",e(caseMoment(q.expires)))+
-   (q.reason?'<p class=warn>'+e(q.reason)+'</p>':button("euro-sign","Signer et payer · "+money(q.total),`data-id="${q.i}" data-q="${e(q.token)}"`,"danger")))+'</div>';
+   closing)+'</div>';
  const company=q.company?'<p><strong>'+e(q.company.name)+'</strong> · '+e(q.company.formName)+' · '+e(q.company.countryName)+' · '+e(q.company.regimeName)+'.</p>':
   button("euro-company-open","Mandater un avocat",`data-id="${q.i}"`,"ghost");
  return '<p class=label>CAPITAL / NÉGOCIATION EUROPÉENNE</p><h2>'+e(q.name)+'</h2>'+body+
-  '<p>'+e(q.funds.review?"Un contrôle bancaire est en cours. ":"")+'Seuls les fonds déclarés du groupe sont disponibles.</p>'+row("Caisse déclarée",money(q.funds.declared))+
+  '<p>'+e(q.funds.review?"Un contrôle bancaire est en cours. ":"")+'Seule la trésorerie déclarée peut financer le rachat.</p>'+row("Trésorerie déclarée du groupe",money(declared))+row("Disponible pour le rachat",money(available))+
   (q.funds.hasAuxiliary||q.funds.auxiliary>0?row("Compte auxiliaire exclu du financement",money(q.funds.auxiliary)):"")+amounts+
   '<div class=tile><h3>Discuter le prix</h3><label>Capital visé <select id=euro-deal-mode><option value=majority>51 % (majorité)</option><option value=full '+(q.share===100?"selected":"")+'>100 %</option></select></label>'+
   '<label>Proposition en k€ <input id=euro-deal-amount type=number min=1 max=500000 step=1 value="'+(q.bid??q.reference)+'"></label>'+
   '<p class=meta>Le vendeur peut accepter, refuser ou répondre par une contre-offre. La discussion seule ne débite rien.</p>'+
   button("euro-talk","Soumettre une proposition",`data-id="${q.i}"`,"primary")+'</div><h3>Structure juridique</h3>'+company+button("close","Fermer","","ghost");
 }
+function euroFinanceDialog(q){
+ const f=q?.financing;if(!f)return "";
+ return '<p class=label>ACQUISITION / DEVIS DE FINANCEMENT</p><h2>'+e(q.name)+'</h2>'+
+  '<p>Un seul financement privé pour la première prise de contrôle européenne. Le fonds paie directement sa part du rachat. Aucune écriture avant confirmation.</p>'+
+  row("Total de la transaction",money(q.total))+row("Apport prélevé sur ta caisse",money(f.upfront))+
+  row("Capital emprunté",money(f.amount))+row("Trésorerie restante",money(f.residual))+
+  row("Taux annuel fixe",unit(f.rate*100,"%"))+row("Mensualités",e(String(f.term))+" × "+money(f.payment))+
+  (f.nordhavn?'<div class=tile><h3>Accord Nordhavn · 90 jours simulés</h3><p>+35 % sur l’électricité livrée au public, minimum 2 M€ pour chacune des dix périodes. Jusqu’à +30 % de puissance disponible, sans dépasser la puissance nominale. Un rabais par période.</p>'+
+  row("Premier prélèvement",e(caseMoment(f.firstDue)))+row("Intérêts du différé ajoutés au capital",money(f.graceInterest))+
+  '<p>Renouvellement manuel après 200 jours de carence, 2 maximum sur 365 jours. Aucun report supplémentaire du prêt.</p></div>':"")+
+  row("Intérêts estimés sur toute la durée",money(f.interest))+row("Expiration de l’offre",e(caseMoment(q.expires)))+
+  (f.residual<1?'<p class=warn>Ce rachat utilise pratiquement toute ta trésorerie disponible.</p>':"")+
+  '<p>Le prêt et ses échéances seront visibles dans Banque et Agenda. Le prochain rachat se fait sur fonds propres, après 7 jours simulés.</p>'+
+  button("euro-finance-sign","Confirmer le prêt et signer le rachat",`data-id="${q.i}" data-q="${e(q.token)}" data-funding="${e(f.key)}"`,"danger")+
+  button("euro-deal-open","Retour sans engagement",`data-id="${q.i}"`,"ghost");
+}
 function euroCompanyDialog(q,book){
  const options=items=>Object.entries(items).map(([id,v])=>'<option value="'+e(id)+'">'+e(v.name)+'</option>').join("");
+ const types=Object.values(book.forms).map(v=>'<li><strong>'+e(v.name)+'</strong> : '+money(v.extra)+' d’honoraires en plus, '+money(v.adminExtra??0)+' par clôture, délai '+unit(v.days??0,'j simulés')+'.</li>').join("");
  const regime=Object.entries(book.regimes).map(([k,v])=>'<li><strong>'+e(v.name)+'</strong> : impôt de base '+unit(v.tax,"%")+' ; '+money(v.admin)+' de frais par mois de jeu ; '+unit(v.payout,"%")+' du résultat distribuable versé au groupe.</li>').join("");
  return '<p class=label>CABINET D’AVOCATS / STRUCTURES INTERNATIONALES</p><h2>Créer ta structure</h2><p>Dossier : '+e(q.name)+'. Fiscalité fictive propre à Volt Dominion.</p>'+
   '<div class=group><label>Nom <input id=euro-company-name minlength=3 maxlength=54 placeholder="Nom de la société ou de la holding"></label><label>Type <select id=euro-company-form>'+options(book.forms)+'</select></label>'+
   '<label>Pays d’immatriculation <select id=euro-company-country>'+options(book.countries)+'</select></label><label>Régime <select id=euro-company-regime>'+options(book.regimes)+'</select></label></div>'+
-  '<ul>'+regime+'</ul><p class=meta>La holding coûte 45 k€ de plus à créer et 12 k€ de plus par clôture. Le pays ajuste le coût d’avocat et le taux. Il ne déplace pas la filiale.</p>'+
+  '<h3>Comparer les structures</h3><ul>'+types+'</ul><h3>Régimes</h3><ul>'+regime+'</ul><p class=meta>Le véhicule dédié sépare la structure juridique ; le prêt reste une dette du groupe et aucune nouvelle garantie n’est promise. Le pays choisi ne déplace pas la filiale.</p>'+
   (q.funds.hasAuxiliary||q.funds.auxiliary>0?'<p>Compte auxiliaire : '+money(q.funds.auxiliary)+' hors fonds disponibles.</p><label><input type=checkbox id=euro-company-disclose> Déclarer le compte auxiliaire au cabinet</label>':"")+
   '<p id=euro-company-error class=act-error role=status></p>'+
   button("euro-company-review","Voir le devis de l’avocat",`data-id="${q.i}"`,"primary")+button("euro-deal-open","Retour",`data-id="${q.i}"`,"ghost");
@@ -1400,17 +1440,19 @@ document.addEventListener("click",async ev=>{
   const actual=(!offer?projectAidDeskQuote(snapshot?.ui?.projectAidDesk,a.k,model,z):null)??snapshot?.ui?.catalog?.find(x=>catalogueKey(x,a.k,model))?.quotes?.[z];
   if(!pending&&(!actual||actual.allowed===false)){toast(actual?.reason??"Le devis n’est plus disponible. Rouvre le catalogue.");return;}
   if(!pending&&a.quote!==actual.materials?.token){toast("La cotation a changé. Annule puis rouvre le devis ; aucun nouvel acompte.");return;}
-  if(!pending&&snapshot.game.cash<actual.deposit){toast("Trésorerie insuffisante pour l’acompte.");return;}
   const dialog=$("modal");
   const aid=pending?(pending.aid??[]):[...dialog.querySelectorAll('input[name="project-aid"]:checked')].map(x=>x.value);
   const finance=pending?(pending.finance??"cash"):(dialog.querySelector('input[name="project-finance"]:checked')?.value??"cash");
+  const nordhavnApport=pending?.nordhavnApport??Number(dialog.querySelector('input[name="project-nordhavn-apport"]')?.value??0);
+  if(!pending&&finance!=="nordhavn"&&snapshot.game.cash<actual.deposit){toast("Trésorerie insuffisante pour l’acompte.");return;}
+  if(!pending&&finance==="nordhavn"&&(!actual.nordhavn||!Number.isSafeInteger(nordhavnApport)||nordhavnApport<0||nordhavnApport>actual.nordhavn.maxOwn)){toast("Apport ou financement Nordhavn à vérifier. Aucun dépôt signé.");return;}
   const ref=pending?.requestRef??crypto.randomUUID(), quote=pending?.quote??a.quote;
-  const raw=JSON.stringify({requestRef:ref,quote,aid,finance});
+  const raw=JSON.stringify({requestRef:ref,quote,aid,finance,...(finance==="nordhavn"?{nordhavnApport}:{})});
   try{
    localStorage.setItem(intent.key,raw);
    if(intent.migratedKey&&localStorage.getItem(intent.migratedKey)===ref)localStorage.removeItem(intent.migratedKey);
   }catch{toast("Impossible de garder la référence du dépôt. Aucun nouvel acompte.");return;}
-  const r=await command({op:"action",action:{type:"build",k:a.k,...(model?{model:a.model}:{}),z,aid,finance,quote,requestRef:ref,...(offer?{opportunity:offer}:{})}},true);
+  const r=await command({op:"action",action:{type:"build",k:a.k,...(model?{model:a.model}:{}),z,aid,finance,quote,requestRef:ref,...(finance==="nordhavn"?{nordhavnApport}:{}),...(offer?{opportunity:offer}:{})}},true);
   const acknowledged=r?.ok&&(!r.rejected||r.msg?.startsWith("Ce dépôt a déjà été enregistré"));
   const expired=r?.ok&&r.rejected&&r.msg?.startsWith("Le devis acier/cuivre a changé.");
   if(acknowledged||expired){
@@ -1837,6 +1879,25 @@ document.addEventListener("click",async ev=>{
   const x=await command({op:"action",action:{type:"euroTalk",id:q.i,k,amount}});
   if(x?.ok&&!x.rejected&&euroCurrent(q.i))modal(euroDealDialog(euroCurrent(q.i)));return;
  }
+ if(type==="euro-boost-renew-review"||type==="euro-boost-renew"){
+  const q=snapshot?.game?.nordhavnAccord;
+  if(!q?.eligible||String(q.end)!==a.q){toast("Renouvellement indisponible. Actualise Conduite.");return;}
+  if(type==="euro-boost-renew-review"){
+   modal('<h2>Renouveler l’accord Nordhavn</h2><p>Nouvelle fenêtre de 90 jours simulés. Le montant et l’échéancier du prêt ne changent pas.</p>'+
+    button("euro-boost-renew","Confirmer le renouvellement",`data-q="${e(String(q.end))}"`,"primary")+button("close","Annuler","","ghost"));return;
+  }
+  const x=await command({op:"action",action:{type:"euroBoostRenew",quote:a.q}});
+  if(x?.ok&&!x.rejected)$("modal").close();return;
+ }
+ if(type==="euro-finance-open"||type==="euro-finance-sign"){
+  const q=euroCurrent(Number(a.id));
+  if(!q?.financing||q.token!==a.q){toast("Le financement n’est plus disponible. Rouvre la négociation.");return;}
+  if(type==="euro-finance-open"){modal(euroFinanceDialog(q));return;}
+  if(q.financing.key!==a.funding){toast("Le devis a changé. Vérifie les nouveaux montants.");modal(euroFinanceDialog(q));return;}
+  const x=await command({op:"action",action:{type:"euroSign",id:q.i,quote:q.token,funding:a.funding}});
+  if(x?.ok&&!x.rejected)$("modal").close();
+  return;
+ }
  if(type==="euro-sign"){
   const q=euroCurrent(Number(a.id));if(!q||q.reason||q.token!==a.q)return;
   const x=await command({op:"action",action:{type:"euroSign",id:q.i,quote:q.token}});
@@ -1854,7 +1915,7 @@ document.addEventListener("click",async ev=>{
   euroCabinetPending={type:"euroCompany",id:q.i,name,country,form,regime,disclose,cost};
   const reason=q.funds.auxiliary>0&&!disclose?"Le compte auxiliaire doit être déclaré. Ses fonds restent séparés.":q.funds.declared<cost?"Trésorerie déclarée insuffisante.":"";
   modal('<p class=label>DEVIS · CABINET INTERNATIONAL</p><h2>'+e(name)+'</h2><p>'+e(f0.name)+' · '+e(c.name)+' · '+e(t.name)+'</p>'+
-   row("Honoraires à payer",money(cost))+row("Impôt fictif",unit(t.tax+c.delta,"%"))+row("Frais par clôture",money(t.admin+(form==="holding"?12:0)))+row("Part distribuable versée au groupe",unit(t.payout,"%"))+
+   row("Honoraires à payer",money(cost))+row("Impôt fictif",unit(t.tax+c.delta,"%"))+row("Frais par clôture",money(t.admin+(f0.adminExtra??0)))+row("Immatriculation",unit(f0.days??0,"j simulés"))+row("Part distribuable versée au groupe",unit(t.payout,"%"))+
    (reason?'<p class=warn>'+e(reason)+'</p>':button("euro-company-confirm","Payer l’avocat · "+money(cost),"","danger"))+
    button("euro-company-open","Modifier",`data-id="${q.i}"`,"ghost")+button("close","Annuler","","ghost"));return;
  }

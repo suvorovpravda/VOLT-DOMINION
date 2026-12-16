@@ -23,7 +23,64 @@ const workspacePoles=[
 ];
 const workspaceDefaults={map:"europe",arena:"market",mining:"fleet",market:"overview",projects:"files",fuels:"spot",archive:"records"};
 const workspaceLegacyGroup={enterprise:"finance",network:"network",energy:"finance",assets:"assets",records:"system"};
-let workspaceSidebarOpen=false,workspaceTarget=null;
+let workspaceSidebarOpen=false,workspaceTarget=null,workspaceExactTarget=null,workspaceExactFocused=null,workspaceExactRestore=null;
+// These are presentation-only focuses, not inspector routes or operation IDs.
+const workspaceExactRoutes={
+ archives:{view:"projects",part:"files",selector:()=>".energy-project-archive",missing:"Aucune archive énergétique disponible."},
+ aids:{view:"projects",part:"municipal",selector:()=>"#vd-admin-collectivities .card",missing:"Le calendrier des aides n’est pas disponible."},
+ "lot7-project":{view:"projects",part:"files",selector:id=>'[data-h2-project-id="'+id+'"],[data-nuclear-project="'+id+'"]',missing:id=>"Le dossier Lot 7 nº "+id+" n’est plus disponible."},
+ "lot7-nuclear":{view:"plant",part:null,selector:id=>'[data-nuclear-asset-card="'+id+'"]',missing:id=>"L’ouvrage nucléaire nº "+id+" n’est plus disponible."},
+ chia:{view:"mining",part:"chia",selector:id=>"#chia-farm-"+id,missing:id=>"La ferme Chia nº "+id+" n’est plus disponible."}
+};
+function workspaceGotoExact(kind,id=null){
+ const route=Object.hasOwn(workspaceExactRoutes,kind)?workspaceExactRoutes[kind]:null;
+ if(!route||!active||!snapshot?.game?.hq)return;
+ if(typeof route.missing==="function"&&!/^[1-9]\d{0,14}$/.test(String(id??"")))return;
+ const intent=workspaceExactTarget={...route,id};
+ workspaceMoveExactTarget(route.view);
+ if(workspaceExactTarget!==intent)return;
+ workspaceGoto(route.view,route.part,null,null,{exact:true});
+ if(workspaceExactTarget===intent)intent.trail=pcTrail;
+ // A same-view route without a subpanel may already be rendered.
+ workspaceMoveExactTarget(route.view);
+}
+function workspaceExactRouteMatches(t,view){
+ return !!t&&!pcDirectory&&hubScreen==="game"&&tab===view&&view===t.view&&
+    (!t.part||pcPart(view)===t.part)&&snapshot?.view===view;
+}
+function workspaceExactFocus(t,target,scroll=true){
+ if(scroll&&target.matches("details")){
+  target.open=true;
+  if(target.dataset.liveDetails)liveDisclosures.add(target.dataset.liveDetails);
+ }
+ if(scroll)target.scrollIntoView({block:"nearest"});
+ const heading=target.querySelector("summary,h2,h3,h4")??target;
+ if(!heading.matches("summary"))heading.tabIndex=-1;
+ heading.focus({preventScroll:true});
+ workspaceExactFocused={...t,heading,trail:pcTrail};
+}
+function workspaceMoveExactTarget(view){
+ const t=workspaceExactTarget,restore=workspaceExactRestore;
+ workspaceExactRestore=null;
+ if(t?.trail!==undefined&&t.trail!==pcTrail){workspaceExactTarget=null;return;}
+ const pane=$("viewpanel");
+ if(!pane?.firstElementChild)return;
+ if(!t){
+  // A same-route repaint may replace the focused element. Restore only if that
+  // exact element was focused before repaint, was detached and focus fell to body.
+  if(restore&&restore.trail===pcTrail&&workspaceExactRouteMatches(restore,view)&&
+     !restore.heading.isConnected&&document.activeElement===document.body){
+   const replacement=pane.querySelector(restore.selector(restore.id));
+   if(replacement)workspaceExactFocus(restore,replacement,false);
+  }
+  return;
+ }
+ if(!workspaceExactRouteMatches(t,view))return;
+ workspaceExactTarget=null;
+ const target=pane.querySelector(t.selector(t.id));
+ if(!target){toast(typeof t.missing==="function"?t.missing(t.id):t.missing);return;}
+ workspaceExactFocus(t,target);
+}
 function workspaceRouteFor(view,part,directory=null){
  if(directory){
   const pole=workspacePoles.find(p=>p.id===workspaceLegacyGroup[directory]);
@@ -42,6 +99,7 @@ function workspaceCurrent(view){
 const workspaceAssetKey=/^(?:[1-9]\d{0,14}|active|public|supply|bill)$/;
 function workspaceGoto(view,part=null,kind=null,id=null,options={}){
  if(typeof views==="undefined"||!Object.hasOwn(views,view))return;
+ if(!options.exact)workspaceExactTarget=workspaceExactFocused=null;
  const canInspect=kind&&kind!=="route"&&workspaceAssetKey.test(String(id??""));
  workspaceTarget=canInspect?{kind,id:String(id),view,inspection:options.inspection===true}:null;
  if(view!==tab&&!canInspect&&typeof window!=="undefined")window.scrollTo?.({top:0,behavior:"instant"});
@@ -58,6 +116,7 @@ function workspaceGoto(view,part=null,kind=null,id=null,options={}){
  workspaceSidebarOpen=false;
  workspaceApplyPanels();
 }
+if(typeof window!=="undefined")window.addEventListener("popstate",()=>{workspaceExactTarget=workspaceExactFocused=workspaceExactRestore=null;},true);
 function workspaceChoose(poleId,sectionId=null){
  const pole=workspacePoles.find(p=>p.id===poleId);
  const section=sectionId?pole?.tabs.find(s=>s[0]===sectionId):pole?.tabs[0];
@@ -118,6 +177,12 @@ function workspaceApplyPanels(){
  toggle?.setAttribute?.("aria-expanded",String(workspaceSidebarOpen));
 }
 function workspaceUpdate(g,view){
+ const focused=workspaceExactFocused;
+ workspaceExactRestore=focused&&focused.trail===pcTrail&&workspaceExactRouteMatches(focused,view)&&
+  focused.heading===document.activeElement?focused:null;
+ if(focused&&!workspaceExactRouteMatches(focused,view))workspaceExactFocused=null;
+ if(workspaceExactTarget&&(pcDirectory||hubScreen!=="game"||view!==workspaceExactTarget.view||
+    (workspaceExactTarget.part&&pcPart(view)!==workspaceExactTarget.part)))workspaceExactTarget=null;
  const main=$("main"), bar=$("vd-work-toolbar"), nav=$("nav"), section=$("vd-work-sections"), tools=$("vd-work-saves");
  if(!main?.dataset||!bar||!nav)return;
  const playing=hubScreen==="game"&&!!g?.hq;

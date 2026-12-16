@@ -1,0 +1,60 @@
+'use strict';
+const a=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const paths=[...fs.readFileSync('scripts/build.py','utf8').match(/^inputs=\[(.*)\]$/m)[1].matchAll(/root\/'([^']+)'/g)].map(x=>x[1]);
+const src=paths.map(x=>fs.readFileSync(x,'utf8')).join('\n').replace('europeanDealView,accordNDHView,','europeanDealView,accordNDHView,accordNDHSettle,accordNDHPerk,termTick,termSchedule,');
+const G=vm.runInNewContext(src+'\n;GRID',{structuredClone});
+const DAY=288,begin=21000,id=4;
+const s=G.configure(G.campaign(),'aix','medium');
+Object.assign(s,{rule:'rivals',rep:90,linked:[0,1],hqPlace:{key:'freehold',stage:'active'},cash:352.47887,t:begin});
+s.euroCompanies={4:{name:'Holding essai',country:'es',regime:'reinvest',form:'holding'}};
+s.euroOffers={4:{stage:'accepted',share:51,owned:0,bid:20544,price:20544,fee:450,total:20994,expires:begin+864,token:'eu-1-4-'+begin}};
+const q=G.europeanDealView(s,s.rivals[id]);a.ok(q.financing.key.startsWith('n'));
+a.equal(q.financing.term,48);a.equal(q.financing.firstDue,begin+90*DAY);
+a.ok(Math.abs(q.financing.amount-20641.52113)<1e-6);
+a.ok(q.financing.graceInterest>412&&q.financing.graceInterest<413);
+const action={type:'euroSign',id,quote:q.token,funding:q.financing.key};
+const [bought]=G.act(s,action);
+a.notEqual(bought,s);a.ok(Math.abs(bought.cash)<1e-7);
+a.equal(bought.termLoans.length,1);a.equal(bought.nordhavnAccord.start,begin);a.equal(G.accordNDHView(bought).active,true);
+a.equal(G.act(bought,action)[0],bought);
+const loan=bought.termLoans[0],debt=bought.debt;
+const schedule=G.termSchedule(loan);a.equal(schedule[0].at,begin+90*DAY);a.ok(Math.abs(schedule[0].total-loan.payment)<1e-7);
+a.equal(G.debtQuote(bought,{id:loan.id,kind:'prepay',principalCents:null}).ok,false);
+bought.t=begin+90*DAY-1;G.termTick(bought);a.equal(bought.debt,debt);
+const modeled=structuredClone(bought);modeled.t=begin;
+const p={imported:0,fixedMW:0,fuel:0,accordMaintenance:0,sold:0,importPrice:0};
+for(let i=0;i<90*DAY;i++){const t=begin+i;modeled.t=t;G.accordNDHSettle(modeled,p,t); if(i%17===0)G.accordNDHSettle(modeled,p,t);}
+a.equal(modeled.nordhavnAccord.settled,10);
+a.equal(modeled.nordhavnAccord.total,20000*100000);
+a.ok(Math.abs(modeled.cash-20000)<1e-6);
+modeled.t=begin+90*DAY;G.accordNDHSettle(modeled,{...p,sold:400000},modeled.t);
+a.equal(modeled.nordhavnAccord.settled,10);a.equal(G.accordNDHView(modeled).active,false);
+const l=modeled.termLoans[0],capitalized=l.graceInterest,payment=l.payment;G.termTick(modeled);
+a.equal(l.graceInterest,undefined);a.equal(l.paid,1);
+a.ok(Math.abs(modeled.cash-(20000-payment))<1e-6);
+const debit=modeled.cash;G.termTick(modeled);a.equal(modeled.cash,debit);
+const end=modeled.nordhavnAccord.end,renew={type:'euroBoostRenew',quote:String(end)};
+modeled.t=end+200*DAY-1;a.equal(G.act(modeled,renew)[0],modeled);
+modeled.t++;const [renewed]=G.act(modeled,renew);
+a.notEqual(renewed,modeled);a.equal(renewed.nordhavnAccord.renewals.length,1);a.equal(renewed.termLoans[0].due,modeled.termLoans[0].due);
+a.equal(G.act(renewed,renew)[0],renewed);
+const capped=structuredClone(modeled);capped.nordhavnAccord.renewals=[capped.t-100*DAY,capped.t-10*DAY];
+a.equal(G.accordNDHView(capped).eligible,false);a.equal(G.act(capped,renew)[0],capped);
+const perk=G.accordNDHPerk(bought.nordhavnAccord,begin);
+a.equal(G.accordNDHPerk(JSON.parse(JSON.stringify(bought.nordhavnAccord)),begin),perk);
+const high=structuredClone(bought);high.t=begin+9*DAY-1;G.accordNDHSettle(high,{...p,sold:100000},high.t);
+a.ok(high.nordhavnAccord.total>2000*100000);
+const basePlant=structuredClone(bought);
+basePlant.plants=[{id:100,k:"solar",z:0,on:true,readyAt:0,wireAt:0,wear:0,repairUntil:0}];
+const unboosted=structuredClone(basePlant);delete unboosted.nordhavnAccord;
+let proven=false;
+for(let t=begin;t<begin+2*DAY;t+=8){
+ basePlant.t=unboosted.t=t;
+ const normal=G.preview(unboosted).powers[100]??0,boost=G.preview(basePlant).powers[100]??0;
+ if(normal>0&&boost>normal){
+  a.ok(boost<=normal*1.30+1e-9);a.ok(boost<=G.assetSpec(basePlant.plants[0]).cap+1e-9);
+  proven=true;break;
+ }
+}
+a.ok(proven,"aucune augmentation physique observée");
+console.log(JSON.stringify({minimumCents:modeled.nordhavnAccord.total,periods:10,ticks:90*DAY,graceInterestK:capitalized,firstInstallmentK:payment,renewal:true}));

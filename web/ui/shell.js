@@ -57,7 +57,7 @@ function uiRegistryDeepLink(hash){
 }
 function uiShellSpeed(g){
  const speed=g.speed??0;
- return '<div class=vd-lot2-toolbar aria-label="État de la campagne"><span>Horloge simulée <strong>'+e(time(g.clock))+
+ return '<div class=vd-lot2-toolbar role=group aria-label="État de la campagne"><span>Horloge simulée <strong>'+e(time(g.clock))+
   '</strong></span><span>Vitesse <strong>'+e(g.shift?"Veille":speed?"×"+speed:"En pause")+
   '</strong></span><span role=status id=ui-connection>'+e(uiConnection)+
   '</span><div class=vd-lot2-speed role=group aria-label="Vitesse de simulation">'+
@@ -72,6 +72,7 @@ function uiShellRefresh(g,view){
  document.documentElement.dataset.uiTheme=app.theme;
  const pane=$("viewpanel");if(pane){pane.dataset.uiTheme=app.theme;pane.dataset.uiApp=app.id;}
  const bar=$("vd-work-toolbar"),tabs=$("vd-work-sections");
+ if(bar)bar.setAttribute("role","group");
  if(bar)uiPatchMarkup(bar,uiShellSpeed(g));
  if(tabs)uiPatchMarkup(tabs,!pcDirectory&&uiDeskApps.has(app.id)?uiDeskNavigation(app,module?.id):uiShellTabsMarkup(app.id,module?.id));
  for(const b of document.querySelectorAll("[data-ui-app]"))b.toggleAttribute("aria-current",b.dataset.uiApp===app.id);
@@ -359,14 +360,7 @@ function uiDeskClick(ev){
   if(hidden)uiDeskFocusDrawerOrigin();else drawer.querySelector("button")?.focus();
  }
  const local=key.dataset.deskLocal;
- if(local==="chia"&&/^\d+$/.test(key.dataset.id??"")){const dest=$("chia-farm-"+key.dataset.id);dest?.scrollIntoView({block:"start"});const h=dest?.querySelector("h3");if(h){h.tabIndex=-1;h.focus({preventScroll:true});}}
- if(local==="archives"||local==="aids"){
-  if(tab!=="projects"||pcPart(tab)!==(local==="aids"?"municipal":"files"))pcGoPart("projects",local==="aids"?"municipal":"files");
-  requestAnimationFrame(()=>{
-   const dest=document.querySelector(local==="aids"?"#vd-admin-collectivities .card":".energy-project-archive");
-   if(dest?.matches("details"))dest.open=true;
-   if(dest){dest.scrollIntoView({block:"nearest"});const next=dest.querySelector("summary,h2,h3");if(next){if(!next.matches("summary"))next.tabIndex=-1;next.focus({preventScroll:true});}}
-  });
- }
+ if(local==="chia")workspaceGotoExact("chia",key.dataset.id);
+ if(local==="archives"||local==="aids")workspaceGotoExact(local);
 }
 if(typeof document!=="undefined")document.addEventListener("click",uiDeskClick);
