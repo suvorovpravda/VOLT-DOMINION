@@ -27,3 +27,7 @@ Priorité à la nouvelle Conduite : prendre la maquette approuvée comme référ
 Le volet aléatoire de la première fenêtre est remplacé par un financement réservé à un dossier nucléaire. À la première reconduction, le rabais aléatoire revient ; pas de deuxième prêt. Le versement de période et les autres règles de l’accord ne changent pas. Le chantier utilise le devis de site (transport déjà inclus) : acompte financé au dépôt, puis tirage du solde au lancement après permis, déduction des aides acquises et de l’apport choisi. Aucun crédit de caisse ; le décompte rembourse d’abord le financeur à l’annulation. Prêt fixe à 5 % sur 180 mois simulés, première échéance à J+90 après dépôt. Aucun dossier réel engagé par ce correctif.
 
 Recettes additionnelles : `node scripts/smoke-nordhavn-nuclear.cjs` et `node scripts/smoke-nordhavn-nuclear-worker.mjs`. Build privé V195 : `0b4d0158e1ebe1d0`. Ne pas redéployer le même delta lors de la fusion.
+
+### V196 — registre du Fonds Nordhavn
+
+Build `f144587af2685177`. Correction d’affichage isolée dans `web/atlas/project-dossier.js` : les dossiers financés par Nordhavn distinguent total tiré, apport et solde prévu ; la ligne du crédit bancaire ordinaire est réservée aux autres dossiers. Aucun changement du moteur, de l’API ni des migrations. Vérifications : quatre états du registre, smokes nucléaire moteur et Worker, cohérence du build.
