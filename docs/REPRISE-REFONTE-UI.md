@@ -187,3 +187,4 @@ Intégration du récapitulatif distinct Confirmer/Annuler du parcours Conduite (
 - Respecter le thème choisi (mac/ubuntu, tous deux sombres) ; vérifier 960/1280/1440 px.
 - Worker + SQLite = source de vérité ; jamais la sauvegarde réelle pour tester l'interface.
 - Mettre cette fiche à jour dans le même commit que le travail.
+- Livraison 2026-12-16 : PR #30 (refonte UI, head `e0dc91b`) fusionnée dans `main` — la branche isolée `refonte-ui` est close par cette fusion. Le deploy Cloudflare reste une étape distincte : le mot « en ligne » ne sera jamais employé sans fingerprint du paquet servi identifié et comparé au build local (règle 1 ci-dessus).
