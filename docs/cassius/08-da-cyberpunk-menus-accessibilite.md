@@ -1,0 +1,7 @@
+# 08 · DA cyberpunk intégrale, menus et accessibilité
+
+**Contexte.** Un thème cyan/violet partiel ne vaut pas la refonte approuvée. Retrouver la maquette de référence et fournir : lien, branche, commit et parcours jouable. Appliquer la même DA à l’Accueil, au bureau, à la navigation et à chaque application, avec de vrais composants communs : boutons, menus déroulants, tiroirs, modales, onglets, tableaux, pagination, icônes et typographie.
+
+**Lisibilité non négociable.** Modifier le couple fond/texte partout où il est illisible, inverser localement les fonds et textes nécessaires, sans filtre CSS global. Définir les variables par rôle : surface, texte, état, bordure et focus. Référence AA : 4,5:1 pour texte courant, 3:1 pour gros texte et repères d’interaction significatifs. Mesurer aussi dégradés, transparences et états hover/actif/focus/désactivé ; ne jamais dépendre de la couleur seule. Respecter les réglages de mouvement et la navigation clavier.
+
+**Preuves.** Inventaire écran × contrôle × état × thème ; tester les clics et leurs effets réseau, les menus clavier/Échap et la pagination à 960/1280/1440 px. Captures avant/après, axe et contrôle manuel des surfaces complexes. Aucun test sur la sauvegarde réelle. Tableau maquette → intégré → raccordé → testé → en ligne avec liens, pas de statut inventé.
