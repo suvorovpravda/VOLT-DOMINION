@@ -1,0 +1,9 @@
+# 01 · Appels d’offres : programme de continuité
+
+**Résultat joueur.** L’État du pays où la campagne démarre cofinance **69 %** du programme de continuité admissible. L’appel ouvre un dossier rattaché à une concession de ce pays. Conditions visibles avant dépôt : siège actif dans le pays et concession locale raccordée. Un refus affiche le motif et la prochaine action.
+
+**Parcours.** Appel → vérifier l’éligibilité → prévisualiser le budget et les échéances → déposer → études réseau, faisabilité, impact environnemental et consultation locale → décision → versements progressifs déclenchés par des jalons vérifiables. Donner une plage de **3 à 30 jours simulés** pour l’instruction globale ; tirer une durée déterministe, enregistrée une seule fois au dépôt. L’Agenda affiche la prochaine étape.
+
+**Finances.** **250 k€ au dépôt + 2 % à l’échéance du terme.** Afficher l’assiette du 2 %, la date de débit et les règles de refus/annulation avant validation. Assiette et échéance exacte à arbitrer avant codage : ne pas inventer une facture. Proposition : 2 % du budget admissible à la clôture du programme, sans inclure les frais eux-mêmes. Exemple illustratif : 10 M€ admissibles → 6,9 M€ d’aide au total, 3,1 M€ hors frais à la charge du groupe. Les versements ne précèdent pas leurs jalons ; pas de double subvention du même euro.
+
+**Preuves.** Cas siège/concession valides et absents, concession non raccordée ou à l’étranger ; durée dans la plage et stable après reprise ; aide fractionnée totalisant 69 % ; refus sans versement, échéance unique et dépôt idempotent après réponse perdue. Grand livre et Agenda exacts, simulation sans débit.
