@@ -95,11 +95,13 @@ const {chromium}=require('playwright');
      assert.equal(await page.locator('html').getAttribute('data-theme'),theme);
      content=await page.evaluate(savesSurface=>{
       const vp=document.querySelector(savesSurface?'#vd-work-saves':'#viewpanel');
+       const doc=document.documentElement;
       return {
        activeModule:document.querySelector('[data-ui-module][aria-current="page"]')?.getAttribute('data-ui-module')??null,
        uiApp:document.querySelector('#viewpanel')?.dataset?.uiApp??null,
        text:(vp?.innerText??'').length,
-       cards:vp?vp.querySelectorAll('section,article,.card,.tile').length:0
+       cards:vp?vp.querySelectorAll('section,article,.card,.tile').length:0,
+        overflowPx:Math.max(0,doc.scrollWidth-doc.clientWidth)
       };
      },savesSurface);
      await page.evaluate(AUDIT);
@@ -121,11 +123,13 @@ const {chromium}=require('playwright');
   const report={build,width,modules:visits.length,runs,forbidden};
   const output=process.env.VD_A11Y_OUT;
   if(output)fs.writeFileSync(output,JSON.stringify(report,null,2));
-  const line=r=>JSON.stringify({module:r.module,theme:r.theme,app:r.content?.uiApp,moduleActif:r.content?.activeModule,texte:r.content?.text,cartes:r.content?.cards,vide:(r.content?.text??0)<50,contraste:r.contrast?[r.contrast.checked,r.contrast.fails]:null,echecs:r.contrast?.failList??null,axe:r.axe.violations.map(x=>x[0]+'×'+x[2]),erreur:r.visitError,js:r.jsErrors});
+  const line=r=>JSON.stringify({module:r.module,theme:r.theme,app:r.content?.uiApp,moduleActif:r.content?.activeModule,texte:r.content?.text,cartes:r.content?.cards,debordement:r.content?.overflowPx??0,vide:(r.content?.text??0)<50,contraste:r.contrast?[r.contrast.checked,r.contrast.fails]:null,echecs:r.contrast?.failList??null,axe:r.axe.violations.map(x=>x[0]+'×'+x[2]),erreur:r.visitError,js:r.jsErrors});
   for(const r of runs)console.log(line(r));
   const vides=runs.filter(r=>(r.content?.text??0)<50).map(r=>r.module+'/'+r.theme);
   const errors=runs.filter(r=>r.visitError||r.jsErrors.length);
-  console.log(JSON.stringify({build,largeur:width,visites:runs.length,rendusVides:vides.length,echecsVisite:errors.length}));
+  const debordements=runs.filter(r=>(r.content?.overflowPx??0)>0).map(r=>r.module+'/'+r.theme+':'+r.content.overflowPx);
+   console.log(JSON.stringify({build,largeur:width,visites:runs.length,rendusVides:vides.length,echecsVisite:errors.length,debordements:debordements.length}));
+   if(debordements.length)console.log('DEBORDS '+debordements.join(' ; '));
   assert.deepEqual(forbidden,[],'aucune écriture ne doit passer le banc');
   assert.deepEqual(row(),snapshotBefore,'la consultation ne modifie la campagne jetable');
   assert.equal(runs.length,visits.length*2);

@@ -149,7 +149,9 @@ Correctifs :
 
 Rejeu strict (build `d2d8085c782a8772`) : **128/128 vertes, exit 0** — 22 228 paires de contraste / **0 échec**, **0 violation axe**, 0 erreur JS, 0 rendu vide (texte minimum 258 caractères), aucune écriture interdite détectée. Archives — sauvegardes rendues sur les deux skins (contraste 82/0 · 55/0).
 
-Restent « à vérifier » : largeurs 960 et 1280 px non couvertes par ce banc (seule 1440 l'est — variable `VD_A11Y_WIDTH`) ; contrôle visuel manuel des zones de contraste ; buckets « incomplete » d'axe (`aria-allowed-role`, `aria-prohibited-attr`, `color-contrast`) indécidables par axe — couverts par l'audit contraste maison à 0 échec. Prochaine action : banc aux largeurs 960/1280, puis parcours Conduite en campagne avancée.
+Rejeu aux largeurs **960 et 1280 px** (build `d2d8085c782a8772`, 128 visites par largeur, mêmes conditions que le rejeu 1440) : **0 débordement horizontal, 0 échec de contraste, 0 violation axe, 0 erreur JS, 0 rendu vide, 0 écriture interdite** aux deux largeurs. Le banc mesure désormais `overflowPx` (`document.documentElement.scrollWidth − clientWidth`, rapporté par visite et agrégé dans la ligne de synthèse `DEBORDS`). Rapports versionnés : `docs/preuves/refonte-ui-2026-12-16/full-audit-960-2026-12-16.json` et `full-audit-1280-2026-12-16.json` (82 723 o chacun). Les trois largeurs exigées (960/1280/1440) sont couvertes et vertes ; tous les compteurs d'échec du filtre strict sont à zéro sur les trois.
+
+Restent « à vérifier » : contrôle visuel manuel des zones de contraste ; buckets « incomplete » d'axe (`aria-allowed-role`, `aria-prohibited-attr`, `color-contrast`) indécidables par axe — couverts par l'audit contraste maison à 0 échec. Prochaine action : récapitulatif distinct Confirmer/Annuler du parcours Conduite (directive maître), puis parcours en campagne avancée.
 
 ## 6. Premier parcours jouable — Conduite (« écart → cause → comparaison → devis → confirmation → reçu »)
 
