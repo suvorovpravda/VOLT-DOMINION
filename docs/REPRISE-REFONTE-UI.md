@@ -15,7 +15,7 @@
 ## 2. Branche, build, aperçu
 
 - **Branche de refonte :** `refonte-ui` (à partir de `main` @ `aed9ab2`) → `origin` = dépôt privé `suvorovpravda/VOLT-DOMINION`. PR #28 (banc a11y + correctifs structurels) fusionnée le 2026-12-16 (merge `0863856`). Correctif moteur OPA/fusion comptabilité (PR #26, commit `4dd31e8` — prêts à terme et dette de sauvetage préservés après fusion de contrôle, grand livre réconcilié sur la fenêtre de 90 jours) repris le 2026-12-16 par merge sans conflit ; recettes smoke `smoke-restructuring` et `smoke-lot6-ppa` exécutées sur le code fusionné : **PASS, exit 0**. Hors périmètre DA — consigné pour la traçabilité de la branche ; le build d'aperçu servi (`dc0c74e75500bb12`) reste inchangé côté UI (merge moteur seul). **Aucun déploiement** : la colonne « En ligne » reste « non » tant qu'aucun build n'est identifié comme servi.
-- **Build réellement servi (aperçu local) :** `dist/server/index.js` (ignoré par git), rebuild du 2026-12-16 **après fusion PR #28** ; identifiant de bundle `style.css?v=dc0c74e75500bb12`. Serveur d'aperçu redémarré pour servir ce build (le précédent servait encore `a087cef81b4c67ac`, antérieur à la fusion). Correctifs CSS vérifiés dans la page servie (style calculé `background: rgb(14,22,38)` sur `.project-aid-card`).
+- **Build réellement servi (aperçu local) :** `dist/server/index.js` (ignoré par git), rebuild du 2026-12-16 **après correctifs structurels a11y Banque/Admin** ; identifiant de bundle `style.css?v=32a41ce1294119e2` (builds intermédiaires des slices 1–4 : `a43a6642f39953f9`, `cfc5c2a200b307d4`, `53e5eba0a4b010e6`, `1685755cc5bbcafd`, cf. §5). Serveur d'aperçu redémarré pour servir ce build. Correctifs CSS vérifiés dans la page servie (style calculé `background: rgb(14,22,38)` sur `.project-aid-card`).
 - **Aperçu isolé :** `scripts/e2e/preview-server.mjs` — D1 SQLite `:memory:`, partie fraîche J1, cookie de session injecté. **Jamais la sauvegarde réelle.**
 
 ## 3. Palette de référence (jetons DA, AA)
@@ -39,7 +39,7 @@
 | Atlas | — | oui (slice 3 DA : §11 theme-cyan-aa — chrome atlas navy, jetons pilot surchargés, états carte DA) | oui | slice 3 (build `53e5eba0a4b010e6`) : 205 vérifs 0 échec (mac) · 182/0 (ubuntu) — preuves `09-atlas-avant.png` / `15-atlas-apres-navy.png` | non | — | étendre la DA aux panneaux profonds (comparaison, périmètre, inspecteur) |
 | Agenda | — | oui (slice 4 DA : §12 theme-cyan-aa — agenda violet DA, cartes navy, calendrier DA) | oui | slice 4 (build `1685755cc5bbcafd`) : 93 vérifs 0 échec (mac) · 70/0 (ubuntu) — preuve `16-agenda-apres-navy.png` | non | — | — |
 
-> Défauts a11y **structurels** relevés par axe-core (§5) — sémantique `dl`, headings, landmarks, ARIA — indépendants de la DA. PR #28 les a corrigés sur Conduite/Opérateur (banc : 0 violation) ; ceux restants sur Banque/Admin (headings, ARIA barres d'outils) sont toujours ouverts — passe dédiée plus tard, hors périmètre contraste.
+> Défauts a11y **structurels** relevés par axe-core (§5) — sémantique `dl`, headings, landmarks, ARIA — indépendants de la DA. PR #28 les a corrigés sur Conduite/Opérateur (banc : 0 violation) ; la passe dédiée Banque/Admin (h1 masqué, ordre des titres, landmarks) est faite — banc `scripts/a11y/structure-run.cjs` : **0 violation en strict, 8/8 exécutions** (§5, build `32a41ce1294119e2`). Les familles « incomplete » restantes (`aria-allowed-role`, `aria-prohibited-attr`, `color-contrast`) sont couvertes par les bancs contraste et conduite existants.
 
 ## 5. Porte contraste WCAG AA — résultats du 2026-12-16
 
@@ -96,6 +96,18 @@ Véhicule : `scripts/a11y/conduite.cjs` (PR #28) — 12 visites : `#poste-ops` +
 | Fusionnée (PR #28) | `0863856` | `dc0c74e75500bb12` | **exit 0 — 0 violation**, 0 erreur JS, 0 mutation interdite |
 
 Indécidables pour axe (bucket « incomplete », couverts par l'audit maison à 0 échec) : `color-contrast` 574 nœuds, `aria-prohibited-attr` 24, `aria-allowed-role` 18. Preuve compacte : `docs/preuves/refonte-ui-2026-12-16/axe-recette-rejeu-2026-12-16.json` — les rapports bruts (~8,8 Mo × 2) ne sont pas versionnés ; leur SHA-256 et leur taille y sont consignés. Environnement : Node v24.12.0, Playwright 1.58.2, Chromium 145.0.7632.6, axe-core 4.10.3.
+
+### Correctifs structurels a11y Banque/Admin (2026-12-16)
+
+Passe dédiée aux défauts structurels relevés par l'audit axe-core (ci-dessus) — hors DA, hors contraste :
+
+- `web/ui/shell.js` — h1 visuellement masqué (`#vd-desk-h1`, classe `.os-visually-hidden`) alimenté par le titre de l'application → règle `page-has-heading-one` satisfaite sur toutes les fenêtres OS (Conduite conservant son h1 visible).
+- `web/atlas/bank-portal.js` — 4 sous-titres de cartes `h4` → `h3` (« Point bas à J+30 », tuiles « À N jours simulés », grille J+7/J+30) → ordre des titres rétabli ; le bilan « Actifs » reste `h4` sous sa carte `h3` (hiérarchie volontaire).
+- `web/atlas/empire-ui.js` — 3 titres `h4` → `h3` (« Ton groupe », « Concurrents », « Marchés pris par les concurrents ») + `role="region"` et `aria-label` sur les deux `<aside>` → `landmark-complementary-is-top-level` résolu sans toucher au CSS (les sélecteurs `aside` existants sont préservés).
+- Banc dédié : `scripts/a11y/structure-run.cjs` — 4 routes Banque/Admin × skins mac/ubuntu, axe-core 4.10.3 servi same-origin (CSP du jeu), campagne jetable en mémoire, écritures bloquées, `VD_A11Y_STRICT=1` → exit 1 sur violation. **8/8 exécutions : 0 violation** (build `32a41ce1294119e2`). Restent en « incomplete » : `aria-allowed-role`, `aria-prohibited-attr`, `color-contrast` — couverts par les bancs contraste/conduite.
+- Rejeu contraste après correctifs (build `32a41ce1294119e2`) : hub 105/0 · 82/0 ; Atlas 205/0 · 182/0 ; Marchés 205/0 · 182/0 ; Minage 88/0 · 65/0 ; Agenda 93/0 · 70/0 — invariant 0 échec conservé malgré le changement de niveau des titres. Banc conduite : 0 violation. Régression largeur bureau (synthétique) : 30 cas, exit 0.
+- Captures : `17-banque-h3-mac.png`, `18-releve-h3-mac.png`, `19-admin-h3-ubuntu.png`, `20-offres-h3-ubuntu.png` (pilote `scripts/a11y/shot-preuves.cjs`, même harnais jetable).
+- Harnais smoke VM : 42 fichiers réalignés sur l'ordre canonique des 45 fichiers moteur de `scripts/build.py` — les références croisées introduites par les évolutions moteur récentes (`prospectView`, `NUCLEAR_ADV`, `MIX7`… cassaient le chargement en contexte VM) — et `structuredClone` fourni aux contextes VM. **35/42 verts.** Les 7 restants sont en dérive avec le moteur, hors périmètre refonte UI : `surge` absent du code (smoke-staff), patch texte périmé de `grid.js` (smoke-gas-surplus), dépendance `$` de market-retours (smoke-contract-desk), 4 assertions de comportement (smoke-campaign, smoke-mining, smoke-live-assets, smoke-plant-diagnosis) — à trancher côté moteur.
 
 ## 6. Premier parcours jouable — Conduite (« écart → cause → comparaison → devis → confirmation → reçu »)
 

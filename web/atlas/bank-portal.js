@@ -462,11 +462,11 @@ function vdCashRunway(g,u){
  const describe=h=>h.lowCause?"Après « "+e(h.lowCause.label)+" » ("+exact(h.lowCause.amount)+").":
   h.lowAt===q.asOf?"Le point bas est le solde d’ouverture.":"Le rythme d’exploitation creuse le solde jusqu’à ce point ; aucun débit ponctuel ne le déclenche.";
  const risk=q.horizons[1],withProjects=risk?.withProjects,threat=vdOpenCompetition(g,u);
- const low=h=>h?.lowAt!=null?'<div class=tile><h4>Point bas à J+30 · '+(h===withProjects?"avec projets au comptant":"engagements fermes")+'</h4>'+
+ const low=h=>h?.lowAt!=null?'<div class=tile><h3>Point bas à J+30 · '+(h===withProjects?"avec projets au comptant":"engagements fermes")+'</h4>'+
   row("Caisse projetée au point bas",exact(h.low))+row("Date simulée",date(h.lowAt))+
   '<p>'+describe(h)+'</p>'+route(h.lowCause)+
   (h.firstRisk!=null?'<p class=warn>Premier manque de liquidités : '+date(h.firstRisk)+'.</p>':"")+'</div>':"";
- const summary=q.horizons.map(h=>`<article class=tile><h4>À ${h.days} jours simulés</h4>
+ const summary=q.horizons.map(h=>`<article class=tile><h3>À ${h.days} jours simulés</h3>
   ${row("À payer · engagements fermes",money(h.charges))}
   ${row("Capital et intérêts sur ces échéances",money(h.principal)+" de capital · "+money(h.interest)+" d’intérêts")}
   ${row("Créances datées en attente de règlement",money(h.receivables))}
@@ -687,7 +687,7 @@ function vdBankPortalOverview(g,u){
  ${vdBankPatrimony(u.patrimony)}
  ${vdCashReadout(g,u.bankStatement)}
  ${card("Dossiers et alertes",alerts.length?'<ul class=vd-bank-alerts>'+alerts.map(([note,key,label])=>'<li><span>'+e(note)+'</span>'+vdBankTabControl(key,label)+'</li>').join("")+'</ul>':"<p>Aucune action urgente signalée.</p>")}
- ${card("Échéances et liquidités",'<div class=vd-bank-due-grid><article><h4>J+7</h4>'+due(seven)+'</article><article><h4>J+30</h4>'+due(thirty)+'</article></div>'+vdBankTabControl("statement","Ouvrir le relevé et la prévision",true))}</div>`;
+ ${card("Échéances et liquidités",'<div class=vd-bank-due-grid><article><h3>J+7</h3>'+due(seven)+'</article><article><h3>J+30</h3>'+due(thirty)+'</article></div>'+vdBankTabControl("statement","Ouvrir le relevé et la prévision",true))}</div>`;
 }
 function vdCashAdvice(g,u,recent){
  const {ins,net,income,expense,outcome}=recent, suggestions=[];
