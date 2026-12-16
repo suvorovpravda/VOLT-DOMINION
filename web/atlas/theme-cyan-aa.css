@@ -339,3 +339,44 @@ html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-live-kpis small,htm
 html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-live-kpis strong{color:#e6edf6}
 html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-live-lots li{border-top:1px solid #1f2d47}
 html[data-ui-shell="os"][data-ui-theme="markets"] #game .gas-surplus{border:1px solid rgba(61,220,151,.45);background:rgba(61,220,151,.08)}
+
+/* ---------- 10. Minage (thème « mining ») : teal/violet hérité -> navy DA ----------
+   Deuxième tranche de « étendre les jetons DA écran par écran » (fiche §4).
+   Trois sources legacy : jetons locaux --mine-* teal (mining-revue.css), héros
+   teal codé en dur (style.css) + dégradé graphite (graphite.css), et accent
+   violet hérité du bloc « mining » de shell.css. Tout est réorienté vers la
+   palette §3, pour ce thème seulement. 100 % réversible : retirer ce bloc suffit. */
+
+/* 10.1 jetons du desk : navy commun + accent cyan (comme markets / bank) —
+   remplace le violet hérité (shell.css --vd-ui-accent:#e1cbff) ; .mine-os-page
+   lit ces jetons, il suit donc automatiquement. */
+html[data-ui-shell="os"][data-ui-theme="mining"],html[data-ui-shell="os"] [data-ui-theme="mining"]{
+  --vd-ui-panel:#0b1220; --vd-ui-raised:#0e1626; --vd-ui-accent:#22d3ee; --vd-ui-trim:#0e7f96;
+}
+/* accent « pilot » de Minage -> cyan DA (même mécanisme que §9 : la couche
+   pilot impose #85d9ff sur #main avec une spécificité supérieure) */
+html[data-ui-shell="os"][data-ui-theme="mining"] #main[data-desk-pilot][data-workspace="on"][data-os-ready=yes]:not([data-os-window=desktop],[data-os-window=minimized]){
+  --pilot-primary:#7df3ff;
+}
+
+/* 10.2 jetons minage : --mine-* teal -> navy DA (consommateurs : onglets,
+   contrôles, états vides, grille de travail via mining-revue.css) */
+html[data-ui-shell="os"][data-ui-theme="mining"] #game .mine-page{
+  --mine-ink:#e6edf6; --mine-muted:#9fb0c8; --mine-panel:#0e1626; --mine-border:#1f2d47; --mine-accent:#7df3ff;
+}
+
+/* 10.3 héros minage : base navy + liseré cyan (remplace le radial teal
+   style.css/mining-revue.css et le dégradé graphite de graphite.css).
+   Le héros porte aussi .mine-os-page : desktop-pilot.css:184 (#main[…]
+   #viewpanel .mine-os-page, spécificité (2,2,1)) y pose background:none +
+   border:0 — il faut le même préfixe #main pour le surpasser. */
+html[data-ui-shell="os"][data-ui-theme="mining"] #main[data-desk-pilot=mining] #viewpanel .mine-hero{
+  background:linear-gradient(115deg,#0e1626,#101a2c);border:1px solid #1f2d47;border-inline-start:3px solid #22d3ee;
+}
+html[data-ui-shell="os"][data-ui-theme="mining"] #viewpanel .mine-hero h2{color:#e6edf6}
+html[data-ui-shell="os"][data-ui-theme="mining"] #viewpanel .mine-hero p{color:#9fb0c8}
+html[data-ui-shell="os"][data-ui-theme="mining"] #viewpanel .mine-hero .label{color:#7df3ff}
+html[data-ui-shell="os"][data-ui-theme="mining"] #viewpanel .mine-sign{border-color:rgba(34,211,238,.55);background:rgba(34,211,238,.12);color:#7df3ff}
+
+/* 10.4 bandeau de stats et grille de travail : dégradés codés en dur -> navy */
+html[data-ui-shell="os"][data-ui-theme="mining"] #viewpanel :is(.mine-stat-strip>div,.mine-work-grid>section){background:linear-gradient(135deg,#0e1626,#101a2c);border-color:#1f2d47}
