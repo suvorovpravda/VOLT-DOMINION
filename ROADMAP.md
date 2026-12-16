@@ -6,7 +6,7 @@
 
 | ID stable | Périmètre | Statut | Ce que cela veut dire |
 |---|---|---|---|
-| lot5 | Lot 5 | Publié · à fiabiliser | Concurrence IA, choc 2022, alertes, Agenda, banques et aides. Rejouer chaque parcours de bout en bout. |
+| lot5 | Lot 5 | Publié · à fiabiliser | Concurrence IA, alertes, Agenda, banques et aides. Rejouer chaque parcours de bout en bout. |
 | lot6 | Lot 6 | Publié · à fiabiliser | CCGT, HVDC, stockage, PPA et effacement, dette et patrimoine. Vérifier réseau, caisse et échéances ensemble. |
 | lot7 | Lot 7 | Publié · à fiabiliser | Diagnostic, couvertures, H₂, nucléaire, calcul et mix avancé. Réparer les parcours bloquants et vérifier leurs effets en jeu. |
 | lot8 | Lot 8 | Partiel · non qualifié | Refonte et Marché du groupe présents sur V199 ; la recette de certains lots ne qualifie pas tout le jeu. Atlas 3D, console et lanceur restent des chantiers distincts. |
@@ -78,7 +78,6 @@ Ces jalons sont des repères fonctionnels à revalider, pas un verdict de jouabi
 ### Lot 5 · Parcours à revalider
 
 - **Concurrence IA** (Parcours à revalider) : Les entreprises concurrentes prennent des décisions sur le réseau et le marché. Le journal indique les actions observables et leurs conséquences.
-- **Choc énergétique 2022** (Parcours à revalider) : Scénario rejouable avec hausse des cours de l’électricité et du gaz. Conduite compare les arbitrages avant de les appliquer.
 - **Ruban vital** (Parcours à revalider) : La caisse, le réseau, le marché et les alertes restent accessibles en haut de la fenêtre, avec des raccourcis directs.
 - **Agenda 7 jours** (Parcours à revalider) : Le calendrier regroupe les échéances et les rappels filtrables. Une entrée ouvre le dossier concerné.
 - **Multi-banques** (Parcours à revalider) : Compare les offres de quatre prêteurs à montant et durée identiques, avec échéances et frais affichés.

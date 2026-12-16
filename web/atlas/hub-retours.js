@@ -37,7 +37,7 @@ const vdRoadmap=[
     [
       [
         "Lot 5",
-        "Concurrence IA, choc 2022, alertes, Agenda, banques et aides. Rejouer chaque parcours de bout en bout.",
+        "Concurrence IA, alertes, Agenda, banques et aides. Rejouer chaque parcours de bout en bout.",
         "Publié · à fiabiliser"
       ],
       [
@@ -111,11 +111,6 @@ const vdRoadmap=[
       [
         "Concurrence IA",
         "Les entreprises concurrentes prennent des décisions sur le réseau et le marché. Le journal indique les actions observables et leurs conséquences.",
-        "Parcours à revalider"
-      ],
-      [
-        "Choc énergétique 2022",
-        "Scénario rejouable avec hausse des cours de l’électricité et du gaz. Conduite compare les arbitrages avant de les appliquer.",
         "Parcours à revalider"
       ],
       [
