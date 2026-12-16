@@ -338,7 +338,7 @@ function uiDeskPilot(g,u){
  const top=$("vd-desk-kpis"),[eyebrow,title,note]=uiDeskSubtitle[app.id],kpis=uiDeskKpis(app.id,g,u);
  const showHeading=app.id==="scada";
  uiPatchMarkup(top,(showHeading?'<header class=vd-desk-summary><div><p>'+eyebrow+'</p><h1>'+title+'</h1></div><span>'+note+'</span></header>':"")+
-  (kpis.length?'<dl class=vd-desk-kpi-grid>'+kpis.map(([label,value,sub,tone])=>'<div'+(tone?' data-tone="'+tone+'"':"")+'><dt>'+e(label)+'</dt><dd>'+e(value)+'</dd><small>'+e(sub)+'</small></div>').join("")+'</dl>':""));
+  (kpis.length?'<dl class=vd-desk-kpi-grid>'+kpis.map(([label,value,sub,tone])=>'<div'+(tone?' data-tone="'+tone+'"':"")+'><dt>'+e(label)+'</dt><dd>'+e(value)+'<small>'+e(sub)+'</small></dd></div>').join("")+'</dl>':""));
  top.hidden=!showHeading&&!kpis.length;
  const route=module?.id??app.id,work=$("vd-desk-work"),drawer=$("vd-desk-drawer");
  const activator=$("vd-desk-alerts");
