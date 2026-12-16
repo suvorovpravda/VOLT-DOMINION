@@ -1,5 +1,12 @@
-# VOLT DOMINION — feuille de route de développement
-**Bilan : 11 décembre 2026 · Pas de dates de livraison promises.**
+<p align="center">
+  <img src="https://img.shields.io/badge/statut-build_priv%C3%A9_V177-22d3ee?style=flat-square" alt="Statut : build privé V177"/>
+  <img src="https://img.shields.io/badge/bilan-16_d%C3%A9cembre_2026-8b5cf6?style=flat-square" alt="Bilan : 16 décembre 2026"/>
+  <img src="https://img.shields.io/badge/livraisons-rien_de_promis-22d3ee?style=flat-square" alt="Aucune date promise"/>
+</p>
+
+<h1 align="center">🗺️ Feuille de route — Volt Dominion</h1>
+
+**Bilan : 16 décembre 2026 · Pas de dates de livraison promises — seulement des preuves.**
 
 Volt Dominion est un jeu de gestion d'entreprise énergétique. Le joueur commence avec un producteur local, apprend à survivre aux contraintes du réseau, se développe jusqu'aux contrats publics, puis affronte des entreprises à l'échelle européenne. Produire, stocker, raccorder, financer et vendre doivent former une seule économie, et non des mini-jeux indépendants.
 
