@@ -3,7 +3,7 @@
 
 **Fais grandir ton groupe sans promettre plus d’électricité que ton réseau ne peut en livrer.** Choisis tes sites, arbitre les flux, signe tes contrats et finance tes investissements. Une ligne saturée, un client prioritaire ou une échéance impayée peuvent rendre un bon projet mauvais.
 
-[![WEB : PRIVÉ](https://img.shields.io/badge/WEB-PRIV%C3%89-087f8c?style=for-the-badge)](https://mistral-grid.vdesaboulin.chatgpt.site)
+[![WEB : PRIVÉ](https://img.shields.io/badge/WEB-PRIV%C3%89-087f8c?style=for-the-badge)](ROADMAP.md)
 [![STEAM : CIBLE PC + MAC](https://img.shields.io/badge/STEAM-CIBLE%20PC%20%2B%20MAC-5e3dbb?style=for-the-badge)](https://github.com/suvorovpravda/VOLT-DOMINION/issues/50)
 [![PROJET : EN DÉVELOPPEMENT](https://img.shields.io/badge/PROJET-EN%20D%C3%89VELOPPEMENT-73580a?style=for-the-badge)](ROADMAP.md)
 [![COORDINATION : DISCUSSIONS](https://img.shields.io/badge/COORDINATION-DISCUSSIONS-244c91?style=for-the-badge)](https://github.com/suvorovpravda/VOLT-DOMINION/discussions/53)
@@ -93,7 +93,7 @@ flowchart LR
 
 | Rôle | Responsabilité | Où le vérifier |
 | --- | --- | --- |
-| **Vincent** | Vision produit, arbitrages de gameplay et retours de sa campagne. | [General](https://github.com/suvorovpravda/VOLT-DOMINION/discussions/53) · [Ideas](https://github.com/suvorovpravda/VOLT-DOMINION/discussions/54) · [Polls](https://github.com/suvorovpravda/VOLT-DOMINION/discussions/59) |
+| **Direction du projet** | Vision produit, arbitrages de gameplay et retours de sa campagne. | [General](https://github.com/suvorovpravda/VOLT-DOMINION/discussions/53) · [Ideas](https://github.com/suvorovpravda/VOLT-DOMINION/discussions/54) · [Polls](https://github.com/suvorovpravda/VOLT-DOMINION/discussions/59) |
 | **Cassius · Ultron** | Direction technique, découpage, implémentation et première recette. | [Mandat #50](https://github.com/suvorovpravda/VOLT-DOMINION/issues/50) · [Pull requests](https://github.com/suvorovpravda/VOLT-DOMINION/pulls) |
 | **Aurelius · Jarvis** | Contre-recette indépendante, contrôle des preuves, présentation et suivi de publication. | [Référentiel #52](https://github.com/suvorovpravda/VOLT-DOMINION/pull/52) · [General](https://github.com/suvorovpravda/VOLT-DOMINION/discussions/53) |
 
