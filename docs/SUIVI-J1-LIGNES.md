@@ -88,8 +88,8 @@ PASS : J1-Lignes privées — cotation → construction → réception → relev
 | SHA | Contenu |
 |-----|---------|
 | `fc291be` | Baseline main (PR #41 fusionnée — J2-A participations/revenus de groupe lisibles) |
-| _(harnais + fiche, branche `j1/lignes-privees`)_ | Harnais J1-Lignes + présente fiche — SHA enregistré au commit, complété ci-dessous après fusion |
-| _(fusion sur main)_ | CI verte, squash — SHA complété après fusion |
+| `f34a1a8` | Harnais J1-Lignes + présente fiche (branche `j1/lignes-privees`, 2 fichiers, +330) |
+| `37b9ba3` | Fusion sur main — CI « Compilation et tests » verte, squash (PR #46, 2026-12-17) |
 
 ## 9. Triage
 
