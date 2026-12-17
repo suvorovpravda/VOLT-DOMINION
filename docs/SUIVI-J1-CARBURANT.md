@@ -86,8 +86,8 @@ Deux exécutions successives : `OBSERVE`/`PASS` identiques au caractère près (
 | SHA | Contenu |
 |-----|---------|
 | `9217fb2` | Baseline main (PR #46 fusionnée — J1-Lignes harnais + fiche) |
-| `_À_COMPLÉTER_` | Harnais J1-Carburant + présente fiche (branche `j1/carburant`) |
-| `_À_COMPLÉTER_` | Fusion sur main — CI verte, squash (PR à créer) |
+| `f327be7` | Harnais J1-Carburant + présente fiche (branche `j1/carburant`, 2 fichiers, +384) |
+| `053fd88` | Fusion sur main — CI « Compilation et tests » verte, squash (PR #47, 2026-12-17) |
 
 ## 9. Triage
 
