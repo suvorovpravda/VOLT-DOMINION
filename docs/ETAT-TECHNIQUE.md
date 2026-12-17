@@ -1,5 +1,14 @@
-# Volt Dominion — état technique et décisions de reprise
-Point au 11 décembre 2026. La branche principale garde le jeu web publié, le prototype Godot est isolé sous `prototypes/godot-aix/`. Les correctifs candidats sont documentés séparément. Un transfert GitHub n'est pas une mise en ligne du jeu.
+# Volt Dominion · état technique
+
+Sources et responsabilités : le client présente l’état et transmet des intentions ; le Worker et SQLite font autorité ; les modules de simulation partagent horloge, réseau et grand livre. État de livraison de référence : [ROADMAP.md](../ROADMAP.md). Le [mandat #50](https://github.com/suvorovpravda/VOLT-DOMINION/issues/50) fixe la migration progressive vers TypeScript strict, l’essai Rust conditionné à une mesure, le lanceur Steam PC/Mac et les preuves. Godot est un prototype d’archive, **pas** une cible actuelle.
+
+## Construire et vérifier
+
+`python3 scripts/build.py` produit le paquet Web ; Node 24 rejoue les contrôles du dépôt. Les suites qui écrivent utilisent une base ou campagne jetable. Le banc serveur vérifie les écritures et les invariants ; le parcours navigateur vérifie la décision utilisateur. Le contrôle du paquet servi est encore une étape distincte.
+
+## Repères du diagnostic historique
+
+Les notes ci-dessous décrivent le contexte du **11 décembre 2026**. Leurs anciennes versions et recommandations, notamment sur Godot, sont conservées comme historique **non normatif**.
 
 ## Architecture et lancement
 - `engine/grid.js` : simulation centrale, horloge, production/consommation, allocation de l'énergie, finances, décisions de campagne. Modules voisins pour minage, GPU, redressement et capital, Agenda et prospection.

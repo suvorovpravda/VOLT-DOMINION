@@ -30,67 +30,173 @@ function hubPause(g){
  const state=g.safety?"Arrêt de sécurité":g.speed?"En marche · ×"+g.speed:g.shift?"Veille active":"En pause";
  return `<section class=hub-pause><div class=hub-pause-head><p class=label>VOLT DOMINION / SESSION</p><h2>Menu de campagne</h2><p>${e(state)} · ${e(time(g.clock))}</p></div><div class=hub-pause-buttons>${button("close","Continuer sans changer l’horloge","","primary")}${button("display-settings","Apparence et thème")}${button("fullscreen",typeof fullDisplayLabel==="function"?fullDisplayLabel():"Plein écran",'aria-pressed="'+String(typeof fullDisplay==="function"&&fullDisplay())+'"',"ghost")}${button("hub-speed",g.speed||g.shift?"Mettre la campagne en pause":"Reprendre l’horloge",`data-k="${g.speed||g.shift?0:lastSpeed}"`)}${button("hub-save","Sauvegarder maintenant")}${button("hub-load","Charger la dernière sauvegarde")}${button("operator-open","Console opérateur")}${button("hub-home","Quitter vers l’accueil")}${button("hub-guide","Tutoriel")}${button("hub-wiki","Wiki")}${button("hub-roadmap","Feuille de route")}${button("logout","Se déconnecter")}</div><p class=meta>${g.checkpointAt?"Dernière sauvegarde manuelle : "+when(g.checkpointAt)+". ":""}Le serveur conserve automatiquement tes décisions. Charger ne remonte pas le temps et ne remplace pas ta campagne ; il récupère l’état enregistré.</p></section>`;
 }
+// ROADMAP-GENERATED:BEGIN
+const vdRoadmapMeta={"asOf":"17 décembre 2026","live":"V201 · 3e6ae9911418f6f8"};
 const vdRoadmap=[
- ["Lot 8 · Planifié","lot8",[
-  ["Chantier 8.1 · Socle, Shell et diagnostic","Reçus sans saturation, cohérence patrimoniale et administrative, empreinte de livraison et parcours de diagnostic.","Planifié · non publié"],
-  ["Chantier 8.2 · Atlas 3D et WebGPU","Secteur 3D Three.js, ouvrages et réseau lisibles, caméra et replis graphiques.","Planifié · non publié"],
-  ["Chantier 8.3 · Console et boucles opérationnelles","Rejeu et console de diagnostic, débouchés pour l’hydrogène et la chaleur.","Planifié · non publié"],
-  ["Chantier 8.4 · Application PC","Installateur Tauri connecté à la même campagne, mise à jour signée et vérifiée.","Planifié · non publié"]
- ]],
- ["Lot 7 · Livré","lot7",[
-  ["Chantier 1 · Analyse et diagnostic complet","Diagnostic réseau et financier. Simule et calibre le seuil d’effacement spot dans Conduite avant de modifier les réglages.","Livré"],
-  ["Chantier 2 · Marché à terme et couverture (Hedging)","Couverture des prix de l’électricité et du gaz dans Marchés, avec intégration au bilan patrimonial.","Livré"],
-  ["Chantier 3 · Hydrogène vert et nucléaire modulaire (SMR)","Hydrogène vert : électrolyse et stockage souterrain. Parcs nucléaires et petits réacteurs modulaires : puissance de base, combustible et refroidissement.","Livré"],
-  ["Chantier 4 · Calcul distribué et mix énergétique avancé","IA/HPC avec SLA, ZK, DePIN, transition post-quantique et intégration au réseau. Nouveaux ouvrages industriels, provision déchets, et programmes R&D séparés.","Livré"]
- ]],
- ["Lot 6 · Livré","delivered-lot6",[
-  ["Chantier 1 · Infrastructures avancées","CCGT à haut rendement, interconnexions HVDC et stockage longue durée.","Livré"],
-  ["Chantier 2 · PPA industriels et préséance","Contrats de fourniture B2B, préséance et seuils d’effacement dans Conduite.","Livré"],
-  ["Chantier 3 · Dette et patrimoine","Remboursement anticipé, simulateur de refinancement et bilan patrimonial dans Banque.","Livré"]
- ]],
- ["Lot 5 · Livré","delivered-lot5",[
-  ["Concurrence IA","Les entreprises concurrentes prennent des décisions sur le réseau et le marché. Le journal indique les actions observables et leurs conséquences."],
-  ["Choc énergétique 2022","Scénario rejouable avec hausse des cours de l’électricité et du gaz. Conduite compare les arbitrages avant de les appliquer."],
-  ["Ruban vital","La caisse, le réseau, le marché et les alertes restent accessibles en haut de la fenêtre, avec des raccourcis directs."],
-  ["Agenda 7 jours","Le calendrier regroupe les échéances et les rappels filtrables. Une entrée ouvre le dossier concerné."],
-  ["Multi-banques","Compare les offres de quatre prêteurs à montant et durée identiques, avec échéances et frais affichés."],
-  ["Aides avant dépôt","Vérifie les conditions et l’estimation des aides sans déposer un dossier ni dépenser de trésorerie."]
- ]],
- ["Lot 4 · Livré","delivered-lot4",[
-  ["Offshore","Développe des projets en mer et suis leur avancement dans Administration."],
-  ["Amont gaz et pétrole","Suis les bassins et la production amont ; distingue le stock des dépôts du combustible réellement livré."],
-  ["Câbles privés","Crée et exploite des liaisons électriques privées avec leur capacité et leur chantier propres."]
- ]],
- ["Disponible dans cette version web","online",[
-  ["Acompte de chantier après une coupure","Si la réponse au dépôt n’arrive pas, le même navigateur propose de reprendre le devis d’origine même si le prix a changé. Un paiement déjà enregistré renvoie le même dossier sans nouveau débit. Vérifié sur copie ; ne restaure pas une référence effacée du navigateur."],
-  ["Valorisation de DMW et décision bancaire","Bourse et Banque montrent la valeur de départ, les dates et l’écart en euros. Les nouveaux relevés quotidiens permettent de ventiler la variation et de retrouver le poste concerné. Les anciens relevés restent utilisables sans ventilation inventée. En cas de blocage lié à la valeur, affiche l’objectif bancaire, les euros à regagner et les décisions à examiner selon le poste en baisse. La règle du prêt ne change pas. Vérifié sur copie."],
-  ["Crédit garanti par les cryptos","Plusieurs contrats possibles avec les jetons libres. Le montant dépend aussi de la valeur nette de l’entreprise et du plafond bancaire global de 2 M€. Une baisse de valeur d’au moins 10 % sur 7 jours bloque les nouveaux crédits, pas le remboursement. Émission et refus testés sur copie."],
-  ["Bourse des sociétés","Accès depuis Applications et Marchés. Une cotation en cours de chargement ne s’affiche plus comme un marché sans sociétés. La valorisation de DMW reste interne : ce n’est pas un cours auquel acheter ou vendre une action."],
-  ["Portefeuille et matériel Chia","Les XCH versés entrent dans la valorisation. Les XCH en attente restent à part. Marché du matériel : choisir un kit et un site, ouvrir le devis, puis suivre la ferme. Nouveau lot → Blockchain / crypto : le choix Chia (XCH) garde ce formulaire et permet de choisir disques, processeur, RAM, refroidissement et traitement des XCH avant le devis. L’atelier prépare des plots pour des clients et est payé à la livraison. Testé sur copie."],
-  ["Suivi des plots Chia","Chaque ferme distingue l’heure de livraison, le travail déjà effectué sur le plot en cours, le manque de courant et la saturation de sa ligne."],
-  ["Puissance des fermes","Dans Chia, un contrat Commune ou Région règle par site le plafond d’import en kW. Mode manuel ou Auto plafonné en prix, relevé et échéance mensuelle. Les clients restent prioritaires. Aucun contrat n’ajoute de capacité physique. Testé sur copie."],
-  ["Farming Chia","Plusieurs kits et sites, courant prélevé sur le réseau commun, pause locale quand le courant manque. Coupure, reprise et récupération du reçu testées sur une copie."],
-  ["Calcul GPU","Le premier devis est visible sans baie. Création d’une baie témoin et délai de livraison vérifiés sur copie."],
-  ["Agenda et contrôles","Chaque rappel réglementaire sélectionne la fiche de l’ouvrage concerné, dont le VD-N24. Deux ouvrages distincts vérifiés sur une copie, sans débit ni avance du temps."],
-  ["Banque et raccordements","Le reçu d’une vraie liaison ouvre son chantier précis. Deux reçus de même montant et retour au filtre Dépenses vérifiés sur copie."],
-  ["Campagne et redressement","La gestion courante peut être restituée sans récupérer la majorité du capital. Le coût et le veto de l’État restent affichés."]
- ]],
- ["Testé sur copie · non publié","preview",[
-  ["Client PC/Mac","Le secteur Aix sous Godot reste un prototype distinct. Aucun client final ni dispositif de mise à jour native n’est livré dans ce paquet."]
- ]],
- ["À faire · autres évolutions","next",[
-  ["Prospection, terrain et financement","Distinguer une fiche locale d’un dossier de campagne. Vérifier la réception des rapports et relier étude, financement, permis, chantier et raccordement."],
-  ["Raccordements et exploitation multi-sites","Simplifier les interfaces de l’énergie et des dépôts. Mesurer les coûts, revenus et délais réels et vérifier l’arbitrage entre les usages."],
-  ["Campagne longue et interfaces","Affiner les interfaces des Fury et valider les décisions en campagne longue. Refaire les modèles 3D et le rendu d’Aix."],
-  ["Client natif et autres modes","Godot 4 Windows puis macOS, installation unique et mises à jour à valider. Multijoueur séparé, seulement après validation de la simulation et des sauvegardes."]
- ]]
+ [
+  "Version Web et lots à fiabiliser",
+  "online",
+  [
+   [
+    "Lot 4 · Offshore, amont et lignes privées",
+    "Recette moteur partielle",
+    "Prouver l’implantation, la livraison et le reçu depuis les écrans.",
+    "https://github.com/suvorovpravda/VOLT-DOMINION/pull/46"
+   ],
+   [
+    "Lot 5 · Entreprise, Agenda et aides",
+    "Publié · à fiabiliser",
+    "Vérifier rappels, aides, concurrence et navigations sur une campagne témoin.",
+    "https://github.com/suvorovpravda/VOLT-DOMINION/pull/34"
+   ],
+   [
+    "Lot 6 · Réseau, stockage, contrats et dette",
+    "Publié · à fiabiliser",
+    "Relier les capacités vendues aux flux, à la marge nette et aux échéances.",
+    "https://github.com/suvorovpravda/VOLT-DOMINION/pull/34"
+   ],
+   [
+    "Lot 7 · Diagnostic, couvertures, H₂ et calcul",
+    "Publié · à fiabiliser",
+    "Valider les parcours par filière et expliquer chaque refus au joueur.",
+    "https://github.com/suvorovpravda/VOLT-DOMINION/pull/34"
+   ],
+   [
+    "Bourse et filiales",
+    "Affichage en V201",
+    "Distinguer distribution, résultat intégré et valorisation. Ce changement n’ajoute pas de dividendes.",
+    "https://github.com/suvorovpravda/VOLT-DOMINION/pull/41"
+   ]
+  ]
+ ],
+ [
+  "Priorités et blocages",
+  "priority",
+  [
+   [
+    "Sortie d’audience et redressement",
+    "Blocage confirmé · correction attendue",
+    "Reprendre sans cession forcée ; financer les dépenses essentielles ou proposer un repli viable.",
+    "https://github.com/suvorovpravda/VOLT-DOMINION/issues/48"
+   ],
+   [
+    "Berlin · redémarrage après contrôle",
+    "Défaut documenté · à corriger",
+    "Reprise d’un ouvrage précédemment actif après levée du contrôle, jamais pendant une sanction.",
+    "https://github.com/suvorovpravda/VOLT-DOMINION/issues/35"
+   ],
+   [
+    "Minage local et excédents",
+    "Observation confirmée · cause à rejouer",
+    "Comparer surplus accessible, achat trop cher et liaison saturée avant de toucher aux rendements.",
+    "https://github.com/suvorovpravda/VOLT-DOMINION/issues/49"
+   ],
+   [
+    "Lignes privées, carburants et Extraction",
+    "Tests moteur · parcours joueur à vérifier",
+    "Partir de l’écran, confirmer, constater le flux puis retrouver le reçu.",
+    "https://github.com/suvorovpravda/VOLT-DOMINION/blob/main/docs/SUIVI-J1-EXTRACTION.md"
+   ],
+   [
+    "Rééquilibrage économique",
+    "Après la reprise",
+    "Comparer tarifs, pénalités, dette et coûts complets sur des campagnes déterministes.",
+    "https://github.com/suvorovpravda/VOLT-DOMINION/issues/48"
+   ],
+   [
+    "Direction artistique et menus",
+    "Partiel · comparaison de maquette attendue",
+    "Recetter écran par écran la DA, la navigation, le clavier et les deux thèmes.",
+    "https://github.com/suvorovpravda/VOLT-DOMINION/blob/main/docs/REPRISE-REFONTE-UI.md"
+   ]
+  ]
+ ],
+ [
+  "Lot 8 · huit sous-lots",
+  "lot8",
+  [
+   [
+    "8.1a · Reçus et intégrité",
+    "Recettes locales partielles · P0 ouvert",
+    "Prouver restauration D1 conjointe et absence de double débit en repli.",
+    "https://github.com/suvorovpravda/VOLT-DOMINION/issues/32"
+   ],
+   [
+    "8.1b · Shell, diagnostic et paramètres",
+    "Partiel · P1 à raccorder et vérifier",
+    "Prouver la persistance des politiques et traiter les plafonds résiduels.",
+    "https://github.com/suvorovpravda/VOLT-DOMINION/pull/34"
+   ],
+   [
+    "8.2a · Atlas Europe, moteur et caméra",
+    "Qualifié sur deux profils et builds identifiés",
+    "Voir, démarrer et développer partout en Europe reste la cible. Aix–Berre est un étalon, jamais un substitut à des données manquantes.",
+    "https://github.com/suvorovpravda/VOLT-DOMINION/pull/34"
+   ],
+   [
+    "8.2b · Ouvrages, LOD et GPU",
+    "Banc PBR deux profils · alpin et côtier ouverts",
+    "Vérifier Innsbruck et Maasvlakte après validation des sources ; mesurer WebGPU et WebGL2 séparément.",
+    "https://github.com/suvorovpravda/VOLT-DOMINION/pull/34"
+   ],
+   [
+    "8.3a · Console et rejeu",
+    "À recetter",
+    "Inspection de production en lecture seule et rejeu déterministe sur scénario isolé.",
+    "https://github.com/suvorovpravda/VOLT-DOMINION/pull/34"
+   ],
+   [
+    "8.3b · H₂, chaleur et campagnes Fury",
+    "À recetter",
+    "Prouver les débouchés et décisions sur le réseau et dans le grand livre.",
+    "https://github.com/suvorovpravda/VOLT-DOMINION/pull/34"
+   ],
+   [
+    "8.4a · Lanceur Steam Windows et macOS",
+    "Prototype · non distribué",
+    "Qualifier QR, même campagne et replis sur Windows x64 et Mac Apple Silicon. Mac Intel à arbitrer.",
+    "https://github.com/suvorovpravda/VOLT-DOMINION/issues/50"
+   ],
+   [
+    "8.4b · Paquets et mises à jour",
+    "À venir",
+    "Prouver signature, notarisation macOS et retour arrière sans perdre la campagne.",
+    "https://github.com/suvorovpravda/VOLT-DOMINION/issues/50"
+   ]
+  ]
+ ],
+ [
+  "Chantiers transversaux",
+  "next",
+  [
+   [
+    "Production et migration TypeScript",
+    "Mandat validé · premières preuves attendues",
+    "Porter une frontière à comportement identique. Rust seulement sur mesure et parité.",
+    "https://github.com/suvorovpravda/VOLT-DOMINION/issues/50"
+   ],
+   [
+    "R&D, talents et constructeurs",
+    "Conception · non implémenté par la fiche",
+    "Comparer extension, modernisation ou service R&D sur une petite centrale et observer la caisse.",
+    "https://github.com/suvorovpravda/VOLT-DOMINION/pull/44"
+   ],
+   [
+    "Campagne et modes de jeu",
+    "Cible produit",
+    "Prouver plusieurs stratégies jouables et une reprise après crise, avant toute annonce de mode.",
+    "https://github.com/suvorovpravda/VOLT-DOMINION/pull/45"
+   ]
+  ]
+ ]
 ];
+// ROADMAP-GENERATED:END
 function hubRoadmap(){
  const build=typeof VOLT_CLIENT_VERSION==="string"?VOLT_CLIENT_VERSION.slice(0,8):"non identifiée";
  return `<section id=vd-roadmap class="hub-pause vd-roadmap" aria-labelledby="vd-roadmap-title">
   <header class=hub-pause-head><p class=label>VOLT DOMINION / SUIVI DU PROJET</p><h2 id=vd-roadmap-title tabindex="-1">Feuille de route</h2>
-  <p>Version chargée : <code>${e(build)}</code> · Bilan vérifié le 12 décembre 2026.</p><p>Une recette sur copie ne garantit pas chaque parcours de ta campagne. Feuille de route détaillée : <a href="https://github.com/suvorovpravda/VOLT-DOMINION/blob/main/ROADMAP.md" target="_blank" rel="noopener">GitHub · feuille de route publique</a>.</p></header>
-  ${vdRoadmap.map(([title,status,items])=>`<section class="vd-roadmap-lane" data-status="${status}"><h3>${e(title)}</h3><ul>${items.map(([name,detail,itemStatus])=>`<li><strong>${e(name)}</strong>${itemStatus?` <span class="vd-roadmap-status">${e(itemStatus)}</span>`:""}<p>${e(detail)}</p></li>`).join("")}</ul></section>`).join("")}
+  <p>Version chargée : <code>${e(build)}</code> · Bilan de référence : ${e(vdRoadmapMeta.asOf)}.</p><p>Référence publiée au bilan : ${e(vdRoadmapMeta.live)}. « Présent » ne veut pas dire entièrement jouable. Feuille de route détaillée : <a href="https://github.com/suvorovpravda/VOLT-DOMINION/blob/main/ROADMAP.md" target="_blank" rel="noopener">GitHub · feuille de route</a>.</p></header>
+  ${vdRoadmap.map(([title,status,items])=>`<section class="vd-roadmap-lane" data-status="${status}"><h3>${e(title)}</h3><ul>${items.map(([name,itemStatus,detail,link])=>`<li><strong>${e(name)}</strong>${itemStatus?` <span class="vd-roadmap-status">${e(itemStatus)}</span>`:""}<p>${e(detail)} <a href="${e(link)}" target="_blank" rel="noopener">Dossier</a></p></li>`).join("")}</ul></section>`).join("")}
   <footer>${button("hub-roadmap-back","← Retour au menu Échap","","primary")}</footer>
  </section>`;
 }
