@@ -1,7 +1,7 @@
 # Crédits et provenance · Volt Dominion
 
-**Conception et direction produit :** Vincent de Saboulin Bollena.  
-**Assistance au développement et à la vérification :** Cassius / Ultron (assistant IA local de Vincent, modèle de la famille Qwen déclaré), Aurelius / Jarvis (assistant OpenAI). L’assistance ne remplace ni les tests ni la responsabilité des livraisons. Strata fait partie de l’environnement local déclaré de Cassius ; ce n’est pas une dépendance Web de Volt.
+**Conception et direction produit :** Direction du projet.  
+**Assistance au développement et à la vérification :** Cassius / Ultron (assistant IA local du projet, modèle de la famille Qwen déclaré), Aurelius / Jarvis (assistant OpenAI). L’assistance ne remplace ni les tests ni la responsabilité des livraisons. Strata fait partie de l’environnement local déclaré de Cassius ; ce n’est pas une dépendance Web de Volt.
 
 ## Code et outils tiers : preuves du dépôt
 
