@@ -76,7 +76,7 @@ const {pathToFileURL}=require("node:url"),{DatabaseSync}=require("node:sqlite"),
   await page.getByRole("button",{name:"Feuille de route",exact:true}).click();
   const road=page.locator("#vd-roadmap");await road.waitFor();
   await require("./assert-roadmap-browser.cjs")(page.locator("#vd-roadmap"));
-  await shot("07-feuille-de-route",road.getByText(/Chantier 4/).last());
+  await shot("07-feuille-de-route",road.getByText("Lot 7 · Diagnostic, couvertures, H₂ et calcul",{exact:true}));
   assert.deepEqual(row(),after);assert.deepEqual(errors,[]);
   assert.equal(db.prepare("PRAGMA integrity_check").get().integrity_check,"ok");
   console.log("LOT 7 / C4 CHROMIUM : 7 parcours/captures, devis sans écriture, reçu PQ même référence après coupure, SQLite ok");
