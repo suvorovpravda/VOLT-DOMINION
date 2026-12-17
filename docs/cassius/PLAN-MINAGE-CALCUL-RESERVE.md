@@ -31,6 +31,22 @@ Permettre de combiner les profils par site ; un ASIC ne devient pas une baie GPU
 - Exemple simulé : gains valorisés 18 k€, charges d’exploitation 12 k€. Une vente équivalente aux charges couvre la période et laisse environ 6 k€ valorisés en jetons, avant frais ; tout conserver fait sortir 12 k€ de caisse. Exemple énergétique : 10 kW × 6 h = 60 kWh. À 15 € de gains, reste 9 € avant frais si le courant coûte 6 € ; résultat déjà −3 € si le courant coûte 18 €. Les ordres de grandeur ne sont ni rendements promis ni résultat de la partie réelle.
 - Réserve stressée : tester simultanément cours bas, électricité chère, dettes ou crédit bloqué. Proposer les choix disponibles et leurs conséquences : vendre des unités libres, réduire ou suspendre les charges, ou simuler un prêt en Banque quand il est éligible. Ne pas inventer une liquidation automatique.
 
+
+### Trois activités, trois contrats, dans Minage & calcul
+L’entrée **Contrats de calcul** se trouve dans cette application, au côté de **Mes ateliers**, **Matériel**, **Gains & dépenses** et **Réserve crypto**. Conduite montre la puissance et la chaleur ; Banque rapproche les sommes réellement encaissées ; l’Agenda rappelle les échéances. Aucun de ces écrans n’exécute une opération à la place de Minage & calcul.
+
+| Activité | Ce que le joueur comprend et décide | Flux et état actuel |
+|---|---|---|
+| **Vendre du calcul (IA/HPC)** | Réserver une baie pour un client, comparer énergie, marge, délai et pénalité en cas de service insuffisant ; choisir contrat ferme ou flexible si les offres le permettent. | Le moteur rémunère le service mesuré et peut débiter la pénalité SLA. Montrer le relevé et distinguer prévision, livré, encaissé et pénalité. |
+| **Produire des preuves (ZK)** | Répondre à une demande bornée, avec délai, volume attendu et débit de traitement ; arbitrer intercaler un travail flexible ou réserver une baie. | Récompense en jetons fictifs hors caisse aujourd’hui. Un futur débouché exige contrepartie, frais et liquidité ; pas de conversion magique en euros. |
+| **Exploiter un nœud (DePIN)** | Choisir un site en fonction du service et de la disponibilité attendue ; comparer revenu, couverture utile et coût de continuité. | Récompense hors caisse aujourd’hui. L’évolution doit rémunérer un service effectivement fourni, non un GPU simplement allumé. |
+
+**Défaut repéré au SHA `fc291bea`.** Les lignes `upgradeOnly` (ASIC/Chia) sont projetées avec les baies ; leur formulaire propose des activités GPU que le serveur refuse. Séparer **matériel modernisable uniquement** et **baies de calcul éligibles**. Avant le devis, présenter manque de fibre, stockage, puissance/raccordement, bail trop court, baie occupée, couplage indisponible ou impact post-quantique, avec une action ciblée. Une absence de baie doit mener au devis existant, pas à une commande automatique. Ce constat ne suffit pas à identifier la cause exacte sur la campagne de Vincent.
+
+**Premier parcours à prouver : IA/HPC**, devis net estimé → réservation → résultat du service → versement ou pénalité → relevé bancaire → fin et libération de la baie. Puis prouver ZK et DePIN sur des besoins distincts qui changent les décisions du joueur. Pour chaque parcours, tester absence de baie, ASIC, capacité insuffisante, bail court, indisponibilité de couplage, service normal, coupure/reprise et même reçu sans double règlement. Vérifier l’alignement énergie/contrats/grand livre, droits acquis post-quantique, et absence de jetons fantômes ou non éligibles dans la réserve bancaire.
+
+[Retour joueur et constat initial](https://github.com/suvorovpravda/VOLT-DOMINION/pull/42#issuecomment-7790011638). Cassius choisit comment approfondir ces mécaniques et les raccorder sans réécrire le cœur : réutiliser les baies, la file des lots, la capacité par secteur, le devis et le reçu serveur et les flux du grand livre.
+
 ## 3. Livraison en quatre tranches testables
 1. **Mesurer et rendre lisible** : un atelier, un lot loué, production, coûts, arrêt, reprise ; le reçu ouvre la bonne ligne en Banque. Ne modifie pas les taux ni les règles.
 2. **Réserve de secours** : trajectoire et distinction cours/vente/crédit. Tester valeur nette négative, solde en attente, jetons bloqués, blocage crédit, coupure de réponse, remise en route et replay sans double débit ni vente.
