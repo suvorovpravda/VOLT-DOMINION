@@ -77,6 +77,20 @@ C. Deux sites, puis multinational : vérifier saturation, déplacement sans doub
 
 **Décision pour Cassius :** approfondir les stratégies et choisir la meilleure couture avec `chiaDispatch`, `engine/chia-report.js`, `engine/xch-campaign.js`, `engine/xch-market.js`, devis/ordres/reçus, Banque et réseau communs. Pas de réécriture du cœur ni de notion de « site mondial » déconnecté de sa capacité physique. Tester d'abord le petit parcours, sans en faire le plafond d’ambition du système.
 
+
+### Direction joueur validée : faire vivre les sites autour de Chia
+
+Vincent valide la boucle des **nouveaux quartiers** comme direction à suivre pour Chia. Elle prime sur une refonte qui ne ferait qu’ajouter du matériel, des formulaires ou des rendements. Une activité choisie doit **faire apparaître un changement visible sur l’Atlas ou sur la fiche du site**, attirer de nouvelles demandes et transformer les choix suivants.
+
+Un même atelier raccordé reçoit trois propositions, et n’a pas les moyens de toutes les accepter d’emblée :
+- **Atelier de préparation pour des clients** : un premier lot livré attire un client plus important. Le joueur choisit d’agrandir ou de rester flexible face à une charge en pointe.
+- **Quartier d’hébergement de données** : des clients installent leurs équipements autour du site ; la demande s’accroît seulement si le réseau et la disponibilité suivent. Garder une réserve de secours a un coût mais peut ouvrir de meilleurs contrats.
+- **Ferme en propre** : le site conserve ses XCH, choisit son débouché et peut constituer une réserve. L’incertitude des revenus et les coûts visibles la distinguent de la prestation client.
+
+Proposition de prototype, non spécification rigide : un site, trois offres, une ou deux acceptables selon sa capacité, un client qui ouvre visiblement, puis une conséquence qui appelle une deuxième décision. Le joueur non spécialiste doit comprendre et finir ce parcours en une courte session, sans apprendre les unités de stockage avant son premier choix. Cassius approfondit, compare les variantes et garde la mécanique qui donne le plus envie de continuer. Les choix impliquent des coûts, des délais et des obligations réels ; ils ne sont ni cosmétiques ni un gain garanti.
+
+L’Atlas reflète des états déjà prouvés dans le moteur, Minage & calcul gère le site, Conduite mesure la charge et Banque ne règle que le service effectivement livré. Aucune nouvelle simulation parallèle. **La fusion peut devenir une extension tardive pour un campus plus vaste, pas un prérequis pour rendre Chia amusant.** Le signalement de parcours cassé reste à reproduire et corriger avant extension.
+
 ## Critères transverses
 Devis et consultation en lecture seule ; confirmation et reçu durables, aucune création de cash via valorisation ; électricité/stock/chaleur reconciliés et charge publique prioritaire ; données inconnues signalées, pas de gain fictif ; reprise après deux onglets et perte de réponse ; interface clavier et deux thèmes ; SHA, campagne jetable et commande reproductible. Point d’arrêt avant tout changement comptable, migration, modification de production ou interprétation d’un résultat local comme verdict sur l’atelier de Vincent.
 
