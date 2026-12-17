@@ -1,7 +1,18 @@
 "use strict";
 const a=require("node:assert/strict"),vm=require("node:vm"),fs=require("node:fs");
 const sources=["history-2025","hubs","region-archive","mining-history","finance-cents","finance-ledger","xch-market","xch-campaign","chia-report","mining","mining-floor","mining-rd","climate-2025","campaign-setup","consulting","line-plans","madrid","gpu-compute","hr-tax","restructuring","capital-recovery","prospect-deals","agenda","sector-transport","competition","energy-crisis","private-links","offshore","offshore-campaign","upstream-fuels","upstream-campaign","lot4-infrastructure","lot7-compute","lot7-mix","lot7-research-mix","lot7-fission-finance","lot7-mutation","lot7-hydrogen","lot7-nuclear","lot7-infrastructure","lot7-infra-finance","forwards","diagnostic","spot-simulator","grid"];
-const G=vm.runInNewContext(sources.map(k=>fs.readFileSync("engine/"+k+".js","utf8")).join("\n")+"\nGRID");
+// Capture the private function in this test VM only, independently of GRID's public export list.
+let dispatch;
+const gridStart=/^const\s+GRID\s*=\s*\(\s*\(\s*\)\s*=>\s*\{/;
+const engine=sources.map(k=>{
+ const source=fs.readFileSync("engine/"+k+".js","utf8");
+ if(k!=="grid")return source;
+ a.match(source,gridStart,"Le point de chargement de GRID a changé : adapter le harnais sans masquer ses assertions");
+ return source.replace(gridStart,start=>start+"\n__captureGasSurplusDispatch(gasSurplusDispatch);\n");
+}).join("\n");
+const G=vm.runInNewContext(engine+"\nGRID",{
+ __captureGasSurplusDispatch:fn=>{dispatch=fn;}
+});
 let s=G.configure(G.campaign("normal","solo"),"aix","medium","miner",{guide:false});
 s.cash=100000;s.marketOn=true;s.supplyHome=false;s.plants=[];
 s.fuelInfrastructure=[{id:1,z:0,key:"depot",on:true,at:0,stock:10000,capacity:20000,kind:"owned",leaseEnd:null,incoming:[]},{id:2,z:0,key:"group",on:true,at:0,feedAt:0,power:2.5,kind:"owned"}];
@@ -46,7 +57,7 @@ const combined=out(), r=details();a.ok(combined.fleetRows[0].mw>0);
 a.ok(Math.abs(combined.fleetRows[0].mw+r.soldMW-2.5)<1e-9);
 s.marketOn=false;a.equal(details().soldMW,0);
 console.log("PASS : vente rentable, interconnexion bornée, bilan financier et minage prioritaire.");
-const dispatch=vm.runInNewContext(sources.map(k=>fs.readFileSync("engine/"+k+".js","utf8")).join("\n").replace("return {zones,types,catalogue","return {gasSurplusDispatch,zones,types,catalogue")+"\nGRID.gasSurplusDispatch");
+a.equal(typeof dispatch,"function","Le harnais doit récupérer la fonction réelle de répartition du surplus gaz");
 function pick(spot,recent,{stored=0,exportRoom=3,threshold=0,chargeRoom=2.5}={}){
  const state={...s,marketOn:true,history:[{price:recent}],fuelInfrastructure:s.fuelInfrastructure.map(x=>x.id===2?{...x,surplusPolicy:{mode:"auto",battery:10,threshold}}:x)};
  return dispatch(state,{prices:{gas:30,co2:60},powerPrice:spot,marketRoom:exportRoom,zonePower:{},physicalFuelUse:{},physicalGroupMW:{},batteries:[{id:10,z:0,available:true,capacity:10,ceilingMWh:9,wear:0,rte:.8,eta:.9,discharging:0,charging:0,maxMW:chargeRoom,sources:[]}],batteryBalances:{10:stored}}).results[2];
