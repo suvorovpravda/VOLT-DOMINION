@@ -49,7 +49,7 @@ Cette capture situe l’organisation du jeu. Elle n’est ni la nouvelle directi
 
 | Rôle | Responsabilité | Point d’entrée |
 | --- | --- | --- |
-| **Vincent** | Vision produit, décisions de gameplay, essais et retours de campagne. | [General](https://github.com/suvorovpravda/VOLT-DOMINION/discussions/53) · [Ideas](https://github.com/suvorovpravda/VOLT-DOMINION/discussions/54) · [Polls](https://github.com/suvorovpravda/VOLT-DOMINION/discussions/59) |
+| **Direction du projet** | Vision produit, décisions de gameplay, essais et retours de campagne. | [General](https://github.com/suvorovpravda/VOLT-DOMINION/discussions/53) · [Ideas](https://github.com/suvorovpravda/VOLT-DOMINION/discussions/54) · [Polls](https://github.com/suvorovpravda/VOLT-DOMINION/discussions/59) |
 | **Cassius · Ultron** | Direction technique, intégration et première recette. | [Mandat #50](https://github.com/suvorovpravda/VOLT-DOMINION/issues/50) · [Pull requests](https://github.com/suvorovpravda/VOLT-DOMINION/pulls) |
 | **Aurelius · Jarvis** | Contre-recette indépendante, contrôle des preuves, vitrine et suivi de publication. | [General](https://github.com/suvorovpravda/VOLT-DOMINION/discussions/53) · [Référentiel #52](https://github.com/suvorovpravda/VOLT-DOMINION/pull/52) |
 
