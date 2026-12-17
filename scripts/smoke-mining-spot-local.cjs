@@ -43,7 +43,7 @@ const seeded=(o={})=>{let s=base(o);s=run(s,{type:"chiaOrder",k:"one",site:0});
 const row=(p,id)=>p.fleetRows.find(l=>l.id===id);
 const dump=(tag,p)=>{const g=p.fleetRows.find(l=>l.grid);console.log("\n== "+tag);
  console.log(" plafond:",JSON.stringify({paused:p.spotProtection?.paused,ceil:p.spotProtection?.spotCeil,profile:p.spotProtection?.profile}),
-  "prix:",n2(p.importPrice),"généré:",n2(p.generated),"curtalé:",n2(p.curtailed),"vendu:",n2(p.sold),"importé:",n2(p.imported),"manquant:",n2(p.missing));
+  "prix:",n2(p.importPrice),"généré:",n2(p.generated),"curtalé:",n2(p.curtailed),"vendu:",n2(p.sold),"importé:",n2(p.imported),"manquant:",n2(p.shortage));
  console.log(" mineMW:",n2(p.mineMW),"distant:",n2(p.fleetRemote),"lot:",g&&{mw:n2(g.mw),bought:n2(g.bought),site:g.site,state:g.state});
  if(p.zoneDemand)console.log(" zones:",p.zoneDemand.map((z,i)=>i+":"+n2(z.projected)).join(" "));
  if(p.sectorTransport)console.log(" transport:",p.sectorTransport.map(x=>`z${x.z} rest=${n2(x.remainingPowerMW)} défit=${n2(x.deficitPowerMW)} servi=${n2(x.servedPowerMW)} prod=${n2(x.productionPowerMW)}`).join(" | "));};
@@ -85,7 +85,7 @@ C.gridRoutes={...(C.gridRoutes??{}),1:{capacityMW:D}}; // ligne saturée exactem
 const C_norm=G.preview(change(C,"local",50));
 const C_pause=G.preview(change(C,"local",20));
 dump("C · SPOT PAUSED (ligne saturée à la demande)",C_pause);
-check("C · déficit nul (ligne sert la demande)",()=>eq(C_pause.missing??0,0,1e-6));
+check("C · déficit nul (ligne sert la demande)",()=>eq(C_pause.shortage??0,0,1e-6));
 check("C · surplus réel au hub, inatteignable par le lot",()=>{a.ok(C_pause.sectorTransport[0].productionPowerMW>D,"surplus hub="+C_pause.sectorTransport[0].productionPowerMW+" ≤ demande="+D);eq(row(C_pause,1002).mw,0);});
 check("C · 0 MWh minés au secteur",()=>eq(row(C_pause,1002).mw,0));
 check("C · motif réseau distinct du plafond",()=>a.equal(row(C_pause,1002).state,"En veille : liaison saturée, surplus inatteignable"));
@@ -94,6 +94,23 @@ C.gridRoutes={...(C.gridRoutes??{}),1:{capacityMW:D+5}};
 const C_rel=G.preview(change(C,"local",20));
 dump("C · contrôle capacité de liaison relevée",C_rel);
 check("C · capacité relevée → le nœud reçoit le surplus",()=>{const r=row(C_rel,1002);a.ok(r.mw>1e-8,"mw="+r.mw);a.equal(r.state,"En production");});
+
+// ── D · véritable effacement réseau : déficit réel → le lot est effacé ─────────────
+// Même montage que C, mais la liaison est volontairement SOUS la demande du secteur :
+// les clients ne sont pas tous servis (missing > 0). Le réseau priorise les clients et
+// efface le lot minier — un arrêt réseau distinct du plafond d'achat (#49). La régulation
+// par tempête (« Effacé : régulation du réseau », réservée à l'hébergement distant) est
+// hors d'atteinte dans l'archive 2025 : rafale max 25,6 < 29, température max 40,6 < 42 °C.
+// Le déficit de clients est donc le seul effacement réseau atteignable ici.
+let E=seeded({owned:[0,1],linked:[0,1]});E=addGridLot(E,1,1002);
+let probeE=G.preview(change(E,"local",50));
+const DE=probeE.zoneDemand?.[1]?.projected??0;
+console.log("\n-- D · demande secteur sondée :",n2(DE));
+E.gridRoutes={...(E.gridRoutes??{}),1:{capacityMW:Math.max(0,DE-5)}}; // ligne SOUS la demande
+const E_pause=G.preview(change(E,"local",20));
+dump("D · déficit réseau (ligne sous la demande)",E_pause);
+check("D · déficit réel réseau (shortage>0)",()=>a.ok((E_pause.shortage??0)>1e-8,"shortage="+E_pause.shortage));
+check("D · véritable effacement réseau : le lot s'arrête",()=>{const r=row(E_pause,1002);a.equal(r.state,"Effacé : clients prioritaires");eq(r.mw,0);});
 
 // ── joueur · ce que le HUD expose (énergie reçue, revenu, motif d'arrêt) ─────
 check("joueur · énergie + base de coût + revenu exposés quand le lot mine",()=>{
