@@ -106,6 +106,10 @@ jobs:
         run: |
           export CHROMIUM="$(node -e 'process.stdout.write(require("playwright").chromium.executablePath())')"
           node scripts/e2e/lot6-bank-patrimony-browser.cjs
+      - name: Recette Chromium minage spot local (plafond d'achat et effacement réseau)
+        run: |
+          export CHROMIUM="$(node -e 'process.stdout.write(require("playwright").chromium.executablePath())')"
+          node scripts/e2e/mining-spot-local-browser.cjs
       - name: Recette Chromium diagnostic et calibrage spot
         run: |
           export CHROMIUM="$(node -e 'process.stdout.write(require("playwright").chromium.executablePath())')"

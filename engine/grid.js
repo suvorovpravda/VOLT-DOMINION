@@ -1619,14 +1619,15 @@ for(const lot of s.mining.fleet??[]){
  else if(local&&lot.energyIntegration&&!s.linked.includes(site))state="En veille : couplage réseau indisponible";
  // The domestic spot ceiling must not cancel an abroad, fixed-tariff contract.
  // The host's reserve notice is an independent curtailment signal.
- else if(lot.energyIntegration?.link==="curtailment"&&(local?spotPaused:
-   ((regional??w).storm||temperature>=42)))state="Effacé : régulation du réseau";
+ // #42/#49 · spotPaused est un plafond d'achat, pas un ordre d'effacement : les lots locaux
+ // passent à l'allocation (surplus accessible d'abord, achat au plafond). La régulation du
+ // réseau n'efface plus que l'hébergement distant.
+ else if(lot.energyIntegration?.link==="curtailment"&&!local&&((regional??w).storm||temperature>=42))state="Effacé : régulation du réseau";
  else if(strict&&!chain.ready)state="En attente : chaîne de combustible";
  else if(local&&lot.wireAt===null)state="Installation livrée · à connecter";
  else if(local&&lot.wireAt>s.t)state="Essais de raccordement";
  else if(lot.paused)state=lot.started?"En pause":"En attente de démarrage";
  else if(!allocation.active)state="En réserve";
- else if(local&&spotPaused)state="Effacé : plafond d’import spot dépassé";
  else if(auto){
   if(auto.mode==="idle")state="En veille : Auto réseau";
   else{
@@ -1658,7 +1659,7 @@ for(const lot of s.mining.fleet??[]){
    const available=(override)=>{
     let mw=override||breakeven>0?Math.min(lotCap,Math.max(0,ownRoom(site)-exportable)):0,diverted=0,bought=0;
     if(lot.plan!=="surplus"&&(override||breakeven>powerPrice)){diverted=Math.min(Math.max(0,lotCap-mw),exportable,Math.max(0,ownRoom(site)-mw));mw+=diverted;}
-    const allowImport=agreement?mineContractCanBuy(site)&&(agreement.mode==="manual"||breakeven>importPrice):s.marketOn&&(override||breakeven>importPrice);
+    const allowImport=agreement?mineContractCanBuy(site)&&(agreement.mode==="manual"||breakeven>importPrice):!spotPaused&&s.marketOn&&(override||breakeven>importPrice);
     if(lot.plan!=="surplus"&&!onlyOwn&&allowImport&&ownRoom(site)-mw<1e-8)
      bought=Math.min(importRoom(site),Math.max(0,lotCap-mw),agreement?mineContractRemaining(site):Infinity);
     return {mw:mw+bought,diverted,bought};
@@ -1671,7 +1672,12 @@ for(const lot of s.mining.fleet??[]){
    }
    ({mw,diverted,bought}=offer);spend(site,mw,bought);excess=ownRoom(0);
    mineMW+=mw;mineImport+=bought;if(agreement)mineContractBooked[site]=(mineContractBooked[site]??0)+bought;
-   if(mw<=1e-8)state="En veille : prix ou capacité";
+   if(mw<=1e-8){
+    // #42/#49 · motif lisible : plafond d'import (achat interdit) vs surplus inatteignable (réseau).
+    if(spotPaused&&ownRoom(site)<=1e-8&&importRoom(site)>1e-8&&!onlyOwn&&lot.plan!=="surplus")state="En veille : plafond d’import spot dépassé";
+    else if(ownRoom(site)<=1e-8&&importRoom(site)<=1e-8&&site>0&&excess>1e-8)state="En veille : liaison saturée, surplus inatteignable";
+    else state="En veille : prix ou capacité";
+   }
   }
  }else if(hash(Math.floor(s.t/12)*.93+lot.id*43.7)<mineDowntime(lot))state="Interruption hébergeur";
  else{

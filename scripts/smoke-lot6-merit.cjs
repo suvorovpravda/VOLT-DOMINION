@@ -28,7 +28,7 @@ peak.plants.push({id:205,k:"nuclear",z:0,on:true,readyAt:0,wireAt:0,wear:0});
 peak=run(peak,{type:"chiaOrder",k:"one",site:0});
 peak=run(peak,{type:"fleetOrder",asset:"BTC",machine:"pro",rigs:20,host:"sla",term:"medium",plan:"growth",deal:"buy",settle:"store"});
 peak.mining.fleet[0].at=0;peak.mining.fleet[0].end=null;peak.mining.fleet[0].paused=false;
-const localMining={...peak.mining.fleet[0],id:1001,host:"local",source:"gas",building:1,site:0,wireAt:0,started:true,supplyChain:false};
+const localMining={...peak.mining.fleet[0],id:1001,host:"local",source:"gas",building:1,site:0,wireAt:0,started:true,supplyChain:false,energyIntegration:{sectorId:0,link:"heat",required:true}};
 peak.mining.buildings=[{id:1,kind:"hall",z:0,deal:"buy",stage:"ready",end:null}];
 peak.fuels.gas=100;peak.mining.fleet.push(localMining);
 peak.mining.chia.readyAt=0;
@@ -39,8 +39,8 @@ a.ok(normal.charged>0&&normal.chia.kw>0&&normal.fleetRemote>0&&normal.fleetIsola
 peak=run(peak,{type:"crisisStart",k:"reference",quote:"ec1:start:"+peak.t});
 const shock=G.preview(peak);
 a.ok(shock.importPrice>50&&shock.spotProtection.paused);eq(shock.charged,0);eq(shock.chia.kw,0);
-a.equal(shock.chia.rows[0].reason,"spot-threshold");eq(shock.fleetRemote,normal.fleetRemote);eq(shock.fleetIsolated,0);eq(shock.fleetGas,0);
-console.log(JSON.stringify({ceiling:50,priceNormal:normal.importPrice,priceShock:shock.importPrice,storageNormalMW:normal.charged,storageShockMW:shock.charged,chiaNormalKW:normal.chia.kw,chiaShockKW:shock.chia.kw,hostedStillMW:shock.fleetRemote,localAutonomousNormalMW:normal.fleetIsolated,localAutonomousShockMW:shock.fleetIsolated,localAutonomousNoGas:shock.fleetGas===0}));
+a.equal(shock.chia.rows[0].reason,"spot-threshold");eq(shock.fleetRemote,normal.fleetRemote);a.ok(shock.fleetIsolated>0&&shock.fleetGas>0,"plafond d'achat seul : le surplus/gaz local reste utilisable, pas d'effacement");
+console.log(JSON.stringify({ceiling:50,priceNormal:normal.importPrice,priceShock:shock.importPrice,storageNormalMW:normal.charged,storageShockMW:shock.charged,chiaNormalKW:normal.chia.kw,chiaShockKW:shock.chia.kw,hostedStillMW:shock.fleetRemote,localAutonomousNormalMW:normal.fleetIsolated,localAutonomousShockMW:shock.fleetIsolated,gasStillMining:shock.fleetGas>0}));
 let seq=0,max=0,s=s2;
 for(let i=0;i<2048;i++){
  const p=G.preview(s), cash=s.cash, k=s.bankLedger?.next??0;
