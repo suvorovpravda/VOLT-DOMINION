@@ -1,60 +1,34 @@
-<p align="center">
-  <img src="https://img.shields.io/badge/statut-build_priv%C3%A9_V177-22d3ee?style=flat-square" alt="Statut : build privé V177"/>
-  <img src="https://img.shields.io/badge/bilan-16_d%C3%A9cembre_2026-8b5cf6?style=flat-square" alt="Bilan : 16 décembre 2026"/>
-  <img src="https://img.shields.io/badge/livraisons-rien_de_promis-22d3ee?style=flat-square" alt="Aucune date promise"/>
-</p>
+# Feuille de route · Volt Dominion
 
-<h1 align="center">🗺️ Feuille de route — Volt Dominion</h1>
+**Chantier actif : migration complète vers Godot 4.8 Standard et GDScript.**
 
-**Bilan : 16 décembre 2026 · Pas de dates de livraison promises — seulement des preuves.**
+[Présentation du jeu](README.md) · [Crédits et licences](README.md#crédits-et-licences) · [Coordination](https://github.com/suvorovpravda/VOLT-DOMINION/discussions/53)
 
-Volt Dominion est un jeu de gestion d'entreprise énergétique. Le joueur commence avec un producteur local, apprend à survivre aux contraintes du réseau, se développe jusqu'aux contrats publics, puis affronte des entreprises à l'échelle européenne. Produire, stocker, raccorder, financer et vendre doivent former une seule économie, et non des mini-jeux indépendants.
+## Tableau de bord
 
-## Lire les statuts
-| Statut | Signification |
-|---|---|
-| **En ligne** | Le paquet est servi par le site privé et la version a été vérifiée dans le jeu. Cela ne signifie pas que tous les parcours sont bons. |
-| **Candidat** | Un correctif distinct existe et a au moins une preuve de recette. Une PR ouverte n’est pas une fusion ni une mise en ligne. |
-| **Prototype** | Démonstration isolée ; pas encore de parcours complet disponible. |
-| **À faire** | Pas de résultat de recette suffisant pour le déclarer jouable. |
-| **Bloqué** | Prérequis absent, test rouge ou décision nécessaire. |
+| Jalon | État | Preuve attendue |
+| --- | --- | --- |
+| Version Web de référence | **V203 · Web privé** | Feuille de route et crédits effectivement servis. Le moteur en ligne n’a pas migré. |
+| Atlas Godot | **Prototype isolé** | Aix–Berre rendu dans Chromium ; ni partie complète ni limite géographique du projet. |
+| Cœur du moteur | **En cours · résultats locaux annoncés** | Initialisation, fonctions de base et météo synthétique à rejouer sur un commit accessible. |
+| Boucle jouable et sauvegarde | **À qualifier** | Choisir un départ, raccorder un ouvrage, voir le flux et son reçu, fermer puis reprendre la partie sans perte. |
+| Europe | **À qualifier** | Préserver les sièges existants ; tester des départs hors catalogue et expliquer les indisponibilités, sans repli silencieux sur Aix. |
+| Web + Steam Windows et macOS | **Cibles non qualifiées** | Parcours vérifié sur les trois exports, sauvegarde compatible et retour arrière. |
+| Mise en service Godot | **En pause** | Aucune bascule avant recette et validation. Les publications documentaires du Web ne sont pas des versions Godot. |
 
-**Référence publiée :** build web privé `55f6338d` (V177). Mise en ligne manuelle depuis le dépôt de publication privé ; le présent dépôt synchronise les sources. Paquet vérifié sur une sauvegarde témoin et devis constaté dans le navigateur. [Détail des moteurs et décisions de reprise](docs/ETAT-TECHNIQUE.md) · [Dossier produit daté](docs/dossier-produit-2026-12-11.md).
+## Critères de recette
 
-## Tableau de bord · prochains jalons vérifiables
+1. Scénario jetable, même graine, même état initial et même horloge. Comparer les résultats par unité, dont la comptabilité au centime.
+2. Vérifier production, demande, réseau et marché sur un même scénario. Tester la météo historique séparément de la météo synthétique.
+3. Jouer le parcours jusqu’au reçu, puis fermer et rouvrir sans perte ni double débit.
+4. Tester Web, Windows et macOS ; consigner la commande, le SHA et l’empreinte réellement servie.
 
-| Carte | Statut | Le joueur doit pouvoir… | Preuve de sortie |
-|---|---|---|---|
-| **A1 · Acompte sans doublon (P0)** | Protection présente ; recette Chrome à compléter | Reprendre une confirmation interrompue et retrouver le même dossier sans repayer | Ancien onglet refusé ; réponse perdue avec dossier créé ; deux onglets et fraîcheur du devis ; reçu ancien. Comparer l'identifiant du dossier, les écritures et la caisse. |
-| **A2 · Carnet d'engagements (P1)** | Calcul et carnet existants ; lisibilité à valider dans le jeu | Distinguer le solde, les sorties déjà engagées, les réservations possibles et le crédit non tiré | Campagne témoin avec prêt non tiré, échéance, versement prévu et aide en instruction ; écran Banque et export concordants, hypothèses lisibles. |
-| **A3 · Horloge et reprise (P0)** | Sauvegarde en ligne ; tests hébergés distincts à faire | Retrouver le dernier instant confirmé après une perte réseau ou un redémarrage | Rapporter séparément panne du relais, arrêt du processus et reprise longue. Indiquer la couche réellement interrompue et les écarts d'horloge constatés. |
-| **B1 · Partage de puissance (P0)** | Chia multi-sites et premier devis GPU et contrats de puissance minage en ligne ; contrôle transversal à faire | Comprendre quel usage perd la puissance et pourquoi | Réseau saturé, deux sites, une batterie, client prioritaire et reprise sans double facturation. |
-| **C1 · Atlas → dossier (P1)** | Deux parcours observés sur copie, incomplets | Retrouver une pré-étude après rechargement et recevoir le rapport payé | Point libre en Autriche, étude chaleur en Suède ; indiquer où les données persistent, tester la livraison et confirmer qu'aucun chantier n'est créé par une simple étude. |
-| **D1 · Concurrence (P1)** | Systèmes présents ; comportement long à mesurer | Voir quel rival agit, sur quel marché et à quel coût pour mon entreprise | Deux stratégies sur la même graine ; décisions visibles, livraisons, trésorerie et réaction concurrente comparées. |
-| **E1 · Aix sur Godot (P1)** | Prototype séparé | Retrouver les mêmes ouvrages et états entre le jeu web et le client natif | Même campagne témoin, puis mesures CPU/GPU et temps image sur Windows et macOS. Pas de déclaration de client final. |
-| **F1 · Installer une fois (P2)** | Pas livré | Mettre à jour et retrouver la partie sans ZIP ni réinstallation | Deux machines propres, une mise à jour interrompue et un retour de version réussi sans perte. |
+## Inventaire historique du Web
 
-**Dépendances :** A1/A3 → mise en ligne fiable ; B1 + C1 → boucle jouable du terrain au réseau ; cette boucle sert de référence à E1 ; E1 précède F1. L'ordre exprime la priorité, pas une date annoncée.
+Les états ci-dessous sont conservés pour les références et les scénarios de parité. Ils ne décrivent ni l’avancement Godot ni un ordre d’exécution actuel.
 
-### Ce que le dernier audit change
-[Audit technique V171 : résultats, six scripts en échec et limites de recette](docs/AUDIT-V171-2026-12-11.md).
-
-- **Référence d'acompte : détectée dans le code.** Le [client](web/client.js#L1172-L1186) réutilise une référence par intention locale ; le [serveur](worker/service.js#L498-L508) la valide ; le [moteur](engine/grid.js#L3997-L4020) recherche le dossier portant cette référence avant tout nouveau prélèvement. Le [smoke serveur SQLite](scripts/smoke-server.mjs#L243-L257) contrôle le refus HTTP 400 sans référence, le devis périmé et deux requêtes simultanées portant la même référence pour un seul débit. Deux références différentes restent deux intentions distinctes. Ce test ne remplace pas la recette Chrome ni ne couvre toutes les commandes.
-- **Persistance : mécanisme à vérifier par parcours, pas table à imposer.** L'acompte garde sa référence dans le dossier persisté avec l'état de campagne par [écriture à révision contrôlée](worker/service.js#L1129-L1138). Les confirmations d'autres familles ont leurs propres [lectures de statut](worker/service.js#L1321-L1327) ; la conservation après purge, l'archivage et la reprise sur D1 hébergé ne sont pas déclarés validés par cette lecture.
-- **Engagements : moteur présent.** La [projection à 7 et 30 jours](engine/grid.js#L2760-L2799) distingue échéances, encaissements et projets conditionnels. Le [serveur](worker/service.js#L360-L366) l'expose à Banque. Le [carnet Banque](web/atlas/bank-portal.js#L409-L455) affiche le crédit non tiré hors caisse ; les tests d’engagements réussissent sur banc. Reste la lecture en situation de jeu et le rapprochement d’un cycle complet.
-
-### Journal de publication
-| Build web | Livraison | Preuve et limite |
-|---|---|---|
-| `55f6338d` (V177) | Chia et lots miniers réseau : plafond d’import par site, contrat Commune ou Région, mode manuel ou Auto, relevé mensuel et lien vers Raccordements | Devis vérifié en jeu privé sans signature. Reprise de plot, priorité clients et confirmation concurrente débitées une seule fois vérifiées sur copie. |
-| `93f63369` (V176) | Chia : progression du plot, livraison, pause, manque de courant et saturation de ligne distingués | Affichage vérifié dans le jeu privé, sans commande. |
-| `ea5bf38a` (V175) | Chia : CPU, mémoire, refroidissement, disques vierges ou préparés, et missions de plotting pour des clients | Devis 16 To configuré et offre client sélectionnée dans le jeu privé, sans achat ni engagement. Recette de livraison et débit sur copie. |
-| `b9d897b8` (V174) | Nouveau lot : Chia configuré dans le formulaire existant, avec choix du kit, du site et du traitement des XCH | Devis 4 To à 396 € observé dans le jeu privé sans achat ; les deux modes ont été testés sur copie. |
-| `3913d3f6` (V172) | Marché du matériel et portefeuille Chia | Rubrique matériel et ligne XCH constatées dans le jeu privé ; aucun changement de sauvegarde. |
-| `d9ab2296` (V171) | Publication manuelle : Banque, Agenda, Chia et devis GPU | Version et contrôle exact de la centrale hydraulique nº 7 constatés dans le jeu privé. Banque et minage recettés sur copie ; recette hébergée des coupures et de tous les paiements non établie. [Contrôles GitHub du code fusionné](https://github.com/suvorovpravda/VOLT-DOMINION/actions/runs/48836459290). |
-| `8fe06489` (V170) | Première feuille de route accessible depuis Échap | Historique, remplacé par V171. |
-
-La CI GitHub vérifie le code. Le dépôt privé ne protège pas encore `main` : la fusion automatique n'est pas active et les merges ne mettent pas automatiquement le site à jour. Aucun tag ne doit annoncer un build ou une recette qui n'a pas été vérifié.
+<details>
+<summary>Ouvrir les anciens lots Web</summary>
 
 ## Vue des livraisons
 | Livraison | Priorité | Résultat que le joueur doit voir | Statut |
@@ -114,11 +88,7 @@ La CI GitHub vérifie le code. Le dépôt privé ne protège pas encore `main` :
 - Tutoriel rejouable, wiki de référence, solo/IA avec pause, hors ligne sans anti-triche imposé. Multijoueur séparé : serveur autoritatif, temps continu, aucun accès aux données cachées des autres joueurs, tests de synchronisation et de reconnexion.
 - **Sortie de livraison :** installer sur deux machines propres, mettre à jour, redémarrer après interruption et retrouver la progression. Multijoueur et publication commerciale restent fermés tant que les tests ne passent pas.
 
-## Ordre d’exécution et garde-fous
-1. Garder la CI verte sans réduire les assertions ; corriger les écarts Chrome et reproduire les essais D1 hébergés sur une campagne synthétique.
-2. Élargir la recette des correctifs Agenda, Banque et Chia/GPU déjà intégrés ; mesurer le résultat avant d’ajouter des fonctions.
-3. Livrer une boucle complète locale sur le réseau puis une boucle de prospection européenne, avant d’étendre la carte ou de réécrire le moteur.
-4. Engager la refonte visuelle et le client Godot sur ces boucles fermées. Remplacer un module seulement si un défaut est reproduit et si la migration et le retour arrière sont testés.
-5. Automatiser la mise en ligne de la version exacte seulement après contrôles réussis ; maintenir la feuille de route dans le même paquet. Une PR ouverte, un banc vert ou un prototype ne sont pas une livraison. Ni secrets, ni campagne réelle dans GitHub. L’URL de jeu reste privée ; une future démo externe serait une instance distincte.
+</details>
 
-**Vérification pour tout assistant ou développeur :** cloner le dépôt privé avec un compte autorisé, lire cette feuille et `docs/ETAT-TECHNIQUE.md`, puis vérifier les tests indiqués sur une partie reproductible. Le modèle n’a pas à recevoir de mot de passe et ne nécessite pas l’accès à la campagne réelle.
+---
+**Ardoise3967**, Roy des **Ardoise & Associés**
