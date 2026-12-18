@@ -1,0 +1,41 @@
+# Volt Dominion · Avocat d’affaires et de l’énergie, système transversal
+
+**Statut : proposition produit validée pour être ouverte en PR.** Ce dossier ne livre ni interface, ni clauses exécutables, ni règle économique. La correction du lien gratuit du cabinet existant reste un correctif distinct. Aucun changement au site ou aux campagnes. Références : [Bourse et holding #38](https://github.com/suvorovpravda/VOLT-DOMINION/issues/38), [Fiscalité #40](https://github.com/suvorovpravda/VOLT-DOMINION/issues/40), [Minage #42](https://github.com/suvorovpravda/VOLT-DOMINION/pull/42), [Carnet énergie/minage #43](https://github.com/suvorovpravda/VOLT-DOMINION/pull/43).
+
+## 1. Fonction : rendre les engagements jouables, pas multiplier les formulaires
+Un technicien explique qu’une ligne ne peut transporter que certains MW ; l’Avocat traduit cette contrainte en clause de volume, pénalité, recours ou renégociation. Banque garde les prêts et règlements ; Conduite garde la commande physique ; la Fury met les priorités en évidence. Le cabinet ne signe jamais à la place du joueur. Il peut recommander, chiffrer, préparer, négocier par étapes confirmées et expliquer comment se dégager d’un engagement.
+
+Trois outils lisibles : **Comparer** (avant signature), **Négocier** (avec la contrepartie), **Défendre ou sortir** (après un désaccord ou un imprévu). Une recommandation courte reste disponible à côté des hypothèses et clauses détaillées. Les dossiers apparaissent dans les postes concernés et dans un registre du cabinet ; aucune seconde comptabilité et aucun écran isolé.
+
+## 2. État vérifié et écarts, au SHA `fc291bea59eafc37253fd7d8783eff02b81414ef52ed0dfb12be36a96bee46d2`
+- `engine/consulting.js` et `web/atlas/terminals.js` : neuf mandats payants, rapport daté, constat et limites, actions parfois chiffrées et confirmées séparément. Le registre de ce flux est borné aux huit derniers rapports. Ne pas retirer les protections des actions existantes.
+- `engine/grid.js` et `web/client.js` : en acquisition européenne, **direct / sous-holding / véhicule dédié** et choix du régime, revalidation de la structure, honoraires distincts du prêt et de la clôture. Pas encore de comparateur complet des montages à hypothèses égales, ni de système général de clauses, garanties et recours ouvrant leurs effets dans chaque poste.
+- Les deux smokes Conseil/UI existants passent séparément. Repro du contrat moteur→interface : le menu Banque produit trois recommandations de navigation à prix 0, le composant attend un prix absent et dessine **0 des 3 boutons** ; le test d’affichage emploie un prix nul au sens informatique, pas le 0 produit par le moteur. Corriger et tester séparément, en distinguant navigation et action tarifée à 0 ; une action gratuite demeure une action.
+- La commande de rapport est payante au clic prévu à cet effet, sans récapitulatif distinct trouvé ; le site du rapport retombe sur le secteur de secours hors de quatre indices dans ce flux. Une portée européenne ne sera pas annoncée sur ces seules bases.
+
+## 3. Dossiers distincts, même fil d’actions
+| Application | Décision que le cabinet rend possible | Preuve concrète |
+|---|---|---|
+| Accueil / Fury | Montrer les deux ou trois engagements qui menacent la campagne ; ouvrir le bon dossier avec raison et échéance. | Une alerte mène à l’obligation exacte sans débit ni avance d’horloge. |
+| Atlas | Comparer achat, bail, servitude ou autre tracé ; présenter accès, autorisations, propriétaires et données manquantes. | Un changement de tracé change coûts/délais du dossier sans déplacer fictivement un actif. |
+| Administration | Négocier arrêt de chantier, aide, lettre d’intention ou avenant ; distinguer appel d’offres, concession, droit conditionnel et permis. | Frais et restitution lors d’un abandon ; aucune aide supposée avant acceptation. |
+| Conduite | Après incident, comprendre obligations de livraison, possibilité d’effacement, achat de secours, avenant ou report. | Deux contrats proches réagissent différemment à la même panne si leurs clauses diffèrent. Le cabinet ne déclenche aucune commande physique. |
+| Marchés | Comparer volume, durée, indexation, fenêtre de livraison, marge et sortie pour un PPA ou une couverture. | Montrer coût net et risque, sans présenter un contrat financier comme une livraison de MW. |
+| Banque / fiscalité | Comparer avances, garanties, dette, échéances, refinancement, délai de grâce et trésorerie rapatriable. | Aucun crédit ou transfert automatique ; aucun passif masqué ; preuve des fonds immobilisés et de leur libération. |
+| Bourse / holding | Comparer montages, droits de vote, engagements post-rachat, protection des minoritaires, cotation et sortie. | À 51 % un contrôle acquis peut conserver le flottant ; le pourcentage ne supprime pas les clauses, la dette ni les droits des autres. |
+| Minage / IA | Comparer hébergement, SLA, responsabilités réseau/refroidissement, droit de déplacer les machines, indemnités et délai de sortie. | Incident réel → clause applicable → proposition de solution et échéance, aucun contrat modifié sans confirmation. |
+| Agenda, Guide, Archives et Système | Dates d’expiration, livrables, avis, échéances, reçus et recours, avec accès à l’objet exact. Pas d’Avocat artificiel dans les réglages généraux. | Deux dossiers homonymes restent distinguables au clavier ; consulter n’agit pas. |
+
+## 4. Contrat du système et choix du joueur
+- **Dossier lié à un objet existant** : `caseId`, `sectorId` et référence stable du projet, contrat, titre ou site. Contrepartie, étape, options et preuves. Une fiche libre ne crée aucun actif ou engagement.
+- **Clauses lisibles** : obligation ou droit, qui en répond, coût et date, condition applicable, conséquence et issue possible. Les clauses nouvelles ne sont ni ajoutées rétroactivement à un accord signé ni déduites d’un historique lacunaire.
+- **Négociation** : proposition et contre-proposition comparables, plafond de concession du joueur, expiration, conditions à remplir et repli si refus. Les acteurs simulent des préférences différentes : continuité pour un client, solvabilité pour une banque, calendrier et impacts pour une autorité. Le score se justifie par des paramètres observables, pas par une acceptation payante garantie.
+- **Effets** : Prévu → Actif → Expiré (ou Nullifié). Cause, déclencheur, cible, durée, règle de priorité, plafond et sortie. Distinguer un effet **physique** (le moteur du réseau décide), un coût ou gain **comptable** (reçu/grand livre) et une **prime ou décote** (pas d’argent créé). Aucun bonus juste parce qu’une carte est sélectionnée, aucun empilement incohérent.
+- **Devis et exécution** : comparer, consulter, naviguer et annuler en lecture seule ; l’ordre confirmé revalide cible, prix, garanties, pouvoir de signature et règle en vigueur. Reçu durable, idempotence, affichage des écritures et résultat visible. Le protocole de retour arrière est testé sur banc jetable avant toute migration.
+
+## 5. Trois preuves différentes, puis extension si elles tiennent
+1. **Servitude de raccordement** : trois tracés, consentement ou refus, clauses sur travaux/délai, coût si abandon. Aucun MW transporté avant la disponibilité validée de la ligne.
+2. **PPA menacé par un incident** : comparer achat de secours, report, effacement contractuel ou pénalité ; vérifier priorités réseau, échéance, mêmes MWh et euros que le grand livre ; réponse perdue et même référence sans double écriture.
+3. **Contrôle d’une société cotée à 51 %** : comparer direct, sous-holding et véhicule dédié sur les mêmes hypothèses ; flottant, garanties, clauses et droits de sortie visibles. Une prime annoncée ne change pas la caisse. Restriction ou effet opérationnel actif au bon jalon et expiré exactement à l’échéance. Accord Nordhavn, prêt et financements affectés existants hors migration.
+
+Puis ouvrir **financement, fiscalité et SLA** en tranches séparées, jamais toutes en bloc. À chaque tranche : campagne jetable, autorisation et horloge inchangées en lecture, annulation sans ordre, confirmation unique, doublons/coupure/rechargement, rôles d’acteurs, vérification clavier et rendu à 960/1280/1440. Publier version exacte et limites. L’interface doit traduire un choix stratégique en actions et conséquences observables, pas récompenser le paiement d’un audit à lui seul.
